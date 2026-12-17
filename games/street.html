@@ -48,6 +48,19 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 #mShop{position:fixed;bottom:calc(36px + env(safe-area-inset-bottom,0px));right:16px;background:#111;color:#fff;border:2px solid #00e5ff;padding:11px 16px;border-radius:50px;font-size:13px;font-weight:600;z-index:20;box-shadow:0 0 14px rgba(0,229,255,.45)}
 #mMusic{position:fixed;bottom:calc(36px + env(safe-area-inset-bottom,0px));left:16px;width:46px;height:46px;border-radius:50%;padding:0;font-size:18px;z-index:20;background:#111;color:#fff;border:2px solid #00e5ff;box-shadow:0 0 14px rgba(0,229,255,.45)}
 .hmRow{margin-bottom:110px}
+
+#panel{position:relative;z-index:30}
+#panel:empty{display:none}
+.shopFull{min-height:100dvh;text-align:center;padding:14px 10px calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 0,#2a0a3a,#050510 70%)}
+.shopFull h2{font-size:30px;margin:6px 0 10px;text-shadow:0 0 16px #00e5ff}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:none}
+.tabs button{flex:0 0 auto;white-space:nowrap;padding:11px 15px;border-radius:999px;color:#fff;font-weight:900;border:2px solid rgba(255,255,255,.35)}
+.tabs button.sel{outline:3px solid #fff;transform:scale(1.06);box-shadow:0 0 18px currentColor}
+#wheel{display:block;margin:0 auto;width:min(92vw,520px);height:auto;touch-action:manipulation;filter:drop-shadow(0 0 24px rgba(0,229,255,.45))}
+.shopBtns{display:flex;gap:10px;max-width:520px;margin:12px auto}
+.shopBtns button{flex:1;padding:18px 8px;font-size:17px}
+#carInfo{max-width:520px;margin:0 auto}
+#backHome{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:40}
 </style>
 </head>
 <body>
@@ -161,7 +174,7 @@ const x=cv.getContext("2d");x.clearRect(0,0,640,300);homeAngle+=.03;
 drawCar(x,320,165,(300+Math.sin(homeAngle)*18)*(CAR3D[sel%25][1]/1.9),CAR_PAINT[sel%25],Math.sin(homeAngle)*.06,false);const hn=$("hmName");if(hn&&hn.textContent!==CARS[sel].n){hn.textContent=CARS[sel].n;$("hmChips").innerHTML="<span>💎 "+save.c.toLocaleString("fr-FR")+"</span><span>⚡ "+CARS[sel].spd+" km/h</span><span>"+FAMILIES[CARS[sel].f]+"</span>";$("hmTrophyN").textContent=champ+"/100"}
 x.fillStyle="#fff";x.font="900 28px system-ui";x.textAlign="center";x.fillText("",320,282)},50);
 /* ---------- Panneaux ---------- */
-function panel(html){$("panel").innerHTML=html}
+function panel(html){$("home").style.display="none";$("panel").innerHTML='<div style="padding:10px"><button id="backHome" type="button" aria-label="Retour à l\u2019accueil Street Racing">← Accueil</button></div>'+html;const b=$("backHome");if(b)b.onclick=()=>{$("panel").innerHTML="";$("home").style.display="";window.scrollTo(0,0)};window.scrollTo(0,0)}
 function showCourse(champMode){panel('<div class="card"><h2>'+(champMode?"🏆 Championnat — coupe à 100 points":"🏁 Choisir un circuit")+"</h2>"+
 '<p>Météo : <b>'+extra.weather+"</b> · Style : <b>"+extra.style+"</b> · Voiture : <b>"+CARS[sel].n+"</b></p>"+
 '<div class="grid">'+CIRCUITS.map((c,i)=>'<button data-circ="'+i+'" aria-label="Courir sur '+c.n+'">'+c.n+"<br><small>Record : "+(save.r[c.id]||0)+" cristaux</small></button>").join("")+"</div>"+
@@ -174,10 +187,10 @@ $("surprise").onclick=()=>startRace(Math.floor(Math.random()*4),champMode,false)
 $("try20").onclick=()=>startRace(0,false,true)}
 let wheelFam=0,wheelRot=0,wheelSel=0;
 function showShop(){const cars=CARS.filter(c=>c.f===wheelFam&&!c.secret);
-panel('<div class="card" id="wheelWrap"><h2>🎡 Concession — '+FAMILIES[wheelFam]+"</h2>"+
-'<div class="tabs" role="group" aria-label="Familles de voitures">'+FAMILIES.map((f,i)=>'<button data-fam="'+i+'" class="'+(i===wheelFam?"sel":"")+'" aria-label="Famille '+f+(i===wheelFam?", choisie":"")+'">'+f+"</button>").join("")+"</div>"+
+panel('<div class="shopFull" id="wheelWrap"><h2>🎡 Concession — '+FAMILIES[wheelFam]+"</h2>"+
+'<div class="tabs" role="group" aria-label="Familles de voitures">'+FAMILIES.map((f,i)=>'<button data-fam="'+i+'" style="background:'+["#b3005e","#0077b6","#c1121f","#6a00f4","#ff5d8f","#e85d04","#3a0ca3","#b8860b"][i]+'" class="'+(i===wheelFam?"sel":"")+'" aria-label="Famille '+f+(i===wheelFam?", choisie":"")+'">'+f+"</button>").join("")+"</div>"+
 '<canvas id="wheel" width="640" height="640" role="img" aria-label="Roue '+FAMILIES[wheelFam]+", "+cars.length+' parts égales"></canvas>'+
-'<div class="row"><button id="wPrev" aria-label="Voiture précédente sur la roue">⬅️ Pivoter</button><button id="wNext" aria-label="Voiture suivante sur la roue">Pivoter ➡️</button></div>'+
+'<div class="shopBtns"><button id="wPrev" aria-label="Voiture précédente sur la roue">⬅️ Pivoter</button><button id="wNext" aria-label="Voiture suivante sur la roue">Pivoter ➡️</button></div>'+
 '<div id="carInfo"></div></div>');
 document.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{wheelFam=+b.dataset.fam;wheelSel=0;wheelRot=0;showShop()});
 $("wPrev").onclick=()=>{wheelSel=(wheelSel+cars.length-1)%cars.length;drawWheel(cars)};
@@ -185,8 +198,8 @@ $("wNext").onclick=()=>{wheelSel=(wheelSel+1)%cars.length;drawWheel(cars)};
 $("wheel").onclick=e=>{const r=e.target.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
 let a=Math.atan2(dy,dx)+Math.PI/2;if(a<0)a+=Math.PI*2;wheelSel=Math.floor(a/(Math.PI*2/cars.length))%cars.length;drawWheel(cars)};
 drawWheel(cars)}
-function drawWheel(cars){const cv=$("wheel");if(!cv)return;const x=cv.getContext("2d"),cx=320,cy=320,R=300,n=cars.length;
-wheelRot=-wheelSel*(Math.PI*2/n);x.clearRect(0,0,640,640);
+let wheelAnim=null;function drawWheel(cars,animate){const cv=$("wheel");if(!cv)return;const n=cars.length,target=-wheelSel*(Math.PI*2/n);if(animate!==false&&Math.abs(target-wheelRot)>0.001){const from=wheelRot,t0=performance.now();cancelAnimationFrame(wheelAnim);const step=t=>{const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);wheelRot=from+(target-from)*e;paintWheel(cars);if(k<1)wheelAnim=requestAnimationFrame(step)};wheelAnim=requestAnimationFrame(step);return}wheelRot=target;paintWheel(cars)}
+function paintWheel(cars){const cv=$("wheel");if(!cv)return;const x=cv.getContext("2d"),cx=320,cy=320,R=300,n=cars.length;x.clearRect(0,0,640,640);
 cars.forEach((c,i)=>{const a0=wheelRot+i*Math.PI*2/n-Math.PI/2,a1=wheelRot+(i+1)*Math.PI*2/n-Math.PI/2;
 x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();
 x.fillStyle=c.c;x.globalAlpha=i===wheelSel?1:.55;x.fill();x.globalAlpha=1;
