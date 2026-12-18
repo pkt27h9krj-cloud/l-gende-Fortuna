@@ -171,7 +171,8 @@ s.buffer=b;g.gain.value=.25*vol;s.connect(f);f.connect(g);g.connect(AC.destinati
    Menu 0.8, course 0.42 derriere le moteur, comme l'original. */
 let musicEl=null,musicIdx=0,musicStarted=false,musicLevel=.8;
 const MUSIC_FILES=[["music1-0.txt","music1-1.txt","music1-2.txt","music1-3.txt","music1-4.txt"],["music2-0.txt","music2-1.txt","music2-2.txt","music2-3.txt","music2-4.txt"]];const MUSIC_BLOB={};
-function musicURL(i){if(MUSIC_BLOB[i])return Promise.resolve(MUSIC_BLOB[i]);return Promise.all(musicSrc(i).map(u=>fetch(u).then(r=>r.text()))).then(ps=>ps.join("")).then(t=>{const bin=atob(t.trim()),by=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)by[k]=bin.charCodeAt(k);MUSIC_BLOB[i]=URL.createObjectURL(new Blob([by],{type:"audio/mpeg"}));return MUSIC_BLOB[i]})} 
+function musicChunks(i){return Promise.all(musicSrc(i).map(u=>fetch(u).then(r=>r.text()))).then(ps=>ps.join("")).then(t=>{const bin=atob(t.trim()),by=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)by[k]=bin.charCodeAt(k);MUSIC_BLOB[i]=URL.createObjectURL(new Blob([by],{type:"audio/mpeg"}));return MUSIC_BLOB[i]})}
+function musicURL(i){if(MUSIC_BLOB[i])return Promise.resolve(MUSIC_BLOB[i]);var direct="music"+((i%2)+1)+".mp3";return fetch(direct,{method:"HEAD"}).then(r=>{if(r.ok){MUSIC_BLOB[i]=direct;return direct}return musicChunks(i)}).catch(()=>musicChunks(i))} 
 function musicSrc(i){return MUSIC_FILES[i%2]}
 function setMusicLevel(v){musicLevel=v;if(musicEl)musicEl.volume=Math.min(1,v*vol)}
 function startMusic(){if(musicStarted){if(musicOn&&musicEl)musicEl.play().catch(()=>{});return}
