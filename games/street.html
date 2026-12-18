@@ -291,7 +291,7 @@ $("mMissions").onclick=showMissions;$("mSettings").onclick=showSettings;
 let R=null;
 function startRace(circ,champMode,tryMode,restoreSel){audio();if(AC&&AC.state==="suspended")AC.resume();
 const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
-crys:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
+crys:0,vx:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
 items:[],traffic:[],last:performance.now(),over:false};
 for(let i=0;i<60;i++)R.items.push({z:60+i*45,lane:[-.6,0,.6][i%3],taken:false});
 for(let i=0;i<16;i++)R.traffic.push({z:260+i*190,lane:[-.65,0,.65][i%3],c:CARS[(i*3)%25].c,passed:false});
@@ -317,23 +317,27 @@ const dt=Math.min(.05,Math.max(.001,(now-R.last)/1000))*(R.slow>0?.35:1);R.last=
 if(R.slow>0)R.slow-=dt;const car=CARS[sel],st=carStats(car),circ=CIRCUITS[R.circ];
 const grip=circ.grip*(extra.weather==="Pluie"?.85:1);
 const gasOn=R.gas||R.hold;if(gasOn)R.speed=Math.min(st.spd,R.speed+(26+st.acc*9)*(1-R.speed/(st.spd*1.25))*dt);else R.speed=Math.max(0,R.speed-55*dt);
-if(R.hold||R.tx!==undefined&&R.steer===0)R.x+=(R.tx-R.x)*Math.min(1,dt*7)*grip;
-R.x+=R.steer*dt*(1.6+st.grip*.1)*grip;R.x=Math.max(-1.15,Math.min(1.15,R.x));R.tx=R.x;
+const slide=circ.kind==="ice"?.35:1;
+if(R.hold&&R.steer===0){const want=(R.tx-R.x)*7*grip;R.vx+=(want-R.vx)*Math.min(1,dt*(2+8*slide))}
+R.vx+=R.steer*dt*(7+st.grip*.5)*grip;R.vx*=Math.pow(circ.kind==="ice"?.35:.001,dt);
+R.x+=R.vx*dt;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x));if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else R.combo=Math.max(1,R.combo-dt*.25);
 R.bestCombo=Math.max(R.bestCombo,Math.floor(R.combo));R.dist+=R.speed/3.6*dt;
 engineSound(car.eng,R.speed/st.spd,true);
 R.items.forEach(it=>{if(!it.taken&&Math.abs(it.z-R.dist)<7&&Math.abs(it.lane-R.x)<.34){
-it.taken=true;it.z=R.dist+2700;R.crys+=Math.floor(R.combo);beep(1320,.12);if(R.crys%25===0)say(R.crys+" cristaux")}});
+it.taken=false;it.z=R.dist+2700;it.lane=[-.6,0,.6][Math.floor(Math.random()*3)];R.crys+=Math.floor(R.combo);beep(1320,.12);if(R.crys%25===0)say(R.crys+" cristaux")}});
 R.traffic.forEach(tr=>{if(!tr.passed&&Math.abs(tr.z-R.dist)<8){tr.passed=true;
 if(Math.abs(tr.lane-R.x)<.42&&R.jump<=0){R.dmg=Math.min(100,R.dmg+12);R.hit=true;R.speed*=.45;R.combo=1;noiseBurst();say("Collision ! Dégâts "+R.dmg+" pour cent")}}
-if(R.dist>tr.z+60)tr.z=R.dist+2600+Math.random()*500});
-if(circ.kind==="ramps"&&Math.floor(R.dist/700)!==R._ramp2){R._ramp2=Math.floor(R.dist/700);if(R.dist>100&&R.speed>110&&R.jump<=0){R.jump=1;R.slow=.8;say("Rampe ! Saut")}}
-if(R.jump>0)R.jump=Math.max(0,R.jump-dt*1.4);
+if(R.dist>tr.z+60){tr.z=R.dist+2600+Math.random()*500;tr.passed=false;tr.lane=[-.65,0,.65][Math.floor(Math.random()*3)]}});
+if(circ.kind==="fork"){const seg=Math.floor(R.dist/900);if(R.forkSeg===undefined)R.forkSeg=seg;
+if(seg!==R.forkSeg){R.forkSeg=seg;if(R.dist>850){const side=R.x<0?"gauche":"droite";R.crys+=5;say("Bifurcation à "+side+" ! Bonus 5 cristaux");beep(990,.18)}}}
+if(circ.kind==="ramps"){const seg=Math.floor(R.dist/700);if(R._ramp2===undefined)R._ramp2=seg;if(seg!==R._ramp2){R._ramp2=seg;if(R.dist>650&&R.speed>110&&R.jump<=0){R.jump=1;R.slow=.8;say("Rampe ! Saut")}}}
+if(R.jump>0)R.jump=Math.max(0,R.jump-(dt/(R.slow>0?.35:1))*1.4);
 drawRace();$("hSpeed").textContent=Math.round(R.speed)+" km/h";
 $("hCrys").textContent="💎 "+R.crys;$("hCombo").textContent="Combo x"+Math.floor(R.combo);
 $("hDmg").textContent="Dégâts "+R.dmg+" %";
 if(R.t>=(R.tryMode?20:75)||R.dmg>=100)endRace()}
-function drawRace(){const cv=$("cv"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+function drawRace(){const cv=$("cv"),x=cv.getContext("2d");if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
 const W=cv.width,H=cv.height,circ=CIRCUITS[R.circ];
 x.fillStyle=extra.weather==="Crépuscule"?"#33102e":circ.sky;x.fillRect(0,0,W,H);
 x.fillStyle="#fff";for(let i=0;i<70;i++){const sx=(i*97)%W,sy=(i*57+R.dist*2)%(H*.45);x.fillRect(sx,sy,3,3)}
@@ -342,13 +346,31 @@ for(let i=0;i<60;i++){const rx=(i*61+R.t*500)%W,ry=(i*83+R.t*900)%H;x.beginPath(
 const horizon=H*.42,cam=R.x*W*.16;
 for(let s=24;s>0;s--){const z=s/24,y=horizon+Math.pow(1-z,2.2)*(H-horizon),w=W*(.06+Math.pow(1-z,2)*.95);
 const curve=Math.sin((R.dist+s*18)*.004)*W*.12*z;
-x.fillStyle=s%2?circ.road:"#141428";x.beginPath();
+x.fillStyle=s%2?circ.road:circ.sky;x.beginPath();
 x.moveTo(W/2-w/2+curve-cam*z,y);x.lineTo(W/2+w/2+curve-cam*z,y);
 const z2=(s-1)/24,y2=horizon+Math.pow(1-z2,2.2)*(H-horizon),w2=W*(.06+Math.pow(1-z2,2)*.95);
 const curve2=Math.sin((R.dist+(s-1)*18)*.004)*W*.12*z2;
 x.lineTo(W/2+w2/2+curve2-cam*z2,y2);x.lineTo(W/2-w2/2+curve2-cam*z2,y2);x.closePath();x.fill();
 x.strokeStyle=circ.edge;x.lineWidth=3;x.beginPath();x.moveTo(W/2-w/2+curve-cam*z,y);x.lineTo(W/2-w2/2+curve2-cam*z2,y2);x.stroke();
 x.beginPath();x.moveTo(W/2+w/2+curve-cam*z,y);x.lineTo(W/2+w2/2+curve2-cam*z2,y2);x.stroke()}
+/* kindDecor : tunnels, flammes, glace, forêt, ville, pont, bifurcations */
+(function(){const k=circ.kind;
+for(let s=24;s>2;s-=3){const z=s/24,y=horizon+Math.pow(1-z,2.2)*(H-horizon),w=W*(.06+Math.pow(1-z,2)*.95);
+const curve=Math.sin((R.dist+s*18)*.004)*W*.12*z,cx=W/2+curve-cam*z,ph=(H-horizon)*(1-z);
+if(k==="tunnel"||k==="warp"){x.strokeStyle=circ.edge;x.globalAlpha=.25+.75*(1-z);x.lineWidth=2+(1-z)*7;
+x.beginPath();x.arc(cx,y,w*.62,Math.PI,0);x.stroke();x.globalAlpha=1}
+else if(k==="flames"){x.fillStyle=s%6?"#ff7a1f":"#ffd94d";[-1,1].forEach(sd=>{const fx=cx+sd*w*.62,fh=18+(1-z)*90*(0.7+0.3*Math.sin(R.t*9+s));
+x.beginPath();x.moveTo(fx-10*(1-z)-4,y);x.lineTo(fx,y-fh);x.lineTo(fx+10*(1-z)+4,y);x.closePath();x.fill()})}
+else if(k==="ice"){x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=2;
+x.beginPath();x.moveTo(cx-w*.3,y);x.lineTo(cx-w*.05,y-ph*.12);x.lineTo(cx+w*.22,y-ph*.05);x.stroke()}
+else if(k==="forest"||k==="desert"||k==="city"||k==="bridge"||k==="space"){
+x.fillStyle=circ.edge;x.globalAlpha=.8;[-1,1].forEach(sd=>{const bx=cx+sd*w*.72,bh=20+(1-z)*130;
+x.fillRect(bx-3,y-bh,6+(1-z)*16,bh)});x.globalAlpha=1}
+else if(k==="fork"&&s%6===0){x.fillStyle="#ffd94d";x.font="900 "+Math.round(14+(1-z)*44)+"px system-ui";x.textAlign="center";
+x.fillText("⬅  ➡",cx,y-ph*.25)}
+else if(k==="ramps"&&s%6===0){x.fillStyle="#7cfc00";x.beginPath();
+x.moveTo(cx-w*.35,y);x.lineTo(cx+w*.35,y);x.lineTo(cx+w*.35,y-14-(1-z)*46);x.closePath();x.fill()}
+}})();
 function proj(z,lane){const d=z-R.dist;if(d<4||d>620)return null;const p=1-d/620;
 const y=horizon+Math.pow(p,2.2)*(H-horizon),w=W*(.06+Math.pow(p,2)*.95);
 return{x:W/2+lane*w*.42+Math.sin(z*.004)*W*.12*(1-p)-cam*(1-p),y,s:p}}
