@@ -1051,5 +1051,32 @@ addEventListener("message",function(e){if(e.data==="lf-hide"||(e.data&&e.data.ty
  if(e.data==="lf-show"||(e.data&&e.data.type==="lf-show"))resumeAll()});
 window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
 </script>
+<style>
+/* Paysage : course complete visible, rien ne disparait a la bascule */
+#race{height:100dvh}#cv{position:absolute;inset:0;width:100%!important;height:100%!important}
+#cQuit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 52px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:8;flex:none!important;width:56px;height:56px;border-radius:50%;padding:0!important;font-size:22px}
+@media (orientation:landscape){
+ #hud{font-size:14px;padding:6px 76px 6px 10px}
+ #controls{padding:6px calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 8px)}
+ #controls button{padding:12px 4px;font-size:15px}
+ #cPower{width:68px;height:68px;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:calc(env(safe-area-inset-right,0px) + 12px)}
+ #cQuit{top:calc(env(safe-area-inset-top,0px) + 10px)}
+ .hmTitle{font-size:34px}.hmHero{min-height:120px}#homeCar{max-height:38dvh;width:auto}
+ .hmBottomBar{padding-top:6px}.hmPlay{height:52px}.hmRow button{height:46px}
+}
+</style>
+<script>
+/* Bascule paysage/portrait : recalcul immediat, bouton quitter toujours haut-droite */
+(function(){function orient(){var land=innerWidth>innerHeight;
+ var angle=(screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);
+ document.documentElement.dataset.orientation=land?(angle===270||angle===-90?"landscape-left":"landscape-right"):"portrait";
+ var q=document.getElementById("cQuit");if(q){q.style.right="calc(env(safe-area-inset-right,0px) + 12px)";q.style.left="auto"}
+ var cv=document.getElementById("cv");if(cv){cv.width=innerWidth;cv.height=innerHeight}
+ if(typeof drawRace==="function"&&typeof R!=="undefined"&&R&&!R.over){try{drawRace()}catch(e){}}}
+ addEventListener("resize",orient);addEventListener("orientationchange",function(){setTimeout(orient,60);setTimeout(orient,300)});
+ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",orient);
+ if(window.visualViewport)visualViewport.addEventListener("resize",orient);
+ orient()})();
+</script>
 </body>
 </html>
