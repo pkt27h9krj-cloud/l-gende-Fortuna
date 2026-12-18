@@ -1,0 +1,16 @@
+{
+  "name": "Légendes Fortuna",
+  "short_name": "Légendes Fortuna",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#12081f",
+  "theme_color": "#12081f",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
