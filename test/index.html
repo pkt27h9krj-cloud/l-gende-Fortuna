@@ -108,6 +108,19 @@ body.lf-title-fixe #home h1,body.lf-title-fixe .lfPrevTitle{animation:lfTitleAli
 @keyframes lfTitleAlive{from{transform:scale(1) rotate(-.7deg) translateY(3px)}to{transform:scale(var(--lfTitleScale)) rotate(.7deg) translateY(-4px)}}
 @keyframes lfTitleFlashBig{0%{color:#ffd94d;text-shadow:0 0 38px #ff2bd6,0 0 84px #ff2bd688}16%{color:#00e5ff;text-shadow:0 0 38px #00e5ff,0 0 84px #00e5ff88}33%{color:#ff2bd6;text-shadow:0 0 42px #ffd94d,0 0 90px #ffd94d88}50%{color:#7cfc00;text-shadow:0 0 38px #7cfc00,0 0 84px #7cfc0088}66%{color:#ff7a1f;text-shadow:0 0 42px #ff2a00,0 0 90px #ff2a0088}83%{color:#fff;text-shadow:0 0 46px #ff2bd6,0 0 96px #ff2bd688}100%{color:#ffd94d;text-shadow:0 0 38px #ff2bd6,0 0 84px #ff2bd688}}
 @keyframes lfTitlePulse{from{color:var(--lfTitleColor);text-shadow:0 0 18px var(--lfTitleColor),0 0 44px var(--lfTitleSoft);opacity:.72}to{color:#fff;text-shadow:0 0 46px var(--lfTitleColor),0 0 96px var(--lfTitleColor);opacity:1}}
+/* TITRE TURBO EXTRÊME (opt-in seulement, jamais par défaut) : clignotement 140 ms,
+   couleurs qui traversent les lettres, chaque lettre tourne gauche/droite en vague,
+   titre entier qui pulse, penche et part à droite et à gauche, halos énormes. */
+#home h1 .lfCh,.lfPrevTitle .lfCh{display:inline-block;will-change:transform}
+#home h1 .lfChSpace,.lfPrevTitle .lfChSpace{display:inline-block;width:.3em}
+body.lf-speed-turbo #home h1,body.lf-speed-turbo .lfPrevTitle{transition:none;filter:saturate(1.9) brightness(1.28)}
+body.lf-speed-turbo.lf-title-rainbow #home h1,body.lf-speed-turbo.lf-title-rainbow .lfPrevTitle{animation:lfTitleFlashBig var(--lfTitleDur) linear infinite,lfTitleTurboWhole .38s ease-in-out infinite alternate!important}
+body.lf-speed-turbo.lf-title-clignote #home h1,body.lf-speed-turbo.lf-title-clignote .lfPrevTitle{animation:lfTitlePulse var(--lfTitleDur) ease-in-out infinite alternate,lfTitleTurboWhole .38s ease-in-out infinite alternate!important}
+body.lf-speed-turbo.lf-title-multi #home h1,body.lf-speed-turbo.lf-title-multi .lfPrevTitle,body.lf-speed-turbo.lf-title-fixe #home h1,body.lf-speed-turbo.lf-title-fixe .lfPrevTitle{animation:lfTitleTurboWhole .38s ease-in-out infinite alternate!important}
+@keyframes lfTitleTurboWhole{0%{transform:scale(.99) rotate(-1deg) translate(-4px,2px) skewX(-1.5deg)}45%{transform:scale(1.07) rotate(.7deg) translate(4px,-3px) skewX(1.2deg)}100%{transform:scale(1.01) rotate(1.1deg) translate(-3px,-1px) skewX(1.6deg)}}
+body.lf-speed-turbo:not(.lf-reduce) #home h1 .lfCh,body.lf-speed-turbo:not(.lf-reduce) .lfPrevTitle .lfCh{animation:lfChTurbo .42s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-41ms)}
+body.lf-speed-turbo:not(.lf-reduce) #home h1 .lfCh:nth-child(even),body.lf-speed-turbo:not(.lf-reduce) .lfPrevTitle .lfCh:nth-child(even){animation-direction:alternate-reverse}
+@keyframes lfChTurbo{0%{transform:translateY(3px) rotate(-6deg) scale(.96)}50%{transform:translateY(-5px) rotate(5deg) scale(1.1)}100%{transform:translateY(2px) rotate(6.5deg) scale(.98)}}
 /* Cartes : amplitude, halo, reflet traversant et icône vivante, pilotés par l'intensité */
 #home .grid{gap:var(--lfCardGap)}
 #home .card{position:relative;will-change:transform,filter}
@@ -142,10 +155,10 @@ body:not(.lf-cards-aucune) #home .ico,body:not(.lf-cards-aucune) .lfPrevIco{anim
 /* Réduire les animations : l'interrupteur du jeu gagne toujours.
    Le réglage iPhone ne coupe que si aucun choix explicite n'a été fait dans le jeu
    (body.lf-force-motion = choix explicite, il force les animations). */
-body.lf-reduce #home h1,body.lf-reduce #home .sub,body.lf-reduce #home .card,body.lf-reduce .lfPrevTitle,body.lf-reduce .lfPrevCard,body.lf-reduce #home .card::before,body.lf-reduce .lfPrevCard::before,body.lf-reduce #home .card::after,body.lf-reduce .lfPrevCard::after,body.lf-reduce #home .ico,body.lf-reduce .lfPrevIco,body.lf-reduce #lfProfileBtn{animation:none!important}
+body.lf-reduce #home h1,body.lf-reduce #home h1 .lfCh,body.lf-reduce .lfPrevTitle .lfCh,body.lf-reduce #home .sub,body.lf-reduce #home .card,body.lf-reduce .lfPrevTitle,body.lf-reduce .lfPrevCard,body.lf-reduce #home .card::before,body.lf-reduce .lfPrevCard::before,body.lf-reduce #home .card::after,body.lf-reduce .lfPrevCard::after,body.lf-reduce #home .ico,body.lf-reduce .lfPrevIco,body.lf-reduce #lfProfileBtn{animation:none!important}
 body.lf-reduce::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){
-body:not(.lf-force-motion) #home h1,body:not(.lf-force-motion) #home .sub,body:not(.lf-force-motion) #home .card,body:not(.lf-force-motion) .lfPrevTitle,body:not(.lf-force-motion) .lfPrevCard,body:not(.lf-force-motion) #home .card::before,body:not(.lf-force-motion) .lfPrevCard::before,body:not(.lf-force-motion) #home .card::after,body:not(.lf-force-motion) .lfPrevCard::after,body:not(.lf-force-motion) #home .ico,body:not(.lf-force-motion) .lfPrevIco,body:not(.lf-force-motion) #lfProfileBtn{animation:none!important}
+body:not(.lf-force-motion) #home h1,body:not(.lf-force-motion) #home h1 .lfCh,body:not(.lf-force-motion) .lfPrevTitle .lfCh,body:not(.lf-force-motion) #home .sub,body:not(.lf-force-motion) #home .card,body:not(.lf-force-motion) .lfPrevTitle,body:not(.lf-force-motion) .lfPrevCard,body:not(.lf-force-motion) #home .card::before,body:not(.lf-force-motion) .lfPrevCard::before,body:not(.lf-force-motion) #home .card::after,body:not(.lf-force-motion) .lfPrevCard::after,body:not(.lf-force-motion) #home .ico,body:not(.lf-force-motion) .lfPrevIco,body:not(.lf-force-motion) #lfProfileBtn{animation:none!important}
 body:not(.lf-force-motion)::before{animation:none!important}
 }
 .lfPersoBox{background:#1c1c1e;border:1px solid #38383a;border-radius:18px;padding:16px;margin-bottom:12px;text-align:left}
@@ -211,7 +224,7 @@ body:not(.lf-force-motion)::before{animation:none!important}
 (function(){
 var KEY='lf_home_perso_v1';
 var COLORS=[['Or','#ffd94d'],['Magenta','#ff2bd6'],['Cyan','#00e5ff'],['Vert néon','#7cfc00'],['Orange','#ff7a1f'],['Rouge','#ff2b2b'],['Violet','#9d4dff'],['Bleu','#2b7fff'],['Rose','#ff7ac8'],['Blanc','#ffffff']];
-var SPEEDS=[['tres-lent','Très lent','3s',3000],['lent','Lent','1.7s',1700],['normal','Normal','1s',1000],['rapide','Rapide','.55s',550],['turbo','Turbo','.32s',320]];
+var SPEEDS=[['tres-lent','Très lent','3s',3000],['lent','Lent','1.7s',1700],['normal','Normal','1s',1000],['rapide','Rapide','.55s',550],['turbo','Turbo 🔥','.14s',140]];
 var MODES=[['rainbow','Arc-en-ciel'],['multi','Mes couleurs qui clignotent'],['clignote','Ma couleur qui clignote'],['fixe','Ma couleur fixe']];
 var CARDS=[['flottement','Flottement'],['pulsation','Pulsation néon'],['balancement','Balancement'],['halo','Halo tournant'],['aucune','Aucune']];
 /* Intensités : amplitude, échelle, inclinaison, halo, luminosité, durée, icône, titre, écart des cartes */
@@ -256,6 +269,19 @@ var titleTimer=null;
 function stopTitleCycle(){if(titleTimer){clearInterval(titleTimer);titleTimer=null}}
 function titleEls(){var a=[];var h=document.querySelector('#home h1');if(h)a.push(h);
  var p=document.querySelector('.lfPrevTitle');if(p)a.push(p);return a}
+/* Lettres individuelles pour le turbo : VoiceOver lit le titre une fois, normalement */
+function splitTitle(el){
+ if(!el||el.dataset.lfSplit)return;
+ var txt=el.textContent;el.dataset.lfSplit='1';
+ if(el.tagName==='H1')el.setAttribute('aria-label','Légendes Fortuna');
+ el.textContent='';
+ Array.from(txt).forEach(function(ch,i){
+  var sp=document.createElement('span');
+  sp.setAttribute('aria-hidden','true');
+  if(ch===' '){sp.className='lfChSpace';sp.textContent='\u00a0'}
+  else{sp.className='lfCh';sp.textContent=ch;sp.style.setProperty('--i',i)}
+  el.appendChild(sp)});
+}
 function startTitleCycle(){
  stopTitleCycle();
  var els=titleEls();if(!els.length)return;
@@ -263,8 +289,18 @@ function startTitleCycle(){
  var seq=colors.length===1?[colors[0],'#ffffff']:colors;
  var idx=0;
  function paint(){var c=seq[idx%seq.length];
+  var turbo=cur.speed==='turbo'&&!effectiveReduce();
   els.forEach(function(el){el.style.color=c;
-   el.style.textShadow='0 0 36px '+c+',0 0 84px '+soft(c,.8)})}
+   if(turbo){
+    var c2=seq[(idx+1)%seq.length];
+    el.style.textShadow='-7px 0 26px '+c2+',7px 0 26px '+c+',0 0 24px #fff,0 0 58px '+c+',0 0 118px '+soft(c,.95)+',0 0 170px '+soft(c2,.8);
+    /* Les couleurs traversent le titre lettre par lettre, décalées */
+    el.querySelectorAll('.lfCh').forEach(function(sp,i){
+     sp.style.color=seq[(idx+i)%seq.length]});
+   }else{
+    el.style.textShadow='0 0 36px '+c+',0 0 84px '+soft(c,.8);
+    el.querySelectorAll('.lfCh').forEach(function(sp){sp.style.color=''});
+   }})}
  paint();
  if(effectiveReduce())return;
  titleTimer=setInterval(function(){idx++;paint()},find(SPEEDS,cur.speed)[3]);
@@ -273,6 +309,8 @@ function apply(p){
  var b=document.body,r=document.documentElement.style;
  b.className=b.className.replace(/\blf-(title|cards|bg)-[a-z-]+\b/g,'').replace(/\blf-reduce\b/g,'').replace(/\blf-force-motion\b/g,'').replace(/\s+/g,' ').trim();
  b.classList.add('lf-title-'+p.titleMode,'lf-cards-'+p.cards,'lf-bg-'+p.bg);
+ b.classList.toggle('lf-speed-turbo',p.speed==='turbo');
+ titleEls().forEach(splitTitle);
  if(p.reduce)b.classList.add('lf-reduce');
  if(p.forceMotion)b.classList.add('lf-force-motion');
  r.setProperty('--lfTitleColor',p.titleColor);r.setProperty('--lfTitleSoft',soft(p.titleColor,.45));
@@ -283,7 +321,7 @@ function apply(p){
  r.setProperty('--lfGlow',it[5]);r.setProperty('--lfBright',it[6]);r.setProperty('--lfCardDur',it[7]);
  r.setProperty('--lfIcoScale',it[8]);r.setProperty('--lfTitleScale',it[9]);r.setProperty('--lfCardGap',it[10]);
  if(p.titleMode==='multi')startTitleCycle();
- else{stopTitleCycle();titleEls().forEach(function(el){el.style.color='';el.style.textShadow=''})}
+ else{stopTitleCycle();titleEls().forEach(function(el){el.style.color='';el.style.textShadow='';el.querySelectorAll('.lfCh').forEach(function(sp){sp.style.color=''})})}
 }
 function announce(t){var s=document.getElementById('lfPersoStatus');if(s)s.textContent=t}
 function refreshStates(){
@@ -481,7 +519,7 @@ function render(){
  prev.appendChild(pc);wrap.appendChild(prev);
  seg(wrap,'Animation du titre',null,'titleMode',MODES,function(o){
   return 'Titre de l’accueil : '+o[1]+(o[0]==='multi'?'. '+titleMsg():'')});
- seg(wrap,'Vitesse de clignotement du titre',null,'speed',SPEEDS,function(o){return 'Clignotement du titre : '+o[1]});
+ seg(wrap,'Vitesse de clignotement du titre','Turbo 🔥 : clignotement extrême, couleurs qui traversent les lettres, titre qui tourne partout. Seulement si tu le choisis.','speed',SPEEDS,function(o){return 'Clignotement du titre : '+o[1]});
  var th=document.createElement('h4');th.textContent='Couleurs du titre, plusieurs au choix';wrap.appendChild(th);
  var tn=document.createElement('p');tn.className='lfPersoNote';
  tn.textContent='Touche un rond pour ajouter ou retirer une couleur, sans limite. Bleu et rouge sélectionnés : le titre clignote bleu, rouge, bleu, rouge.';
