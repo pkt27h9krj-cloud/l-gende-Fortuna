@@ -6,7 +6,7 @@ main{padding:24px 16px 40px;max-width:760px;margin:auto}h1{text-align:center;fon
 .card{border:3px solid #fff;border-radius:26px;background:linear-gradient(160deg,var(--c),#111);box-shadow:0 0 34px var(--c),inset 0 2px 0 #fff9;animation:cardGlow 1.6s infinite alternate;color:#fff;padding:22px 12px;min-height:190px;cursor:pointer;text-align:center}
 .card:focus-visible{outline:4px solid #fff;outline-offset:3px}.ico{display:block;font-size:52px}.name{display:block;font-size:22px;font-weight:900;margin:10px 0 6px}.desc{display:block;opacity:.9}
 #player{position:fixed;inset:0;background:#000;z-index:50}#player[hidden]{display:none}iframe{width:100%;height:100%;border:0;display:block}
-#back{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;z-index:60;padding:12px 18px;border-radius:999px;border:2px solid #ffd94d;background:#221100;color:#fff;font-weight:900;font-size:16px}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);left:auto;z-index:60;padding:12px 18px;border-radius:999px;border:2px solid #ffd94d;background:#221100;color:#fff;font-weight:900;font-size:16px}
 .sr{position:absolute;left:-9999px}@keyframes cardGlow{from{filter:brightness(1)}to{filter:brightness(1.35)}}h1{animation:cardGlow 1s infinite alternate}.ico{filter:drop-shadow(0 0 14px #fff)}html,body{overscroll-behavior:none!important;overscroll-behavior-y:none!important}#player{touch-action:none}@keyframes titleFlash{0%{color:#ffd94d;text-shadow:0 0 26px #ff2bd6}16%{color:#00e5ff;text-shadow:0 0 26px #00e5ff}33%{color:#ff2bd6;text-shadow:0 0 30px #ffd94d}50%{color:#7cfc00;text-shadow:0 0 26px #7cfc00}66%{color:#ff7a1f;text-shadow:0 0 30px #ff2a00}83%{color:#fff;text-shadow:0 0 34px #ff2bd6}100%{color:#ffd94d;text-shadow:0 0 26px #ff2bd6}}h1{animation:titleFlash .55s linear infinite!important}@keyframes lfUp{from{transform:translateY(105%)}to{transform:translateY(0)}}
 #profil{padding:20px 16px 140px;max-width:760px;margin:auto}
 .pfBanner{border-radius:28px;padding:26px 18px;text-align:center;border:2px solid #ffd94d;box-shadow:0 0 34px #ff2bd688}
@@ -995,4 +995,10 @@ try{
 }catch(e){}
 })();
 </script>
-</body></html>
+<script>/* lfOrient : bouton retour toujours haut-droite, portrait et deux paysages */
+(function(){function o(){var b=document.getElementById("back");if(!b)return;
+ b.style.right="calc(env(safe-area-inset-right,0px) + 10px)";b.style.left="auto";
+ b.style.top="calc(env(safe-area-inset-top,0px) + 10px)"}
+ addEventListener("resize",o);addEventListener("orientationchange",function(){setTimeout(o,60);setTimeout(o,300)});
+ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",o);o()})();
+</script></body></html>
