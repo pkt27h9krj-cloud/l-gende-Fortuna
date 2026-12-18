@@ -246,17 +246,29 @@ s.buffer=b;g.gain.value=.25*vol;s.connect(f);f.connect(g);g.connect(AC.destinati
 
 /* Musiques personnelles d'origine (music1/music2, non recompressées), enchaînées en boucle.
    Menu 0.8, course 0.42 derriere le moteur, comme l'original. */
-let musicEl=null,musicIdx=0,musicStarted=false,musicLevel=.8;
+let musicEl=null,musicIdx=0,musicStarted=false,musicLevel=.8,musicGen=0,musicFade=null,musicLoading=false;
 const MUSIC_FILES=[["music1-0.txt","music1-1.txt","music1-2.txt","music1-3.txt","music1-4.txt"],["music2-0.txt","music2-1.txt","music2-2.txt","music2-3.txt","music2-4.txt"]];const MUSIC_BLOB={};
 function musicChunks(i){return Promise.all(musicSrc(i).map(u=>fetch(u).then(r=>r.text()))).then(ps=>ps.join("")).then(t=>{const bin=atob(t.trim()),by=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)by[k]=bin.charCodeAt(k);MUSIC_BLOB[i]=URL.createObjectURL(new Blob([by],{type:"audio/mpeg"}));return MUSIC_BLOB[i]})}
 function musicURL(i){if(MUSIC_BLOB[i])return Promise.resolve(MUSIC_BLOB[i]);var direct="music"+((i%2)+1)+".mp3";return fetch(direct,{method:"HEAD"}).then(r=>{if(r.ok){MUSIC_BLOB[i]=direct;return direct}return musicChunks(i)}).catch(()=>musicChunks(i))} 
 function musicSrc(i){return MUSIC_FILES[i%2]}
-function setMusicLevel(v){musicLevel=v;if(musicEl)musicEl.volume=Math.min(1,v*vol)}
-function startMusic(){if(musicStarted){if(musicOn&&musicEl&&!document.hidden&&!window.__bgPaused)musicEl.play().catch(()=>{});return}
-musicStarted=true;musicEl=new Audio();musicEl.preload="auto";musicEl.setAttribute("playsinline","");
-musicEl.addEventListener("ended",()=>{musicIdx=(musicIdx+1)%2;musicURL(musicIdx).then(u=>{musicEl.src=u;if(musicOn&&!document.hidden&&!window.__bgPaused)musicEl.play().catch(()=>{})})});
-musicEl.volume=Math.min(1,musicLevel*vol);
-musicURL(musicIdx).then(u=>{musicEl.src=u;if(musicOn&&!document.hidden&&!window.__bgPaused)musicEl.play().catch(()=>{})}).catch(()=>{})}
+function setMusicLevel(v){musicLevel=v;if(!musicEl)return;const target=Math.min(1,v*vol);
+if(musicFade)clearInterval(musicFade);const from=musicEl.volume,t0=Date.now();
+musicFade=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/650);musicEl.volume=from+(target-from)*k;
+if(k>=1){clearInterval(musicFade);musicFade=null}},40)}
+function musicPlay(){if(musicOn&&musicEl&&musicEl.src&&!document.hidden&&!window.__bgPaused)musicEl.play().catch(()=>{})}
+function musicLoad(i,gen){musicLoading=true;return musicURL(i).then(u=>{musicLoading=false;
+if(gen!==musicGen||!musicEl)return;musicEl.src=u;musicPlay();
+/* Precharge le morceau suivant : enchainement sans trou ni silence. */
+musicURL((i+1)%2).catch(()=>{})}).catch(()=>{musicLoading=false;
+/* Echec de chargement : on ne reste pas bloque sur un element vide,
+   le prochain startMusic() retentera proprement. */
+if(gen===musicGen){musicStarted=false;try{if(musicEl)musicEl.removeAttribute("src")}catch(e){}}})}
+function startMusic(){if(musicStarted&&musicEl){if(musicEl.src){if(musicEl.ended)musicEl.currentTime=0;musicPlay()}
+else if(!musicLoading)musicLoad(musicIdx,++musicGen);return}
+musicStarted=true;const gen=++musicGen;musicEl=new Audio();musicEl.preload="auto";musicEl.setAttribute("playsinline","");
+musicEl.addEventListener("ended",()=>{musicIdx=(musicIdx+1)%2;musicLoad(musicIdx,++musicGen)});
+musicEl.addEventListener("error",()=>{if(musicEl&&musicEl.src&&Date.now()-(musicEl._errAt||0)>5000){musicEl._errAt=Date.now();musicStarted=false;try{musicEl.removeAttribute("src")}catch(e){}setTimeout(startMusic,600)}},true);
+musicEl.volume=Math.min(1,musicLevel*vol);musicLoad(musicIdx,gen)}
 function music(on){if(on){setMusicLevel(.36);startMusic()}else setMusicLevel(.8)}
 addEventListener("pointerdown",()=>{audio();startMusic()},{once:true});
 /* Voitures 3D parametriques, memes parametres/couleurs que l'original */
@@ -688,6 +700,10 @@ let R=null;
 let chainNext=1;
 function startChain(champMode){const a=new Uint32Array(1);crypto.getRandomValues(a);startRace(a[0]%CIRCUITS.length,champMode,false,undefined,true)}
 function startRace(circ,champMode,tryMode,restoreSel,chain){audio();if(AC&&AC.state==="suspended")AC.resume();
+/* Voiture cassee (degats 100 %) : reparee au depart, sinon raceLoop
+   terminait la course a la 1re image et renvoyait au panneau stats
+   en boucle (Rejouer et concession -> jouer semblaient morts). */
+let repaired=false;if(extra.dmg>=100){extra.dmg=0;repaired=true;persist()}
 const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,chain:!!chain,nextCircAt:1000,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
 crys:0,vx:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
 pw:powerOf(CARS[sel]),pwUntil:0,pwReadyAt:3,pwAnnounced:false,pwWasActive:false,_pwUi:"",
@@ -702,7 +718,7 @@ loadCrystal();
 for(let i=0;i<16;i++)R.traffic.push({z:260+i*140,lane:[-.65,0,.65][i%3],c:CARS[(i*3)%25].c,passed:false});
 if(!extra.stats.circuits.includes(c.id))extra.stats.circuits.push(c.id);
 if(R.chain){chainNext=(circ+1)%CIRCUITS.length}
-$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say((R.chain?"Circuit de départ tiré au hasard : ":"Course sur ")+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
+$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say((repaired?"Voiture réparée après la casse. ":"")+(R.chain?"Circuit de départ tiré au hasard : ":"Course sur ")+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
 requestAnimationFrame(raceLoop)}
 function endRace(){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
 const gained=R.tryMode?0:Math.round(R.crys*c.bonus);save.c+=gained;extra.stats.crys+=gained;
@@ -713,11 +729,15 @@ if(R.champMode&&!R.tryMode)champ+=Math.round(gained/10);
 if(R.restoreSel!==undefined)sel=R.restoreSel;
 persist();wallet();checkMissions();engineSound("v8",0,false);music(false);
 $("race").style.display="none";
-panel('<div class="card"><h2>🏁 Course terminée</h2><p>Cristaux ramassés : '+R.crys+" · Gagnés : 💎 "+gained+
+const wasChain=R.chain,wasChamp=R.champMode;
+panel('<div class="card" style="text-align:center"><h2>🏁 Course terminée</h2><p>Cristaux ramassés : '+R.crys+" · Gagnés : 💎 "+gained+
 "<br>Combo maximum : x"+R.bestCombo+" · Dégâts : "+extra.dmg+" %"+
 (R.champMode?"<br>🏆 Championnat : "+champ+" points"+(champ>=100?" — 👑 Coupe de champion !":""):"")+
-'</p><div class="row"><button onclick="'+(R.chain?"startChain("+R.champMode+")":"showCourse("+R.champMode+")")+'">🏁 Rejouer</button><button onclick="showShop()">🎡 Concession</button></div></div>');
-say("Course terminée. "+gained+" cristaux gagnés.");R=null}
+'</p><button id="rejouerBtn" type="button" aria-label="Rejouer une nouvelle course, circuit tiré au hasard" style="display:block;margin:22px auto 14px;width:min(92%,360px);min-height:92px;padding:22px 18px;font-size:32px;font-weight:900;color:#141414;background:linear-gradient(180deg,#fff200,#ffd400 55%,#ffb300);border:4px solid #ffffff;border-radius:26px;box-shadow:0 0 34px rgba(255,212,0,.85),0 10px 24px rgba(0,0,0,.55);cursor:pointer">🏁 REJOUER</button>'+
+'<div class="row" style="justify-content:center"><button id="statsShopBtn" type="button" aria-label="Aller à la concession">🎡 Concession</button></div></div>');
+const rb=$("rejouerBtn");if(rb){rb.onclick=()=>{if(wasChain)startChain(wasChamp);else showCourse(wasChamp)};try{rb.focus()}catch(e){}}
+const sb=$("statsShopBtn");if(sb)sb.onclick=()=>showShop();
+say("Course terminée. "+gained+" cristaux gagnés. Bouton Rejouer en gros jaune au milieu de l'écran.");R=null}
 function powerActive(){return !!(R&&R.pwUntil>R.t)}
 function updatePowerBtn(force){if(!R)return;const b=$("cPower");if(!b)return;const pw=R.pw;
  let state,txt,label;
