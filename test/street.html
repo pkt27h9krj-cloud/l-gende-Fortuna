@@ -679,9 +679,9 @@ $("mShop").onclick=showShop;$("mGarage").onclick=showGarage;
 $("mMissions").onclick=showMissions;$("mSettings").onclick=showSettings;
 /* ---------- Course pseudo-3D ---------- */
 let R=null;
-/* Route de depart TOUJOURS la meme : Tunnel neon (circuit 0), enchainement ensuite. */
+/* Depart tire au hasard parmi les circuits a chaque course (JOUER et Rejouer), enchainement ensuite. */
 let chainNext=1;
-function startChain(champMode){startRace(0,champMode,false,undefined,true)}
+function startChain(champMode){const a=new Uint32Array(1);crypto.getRandomValues(a);startRace(a[0]%CIRCUITS.length,champMode,false,undefined,true)}
 function startRace(circ,champMode,tryMode,restoreSel,chain){audio();if(AC&&AC.state==="suspended")AC.resume();
 const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,chain:!!chain,nextCircAt:1000,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
 crys:0,vx:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
@@ -697,7 +697,7 @@ loadCrystal();
 for(let i=0;i<16;i++)R.traffic.push({z:260+i*190,lane:[-.65,0,.65][i%3],c:CARS[(i*3)%25].c,passed:false});
 if(!extra.stats.circuits.includes(c.id))extra.stats.circuits.push(c.id);
 if(R.chain){chainNext=(circ+1)%CIRCUITS.length}
-$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say("Course sur "+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
+$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say((R.chain?"Circuit de départ tiré au hasard : ":"Course sur ")+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
 requestAnimationFrame(raceLoop)}
 function endRace(){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
 const gained=R.tryMode?0:Math.round(R.crys*c.bonus);save.c+=gained;extra.stats.crys+=gained;
@@ -746,7 +746,7 @@ R.vx+=R.steer*dt*(7+st.grip*.5)*grip*(pw?pw.gripMul:1);R.vx*=Math.pow(circ.kind=
 R.x+=R.vx*dt;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x));if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else if(!(pw&&pw.freeze))R.combo=Math.max(1,R.combo-dt*.25);
 R.bestCombo=Math.max(R.bestCombo,Math.floor(R.combo));R.dist+=R.speed/3.6*dt;
-if(R.chain&&R.dist>=R.nextCircAt){R.nextCircAt+=1000;R.circ=(R.circ+1)%CIRCUITS.length;const nc=CIRCUITS[R.circ];R.forkSeg=undefined;R._ramp2=undefined;if(!extra.stats.circuits.includes(nc.id))extra.stats.circuits.push(nc.id);chainNext=(R.circ+1)%CIRCUITS.lengthsay("Nouveau circuit : "+nc.n);beep(880,.15);if(window.__circBanner)__circBanner(nc.id,nc.n)}
+if(R.chain&&R.dist>=R.nextCircAt){R.nextCircAt+=1000;R.circ=(R.circ+1)%CIRCUITS.length;const nc=CIRCUITS[R.circ];R.forkSeg=undefined;R._ramp2=undefined;if(!extra.stats.circuits.includes(nc.id))extra.stats.circuits.push(nc.id);chainNext=(R.circ+1)%CIRCUITS.length;say("Nouveau circuit : "+nc.n);beep(880,.15);if(window.__circBanner)__circBanner(nc.id,nc.n)}
 engineSound(car.i,R.speed/st.spd,true);
 R.ramps.forEach(rp=>{if(!rp.said&&R.dist>=rp.z-220){rp.said=true;say("Rampe devant, "+(rp.lane<-.2?"à gauche":rp.lane>.2?"à droite":"au centre")+". Fonce dessus pour sauter et attraper les cristaux en l'air.")}
 if(!rp.done&&R.dist>=rp.z&&R.dist<=rp.z+30){rp.done=true;if(Math.abs(R.x-rp.lane)<.42&&R.speed>110&&R.jump<=0){R.jump=1;R.slow=.55;R.airGot=0;say("Rampe ! Saut, attrape les cristaux !");if(window.__vib)__vib([30])}}});
