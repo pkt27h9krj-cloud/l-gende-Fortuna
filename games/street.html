@@ -75,7 +75,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button class="hmArrow r" id="hmNext" type="button" aria-label="Voiture suivante">›</button></div>
 <div class="hmName" id="hmName" aria-live="polite"></div>
 <div class="hmChips" id="hmChips"></div>
-<button class="hmPlay" id="mCourse" type="button" aria-label="Jouer">▶ JOUER</button>
+<button class="hmPlay" id="mCourse" type="button" aria-label="Jouer, les circuits s'enchaînent automatiquement">▶ JOUER</button>
 <button id="mShop" type="button" aria-label="Ouvrir la concession pour choisir une voiture">Concession</button>
 <button id="mMusic" type="button" aria-label="Musique">🎵</button>
 <div class="hmRow">
@@ -88,7 +88,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <div id="live" class="sr" aria-live="assertive"></div>
 <section id="race" aria-label="Course en cours">
 <canvas id="cv"></canvas>
-<div id="hud"><span id="hSpeed"></span><span id="hCrys"></span><span id="hCombo"></span><span id="hDmg"></span></div>
+<div id="hud"><span id="hCirc"></span><span id="hSpeed"></span><span id="hCrys"></span><span id="hCombo"></span><span id="hDmg"></span></div>
 <div id="controls">
 <button id="cLeft" aria-label="Tourner à gauche">⬅️</button>
 <button id="cDrift" aria-label="Drift">🌀 Drift</button>
@@ -283,20 +283,23 @@ if(navigator.clipboard)navigator.clipboard.writeText(code);$("impCode").value=co
 $("imp").onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($("impCode").value.trim()))));
 if(d.save&&typeof d.save.c==="number"){save=d.save;champ=d.champ||0;extra=Object.assign(extra,d.extra||{});sel=d.sel||0;
 persist();wallet();say("Sauvegarde importée : "+save.c+" cristaux")}}catch(e){say("Code invalide")}}}
-$("mCourse").onclick=()=>showCourse(false);
+$("mCourse").onclick=()=>startChain(false);
 $("mChamp").onclick=()=>showCourse(true);
 $("mShop").onclick=showShop;$("mGarage").onclick=showGarage;
 $("mMissions").onclick=showMissions;$("mSettings").onclick=showSettings;
 /* ---------- Course pseudo-3D ---------- */
 let R=null;
-function startRace(circ,champMode,tryMode,restoreSel){audio();if(AC&&AC.state==="suspended")AC.resume();
-const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
+let chainNext=0;try{chainNext=Math.abs(+localStorage.getItem("sr_chain_next")||0)%CIRCUITS.length}catch(e){}
+function startChain(champMode){startRace(chainNext%CIRCUITS.length,champMode,false,undefined,true)}
+function startRace(circ,champMode,tryMode,restoreSel,chain){audio();if(AC&&AC.state==="suspended")AC.resume();
+const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,chain:!!chain,nextCircAt:1000,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
 crys:0,vx:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
 items:[],traffic:[],last:performance.now(),over:false};
 for(let i=0;i<60;i++)R.items.push({z:60+i*45,lane:[-.6,0,.6][i%3],taken:false});
 for(let i=0;i<16;i++)R.traffic.push({z:260+i*190,lane:[-.65,0,.65][i%3],c:CARS[(i*3)%25].c,passed:false});
 if(!extra.stats.circuits.includes(c.id))extra.stats.circuits.push(c.id);
-$("race").style.display="block";music(true);say("Course sur "+c.n+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture.");
+if(R.chain){chainNext=(circ+1)%CIRCUITS.length;try{localStorage.setItem("sr_chain_next",chainNext)}catch(e){}}
+$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);say("Course sur "+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture.");
 requestAnimationFrame(raceLoop)}
 function endRace(){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
 const gained=R.tryMode?0:Math.round(R.crys*c.bonus);save.c+=gained;extra.stats.crys+=gained;
@@ -310,7 +313,7 @@ $("race").style.display="none";
 panel('<div class="card"><h2>🏁 Course terminée</h2><p>Cristaux ramassés : '+R.crys+" · Gagnés : 💎 "+gained+
 "<br>Combo maximum : x"+R.bestCombo+" · Dégâts : "+extra.dmg+" %"+
 (R.champMode?"<br>🏆 Championnat : "+champ+" points"+(champ>=100?" — 👑 Coupe de champion !":""):"")+
-'</p><div class="row"><button onclick="showCourse('+(R.champMode)+')">🏁 Rejouer</button><button onclick="showShop()">🎡 Concession</button></div></div>');
+'</p><div class="row"><button onclick="'+(R.chain?"startChain("+R.champMode+")":"showCourse("+R.champMode+")")+'">🏁 Rejouer</button><button onclick="showShop()">🎡 Concession</button></div></div>');
 say("Course terminée. "+gained+" cristaux gagnés.");R=null}
 function raceLoop(now){if(!R||R.over)return;requestAnimationFrame(raceLoop);
 const dt=Math.min(.05,Math.max(.001,(now-R.last)/1000))*(R.slow>0?.35:1);R.last=now;R.t+=dt;
@@ -323,6 +326,7 @@ R.vx+=R.steer*dt*(7+st.grip*.5)*grip;R.vx*=Math.pow(circ.kind==="ice"?.35:.001,d
 R.x+=R.vx*dt;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x));if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else R.combo=Math.max(1,R.combo-dt*.25);
 R.bestCombo=Math.max(R.bestCombo,Math.floor(R.combo));R.dist+=R.speed/3.6*dt;
+if(R.chain&&R.dist>=R.nextCircAt){R.nextCircAt+=1000;R.circ=(R.circ+1)%CIRCUITS.length;const nc=CIRCUITS[R.circ];R.forkSeg=undefined;R._ramp2=undefined;if(!extra.stats.circuits.includes(nc.id))extra.stats.circuits.push(nc.id);chainNext=(R.circ+1)%CIRCUITS.length;try{localStorage.setItem("sr_chain_next",chainNext)}catch(e){}say("Nouveau circuit : "+nc.n);beep(880,.15)}
 engineSound(car.eng,R.speed/st.spd,true);
 R.items.forEach(it=>{if(!it.taken&&Math.abs(it.z-R.dist)<7&&Math.abs(it.lane-R.x)<.34){
 it.taken=false;it.z=R.dist+2700;it.lane=[-.6,0,.6][Math.floor(Math.random()*3)];R.crys+=Math.floor(R.combo);beep(1320,.12);if(R.crys%25===0)say(R.crys+" cristaux")}});
@@ -333,10 +337,10 @@ if(circ.kind==="fork"){const seg=Math.floor(R.dist/900);if(R.forkSeg===undefined
 if(seg!==R.forkSeg){R.forkSeg=seg;if(R.dist>850){const side=R.x<0?"gauche":"droite";R.crys+=5;say("Bifurcation à "+side+" ! Bonus 5 cristaux");beep(990,.18)}}}
 if(circ.kind==="ramps"){const seg=Math.floor(R.dist/700);if(R._ramp2===undefined)R._ramp2=seg;if(seg!==R._ramp2){R._ramp2=seg;if(R.dist>650&&R.speed>110&&R.jump<=0){R.jump=1;R.slow=.8;say("Rampe ! Saut")}}}
 if(R.jump>0)R.jump=Math.max(0,R.jump-(dt/(R.slow>0?.35:1))*1.4);
-drawRace();$("hSpeed").textContent=Math.round(R.speed)+" km/h";
+drawRace();$("hCirc").textContent=CIRCUITS[R.circ].n;$("hSpeed").textContent=Math.round(R.speed)+" km/h";
 $("hCrys").textContent="💎 "+R.crys;$("hCombo").textContent="Combo x"+Math.floor(R.combo);
 $("hDmg").textContent="Dégâts "+R.dmg+" %";
-if(R.t>=(R.tryMode?20:75)||R.dmg>=100)endRace()}
+if((R.tryMode&&R.t>=20)||(!R.chain&&!R.tryMode&&R.t>=75)||R.dmg>=100)endRace()}
 function drawRace(){const cv=$("cv"),x=cv.getContext("2d");if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
 const W=cv.width,H=cv.height,circ=CIRCUITS[R.circ];
 x.fillStyle=extra.weather==="Crépuscule"?"#33102e":circ.sky;x.fillRect(0,0,W,H);
@@ -395,7 +399,7 @@ $("cQuit").onclick=endRace;
 addEventListener("keydown",e=>{if(!R)return;if(e.key==="ArrowLeft")R.steer=-1;if(e.key==="ArrowRight")R.steer=1;
 if(e.key==="ArrowUp")R.gas=true;if(e.key===" ")R.drift=true});
 addEventListener("keyup",e=>{if(!R)return;if(e.key.startsWith("Arrow"))R.steer=0;if(e.key===" ")R.drift=false});
-wallet();showCourse(false);
+wallet();$("panel").innerHTML="";$("home").style.display="";
 </script>
 <div id="srSplash" role="img" aria-label="Street Racing" style="position:fixed;inset:0;z-index:10000;background:linear-gradient(#050510,#001a08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;transition:opacity .6s">
 <div aria-hidden="true" style="font-size:130px;filter:drop-shadow(0 0 34px #7cfc00);animation:srZoom 1.6s ease-out">🏎️</div>
