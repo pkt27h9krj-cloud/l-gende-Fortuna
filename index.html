@@ -94,6 +94,17 @@ body.casino-open #player{padding-bottom:var(--barH);background:#0a0a12}
 <div id="lfProfileCustom"></div><h3 class="pfSectionTitle">Profils des 4 jeux</h3><div id="lfGameProfiles"></div>
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Vitrine des trophées</h3>
 <div id="pfTrophyGrid" class="pfTrophies"></div>
+<h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Sauvegarde des 4 jeux</h3>
+<div class="lfGameProfile" id="lfSaveBox">
+<h4>💾 Sauvegarde unifiée</h4>
+<p style="color:#d6d6dc;line-height:1.45">Crée un code qui contient la progression des 4 jeux (casino, Street Racing, Galaxie Attack, La Guerre des Flammes) et ton profil. Garde-le précieusement : colle-le ici sur un autre téléphone ou après un effacement pour tout retrouver. Ce n'est pas un compte en ligne, le code est ta sauvegarde.</p>
+<button id="lfSaveMake" aria-label="Créer mon code de sauvegarde des 4 jeux" style="width:100%;padding:16px;border-radius:14px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:6px 0">💾 Créer mon code de sauvegarde</button>
+<label for="lfSaveCode" style="display:block;color:#fff;font-weight:700;margin:12px 0 6px">Code de sauvegarde</label>
+<textarea id="lfSaveCode" rows="4" aria-label="Code de sauvegarde des 4 jeux, à copier ou à coller pour restaurer" placeholder="Ton code apparaîtra ici, ou colle un code reçu" style="width:100%;box-sizing:border-box;padding:14px;font-size:15px;border-radius:14px;border:2px solid #ffd94d;background:#111;color:#fff"></textarea>
+<button id="lfSaveCopy" aria-label="Copier le code de sauvegarde" style="width:100%;padding:16px;border-radius:14px;border:2px solid #ffffff55;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:8px 0">📋 Copier le code</button>
+<button id="lfSaveRestore" aria-label="Restaurer la sauvegarde depuis le code collé ci-dessus" style="width:100%;padding:16px;border-radius:14px;border:2px solid #ffffff55;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:6px 0">♻️ Restaurer depuis ce code</button>
+<p id="lfSaveStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;min-height:1.4em"></p>
+</div>
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Caisse et progression</h3>
 <div class="pGroup" id="pStats"></div>
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Bonus</h3>
@@ -116,7 +127,7 @@ const home=document.getElementById('home'),player=document.getElementById('playe
 let url=null,last=null,currentGame=null;
 function openGame(id,name){
   var wasHidden=player.hidden;currentGame=id;
-  frame.src=GAMES[id]+(window.__lfHash||'');window.__lfHash='';frame.title=name;home.hidden=true;player.hidden=false;document.getElementById('tabBar').hidden=(id!=='casino');document.body.classList.toggle('casino-open',id==='casino');document.getElementById('profil').hidden=true;
+  if(window.__lfHit)window.__lfHit('open-'+id);frame.src=GAMES[id]+(window.__lfHash||'');window.__lfHash='';frame.title=name;home.hidden=true;player.hidden=false;document.getElementById('tabBar').hidden=(id!=='casino');document.body.classList.toggle('casino-open',id==='casino');document.getElementById('profil').hidden=true;
   document.body.style.overflow='hidden';live.textContent=name+' chargé';
   if(wasHidden)document.getElementById('back').focus();
 }
@@ -438,6 +449,78 @@ btn.addEventListener('click',function(){
   }).catch(function(){setStatus('Impossible de demander la permission ici. Ouvre le jeu depuis son icône écran d\'accueil.')});
 });
 label();schedule();
+})();
+</script>
+<script>/* Sauvegarde unifiée 4 jeux par code (pas un compte en ligne) */
+(function(){
+var SKIP={'lf_notif_serie':1,'lf_notif_last':1,'lf_owner_skip':1};
+function chk(t){var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
+function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
+function status(m){document.getElementById('lfSaveStatus').textContent=m}
+window.__lfSaveMake=function(){
+ var data={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!SKIP[k])data[k]=localStorage.getItem(k)}
+ var payload=JSON.stringify({v:1,app:'legendes-fortuna',ts:Date.now(),data:data});
+ var body=b64e(payload);return 'LF-SAVE-1.'+body+'.'+chk(body)};
+window.__lfSaveRestore=function(code){
+ code=String(code||'').trim();var parts=code.split('.');
+ if(parts.length!==3||parts[0]!=='LF-SAVE-1')throw new Error('format');
+ if(chk(parts[1])!==parts[2])throw new Error('checksum');
+ var obj=JSON.parse(b64d(parts[1]));
+ if(!obj||obj.v!==1||obj.app!=='legendes-fortuna'||!obj.data||typeof obj.data!=='object')throw new Error('contenu');
+ var entries=Object.keys(obj.data).map(function(k){return [k,obj.data[k]]});
+ for(var i=0;i<entries.length;i++){if(typeof entries[i][1]!=='string'||SKIP[entries[i][0]])throw new Error('contenu')}
+ entries.forEach(function(e){localStorage.setItem(e[0],e[1])});
+ return entries.length};
+document.getElementById('lfSaveMake').addEventListener('click',function(){
+ var code=window.__lfSaveMake();var ta=document.getElementById('lfSaveCode');ta.value=code;
+ status('Code de sauvegarde créé. Copie-le et garde-le en lieu sûr : il contient la progression de tes 4 jeux.')});
+document.getElementById('lfSaveCopy').addEventListener('click',function(){
+ var ta=document.getElementById('lfSaveCode');if(!ta.value){status('Crée d\'abord ton code de sauvegarde, puis copie-le.');return}
+ function done(){status('Code copié. Colle-le dans tes notes pour le garder.')}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();status('Code sélectionné : copie-le avec le menu de ton téléphone.')})}
+ else{ta.select();status('Code sélectionné : copie-le avec le menu de ton téléphone.')}});
+document.getElementById('lfSaveRestore').addEventListener('click',function(){
+ try{var n=window.__lfSaveRestore(document.getElementById('lfSaveCode').value);
+  status('Sauvegarde restaurée : '+n+' éléments retrouvés pour tes 4 jeux. Rouvre un jeu pour voir ta progression.');
+  if(window.lfRenderProfil)try{lfRenderProfil()}catch(e){}
+ }catch(e){status('Ce code est abîmé ou incomplet : rien n\'a été changé, ta progression actuelle est intacte.')}});
+})();
+</script>
+<script>/* Statistiques anonymes agrégées pour le tableau de bord du souverain.
+   Aucune donnée personnelle, aucun cookie, aucun identifiant : seulement des compteurs.
+   Service gratuit sans compte : countapi.mileshilliard.com (compteurs publics pour qui connaît la clé). */
+(function(){
+var NS='lf-jdb4b0bdxj-';
+if(location.pathname.indexOf('/test/')>-1)return;
+try{if(/[?&]me=1/.test(location.search))localStorage.setItem('lf_owner_skip','1')}catch(e){}
+try{if(localStorage.getItem('lf_owner_skip')==='1')return}catch(e){}
+function hit(k){try{fetch('https://countapi.mileshilliard.com/api/v1/hit/'+NS+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}}
+window.__lfHit=hit;
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+try{
+ if(!sessionStorage.getItem('lf_seen')){sessionStorage.setItem('lf_seen','1');hit('visites');hit('visites-'+today())}
+}catch(e){hit('visites')}
+function bucket(v,cuts){for(var i=0;i<cuts.length;i++)if(v<cuts[i])return i;return cuts.length}
+try{
+ var day=today();
+ if(localStorage.getItem('lf_stats_day')!==day){
+  localStorage.setItem('lf_stats_day',day);
+  var prog=JSON.parse(localStorage.getItem('he_prog')||'{}');
+  var xp=prog.xp||0,lvl=1,need=80;while(xp>=need){xp-=need;lvl++;need=80*lvl}
+  hit('casino-niveau-'+bucket(lvl,[2,5,10,20]));
+  var ga=JSON.parse(localStorage.getItem('apaise_galaxy_v1')||'{}');
+  hit('galaxie-kills-'+bucket((ga.stats&&ga.stats.kills)||0,[1,100,500,2000]));
+  var diff=(ga.settings&&ga.settings.difficulty)||'Normal';
+  hit('galaxie-diff-'+({'Facile':'facile','Normal':'normal','Difficile':'difficile'}[diff]||'normal'));
+  var echo=JSON.parse(localStorage.getItem('echo_set')||'{}');
+  hit('flammes-diff-'+(['facile','normale','difficile'][echo.diff||1]||'normale'));
+  var pr=JSON.parse(localStorage.getItem('echo_pr')||'{}');
+  hit('flammes-xp-'+bucket(pr.xp||0,[1,300,1300,3500]));
+  var sr=JSON.parse(localStorage.getItem('f1save')||'{}');
+  hit('street-cristaux-'+bucket(sr.c||0,[1,1000,10000,40000]));
+ }
+}catch(e){}
 })();
 </script>
 </body></html>
