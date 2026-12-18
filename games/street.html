@@ -970,7 +970,12 @@ var W=cv.width,H=cv.height,circ=CIRCUITS[R.circ];
 x.fillStyle=circ.sky;x.fillRect(0,0,W,H);
 var _bg=(window.__circBgCache=window.__circBgCache||{})[circ.id];
 if(!_bg&&typeof CIRC_IMG!=="undefined"&&CIRC_IMG[circ.id]){_bg=new Image();_bg.src=CIRC_IMG[circ.id];window.__circBgCache[circ.id]=_bg}
-if(_bg&&_bg.complete&&_bg.naturalWidth){var _sc=Math.max(W/_bg.naturalWidth,H/_bg.naturalHeight)*1.06,_bw=_bg.naturalWidth*_sc,_bh=_bg.naturalHeight*_sc,_ox=(W-_bw)/2-R.x*W*.03,_oy=(H-_bh)/2;try{x.drawImage(_bg,_ox,_oy,_bw,_bh)}catch(e){}x.fillStyle="rgba(2,0,16,.16)";x.fillRect(0,0,W,H)}
+if(_bg&&_bg.complete&&_bg.naturalWidth){/* Decor defilant 2026-12-18 : zoom avant continu lie a la distance reelle (donc a la vitesse), deux couches decalees en fondu pour aucun saut, point de fuite a l horizon : le tunnel/les decors viennent vers le joueur comme les cristaux, sur les 17 circuits. */
+var _base=Math.max(W/_bg.naturalWidth,H/_bg.naturalHeight),_vx=W/2-R.x*W*.03,_vy=H*.42,_cyc=150;
+for(var _li=0;_li<2;_li++){var _ph=((R.dist/_cyc)+_li*.5)%1,_zoom=1.05+_ph*.42,_bw=_bg.naturalWidth*_base*_zoom,_bh=_bg.naturalHeight*_base*_zoom;
+x.globalAlpha=Math.max(0,Math.sin(Math.PI*_ph));try{x.drawImage(_bg,_vx-_bw/2,_vy-_bh*.45,_bw,_bh)}catch(e){}}
+x.globalAlpha=1;x.fillStyle="rgba(2,0,16,.16)";x.fillRect(0,0,W,H);
+window.__bgScroll={dist:R.dist,phase:((R.dist/_cyc)%1),zoom:1.05+(((R.dist/_cyc)%1))*.42}}
 for(var i=0;i<80;i++){x.fillStyle="rgba(255,255,255,.85)";x.fillRect((i*97)%W,((i*57+R.dist*3)%(H*.42)+H*.42)%(H*.42),3,3)}
 var horizon=H*.40,segLen=7,nSeg=88,base=Math.floor(R.dist/segLen),frac=(R.dist-base*segLen)/segLen;
 function curveAt(z){return Math.sin(z*.006+circ.id.length)*1.4+Math.sin(z*.0017+circ.id.length*2)*2.0}
@@ -988,6 +993,7 @@ x.beginPath();x.moveTo(a.x-a.w/2,a.y);x.lineTo(b.x-b.w/2,b.y);x.stroke();
 x.beginPath();x.moveTo(a.x+a.w/2,a.y);x.lineTo(b.x+b.w/2,b.y);x.stroke();x.shadowBlur=0;
 if(alt){x.fillStyle="rgba(255,255,255,.75)";x.fillRect(a.x-a.w*.012,a.y-Math.max(2,(a.y-b.y)*.55),a.w*.024,Math.max(2,(a.y-b.y)*.55))}
 if(circ.kind==="tunnel"&&Math.floor(a.z/(segLen*4))%2===0&&s%4===0){x.strokeStyle=circ.edge;x.lineWidth=Math.max(3,a.w*.03);x.shadowColor=circ.edge;x.shadowBlur=18;x.beginPath();x.arc(a.x,a.y,a.w*.60,Math.PI,0);x.stroke();x.shadowBlur=0}
+if(s%3===0){/* poteaux de decor qui passent, tous circuits : preuve visible du defilement */x.fillStyle=circ.edge;x.shadowColor=circ.edge;x.shadowBlur=12;[-1,1].forEach(function(sd){var px=a.x+sd*a.w*.62,ph=Math.max(6,a.w*.34);x.fillRect(px-2,a.y-ph,4,ph);x.beginPath();x.arc(px,a.y-ph,Math.max(3,a.w*.035),0,7);x.fill()});x.shadowBlur=0}
 if(circ.kind==="flames"&&alt){x.fillStyle="rgba(255,110,0,.85)";[-1,1].forEach(function(sd){x.beginPath();x.moveTo(a.x+sd*a.w*.58,a.y);x.lineTo(a.x+sd*a.w*.52,a.y-a.w*.20);x.lineTo(a.x+sd*a.w*.44,a.y);x.fill()})}
 if(circ.kind==="ice"){x.fillStyle="rgba(230,250,255,.35)";x.fillRect(a.x-a.w/2,a.y,a.w,2)}
 if(circ.kind==="fork"&&Math.floor(a.z/700)!==Math.floor(b.z/700)){x.fillStyle="#ffd94d";x.font="900 "+Math.max(16,a.w*.10)+"px system-ui";x.textAlign="center";x.fillText("⬅ 🔀 ➡",a.x,a.y-a.w*.16)}
