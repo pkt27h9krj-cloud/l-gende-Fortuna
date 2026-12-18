@@ -705,7 +705,7 @@ function startRace(circ,champMode,tryMode,restoreSel,chain){audio();if(AC&&AC.st
    en boucle (Rejouer et concession -> jouer semblaient morts). */
 let repaired=false;if(extra.dmg>=100){extra.dmg=0;repaired=true;persist()}
 const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,chain:!!chain,nextCircAt:1000,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
-crys:0,vx:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
+crys:0,vx:0,y:0,ty:0,vy:0,yZone:"bas",ySaidAt:-9,jumpPower:1,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
 pw:powerOf(CARS[sel]),pwUntil:0,pwReadyAt:3,pwAnnounced:false,pwWasActive:false,_pwUi:"",
 items:[],traffic:[],ramps:[],airGot:0,last:performance.now(),over:false};
 for(let i=0;i<140;i++)R.items.push({z:60+i*16,lane:[-.6,-.3,0,.3,.6,.3,0,-.3][i%8],taken:false});
@@ -714,11 +714,19 @@ for(let i=0;i<140;i++)R.items.push({z:60+i*16,lane:[-.6,-.3,0,.3,.6,.3,0,-.3][i%
    Style demande : bandes jaune / orange / rouge. Sur TOUS les circuits. */
 for(let k=0;k<28;k++){const rz=520+k*760+((k*137)%180),rl=[-.55,0,.55][k%3];R.ramps.push({z:rz,lane:rl,said:false,done:false});
 for(let j=0;j<11;j++){const d=5+j*6.5,t=d/55,y=1.7+11.9*t-11*t*t;if(y<.6&&j>2)break;if(y>.5)R.items.push({z:rz+14+d,lane:rl+Math.sin(j*.8)*.12,taken:false,air:true,h:y})}}
+/* Grande rampe jaune de depart a CHAQUE course : se termine dans le vide,
+   chute sur la piste, arc de cristaux OU PAS (aleatoire), nombre aleatoire. */
+{const _r=new Uint32Array(2);crypto.getRandomValues(_r);
+ const _arc=(_r[0]%100)<65,_n=_arc?5+(_r[1]%11):0;
+ R.startRamp={z:150,lane:0,said:true,done:false,big:true,arc:_arc,n:_n};
+ R.ramps.unshift(R.startRamp);
+ if(_arc)for(let j=0;j<_n;j++){const d=6+j*(64/Math.max(1,_n-1||1)),t=d/55,y=2.6+14.5*t-11*t*t;
+  R.items.push({z:164+d,lane:Math.sin(j*.7)*.18,taken:false,air:true,h:Math.max(.8,y),startArc:true})}}
 loadCrystal();
 for(let i=0;i<16;i++)R.traffic.push({z:260+i*140,lane:[-.65,0,.65][i%3],c:CARS[(i*3)%25].c,passed:false});
 if(!extra.stats.circuits.includes(c.id))extra.stats.circuits.push(c.id);
 if(R.chain){chainNext=(circ+1)%CIRCUITS.length}
-$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say((repaired?"Voiture réparée après la casse. ":"")+(R.chain?"Circuit de départ tiré au hasard : ":"Course sur ")+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
+$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say((repaired?"Voiture réparée après la casse. ":"")+(R.chain?"Circuit de départ tiré au hasard : ":"Course sur ")+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Grande rampe jaune de départ devant, elle se termine dans le vide : "+(R.startRamp.arc?("arc de "+R.startRamp.n+" cristaux en l'air à attraper pendant la chute."):"pas d'arc de cristaux cette fois.")+" Bifurcations en route : chemin de gauche et chemin de droite, chacun sa particularité, choisis au doigt. Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
 requestAnimationFrame(raceLoop)}
 function endRace(){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
 const gained=R.tryMode?0:Math.round(R.crys*c.bonus);save.c+=gained;extra.stats.crys+=gained;
@@ -766,7 +774,7 @@ updatePowerBtn();
 /* Physique de sensation v50 : vmax monde = 62*(top/360)^1.7 m/s,
    accel A=32*accel^0.6, a=A*(1-v/vcap) ; drag -(5+0.03v) ; grace doigt
    0,16 s ; direction ressort K=30+160*grip, D=1.7*sqrt(K) (metres). */
-const cap=st.spd*(pw?pw.speedMul:1);
+const cap=st.spd*(pw?pw.speedMul:1)*((R.forkBoostUntil&&R.t<R.forkBoostUntil)?1.12:1);
 const vmax50=62*Math.pow(st.spd/360,1.7),sp01=R.speed/st.spd,vWorld=sp01*vmax50;
 if(R.hold)R.holdT=R.t;
 const gasOn=R.gas||R.hold||(R.t-(R.holdT||-9))<.16;
@@ -783,23 +791,56 @@ if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else if(!(pw&&pw.freeze))R.combo=Math.max(1,R.combo-dt*.25);
 R.bestCombo=Math.max(R.bestCombo,Math.floor(R.combo));R.dist+=(R.vWorld||0)*dt;
 if(R.chain&&R.dist>=R.nextCircAt){R.nextCircAt+=1000;R.circ=(R.circ+1)%CIRCUITS.length;const nc=CIRCUITS[R.circ];R.forkSeg=undefined;R._ramp2=undefined;if(!extra.stats.circuits.includes(nc.id))extra.stats.circuits.push(nc.id);chainNext=(R.circ+1)%CIRCUITS.length;say("Nouveau circuit : "+nc.n);beep(880,.15);if(window.__circBanner)__circBanner(nc.id,nc.n)}
+/* Voiture libre verticalement : le doigt monte/descend, ressort doux,
+   bornes 0 (bas) a 1 (haut). La position verticale decale la profondeur
+   effective pour cristaux/trafic (plus haut = plus loin sur la piste). */
+{const ky=26,dy=2*Math.sqrt(ky)*.9;
+ R.vy+=(ky*(R.ty-R.y)-dy*R.vy)*dt;R.y=Math.max(0,Math.min(1,R.y+R.vy*dt));
+ const zone=R.y>.66?"haut":R.y>.33?"milieu":"bas";
+ if(zone!==R.yZone&&R.hold&&R.t-R.ySaidAt>2){R.yZone=zone;R.ySaidAt=R.t;
+  say("Voiture en "+zone+" de l'écran.")}else if(zone!==R.yZone)R.yZone=zone}
+R.effDist=R.dist+R.y*45;
+/* Bifurcations reelles sur tous les circuits : approche annoncee, choix
+   gauche/droite au doigt au point de separation, particularite par chemin,
+   puis jonction. Types en rotation. */
+if(!R.fork)R.fork={at:700,idx:0,state:"approach",side:null,endsAt:0,announced:false};
+{const F=R.fork,types=[
+ {l:"cristaux en rafale",r:"grande rampe"},
+ {l:"voie étroite et rapide",r:"voie large et sûre"},
+ {l:"décor doré, combo doublé",r:"décor cyan, bouclier"}];
+ const ty=types[F.idx%3];F.type=ty;
+ if(F.state==="approach"&&!F.announced&&R.dist>=F.at-280){F.announced=true;
+  say("Bifurcation devant ! À gauche : "+ty.l+". À droite : "+ty.r+". Glisse ton doigt du côté que tu choisis.")}
+ if(F.state==="approach"&&R.dist>=F.at){F.state="branch";F.side=R.x<0?"gauche":"droite";F.endsAt=R.dist+380;
+  const left=F.side==="gauche";
+  if(F.idx%3===0){if(left){for(let j=0;j<14;j++)R.items.push({z:R.dist+30+j*22,lane:-.55,taken:false,fork:true})}
+   else R.ramps.push({z:R.dist+150,lane:.55,said:true,done:false,fork:true})}
+  else if(F.idx%3===1){if(left)R.forkBoostUntil=R.t+9;else{R.forkSafeUntil=R.t+9;
+   R.traffic.forEach(tr=>{if(tr.z>R.dist&&tr.z<R.dist+420)tr.lane=.65})}}
+  else{if(left)R.forkComboUntil=R.t+9;else R.forkShieldUntil=R.t+9}
+  say("Chemin de "+F.side+" choisi : "+(left?ty.l:ty.r)+". Jonction dans 380 mètres.");beep(left?760:980,.18)}
+ if(F.state==="branch"&&R.dist>=F.endsAt){say("Jonction : les deux chemins se rejoignent.");beep(880,.15);
+  R.fork={at:R.dist+1250,idx:F.idx+1,state:"approach",side:null,endsAt:0,announced:false}}}
 engineSound(car.i,R.speed/st.spd,true);
 R.ramps.forEach(rp=>{if(!rp.said&&R.dist>=rp.z-220){rp.said=true;say("Rampe devant, "+(rp.lane<-.2?"à gauche":rp.lane>.2?"à droite":"au centre")+". Fonce dessus pour sauter et attraper les cristaux en l'air.")}
-if(!rp.done&&R.dist>=rp.z&&R.dist<=rp.z+30){rp.done=true;if(Math.abs(R.x-rp.lane)<.42&&R.speed>110&&R.jump<=0){R.jump=1;R.slow=.55;R.airGot=0;say("Rampe ! Saut, attrape les cristaux !");if(window.__vib)__vib([30])}}});
+if(!rp.done&&R.dist>=rp.z&&R.dist<=rp.z+30){rp.done=true;
+if((rp.big||Math.abs(R.x-rp.lane)<.42)&&R.speed>(rp.big?55:110)&&R.jump<=0){R.jump=1;R.jumpPower=rp.big?1.7:1;R.slow=rp.big?.8:.55;R.airGot=0;
+say(rp.big?("Grande rampe de départ ! Elle se termine dans le vide, chute sur la piste !"+(rp.arc?" Attrape les "+rp.n+" cristaux en l'air !":"")):"Rampe ! Saut, attrape les cristaux !");
+if(window.__vib)__vib([30,40,30])}}});
 const jumpH=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI):0;
 R.items.forEach(it=>{const reach=it.air?16:(pw&&pw.magnetR>0?18:10);
-if(!it.taken&&Math.abs(it.z-R.dist)<reach&&Math.abs(it.lane-R.x)<.36+(pw?pw.magnetR:0)&&(it.air?jumpH>.18:jumpH<.55)){
+if(!it.taken&&Math.abs(it.z-(R.effDist||R.dist))<reach&&Math.abs(it.lane-R.x)<.36+(pw?pw.magnetR:0)&&(it.air?jumpH>.18:jumpH<.55)){
 if(it.air){it.taken=true;R.airGot++}else{it.z=R.dist+2240;it.lane=[-.6,0,.6][Math.floor(Math.random()*3)]}
-R.crys+=Math.floor(R.combo)*(pw?pw.scoreMul:1);crystalSound(it.lane);if(window.__vib)__vib([15]);
+R.crys+=Math.floor(R.combo)*(pw?pw.scoreMul:1)*((R.forkComboUntil&&R.t<R.forkComboUntil)?2:1);crystalSound(it.lane);if(window.__vib)__vib([15]);
 if(it.air&&R.airGot>0&&R.jump<=.12)say(R.airGot+" cristaux attrapés en l'air ! Total "+R.crys+" cristaux.");
 else if(R.crys%25===0)say(R.crys+" cristaux")}});
-R.traffic.forEach(tr=>{if(!tr.passed&&Math.abs(tr.z-R.dist)<8){tr.passed=true;
-if(Math.abs(tr.lane-R.x)<.42&&R.jump<=0){if(pw&&pw.shield){say("Bouclier "+pw.name+" : collision évitée, aucun dégât.");beep(660,.15)}
+R.traffic.forEach(tr=>{if(!tr.passed&&Math.abs(tr.z-(R.effDist||R.dist))<8){tr.passed=true;
+if(Math.abs(tr.lane-R.x)<.42&&R.jump<=0){if((pw&&pw.shield)||(R.forkShieldUntil&&R.t<R.forkShieldUntil)||(R.forkSafeUntil&&R.t<R.forkSafeUntil)){say("Bouclier "+pw.name+" : collision évitée, aucun dégât.");beep(660,.15)}
 else{R.dmg=Math.min(100,R.dmg+12);R.hit=true;R.speed*=.45;R.combo=1;noiseBurst();say("Collision ! Dégâts "+R.dmg+" pour cent")}}}
 if(R.dist>tr.z+60){tr.z=R.dist+2100+Math.random()*400;tr.passed=false;tr.lane=[-.65,0,.65][Math.floor(Math.random()*3)]}});
 if(circ.kind==="fork"){const seg=Math.floor(R.dist/900);if(R.forkSeg===undefined)R.forkSeg=seg;
 if(seg!==R.forkSeg){R.forkSeg=seg;if(R.dist>850){const side=R.x<0?"gauche":"droite";R.crys+=5;say("Bifurcation à "+side+" ! Bonus 5 cristaux");beep(990,.18)}}}
-if(R.jump>0){const was=R.jump;R.jump=Math.max(0,R.jump-(dt/(R.slow>0?.35:1))*.92);if(was>0&&R.jump===0){if(window.__vib)__vib([25,30,45]);if(R.airGot>0)say("Atterrissage ! "+R.airGot+" cristaux en l'air, total "+R.crys+" cristaux.")}}
+if(R.jump>0){const was=R.jump;R.jump=Math.max(0,R.jump-(dt/(R.slow>0?.35:1))*.92/(R.jumpPower||1));if(was>0&&R.jump===0){if(window.__vib)__vib([25,30,45]);R.jumpPower=1;if(R.airGot>0)say("Atterrissage ! "+R.airGot+" cristaux en l'air, total "+R.crys+" cristaux.")}}
 drawRace();$("hCirc").textContent=CIRCUITS[R.circ].n;$("hSpeed").textContent=Math.round(R.speed)+" km/h";
 $("hCrys").textContent="💎 "+R.crys;$("hCombo").textContent="Combo x"+Math.floor(R.combo);
 $("hDmg").textContent="Dégâts "+R.dmg+" %";
@@ -861,7 +902,7 @@ hold("cDrift",()=>{if(R&&!R.drift){R.drift=true;R.drifts++}},()=>{if(R)R.drift=f
 $("cQuit").onclick=endRace;
 $("cPower").onclick=activatePower;
 addEventListener("keydown",e=>{if(!R)return;if(e.key==="ArrowLeft")R.steer=-1;if(e.key==="ArrowRight")R.steer=1;
-if(e.key==="ArrowUp")R.gas=true;if(e.key===" ")R.drift=true;if(e.key==="p"||e.key==="P")activatePower()});
+if(e.key==="ArrowUp"){R.gas=true;R.ty=Math.min(1,(R.ty||0)+.18)}if(e.key==="ArrowDown")R.ty=Math.max(0,(R.ty||0)-.18);if(e.key===" ")R.drift=true;if(e.key==="p"||e.key==="P")activatePower()});
 addEventListener("keyup",e=>{if(!R)return;if(e.key.startsWith("Arrow"))R.steer=0;if(e.key===" ")R.drift=false});
 wallet();$("panel").innerHTML="";$("home").style.display="";
 </script>
@@ -1150,11 +1191,27 @@ if(cross(7)){x.fillStyle=_A;x.shadowColor=_A;x.shadowBlur=10;side(function(sd){
 }
 function proj(z,lane){var d=z-R.dist;if(d<-6||d>460)return null;var sc=projSc(d);
 return{x:W/2+(lane*6.2-R.x*4.4)*sc+Math.sin(z*.006+circ.id.length)*sc*.4,y:horizon+camH*sc-hillAt(z)*.03*sc,s:sc}}
+/* Bifurcation visible : deux chemins qui partent a gauche et a droite,
+   chacun sa couleur et son panneau, cote choisi illumine. */
+if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<460)){
+ var _fa=R.fork.state==="branch"?1:Math.max(0,1-(R.fork.at-R.dist)/460);
+ var _cols=["#ffd94d","#00e5ff"];
+ [-1,1].forEach(function(sd,i){var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
+  x.globalAlpha=(chosen?.42:.20)*_fa;x.fillStyle=_cols[i];x.beginPath();
+  x.moveTo(W/2+sd*W*.03,H);x.lineTo(W/2+sd*W*.46,H);
+  x.lineTo(W/2+sd*W*.30,horizon+H*.03);x.lineTo(W/2+sd*W*.015,horizon+H*.03);
+  x.closePath();x.fill();x.globalAlpha=1;
+  x.strokeStyle=_cols[i];x.lineWidth=chosen?7:4;x.shadowColor=_cols[i];x.shadowBlur=16;
+  x.beginPath();x.moveTo(W/2+sd*W*.24,H);x.lineTo(W/2+sd*W*.16,horizon+H*.03);x.stroke();x.shadowBlur=0});
+ if(R.fork.type){x.font="900 "+Math.max(15,W*.038)+"px system-ui";x.textAlign="center";
+  x.fillStyle="#ffd94d";x.shadowColor="#000";x.shadowBlur=8;
+  x.fillText("⬅ "+R.fork.type.l.toUpperCase(),W*.26,horizon-H*.055);
+  x.fillStyle="#00e5ff";x.fillText(R.fork.type.r.toUpperCase()+" ➡",W*.74,horizon-H*.055);x.shadowBlur=0}}
 /* Rampes : coin en perspective, bandes jaune -> orange -> rouge, flanc sombre, comme les autres. */
 (R.ramps||[]).forEach(function(rp){var d0=rp.z-R.dist;if(d0<-40||d0>620)return;var cols=["#ffd800","#ff9500","#ff3b30"];
 for(var q2=0;q2<7;q2++){var za=rp.z+q2*2,zb=za+2,pa=proj(za,rp.lane),pb=proj(zb,rp.lane);if(!pa||!pb)continue;
-var wa=1.65*pa.s,wb=1.65*pb.s,ha=1.7*pa.s*(q2/7),hb=1.7*pb.s*((q2+1)/7);
-x.fillStyle=cols[Math.min(2,Math.floor(q2/7*3))];x.shadowColor=cols[Math.min(2,Math.floor(q2/7*3))];x.shadowBlur=12;
+var _rw=rp.big?3.4:1.65,_rh=rp.big?3.6:1.7;var wa=_rw*pa.s,wb=_rw*pb.s,ha=_rh*pa.s*(q2/7),hb=_rh*pb.s*((q2+1)/7);
+var _col=rp.big?["#fff200","#ffd800","#ffb300"][Math.min(2,Math.floor(q2/7*3))]:cols[Math.min(2,Math.floor(q2/7*3))];x.fillStyle=_col;x.shadowColor=_col;x.shadowBlur=12;
 x.beginPath();x.moveTo(pa.x-wa,pa.y-ha);x.lineTo(pa.x+wa,pa.y-ha);x.lineTo(pb.x+wb,pb.y-hb);x.lineTo(pb.x-wb,pb.y-hb);x.closePath();x.fill();x.shadowBlur=0;
 x.fillStyle="rgba(10,10,20,.85)";x.beginPath();x.moveTo(pa.x-wa,pa.y);x.lineTo(pa.x-wa,pa.y-ha);x.lineTo(pb.x-wb,pb.y-hb);x.lineTo(pb.x-wb,pb.y);x.closePath();x.fill();
 x.beginPath();x.moveTo(pa.x+wa,pa.y);x.lineTo(pb.x+wb,pb.y);x.lineTo(pb.x+wb,pb.y-hb);x.lineTo(pa.x+wa,pa.y-ha);x.closePath();x.fill()}});
@@ -1166,9 +1223,9 @@ if(extra.weather==="Pluie"||circ.id==="pluie"){x.strokeStyle="rgba(160,220,255,.
 for(var i2=0;i2<60;i2++){var rx=(i2*61+R.t*500)%W,ry=(i2*83+R.t*900)%H;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-8,ry+26);x.stroke()}}
 if(extra.weather==="Brouillard"){x.fillStyle="rgba(200,220,235,.32)";x.fillRect(0,horizon-40,W,H*.3)}
 if(R.speed>120){x.strokeStyle=circ.edge;x.globalAlpha=Math.min(.55,(R.speed-120)/600);x.lineWidth=3;for(var i4=0;i4<14;i4++){var _sx=(i4%2?W-18-(i4*37)%70:18+(i4*41)%70),_sy=((i4*173+R.dist*9)%H+H)%H;x.beginPath();x.moveTo(_sx,_sy);x.lineTo(_sx,_sy+40+R.speed*.22);x.stroke()}x.globalAlpha=1}
-var sc0=projSc(0),carW=Math.max(W*.17,Math.min(W*.38,2.05*sc0));
-var carY=horizon+camH*sc0-carW*.10;
-var jumpY=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI)*3.2*sc0:0;
+var sc0=projSc(0),carW=Math.max(W*.17,Math.min(W*.38,2.05*sc0))*(1-(R.y||0)*.28);
+var carY=horizon+camH*sc0-carW*.10-(R.y||0)*H*.40;
+var jumpY=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI)*3.2*sc0*(R.jumpPower||1):0;
 if(jumpY>4){x.fillStyle="rgba(0,0,0,.45)";x.beginPath();x.ellipse(W/2+R.x*W*.26,carY+carW*.22,carW*.52*(1-jumpY/(H*.5)),12,0,0,7);x.fill()}
 /* trainee lumineuse v50 derriere la voiture */
 if(sp01c>.15){var trG=x.createLinearGradient(0,carY,0,carY+carW*1.5);
@@ -1185,8 +1242,11 @@ if(R.dmg>55){x.fillStyle="rgba(120,120,120,.5)";for(var i3=0;i3<8;i3++){x.beginP
 x.fillStyle="#fff";x.font="900 20px system-ui";x.textAlign="center";
 x.fillText(extra.custom.plaque,W/2+R.x*W*.26,carY+carW*.34-jumpY);x.restore()};
 /* Tactile comme l'original : maintenir = gaz, la voiture suit le doigt */
-(function(){var cv=$("cv");function setT(e){var cx=e.touches?e.touches[0].clientX:e.clientX;
-if(R)R.tx=Math.max(-1.1,Math.min(1.1,(cx/innerWidth-.5)*2.4))}
+(function(){var cv=$("cv");function setT(e){var t=e.touches?e.touches[0]:e,cx=t.clientX,cy=t.clientY;
+if(R){R.tx=Math.max(-1.1,Math.min(1.1,(cx/innerWidth-.5)*2.4));
+/* Vertical : doigt en haut = voiture en haut/milieu, doigt en bas = bas.
+   Zone utile 12 % a 88 % de la hauteur, bornes raisonnables. */
+R.ty=Math.max(0,Math.min(1,(0.88-cy/innerHeight)/0.76))}}
 cv.addEventListener("touchstart",function(e){e.preventDefault();if(!R)return;R.hold=true;setT(e)},{passive:false});
 cv.addEventListener("touchmove",function(e){e.preventDefault();if(!R)return;setT(e)},{passive:false});
 cv.addEventListener("touchend",function(e){e.preventDefault();if(R)R.hold=e.touches.length>0},{passive:false});
