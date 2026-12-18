@@ -51,12 +51,13 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 
 #panel{position:relative;z-index:30}
 #panel:empty{display:none}
-.shopFull{min-height:100dvh;text-align:center;padding:14px 10px calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 0,#2a0a3a,#050510 70%)}
+.shopFull{min-height:100dvh;text-align:center;padding:14px 10px calc(30px + env(safe-area-inset-bottom,0px));background:#000}
+#panel:has(.shopFull){background:#000}
 .shopFull h2{font-size:30px;margin:6px 0 10px;text-shadow:0 0 16px #00e5ff}
 .tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:none}
 .tabs button{flex:0 0 auto;white-space:nowrap;padding:11px 15px;border-radius:999px;color:#fff;font-weight:900;border:2px solid rgba(255,255,255,.35)}
 .tabs button.sel{outline:3px solid #fff;transform:scale(1.06);box-shadow:0 0 18px currentColor}
-#wheel{display:block;margin:0 auto;width:min(92vw,520px);height:auto;touch-action:manipulation;filter:drop-shadow(0 0 24px rgba(0,229,255,.45))}
+#wheel{display:block;margin:0 auto;width:min(94vw,540px);height:auto;touch-action:manipulation;filter:saturate(1.3) contrast(1.06) drop-shadow(0 0 30px rgba(255,43,214,.5)) drop-shadow(0 0 18px rgba(0,229,255,.55))}
 .shopBtns{display:flex;gap:10px;max-width:520px;margin:12px auto}
 .shopBtns button{flex:1;padding:18px 8px;font-size:17px}
 #carInfo{max-width:520px;margin:0 auto}
@@ -222,27 +223,27 @@ const SHOP3D={raf:0,spin:Math.PI,last:0,cars:null,gl:null,prog:null,meshes:{},fi
 function hexRgb(h){const n=parseInt(h.slice(1),16);return[((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255]}
 function shopLayout(n){const R=264,hub=58,s=Math.sin(Math.PI/Math.max(n,2));let best={r:204,fit:0};
  for(let r=hub+40;r<R-40;r+=1){const fit=Math.min(R-r,r*s,r-hub);if(fit>best.fit)best={r,fit}}
- best.fit-=5;return best}
+ best.fit-=3;return best}
 function carParts3D(c){const P=CAR3D[c.i%25],st=P[0],W3=P[1],cab=P[2],wing=P[3],round=P[4];
  let paint=hexRgb(CAR_PAINT[c.i%25]);
- if(paint[0]+paint[1]+paint[2]<1.25){const t=hexRgb("#b8bec9");paint=paint.map((v,k)=>v+(t[k]-v)*.38)}
+ const mxp=Math.max(...paint)||1;paint=paint.map(v=>Math.min(1,v/mxp*.92+.12));if(paint[0]+paint[1]+paint[2]<1.5){const t=hexRgb("#d7dee9");paint=paint.map((v,k)=>v+(t[k]-v)*.3)}
  const accent=hexRgb(c.c),glass=[.04,.08,.13],dark=[.05,.05,.06],chrome=[.78,.8,.83];
  const tail=[1,.13,.2],head=[.81,.91,1],parts=[];
  const box=(w,h,d,col,em,x,y,z,rx,rz)=>parts.push({t:0,s:[w,h,d],col,em,p:[x,y,z],rx:rx||0,rz:rz||0});
  const cyl=(r,h,col,em,x,y,z,rx,rz,sx,sz)=>parts.push({t:1,s:[2*r,h,2*r],col,em,p:[x,y,z],rx:rx||0,rz:rz||0,sx:sx||1,sz:sz||1});
  const tall=(st==="suv"||st==="truck");
- box(W3,tall?.75:.42,4.5,paint,.18,0,tall?.65:.48,0);
- box(W3-.06,.3,1.5,paint,.18,0,.78,1.45);
- box(W3-.1,.26,1.7,paint,.18,0,tall?.95:.72,-1.35,tall?0:-.06);
+ box(W3,tall?.75:.42,4.5,paint,.34,0,tall?.65:.48,0);
+ box(W3-.06,.3,1.5,paint,.34,0,.78,1.45);
+ box(W3-.1,.26,1.7,paint,.34,0,tall?.95:.72,-1.35,tall?0:-.06);
  box(W3-.35,cab,tall?2.6:1.9,glass,.06,0,.78+cab/2,tall?.3:.15);
- box(W3-.4,.1,tall?2.4:1.5,paint,.18,0,.83+cab,tall?.3:.1);
- box(W3+.02,.34,.5,paint,.18,0,.42,2.15);
- box(W3-.04,.3,.45,paint,.18,0,.4,-2.15);
+ box(W3-.4,.1,tall?2.4:1.5,paint,.34,0,.83+cab,tall?.3:.1);
+ box(W3+.02,.34,.5,paint,.34,0,.42,2.15);
+ box(W3-.04,.3,.45,paint,.34,0,.4,-2.15);
  if(st==="f1"){box(.7,.3,2.6,accent,.25,0,.55,-.6);box(1.9,.08,.5,dark,0,0,.18,-2.25);box(.5,.45,.9,dark,0,0,.85,.9)}
  if(st==="muscle")box(.7,.14,.9,dark,0,0,.92,-1.3);
- if(st==="truck")box(W3-.1,.5,1.6,paint,.18,0,1,1.4);
- box(1.7,.07,.06,accent,.7,0,.86,2.28);
- box(1.6,.06,.06,accent,.7,0,.62,-2.38);
+ if(st==="truck")box(W3-.1,.5,1.6,paint,.34,0,1,1.4);
+ box(1.7,.07,.06,accent,1,0,.86,2.28);
+ box(1.6,.06,.06,accent,1,0,.62,-2.38);
  if(round)[-.62,-.38,.38,.62].forEach(x=>cyl(.11,.06,tail,1,x,.72,2.42,Math.PI/2));
  else box(W3-.3,.13,.06,tail,1,0,.72,2.42);
  [-.6,.6].forEach(x=>cyl(.13,.06,head,1,x,.66,-2.39,Math.PI/2));
@@ -254,7 +255,7 @@ function carParts3D(c){const P=CAR3D[c.i%25],st=P[0],W3=P[1],cab=P[2],wing=P[3],
  [[-.92,1.45],[.92,1.45],[-.92,-1.45],[.92,-1.45]].forEach(q=>{
   cyl(wr,ww,dark,0,q[0]*(W3/1.9),wr,q[1],0,Math.PI/2);
   cyl(wr*.55,ww+.02,accent,.35,q[0]*(W3/1.9),wr,q[1],0,Math.PI/2)});
- cyl(1,.04,accent,.9,0,.03,0,0,0,1.25,2.05); /* halo néon au sol, dans la sphère englobante */
+ cyl(1,.04,accent,1.15,0,.03,0,0,0,1.25,2.05); /* halo néon au sol, dans la sphère englobante */
  return parts}
 function buildMesh3D(gl,c){if(SHOP3D.meshes[c.i])return SHOP3D.meshes[c.i];
  const pos=[],nor=[],col=[],emi=[],idx=[];let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
@@ -304,9 +305,10 @@ function initShopGL(cv){if(SHOP3D.gl&&SHOP3D.gl.canvas===cv)return true;
   "uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vCol;varying vec3 vNor;varying vec3 vWp;varying float vEmi;"+
   "void main(){vec4 wp=uModel*vec4(aPos,1.0);vWp=wp.xyz;vNor=mat3(uModel)*aNor;vCol=aCol;vEmi=aEmi;gl_Position=uMVP*vec4(aPos,1.0);}";
  const fs="precision mediump float;varying vec3 vCol;varying vec3 vNor;varying vec3 vWp;varying float vEmi;"+
-  "void main(){vec3 N=normalize(vNor);vec3 L=normalize(vec3(0.45,0.8,0.6));vec3 V=normalize(vec3(4.6,2.4,5.6)-vWp);"+
-  "float dif=max(dot(N,L),0.0);float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0)*0.55;"+
-  "vec3 c=vCol*(0.42+0.75*dif)+vCol*vEmi+spec;gl_FragColor=vec4(c,1.0);}";
+  "void main(){vec3 N=normalize(vNor);vec3 L=normalize(vec3(0.45,0.85,0.6));vec3 L2=normalize(vec3(-0.7,0.35,-0.5));vec3 V=normalize(vec3(4.6,2.4,5.6)-vWp);"+
+  "float dif=max(dot(N,L),0.0);float dif2=max(dot(N,L2),0.0);float spec=pow(max(dot(reflect(-L,N),V),0.0),36.0)*0.85;"+
+  "float rim=pow(1.0-max(dot(N,V),0.0),2.5);vec3 c=vCol*(0.62+0.95*dif)+vCol*vec3(0.35,0.12,0.55)*dif2+vCol*vEmi+spec+rim*vec3(0.05,0.35,0.5);"+
+  "float lum=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(lum),c,1.35);gl_FragColor=vec4(c,1.0);}";
  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
@@ -328,7 +330,7 @@ function renderShop3D(){const cv=$("wheel3d");if(!cv||!SHOP3D.cars)return;
  SHOP3D.attrib=[aPos,aNor,aCol,aEmi];[aPos,aNor,aCol,aEmi].forEach(a=>{if(a>=0)gl.enableVertexAttribArray(a)});
  cars.forEach((c,i)=>{const mesh=buildMesh3D(gl,c);
   /* échelle : sphère englobante projetée <= le cercle inscrit de la part */
-  const s=(1.12*tanH*dist)/(mesh.bound*(1+1.12*tanH));
+  const s=(1.18*tanH*dist)/(mesh.bound*(1+1.18*tanH));
   const am=wheelRot+(i+.5)*(Math.PI*2/n)-Math.PI/2;
   const cxp=320+Math.cos(am)*rPos,cyp=320+Math.sin(am)*rPos;
   const vx=Math.round((cxp-fit)*K),vy=Math.round(cv.height-(cyp+fit)*K),vs2=Math.round(2*fit*K);
@@ -370,7 +372,7 @@ function showShop(){const cars=CARS.filter(c=>c.f===wheelFam&&!c.secret);
  const lay=shopLayout(cars.length);SHOP3D.fit=lay.fit;SHOP3D.rPos=lay.r;SHOP3D.cars=cars;
  panel('<div class="shopFull" id="wheelWrap"><h2>🎡 Concession — '+FAMILIES[wheelFam]+"</h2>"+
  '<div class="tabs" role="group" aria-label="Familles de voitures">'+FAMILIES.map((f,i)=>'<button data-fam="'+i+'" style="background:'+["#b3005e","#0077b6","#c1121f","#6a00f4","#ff5d8f","#e85d04","#3a0ca3","#b8860b"][i]+'" class="'+(i===wheelFam?"sel":"")+'" aria-label="Famille '+f+(i===wheelFam?", choisie":"")+'">'+f+"</button>").join("")+"</div>"+
- '<div id="wheelBox"><canvas id="wheel" width="640" height="640" aria-hidden="true"></canvas>'+
+ '<div id="wheelBox"><canvas id="wheel" width="1280" height="1280" aria-hidden="true"></canvas>'+
  '<canvas id="wheel3d" width="1280" height="1280" aria-hidden="true"></canvas>'+
  '<div id="carBtns" role="group" aria-label="Voitures de la roue '+FAMILIES[wheelFam]+", "+cars.length+' voitures en 3D qui tournent">'+
  cars.map((c,i)=>'<button type="button" class="carBtn3d" data-car="'+i+'" style="width:'+(2*lay.fit/640*100)+'%;height:'+(2*lay.fit/640*100)+'%" aria-label="'+carBtnLabel(c,i)+'"></button>').join("")+"</div></div>"+
@@ -394,43 +396,71 @@ function drawWheel(cars,animate){if(!$("wheel"))return;SHOP3D.cars=cars;
  SHOP3D.dirty=true;paintWheel(cars);placeCarButtons();
  document.querySelectorAll(".carBtn3d").forEach((b,i)=>b.setAttribute("aria-label",carBtnLabel(cars[i],i)))}
 function paintWheelCanvas(cars,tms){const cv=$("wheel");if(!cv||!cars)return;
- const x=cv.getContext("2d"),cx=320,cy=320,R=300,RIN=264,n=cars.length;
- const t=(tms||performance.now())/1000;x.clearRect(0,0,640,640);
+ const x=cv.getContext("2d"),cx=320,cy=320,R=314,RIN=258,n=cars.length;
+ const t=(tms||performance.now())/1000;
+ x.setTransform(cv.width/640,0,0,cv.height/640,0,0);
+ x.fillStyle="#000";x.fillRect(0,0,640,640);
+ /* fond noir profond + halo néon discret derrière la roue */
+ const halo=x.createRadialGradient(cx,cy,120,cx,cy,320);
+ halo.addColorStop(0,"rgba(0,229,255,.14)");halo.addColorStop(.72,"rgba(255,43,214,.10)");halo.addColorStop(1,"rgba(0,0,0,0)");
+ x.fillStyle=halo;x.fillRect(0,0,640,640);
+ /* parts vives, chacune sa couleur franche */
  cars.forEach((c,i)=>{const a0=wheelRot+i*Math.PI*2/n-Math.PI/2,a1=wheelRot+(i+1)*Math.PI*2/n-Math.PI/2;
-  x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();
-  x.fillStyle=c.c;x.globalAlpha=i===wheelSel?.92:.5;x.fill();x.globalAlpha=1;
+  x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,RIN,a0,a1);x.closePath();
+  const g=x.createRadialGradient(cx,cy,58,cx,cy,RIN);
+  g.addColorStop(0,"#000");g.addColorStop(.45,c.c);g.addColorStop(1,c.c);
+  x.globalAlpha=i===wheelSel?1:.82;x.fillStyle=g;x.fill();x.globalAlpha=1;
   const am=(a0+a1)/2,px=cx+Math.cos(am)*SHOP3D.rPos,py=cy+Math.sin(am)*SHOP3D.rPos;
-  x.beginPath();x.arc(px,py,SHOP3D.fit*.97,0,7);
-  x.fillStyle="rgba(4,10,24,.72)";x.fill();
-  x.strokeStyle=i===wheelSel?"#ffffff":"rgba(124,252,0,.65)";x.lineWidth=i===wheelSel?4:2;x.stroke()});
- /* rayons colorés partant d'un seul point central, délimitant les parts */
+  x.beginPath();x.arc(px,py,SHOP3D.fit*.99,0,7);
+  x.fillStyle="rgba(0,0,0,.88)";x.fill();
+  x.strokeStyle=i===wheelSel?"#ffffff":c.c;x.lineWidth=i===wheelSel?5:3.5;
+  x.shadowColor=c.c;x.shadowBlur=i===wheelSel?22:12;x.stroke();x.shadowBlur=0});
+ /* rayons multicolores depuis UN seul point central : liseré noir épais,
+    couleur franche, cœur blanc — parts distinctement séparées */
  const SPOKE=["#00e5ff","#ff2bd6","#7cfc00","#ffd94d","#ff7a1f","#9c6bff","#00ffcc","#ff1744"];
  for(let i=0;i<n;i++){const a=wheelRot+i*Math.PI*2/n-Math.PI/2;
-  const ex=cx+Math.cos(a)*RIN,ey=cy+Math.sin(a)*RIN;
-  x.lineCap="round";x.strokeStyle=SPOKE[i%8];x.globalAlpha=.35;x.lineWidth=11;
-  x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke();
-  x.globalAlpha=1;x.lineWidth=5;x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke()}
- /* anneau extérieur épais traversé par des vagues de couleur qui circulent */
- x.beginPath();x.arc(cx,cy,(R+RIN)/2,0,7);x.strokeStyle="#0a1030";x.lineWidth=R-RIN;x.stroke();
- const WAVES=[["33,150,255",0],["255,43,214",2.1],["124,252,0",4.2]];
- SHOP3D.wave=(t*1.5)%(Math.PI*2);
- for(let d=0;d<360;d+=3){const a=d*Math.PI/180;let best=null,ba=0;
-  WAVES.forEach(w=>{let dd=(SHOP3D.wave+w[1]-a)%(Math.PI*2);if(dd<0)dd+=Math.PI*2;
-   const al=Math.exp(-dd*2.6);if(al>ba){ba=al;best=w[0]}});
-  if(ba<.03)continue;
-  x.beginPath();x.arc(cx,cy,(R+RIN)/2,a,a+3.4*Math.PI/180);
-  x.strokeStyle="rgba("+best+","+Math.min(1,ba).toFixed(3)+")";x.lineWidth=R-RIN-8;x.stroke()}
- WAVES.forEach(w=>{const a=SHOP3D.wave+w[1];
-  x.beginPath();x.arc(cx+Math.cos(a)*(R+RIN)/2,cy+Math.sin(a)*(R+RIN)/2,9,0,7);
-  x.fillStyle="rgba("+w[0]+",1)";x.fill();
-  x.beginPath();x.arc(cx+Math.cos(a)*(R+RIN)/2,cy+Math.sin(a)*(R+RIN)/2,4,0,7);
-  x.fillStyle="#ffffff";x.fill()});
- x.beginPath();x.arc(cx,cy,RIN,0,7);x.strokeStyle="#00e5ff";x.lineWidth=3;x.stroke();
- x.beginPath();x.arc(cx,cy,R-1.5,0,7);x.strokeStyle="#7cfc00";x.lineWidth=3;x.stroke();
+  const ex=cx+Math.cos(a)*(RIN+4),ey=cy+Math.sin(a)*(RIN+4);
+  x.lineCap="round";
+  x.strokeStyle="#000";x.lineWidth=17;x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke();
+  x.strokeStyle=SPOKE[i%8];x.lineWidth=10;x.shadowColor=SPOKE[i%8];x.shadowBlur=16;
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke();x.shadowBlur=0;
+  x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=3;
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke()}
+ /* ANNEAU EXTÉRIEUR ÉPAIS : arc-en-ciel néon complet qui tourne,
+    + 14 vagues colorées qui circulent ENSEMBLE, têtes lumineuses */
+ const RM=(R+RIN)/2,RW=R-RIN;
+ x.beginPath();x.arc(cx,cy,RM,0,7);x.strokeStyle="#050505";x.lineWidth=RW+6;x.stroke();
+ SHOP3D.wave=(t*1.6)%(Math.PI*2);
+ /* anneau arc-en-ciel pré-rendu une fois (fluidité iPhone), tourné chaque image */
+ if(!SHOP3D.ringSprite){const rc=document.createElement("canvas");rc.width=rc.height=1280;
+  const rx=rc.getContext("2d");rx.scale(2,2);
+  for(let d=0;d<360;d+=2){const a=d*Math.PI/180;
+   rx.beginPath();rx.arc(cx,cy,RM,a,a+2.6*Math.PI/180);
+   rx.strokeStyle="hsl("+d+",100%,58%)";rx.lineWidth=RW-4;rx.stroke()}
+  for(let d=0;d<360;d+=3){const a=d*Math.PI/180;
+   rx.beginPath();rx.arc(cx,cy,RM,a,a+3.4*Math.PI/180);
+   rx.strokeStyle="hsla("+((d*2)%360)+",100%,74%,.42)";rx.lineWidth=RW-20;rx.stroke()}
+  SHOP3D.ringSprite=rc}
+ x.save();x.translate(cx,cy);x.rotate(t*110*Math.PI/180);
+ x.drawImage(SHOP3D.ringSprite,-320,-320,640,640);x.restore()
+ const NW=14;
+ for(let k=0;k<NW;k++){const a=SHOP3D.wave+k*Math.PI*2/NW;
+  const hue=(k*360/NW+t*110)%360;
+  const hx=cx+Math.cos(a)*RM,hy=cy+Math.sin(a)*RM;
+  x.beginPath();x.arc(hx,hy,13,0,7);
+  x.fillStyle="hsl("+hue+",100%,62%)";x.shadowColor="hsl("+hue+",100%,62%)";x.shadowBlur=26;x.fill();x.shadowBlur=0;
+  x.beginPath();x.arc(hx,hy,5.5,0,7);x.fillStyle="#ffffff";x.fill()}
+ /* bordures nettes de l'anneau */
+ x.beginPath();x.arc(cx,cy,RIN,0,7);x.strokeStyle="#ffffff";x.lineWidth=3.5;x.stroke();
+ x.beginPath();x.arc(cx,cy,R-1,0,7);x.strokeStyle="#ffffff";x.lineWidth=3.5;x.stroke();
  /* moyeu central unique + pointeur du haut */
- x.fillStyle="#06140b";x.beginPath();x.arc(cx,cy,58,0,7);x.fill();x.strokeStyle="#ffd94d";x.lineWidth=5;x.stroke();
- x.fillStyle="#ffd94d";x.beginPath();x.arc(cx,cy,10,0,7);x.fill();
- x.beginPath();x.moveTo(cx-18,8);x.lineTo(cx+18,8);x.lineTo(cx,42);x.closePath();x.fill()}
+ x.fillStyle="#000";x.beginPath();x.arc(cx,cy,58,0,7);x.fill();
+ x.strokeStyle="#ffd94d";x.lineWidth=5;x.shadowColor="#ffd94d";x.shadowBlur=16;x.stroke();x.shadowBlur=0;
+ const hg=x.createRadialGradient(cx-6,cy-6,2,cx,cy,22);
+ hg.addColorStop(0,"#ffffff");hg.addColorStop(.45,"#ffd94d");hg.addColorStop(1,"#ff7a1f");
+ x.fillStyle=hg;x.beginPath();x.arc(cx,cy,15,0,7);x.fill();
+ x.fillStyle="#ffd94d";x.shadowColor="#ffd94d";x.shadowBlur=14;
+ x.beginPath();x.moveTo(cx-19,4);x.lineTo(cx+19,4);x.lineTo(cx,40);x.closePath();x.fill();x.shadowBlur=0}
 function paintWheel(cars){if(!$("wheel")||!cars)return;paintWheelCanvas(cars);
  const c=cars[wheelSel],owned=save.o.includes(c.i),st=carStats(c);
  $("carInfo").innerHTML='<div class="buyZone"><h3>'+c.n+"</h3><p>"+
@@ -467,7 +497,7 @@ window.__shop3dDebug=function(){const cars=SHOP3D.cars||[];
    co=Math.cos(pt.rz);si=Math.sin(pt.rz);[x,y]=[x*co-y*si,x*si+y*co];
    bound=Math.max(bound,Math.hypot(x+pt.p[0]-center[0],y+pt.p[1]-center[1],z+pt.p[2]-center[2]))})))});
   /* bound >= celui du maillage rendu : le ratio mesuré est donc conservateur */
-  const s=(1.12*tanH*dist)/(bound*(1+1.12*tanH));let maxR=0;
+  const s=(1.18*tanH*dist)/(bound*(1+1.18*tanH));let maxR=0;
   for(let f=0;f<72;f++){const ang=f/72*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang);
    const model=new Float32Array([ca*s,0,-sa*s,0,0,s,0,0,sa*s,0,ca*s,0,
     -(ca*center[0]+sa*center[2])*s+SHOP_TGT[0],-center[1]*s+SHOP_TGT[1],
@@ -644,14 +674,14 @@ wallet();$("panel").innerHTML="";$("home").style.display="";
 <div aria-hidden="true" style="font-size:130px;filter:drop-shadow(0 0 34px #7cfc00);animation:srZoom 1.6s ease-out">🏎️</div>
 <div style="font-size:46px;font-weight:900;color:#7cfc00;text-shadow:0 0 30px #7cfc00">STREET RACING</div></div>
 <style>@keyframes srZoom{from{transform:translateX(-70vw) scale(.5)}to{transform:translateX(0) scale(1.15)}}
-#wheelBox{position:relative;width:min(92vw,520px);aspect-ratio:1;margin:6px auto 0}
+#wheelBox{position:relative;width:min(94vw,540px);background:#000;border-radius:50%;aspect-ratio:1;margin:6px auto 0}
 #wheelBox #wheel{position:absolute;inset:0;width:100%;height:100%;margin:0}
 #wheel3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #carBtns{position:absolute;inset:0}
 .carBtn3d{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;border-radius:50%;padding:0;cursor:pointer}
 .carBtn3d:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .shopFull .tabs{position:relative;z-index:2}
-.buyZone{background:rgba(6,20,11,.85);border:2px solid #ffd94d;border-radius:20px;padding:12px 14px 16px;margin-top:4px}
+.buyZone{background:#000;border:2px solid #ffd94d;border-radius:20px;padding:12px 14px 16px;margin-top:4px}
 .buyZone h3{margin:4px 0;font-size:26px}
 </style>
 <script>(function(){var s=document.getElementById('srSplash');function kill(){s.style.opacity='0';setTimeout(function(){s.remove()},650)}setTimeout(kill,2600);s.addEventListener('pointerdown',kill)})();</script>
