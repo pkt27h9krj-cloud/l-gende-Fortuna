@@ -68,6 +68,56 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 .shopBtns button{flex:1;padding:18px 8px;font-size:17px}
 #carInfo{max-width:520px;margin:0 auto}
 #backHome{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:40}
+
+/* ===== BLOC B (2026-12-18) : accueil comme l'original NEON OVERDRIVE,
+   voiture 3D tournante au centre, JOUER + boutons colles en bas ===== */
+#home{display:flex;flex-direction:column;align-items:center;height:100dvh;max-height:100dvh;overflow:hidden;
+ padding:calc(58px + env(safe-area-inset-top,0px)) 14px calc(184px + env(safe-area-inset-bottom,0px));
+ background:radial-gradient(120% 55% at 50% 40%,rgba(255,43,214,.26),transparent 62%),linear-gradient(#07001a 0%,#15003d 44%,#05050f 100%)}
+.hmSun{top:19%;width:250px;height:250px;opacity:.9;filter:none;
+ background:linear-gradient(#ffd800 8%,#ff7a18 42%,#ff2bd6 78%);
+ -webkit-mask-image:repeating-linear-gradient(#000 0 14px,transparent 14px 18px);
+ mask-image:repeating-linear-gradient(#000 0 14px,transparent 14px 18px);animation:hmPulse 4s ease-in-out infinite alternate}
+@keyframes hmPulse{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
+.hmGrid{left:-30%;right:-30%;height:46%;opacity:.85;transform:perspective(260px) rotateX(62deg);transform-origin:50% 0;
+ background:repeating-linear-gradient(90deg,rgba(0,229,255,.65) 0 2px,transparent 2px 46px),repeating-linear-gradient(0deg,rgba(255,43,214,.65) 0 2px,transparent 2px 46px);
+ animation:hmGridMove 1.1s linear infinite}
+@keyframes hmGridMove{to{background-position:0 0,0 46px}}
+.hmTitle{font-size:34px;letter-spacing:3px;margin:0}
+.hmTitle span{font-size:43px}
+.hmHero{flex:1;width:100%;min-height:220px}
+.hmCarBox{width:min(80vw,330px);animation:hmFloat 3s ease-in-out infinite alternate}
+@keyframes hmFloat{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+#homeCar{width:100%;height:auto;aspect-ratio:640/560;margin:0}
+.hmArrow{position:absolute;top:42%;width:48px;height:48px;border-radius:50%;font-size:28px;line-height:1;padding:0 0 4px;
+ border:2px solid rgba(0,229,255,.7);background:rgba(0,0,0,.5)}
+.hmArrow.l{left:2px}.hmArrow.r{right:2px}
+.hmName{font-size:22px}
+.hmChips{margin:8px 0 6px}
+.hmChips span{font-size:12px;padding:5px 10px}
+.hmPower{position:relative;z-index:2;max-width:min(92vw,430px);text-align:center;font-size:13px;font-weight:700;
+ color:#cdd6ff;text-shadow:0 1px 8px #000;margin:2px 0 4px}
+.hmBottomBar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;flex-direction:column;align-items:center;gap:10px;
+ padding:14px 14px calc(12px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(rgba(3,3,16,0),rgba(3,3,16,.94) 30%)}
+.hmPlayRow{display:flex;gap:10px;width:min(94vw,430px);align-items:stretch}
+.hmPlay{flex:1;margin:0;width:auto;height:66px;padding:0;font-size:24px;letter-spacing:2px;border-radius:34px;
+ background:linear-gradient(90deg,#ff2bd6,#00e5ff);animation:hmBeat 1.4s ease-in-out infinite alternate}
+#mMusic{position:static;width:66px;height:66px;flex:0 0 66px;border-radius:50%;font-size:24px}
+.hmRow{width:min(94vw,430px);margin:0;gap:8px}
+.hmRow button{height:58px;font-size:11px;border-radius:18px}
+#mShop{position:static;right:auto;bottom:auto;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
+ padding:4px;font-size:11px;font-weight:700;box-shadow:none}
+#cPower{position:absolute;right:14px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:6;
+ width:82px;height:82px;border-radius:50%;padding:4px;font-size:15px;line-height:1.15;color:#fff;
+ border:3px solid #ffd94d;background:rgba(20,16,0,.88);box-shadow:0 0 20px rgba(255,217,77,.55)}
+#cPower.ready{background:linear-gradient(180deg,#ff2bd6,#7a0a5e);border-color:#fff;animation:hmBeat 1s ease-in-out infinite alternate}
+#cPower.active{background:linear-gradient(180deg,#00c2ff,#005a7a);border-color:#fff}
+#cPower.cool{opacity:.75}
+#hmTrophy{top:calc(10px + env(safe-area-inset-top,0px));left:10px;padding:9px 12px}
+.hmLvl{top:calc(10px + env(safe-area-inset-top,0px));right:74px;max-width:calc(100vw - 190px);
+ font-size:13px;padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:700px){.hmHero{min-height:170px}.hmTitle{font-size:28px}.hmTitle span{font-size:36px}}
 </style>
 </head>
 <body>
@@ -76,21 +126,25 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="hmTrophy" type="button" aria-label="Championnat, coupe à 100 points">🏆 <b id="hmTrophyN"></b></button>
 <div class="hmLvl" id="wallet" aria-label="Cristaux"></div>
 <h1 class="hmTitle">STREET<span>RACING</span></h1>
-<div class="hmHero" role="group" aria-label="Voiture sélectionnée">
+<div class="hmHero" id="hmHero" role="group" aria-label="Voiture sélectionnée">
 <button class="hmArrow l" id="hmPrev" type="button" aria-label="Voiture précédente">‹</button>
-<div class="hmCarBox"><canvas id="homeCar" width="640" height="300" aria-label="Voiture sélectionnée en rotation"></canvas></div>
+<div class="hmCarBox"><canvas id="homeCar" width="640" height="560" aria-hidden="true"></canvas></div>
 <button class="hmArrow r" id="hmNext" type="button" aria-label="Voiture suivante">›</button></div>
 <div class="hmName" id="hmName" aria-live="polite"></div>
 <div class="hmChips" id="hmChips"></div>
+<div class="hmPower" id="hmPower" aria-live="polite"></div>
+<div class="hmBottomBar" role="group" aria-label="Actions">
+<div class="hmPlayRow">
 <button class="hmPlay" id="mCourse" type="button" aria-label="Jouer, les circuits s'enchaînent automatiquement">▶ JOUER</button>
-<button id="mShop" type="button" aria-label="Ouvrir la concession pour choisir une voiture">Concession</button>
 <button id="mMusic" type="button" aria-label="Musique">🎵</button>
+</div>
 <div class="hmRow">
+<button id="mShop" type="button" aria-label="Concession : choisir ou acheter une voiture"><span aria-hidden="true">🏎️</span>Concession</button>
 <button id="mGarage" type="button" aria-label="Style : personnaliser ta voiture"><span aria-hidden="true">🎨</span>Style</button>
 <button id="mChamp" type="button" aria-label="Championnat"><span aria-hidden="true">🏆</span>Championnat</button>
 <button id="mMissions" type="button" aria-label="Missions : défis spéciaux et voiture secrète"><span aria-hidden="true">🏅</span>Missions</button>
 <button id="mSettings" type="button" aria-label="Réglages"><span aria-hidden="true">⚙️</span>Réglages</button>
-</div></div>
+</div></div></div>
 <main id="panel"></main>
 <div id="live" class="sr" aria-live="assertive"></div>
 <section id="race" aria-label="Course en cours">
@@ -102,7 +156,9 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="cGas" aria-label="Accélérer">🚀 Gaz</button>
 <button id="cRight" aria-label="Tourner à droite">➡️</button>
 <button id="cQuit" aria-label="Quitter la course">✖️</button>
-</div></section>
+</div>
+<button id="cPower" type="button" class="cool" aria-label="Pouvoir spécial">⚡<br><small id="cPowerTxt">…</small></button>
+</section>
 <script>
 "use strict";
 /* Reconstruction originale 2026-12-17 : noms, dessins et sons inventés pour ce projet.
@@ -154,14 +210,15 @@ function persist(){try{localStorage.setItem("f1save",JSON.stringify(save));local
 localStorage.setItem("sr_champ_pts",String(champ));localStorage.setItem("sr_extra",JSON.stringify(extra));
 localStorage.setItem("f1a11y",JSON.stringify(a11y))}catch(e){}}
 function say(t){$("live").textContent=t}
-function wallet(){$("wallet").textContent="💎 "+save.c.toLocaleString("fr-FR")+" cristaux · 🏆 "+champ+" pts championnat"+(champ>=100?" · 👑 Coupe de champion !":"");
+function wallet(){$("wallet").textContent="💎 "+save.c.toLocaleString("fr-FR")+" · 🏆 "+champ+" pts"+(champ>=100?" · 👑":"");
 $("wallet").setAttribute("aria-label",save.c+" cristaux, "+champ+" points de championnat")}
 function carStats(c){const t=extra.tune;return{spd:c.spd+t[0]*8,acc:c.acc+t[1],grip:c.grip+t[2],aero:t[3]}}
 /* ---------- Audio original WebAudio ---------- */
 let AC=null,engOsc=null,engGain=null,musicTimer=null,vol=.8,musicOn=true;
-function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
-engOsc=AC.createOscillator();engGain=AC.createGain();const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
-engOsc.connect(f);f.connect(engGain);engGain.connect(AC.destination);engGain.gain.value=0;engOsc.start()}catch(e){}}
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+/* BLOC B : aucun oscillateur moteur. Le moteur est uniquement la boucle
+   reelle de la voiture (ENG_LOOPS / __realEngine plus bas) ; si elle ne
+   charge pas, silence, jamais de synthese de remplacement. */
 function engineSound(family,speed01,on){if(!AC||!engOsc)return;const base={elec:180,f1:320,v12:90,v8:65,flat:80,turbo:110}[family]||90;
 engOsc.type=family==="elec"?"sine":family==="f1"?"sawtooth":"square";
 engOsc.frequency.setTargetAtTime(base+speed01*(family==="f1"?900:420),AC.currentTime,.05);
@@ -203,10 +260,76 @@ if(extra.custom.aileron>0){ctx.fillStyle="#111";ctx.fillRect(-w*.46,-h*.62,w*.92
 ctx.fillStyle=rear?"#ff1744":"#fff9c4";ctx.fillRect(-w*.42,h*.08,w*.18,h*.1);ctx.fillRect(w*.24,h*.08,w*.18,h*.1);
 ctx.shadowColor=extra.custom.neon;ctx.shadowBlur=18;ctx.strokeStyle=extra.custom.neon;ctx.lineWidth=3;
 ctx.beginPath();ctx.moveTo(-w*.45,h*.48);ctx.lineTo(w*.45,h*.48);ctx.stroke();ctx.restore()}
-let homeAngle=0;setInterval(()=>{const cv=$("homeCar");if(!cv||$("race").style.display==="block")return;
-const x=cv.getContext("2d");x.clearRect(0,0,640,300);homeAngle+=.03;
-drawCar(x,320,165,(300+Math.sin(homeAngle)*18)*(CAR3D[sel%25][1]/1.9),CAR_PAINT[sel%25],Math.sin(homeAngle)*.06,false);const hn=$("hmName");if(hn&&hn.textContent!==CARS[sel].n){hn.textContent=CARS[sel].n;$("hmChips").innerHTML="<span>💎 "+save.c.toLocaleString("fr-FR")+"</span><span>⚡ "+CARS[sel].spd+" km/h</span><span>"+FAMILIES[CARS[sel].f]+"</span>";$("hmTrophyN").textContent=champ+"/100"}
-x.fillStyle="#fff";x.font="900 28px system-ui";x.textAlign="center";x.fillText("",320,282)},50);
+/* ===== Pouvoirs : un par voiture (nom propre a chaque voiture), effet par
+   famille, duree/recharge/intensite variables selon la voiture. Effet reel
+   en course (voir raceLoop), bouton cPower + annonces VoiceOver. ===== */
+function powerOf(c){const v=c.i%3,dur=4+v,cd=16+v*2;
+ const P={name:c.pow,icon:"⚡",kind:"boost",dur,cd,speedMul:1,gripMul:1,magnetR:0,scoreMul:1,shield:false,freeze:false};
+ if(c.secret){P.icon="👻";P.kind="shield";P.shield=true;P.magnetR=.45}
+ else if(c.f===0){P.icon="⚡";P.kind="boost";P.speedMul=1.30+v*.08}
+ else if(c.f===1){P.icon="🧲";P.kind="magnet";P.magnetR=.42+v*.12;P.speedMul=1.12}
+ else if(c.f===2){P.icon="🏁";P.kind="boost";P.speedMul=1.38+v*.07;P.gripMul=1.35}
+ else if(c.f===3){P.icon="🌊";P.kind="grip";P.gripMul=1.6+v*.25;P.freeze=true}
+ else if(c.f===4){P.icon="🌀";P.kind="drift";P.gripMul=1.45+v*.2;P.freeze=true;P.speedMul=1.15}
+ else if(c.f===5){P.icon="🛡️";P.kind="shield";P.shield=true;P.speedMul=1.12}
+ else if(c.f===6){P.icon="✨";P.kind="boost";P.speedMul=1.42+v*.08;P.scoreMul=2}
+ else{P.icon="👑";P.kind="score";P.scoreMul=2;P.magnetR=.35}
+ const bits=[];
+ if(P.speedMul>1)bits.push("vitesse +"+Math.round((P.speedMul-1)*100)+" %");
+ if(P.magnetR>0)bits.push("aimant à cristaux");
+ if(P.gripMul>1)bits.push("direction plus vive");
+ if(P.freeze)bits.push("combo gelé");
+ if(P.shield)bits.push("bouclier anti-collision");
+ if(P.scoreMul>1)bits.push("cristaux doublés");
+ P.desc=bits.join(", ");
+ return P}
+function ownedCars(){return save.o.slice().sort((a,b)=>a-b)}
+function refreshHome(){const c=CARS[sel],pw=powerOf(c),st=carStats(c);
+ $("hmName").textContent=c.n;
+ $("hmChips").innerHTML="<span>"+FAMILIES[c.f]+"</span><span>⚡ "+st.spd+" km/h</span><span>"+pw.icon+" "+pw.name+"</span>";
+ $("hmPower").textContent="Pouvoir : "+pw.name+" — "+pw.desc+" ("+pw.dur+" s, recharge "+pw.cd+" s)";
+ $("hmHero").setAttribute("aria-label","Voiture sélectionnée : "+c.n+", "+FAMILIES[c.f]+", vitesse "+st.spd+" kilomètres-heure. Pouvoir "+pw.name+" : "+pw.desc+", "+pw.dur+" secondes, recharge "+pw.cd+" secondes. Elle tourne en 3D au centre de l'écran.");
+ $("hmTrophyN").textContent=champ+"/100";
+ const l=ownedCars(),k=Math.max(0,l.indexOf(sel));
+ if(l.length>1){$("hmPrev").setAttribute("aria-label","Voiture précédente : "+CARS[l[(k-1+l.length)%l.length]].n);
+  $("hmNext").setAttribute("aria-label","Voiture suivante : "+CARS[l[(k+1)%l.length]].n)}
+ else{$("hmPrev").setAttribute("aria-label","Voiture précédente, une seule voiture à toi");
+  $("hmNext").setAttribute("aria-label","Voiture suivante, une seule voiture à toi")}}
+/* Accueil course comme avant la reconstruction : la voiture selectionnee
+   tourne en 3D au centre (memes modeles WebGL que la concession :
+   carParts3D/buildMesh3D/shopModelMatrix), fleches precedente/suivante
+   parmi les voitures possedees, pouvoir + vitesse affiches. */
+let homeSpin=Math.PI,homeLast=0,homeKey="",homeGLfail=false;
+function renderHome3D(t){requestAnimationFrame(renderHome3D);
+ if(document.hidden||$("home").style.display==="none"||$("race").style.display==="block"){homeLast=t;return}
+ const dt=Math.min(.05,Math.max(0,(t-homeLast)/1000||0));homeLast=t;homeSpin+=dt*1.1;
+ const key=sel+"|"+save.c+"|"+champ+"|"+save.o.length+"|"+extra.tune.join(",");
+ if(key!==homeKey){homeKey=key;refreshHome()}
+ const cv=$("homeCar");if(!cv)return;
+ if(!homeGLfail&&typeof initShopGL==="function"&&initShopGL(cv)){
+  const gl=SHOP3D.gl,pr=SHOP3D.prog;
+  gl.useProgram(pr);gl.viewport(0,0,cv.width,cv.height);gl.scissor(0,0,cv.width,cv.height);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const size=Math.min(cv.width,cv.height),vx=Math.round((cv.width-size)/2),vy=Math.round((cv.height-size)/2);
+  gl.viewport(vx,vy,size,size);gl.scissor(vx,vy,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);
+  const mesh=buildMesh3D(gl,CARS[sel]),model=shopModelMatrix(mesh,homeSpin);
+  const proj=mat4Persp(SHOP_FOV,1,.1,50),view=mat4Look(SHOP_EYE,SHOP_TGT);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pr,"uModel"),false,model);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pr,"uMVP"),false,mat4Mul(mat4Mul(proj,view),model));
+  [["aPos",mesh.pos,3],["aNor",mesh.nor,3],["aCol",mesh.col,3],["aEmi",mesh.emi,1]].forEach(q=>{
+   const loc=gl.getAttribLocation(pr,q[0]);gl.bindBuffer(gl.ARRAY_BUFFER,q[1]);
+   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,q[2],gl.FLOAT,false,0,0)});
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.idx);
+  gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);
+  window.__home3dDebug={spin:homeSpin,car:sel,webgl:true};
+ }else{homeGLfail=true;const x=cv.getContext("2d");if(x){x.clearRect(0,0,640,560);
+  drawCar(x,320,280,420,CAR_PAINT[sel%25],Math.sin(homeSpin)*.06,false)}
+  window.__home3dDebug={spin:homeSpin,car:sel,webgl:false}}}
+requestAnimationFrame(renderHome3D);
+(function(){let tx=null;const hero=$("hmHero");if(!hero)return;
+ hero.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+ hero.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>45){const b=$(dx<0?"hmNext":"hmPrev");if(b)b.click()}},{passive:true})})();
 /* ---------- Panneaux ---------- */
 function panel(html){$("home").style.display="none";$("panel").innerHTML='<div style="padding:10px"><button id="backHome" type="button" aria-label="Retour à l\u2019accueil Street Racing">← Accueil</button></div>'+html;const b=$("backHome");if(b)b.onclick=()=>{$("panel").innerHTML="";$("home").style.display="";window.scrollTo(0,0)};window.scrollTo(0,0)}
 function showCourse(champMode){panel('<div class="card"><h2>'+(champMode?"🏆 Championnat — coupe à 100 points":"🏁 Choisir un circuit")+"</h2>"+
@@ -489,11 +612,11 @@ function paintWheel(cars){if(!$("wheel")||!cars)return;paintWheelCanvas(cars);
  const c=cars[wheelSel],owned=save.o.includes(c.i),st=carStats(c);
  $("carInfo").innerHTML='<div class="buyZone"><h3>'+c.n+'</h3><p><span class="priceChip">'+
   (owned?(sel===c.i?"✨ À toi · choisie":"✨ À toi"):"💎 "+c.p+" cristaux")+'</span></p><p>'+
-  "⚡ Pouvoir : "+c.pow+" · 🏎️ Vitesse "+st.spd+" km/h · 🚀 Accélération "+st.acc+" · 🛞 Adhérence "+st.grip+"</p>"+
+  "⚡ Pouvoir : "+powerOf(c).name+" — "+powerOf(c).desc+" ("+powerOf(c).dur+" s, recharge "+powerOf(c).cd+" s) · 🏎️ Vitesse "+st.spd+" km/h · 🚀 Accélération "+st.acc+" · 🛞 Adhérence "+st.grip+"</p>"+
  '<div class="row"><button id="buySel" aria-label="'+(owned?"Partir avec "+c.n:"Acheter "+c.n+" pour "+c.p+" cristaux")+'">'+
  (owned?"🏁 Partir avec":"Acheter · 💎 "+c.p)+'</button>'+
  '<button id="tryCar" aria-label="Essayer '+c.n+' 20 secondes">⏱️ Essayer 20 s</button></div></div>';
- say(c.n+", "+(owned?"déjà à toi":c.p+" cristaux"));
+ say(c.n+", "+(owned?"déjà à toi":c.p+" cristaux")+". Pouvoir "+powerOf(c).name+" : "+powerOf(c).desc+". Vitesse "+st.spd+" kilomètres-heure.");
  $("buySel").onclick=()=>{if(owned){sel=c.i;persist();wallet();startChain(false);return}
   if(save.c<c.p){say("Pas assez de cristaux");return}
   save.c-=c.p;save.o.push(c.i);sel=c.i;checkMissions();persist();wallet();drawWheel(cars)};
@@ -553,12 +676,13 @@ function startChain(champMode){startRace(chainNext%CIRCUITS.length,champMode,fal
 function startRace(circ,champMode,tryMode,restoreSel,chain){audio();if(AC&&AC.state==="suspended")AC.resume();
 const c=CIRCUITS[circ];R={circ,champMode,tryMode,restoreSel,chain:!!chain,nextCircAt:1000,t:0,dist:0,speed:0,x:0,tx:0,steer:0,gas:a11y.auto,hold:false,
 crys:0,vx:0,combo:1,bestCombo:1,drift:false,drifts:0,dmg:extra.dmg,hit:false,jump:0,slow:0,
+pw:powerOf(CARS[sel]),pwUntil:0,pwReadyAt:3,pwAnnounced:false,pwWasActive:false,_pwUi:"",
 items:[],traffic:[],last:performance.now(),over:false};
 for(let i=0;i<60;i++)R.items.push({z:60+i*45,lane:[-.6,0,.6][i%3],taken:false});
 for(let i=0;i<16;i++)R.traffic.push({z:260+i*190,lane:[-.65,0,.65][i%3],c:CARS[(i*3)%25].c,passed:false});
 if(!extra.stats.circuits.includes(c.id))extra.stats.circuits.push(c.id);
 if(R.chain){chainNext=(circ+1)%CIRCUITS.length;try{localStorage.setItem("sr_chain_next",chainNext)}catch(e){}}
-$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say("Course sur "+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture.");
+$("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say("Course sur "+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
 requestAnimationFrame(raceLoop)}
 function endRace(){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
 const gained=R.tryMode?0:Math.round(R.crys*c.bonus);save.c+=gained;extra.stats.crys+=gained;
@@ -574,23 +698,46 @@ panel('<div class="card"><h2>🏁 Course terminée</h2><p>Cristaux ramassés : '
 (R.champMode?"<br>🏆 Championnat : "+champ+" points"+(champ>=100?" — 👑 Coupe de champion !":""):"")+
 '</p><div class="row"><button onclick="'+(R.chain?"startChain("+R.champMode+")":"showCourse("+R.champMode+")")+'">🏁 Rejouer</button><button onclick="showShop()">🎡 Concession</button></div></div>');
 say("Course terminée. "+gained+" cristaux gagnés.");R=null}
+function powerActive(){return !!(R&&R.pwUntil>R.t)}
+function updatePowerBtn(force){if(!R)return;const b=$("cPower");if(!b)return;const pw=R.pw;
+ let state,txt,label;
+ if(powerActive()){state="active";txt=Math.ceil(R.pwUntil-R.t)+" s";
+  label="Pouvoir "+pw.name+" actif, encore "+Math.ceil(R.pwUntil-R.t)+" secondes"}
+ else if(R.t<R.pwReadyAt){state="cool";txt=Math.ceil(R.pwReadyAt-R.t)+" s";
+  label="Pouvoir "+pw.name+" en recharge, prêt dans "+Math.ceil(R.pwReadyAt-R.t)+" secondes"}
+ else{state="ready";txt="PRÊT";label="Pouvoir "+pw.name+" prêt : "+pw.desc+". Appuyer pour l'activer."}
+ const key=state+"|"+txt;if(!force&&R._pwUi===key)return;R._pwUi=key;
+ b.className=state;b.innerHTML=pw.icon+"<br><small>"+txt+"</small>";b.setAttribute("aria-label",label)}
+function activatePower(){if(!R||R.over)return;const pw=R.pw;
+ if(powerActive()){say("Pouvoir "+pw.name+" déjà actif, encore "+Math.ceil(R.pwUntil-R.t)+" secondes.");return}
+ if(R.t<R.pwReadyAt){say("Pouvoir "+pw.name+" en recharge, prêt dans "+Math.ceil(R.pwReadyAt-R.t)+" secondes.");return}
+ R.pwUntil=R.t+pw.dur;R.pwReadyAt=R.pwUntil+pw.cd;R.pwAnnounced=false;R.pwWasActive=true;
+ say("Pouvoir "+pw.name+" activé : "+pw.desc+", pendant "+pw.dur+" secondes.");
+ beep(880,.18);if(window.__vib)__vib([30,40,60]);updatePowerBtn(true)}
+window.__activatePower=activatePower;
 function raceLoop(now){if(!R||R.over)return;requestAnimationFrame(raceLoop);
 const dt=Math.min(.05,Math.max(.001,(now-R.last)/1000))*(R.slow>0?.35:1);R.last=now;R.t+=dt;
 if(R.slow>0)R.slow-=dt;const car=CARS[sel],st=carStats(car),circ=CIRCUITS[R.circ];
 const grip=circ.grip*(extra.weather==="Pluie"?.85:1);
-const gasOn=R.gas||R.hold;if(gasOn)R.speed=Math.min(st.spd,R.speed+(26+st.acc*9)*(1-R.speed/(st.spd*1.25))*dt);else R.speed=Math.max(0,R.speed-55*dt);
+const pw=powerActive()?R.pw:null;
+if(R.pwWasActive&&!pw){R.pwWasActive=false;say("Pouvoir "+R.pw.name+" terminé. Recharge "+R.pw.cd+" secondes.")}
+if(!R.pwAnnounced&&!pw&&R.t>=R.pwReadyAt){R.pwAnnounced=true;say("Pouvoir "+R.pw.name+" prêt.")}
+updatePowerBtn();
+const cap=st.spd*(pw?pw.speedMul:1);
+const gasOn=R.gas||R.hold;if(gasOn)R.speed=Math.min(cap,R.speed+(26+st.acc*9)*(pw&&pw.speedMul>1?1.7:1)*(1-R.speed/(cap*1.25))*dt);else R.speed=Math.max(0,R.speed-55*dt);
 const slide=circ.kind==="ice"?.35:1;
 if(R.hold&&R.steer===0){const want=(R.tx-R.x)*7*grip;R.vx+=(want-R.vx)*Math.min(1,dt*(2+8*slide))}
-R.vx+=R.steer*dt*(7+st.grip*.5)*grip;R.vx*=Math.pow(circ.kind==="ice"?.35:.001,dt);
+R.vx+=R.steer*dt*(7+st.grip*.5)*grip*(pw?pw.gripMul:1);R.vx*=Math.pow(circ.kind==="ice"?.35:.001,dt);
 R.x+=R.vx*dt;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x));if(!R.hold)R.tx=R.x;
-if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else R.combo=Math.max(1,R.combo-dt*.25);
+if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else if(!(pw&&pw.freeze))R.combo=Math.max(1,R.combo-dt*.25);
 R.bestCombo=Math.max(R.bestCombo,Math.floor(R.combo));R.dist+=R.speed/3.6*dt;
 if(R.chain&&R.dist>=R.nextCircAt){R.nextCircAt+=1000;R.circ=(R.circ+1)%CIRCUITS.length;const nc=CIRCUITS[R.circ];R.forkSeg=undefined;R._ramp2=undefined;if(!extra.stats.circuits.includes(nc.id))extra.stats.circuits.push(nc.id);chainNext=(R.circ+1)%CIRCUITS.length;try{localStorage.setItem("sr_chain_next",chainNext)}catch(e){}say("Nouveau circuit : "+nc.n);beep(880,.15);if(window.__circBanner)__circBanner(nc.id,nc.n)}
 engineSound(car.i,R.speed/st.spd,true);
-R.items.forEach(it=>{if(!it.taken&&Math.abs(it.z-R.dist)<7&&Math.abs(it.lane-R.x)<.34){
-it.taken=false;it.z=R.dist+2700;it.lane=[-.6,0,.6][Math.floor(Math.random()*3)];R.crys+=Math.floor(R.combo);beep(1320,.12);if(R.crys%25===0)say(R.crys+" cristaux")}});
+R.items.forEach(it=>{if(!it.taken&&Math.abs(it.z-R.dist)<(pw&&pw.magnetR>0?18:7)&&Math.abs(it.lane-R.x)<.34+(pw?pw.magnetR:0)){
+it.taken=false;it.z=R.dist+2700;it.lane=[-.6,0,.6][Math.floor(Math.random()*3)];R.crys+=Math.floor(R.combo)*(pw?pw.scoreMul:1);beep(1320,.12);if(R.crys%25===0)say(R.crys+" cristaux")}});
 R.traffic.forEach(tr=>{if(!tr.passed&&Math.abs(tr.z-R.dist)<8){tr.passed=true;
-if(Math.abs(tr.lane-R.x)<.42&&R.jump<=0){R.dmg=Math.min(100,R.dmg+12);R.hit=true;R.speed*=.45;R.combo=1;noiseBurst();say("Collision ! Dégâts "+R.dmg+" pour cent")}}
+if(Math.abs(tr.lane-R.x)<.42&&R.jump<=0){if(pw&&pw.shield){say("Bouclier "+pw.name+" : collision évitée, aucun dégât.");beep(660,.15)}
+else{R.dmg=Math.min(100,R.dmg+12);R.hit=true;R.speed*=.45;R.combo=1;noiseBurst();say("Collision ! Dégâts "+R.dmg+" pour cent")}}}
 if(R.dist>tr.z+60){tr.z=R.dist+2600+Math.random()*500;tr.passed=false;tr.lane=[-.65,0,.65][Math.floor(Math.random()*3)]}});
 if(circ.kind==="fork"){const seg=Math.floor(R.dist/900);if(R.forkSeg===undefined)R.forkSeg=seg;
 if(seg!==R.forkSeg){R.forkSeg=seg;if(R.dist>850){const side=R.x<0?"gauche":"droite";R.crys+=5;say("Bifurcation à "+side+" ! Bonus 5 cristaux");beep(990,.18)}}}
@@ -655,8 +802,9 @@ hold("cRight",()=>{if(R)R.steer=1},()=>{if(R&&R.steer>0)R.steer=0});
 hold("cGas",()=>{if(R)R.gas=true},()=>{if(R&&!a11y.auto)R.gas=false});
 hold("cDrift",()=>{if(R&&!R.drift){R.drift=true;R.drifts++}},()=>{if(R)R.drift=false});
 $("cQuit").onclick=endRace;
+$("cPower").onclick=activatePower;
 addEventListener("keydown",e=>{if(!R)return;if(e.key==="ArrowLeft")R.steer=-1;if(e.key==="ArrowRight")R.steer=1;
-if(e.key==="ArrowUp")R.gas=true;if(e.key===" ")R.drift=true});
+if(e.key==="ArrowUp")R.gas=true;if(e.key===" ")R.drift=true;if(e.key==="p"||e.key==="P")activatePower()});
 addEventListener("keyup",e=>{if(!R)return;if(e.key.startsWith("Arrow"))R.steer=0;if(e.key===" ")R.drift=false});
 wallet();$("panel").innerHTML="";$("home").style.display="";
 </script>
@@ -680,9 +828,8 @@ wallet();$("panel").innerHTML="";$("home").style.display="";
    d'origine du projet, aucun oscillateur, aucun pop & bang, aucune couche
    synthetique). Lecture WebAudio en boucle sans joint : fondu croise de 0,8 s
    cuit dans le buffer au decodage (queue fondue dans la tete, boucle exacte),
-   hauteur naturelle par playbackRate (pas de time-stretch), volume sous la
-   musique de course (boucles ~-13 LUFS, gain max 0,26 soit ~-24,7 LUFS contre
-   musique ~-14,5 LUFS a 0,42x0,8=0,336 soit ~-24 LUFS). */
+   hauteur naturelle par playbackRate (pas de time-stretch). Niveau
+   corrige en BLOC B : voir levels() ci-dessous (mesures reelles). */
 var ENG_CAR=["gtr","amg-v8","coyote","ferrari-v8","lambo-v10","lambo-v12","electric","electric","f1","f1","f1","audi-5cyl","bmw-s58","2jz","rotary","gtr","hemi","coyote","hemi","pagani-v12","mclaren-v8","electric","rb26","lambo-v12","fordgt","2jz"];
 (function(){var cache={},loading={},src=null,gain=null,curKey='',want=false;
 function ctx(){try{audio()}catch(e){} if(typeof AC!=='undefined'&&AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}} return (typeof AC!=='undefined')?AC:null}
@@ -700,10 +847,30 @@ function stopSrc(fade){if(!src)return;var s0=src,g0=gain;src=null;gain=null;
 function startSrc(key,buf){var ac=ctx();if(!ac)return;stopSrc(.05);
  src=ac.createBufferSource();src.buffer=buf;src.loop=true;
  gain=ac.createGain();gain.gain.value=0;src.connect(gain);gain.connect(ac.destination);src.start()}
-function levels(key,speed01){var sp=Math.max(0,Math.min(1,speed01||0));
- if(key==='electric')return{rate:.82+sp*.88,vol:.10+sp*.09};
- if(key==='f1')return{rate:.85+sp*.65,vol:.12+sp*.10};
- return{rate:.72+sp*.78,vol:.15+sp*.11}}
+/* BLOC B diagnostic moteur (mesure ffmpeg volumedetect 2026-12-18, boucles
+   6 s) : niveau moyen des boucles -12,3 a -16,8 dB, musiques -15,8 dB.
+   Avant : gain 0,15->0,26 (-16,5->-11,7 dB), soit moteur moyen vers
+   -31 dB au ralenti et -26 dB a fond, SOUS la musique de course
+   (0,42x0,8=0,336, moyen vers -25,3 dB) : moteur noye, d'ou "vraiment nul".
+   Correctif : gain releve (0,32->0,62), trim par boucle pour egaliser le
+   niveau moyen vers -14,5 dB, plage de hauteur resserree (0,80->1,38 au
+   lieu de 0,72->1,50, moins terne en bas, moins aigu en haut), et respect
+   du reglage Volume (avant ignore par le moteur). Meme boucle reelle,
+   aucun pop & bang, aucune couche synthetique. Pic estime a fond :
+   boucle la plus chaude (pagani-v12, pic -1,2 dB) x0,62x0,98 = -5,5 dB,
+   pas de saturation. */
+var ENG_TRIM={"2jz":1.04,"amg-v8":1.30,"audi-5cyl":1.20,"bmw-s58":1.08,"coyote":1.06,
+ "electric":0.89,"f1":0.87,"ferrari-v8":1.20,"fordgt":1.10,"gtr":1.00,"hemi":0.78,
+ "lambo-v10":1.10,"lambo-v12":1.23,"mclaren-v8":0.90,"pagani-v12":0.98,"rb26":1.00,
+ "rotary":1.23};
+function levels(key,speed01){var sp=Math.max(0,Math.min(1.15,speed01||0));
+ var trim=ENG_TRIM[key]||1;
+ var userVol=(typeof vol==='number'?vol:.8)/.8;
+ var r,v;
+ if(key==='electric'){r=.85+sp*.75;v=.22+sp*.20}
+ else if(key==='f1'){r=.88+sp*.55;v=.26+sp*.26}
+ else{r=.80+sp*.58;v=.32+sp*.30}
+ return{rate:r,vol:Math.min(.88,v*trim*userVol)}}
 window.__realEngine=function(car,speed01,on){try{
  var key=(typeof car==='number')?(ENG_CAR[car]||'amg-v8'):(ENG_MAP[car]||'amg-v8');
  want=!!on;
@@ -719,7 +886,12 @@ window.__engineDebug=function(){return{key:curKey,playing:!!src,rate:src?src.pla
 document.addEventListener('pointerdown',function(){try{var k=ENG_CAR[sel];if(k&&!cache[k])load(k).catch(function(){})}catch(e){}},true);
 })();
 (function(){var prev=document.getElementById('hmPrev'),next=document.getElementById('hmNext');
-function step(d){try{var n=sel;do{n=(n+d+CARS.length)%CARS.length}while(CARS[n].secret&&!save.o.includes(n));sel=n;persist();say(CARS[sel].n)}catch(e){}}
+function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
+ if(l.length<2){say("Une seule voiture à toi pour le moment : "+CARS[sel].n+". Va à la concession pour en acheter une autre.");return}
+ var k=Math.max(0,l.indexOf(sel));sel=l[(k+d+l.length)%l.length];persist();
+ if(typeof refreshHome==="function")refreshHome();
+ var pw=(typeof powerOf==="function")?powerOf(CARS[sel]):null;
+ say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
 <script>document.getElementById('mMusic').onclick=function(){musicOn=!musicOn;try{localStorage.setItem('sr_music',musicOn?'1':'0')}catch(e){}this.textContent=musicOn?'🎵':'🔇';this.setAttribute('aria-label',musicOn?'Musique activée. Appuyer pour couper.':'Musique coupée. Appuyer pour activer.');if(musicOn)startMusic();else if(musicEl)musicEl.pause()};try{if(localStorage.getItem('sr_music')==='0'){musicOn=false;var mb=document.getElementById('mMusic');mb.textContent='🔇';mb.setAttribute('aria-label','Musique coupée. Appuyer pour activer.')}}catch(e){}</script><script>window.__vib=function(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
