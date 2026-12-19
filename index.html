@@ -188,7 +188,7 @@ body:not(.lf-force-motion)::before{animation:none!important}
 </style>
 </head><body>
 <main id="home"><button id="lfProfileBtn" aria-label="Profil">👤</button><h1>👑 LÉGENDES FORTUNA</h1><p class="sub">Quatre mondes. Une seule obsession.</p>
-<div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino Royal fictif, jetons gratuits, aucun gain réel"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino Royal fictif, jetons gratuits, aucun gain réel</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button><button class="card" style="--c:#ff3b30" data-game="desamorcage" aria-label="Jouer à Désamorçage. Bombe, fils colorés, minuteur, audio spatial AirPods"><span class="ico" aria-hidden="true">💣</span><span class="name">Désamorçage</span><span class="desc">Coupe les fils, un mauvais et tout explose</span></button></div></main>
+<div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino Royal fictif, jetons gratuits, aucun gain réel"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino Royal fictif, jetons gratuits, aucun gain réel</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button><button class="card" style="--c:#ff3b30" data-game="desamorcage" aria-label="Jouer à Désamorçage. Mémorise le code de la bombe, puis refais-le au clavier du téléphone. Une erreur et tout explose"><span class="ico" aria-hidden="true">💣</span><span class="name">Désamorçage</span><span class="desc">Mémorise le code, refais-le au clavier</span></button></div></main>
 <section id="profil" hidden aria-label="Profil"><button id="lfProfileBack" aria-label="Retour à l’accueil">← Accueil</button><h2>👤 Profil</h2><h3 class="pfSectionTitle">Informations des 4 jeux</h3><div id="lfGamesInfo"></div><h3 class="pfSectionTitle">Profil principal</h3>
 
 <div id="lfProfileCustom"></div><h3 class="pfSectionTitle">Personnalisation de l’accueil</h3><div id="lfPerso"></div><h3 class="pfSectionTitle">Profils des 4 jeux</h3><div id="lfGameProfiles"></div>
@@ -774,8 +774,8 @@ function lfRenderGamesInfo(){
  ]));
  var des=lfJson('lf_desamorcage_v1',{});
  box.appendChild(lfInfoCard('💣 Désamorçage',[
-  'Niveau : '+pfNum(des.level||1)+' · Record niveau : '+pfNum(des.best||0),
-  'Score : '+pfNum(des.score||0)+' · Série : '+pfNum(des.streak||0),
+  'Niveau : '+pfNum(des.level||1)+' · Record code : '+pfNum(des.bestLen||0)+' numéros',
+  'Cristaux : '+pfNum(des.crystals==null?100:des.crystals)+' 💎 · Série : '+pfNum(des.streak||0),
   'Bombes désamorcées : '+pfNum(des.wins||0)+' · Explosions : '+pfNum(des.losses||0)
  ]));
 }
@@ -873,13 +873,13 @@ function schedule(){
 if('serviceWorker'in navigator){
   var lfHadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(lfHadController&&!sessionStorage.getItem('lf_sw_reload_v3')){
-      sessionStorage.setItem('lf_sw_reload_v3','1');location.reload();
+    if(lfHadController&&!sessionStorage.getItem('lf_sw_reload_v4')){
+      sessionStorage.setItem('lf_sw_reload_v4','1');location.reload();
     }
   });
   navigator.serviceWorker.addEventListener('message',function(e){
-    if(e.data&&e.data.type==='lf-sw-updated'&&lfHadController&&!sessionStorage.getItem('lf_sw_reload_v3')){
-      sessionStorage.setItem('lf_sw_reload_v3','1');location.reload();
+    if(e.data&&e.data.type==='lf-sw-updated'&&lfHadController&&!sessionStorage.getItem('lf_sw_reload_v4')){
+      sessionStorage.setItem('lf_sw_reload_v4','1');location.reload();
     }
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
