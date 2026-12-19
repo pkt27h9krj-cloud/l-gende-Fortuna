@@ -3,7 +3,7 @@
  *
  * Usage :
  *   LFRadio.mount(document.getElementById('radio'));
- *   LFRadio.play('musiques');   // ou play(0), play('marcel'), play('neon')
+ *   LFRadio.play('musiques');   // ou play(0), play('drill'), play('marcel')
  *   LFRadio.next();             // station suivante
  *   LFRadio.stop();             // arrêt propre
  *
@@ -17,8 +17,13 @@
  *      (radio-marcel-annonce.txt, base64 décodé en Blob), puis infos de
  *      la ville en texte (aria-live), lues par VoiceOver.
  *      Crédits : annonce de Marcel, voix générée par IA.
- *   3. Ambiance néon : désactivée. Les musiques proposées (drill, trap,
- *      réussite, ambiance) ont été écartées après écoute : pas intégrées.
+ *   3. Station Drill de l'Empire : ses deux musiques drill générées avec
+ *      Gemini, validées après écoute (drill1/drill2, audio extrait en copie
+ *      de flux depuis ses vidéos, zéro recompression ; morceaux base64
+ *      drill1-0.txt … en repli, octets identiques).
+ *      Crédits : musiques générées par IA (Gemini), choisies par le souverain.
+ *   Les échantillons proposés par Muse (drill, trap, réussite, ambiance)
+ *   ont été écartés après écoute : pas intégrés.
  *
  * Règle : les musiques générées sont d'abord envoyées pour écoute et
  * validation ; elles ne sont intégrées qu'après verdict favorable.
@@ -35,36 +40,32 @@
 
   var STATIONS = [
     {
-      id: 'musiques',
-      name: 'Empire FM — Tes musiques',
-      short: 'Empire FM',
+      id: 'musiques', name: 'Empire FM — Tes musiques', short: 'Empire FM',
       desc: 'Tes deux musiques d’origine, enchaînées, jamais recompressées.',
-      note: 'Tes musiques d’origine, sans recompression. Aucune connexion requise.'
+      note: 'Tes musiques d’origine, sans recompression. Aucune connexion requise.',
+      tracks: [
+        { title: 'Ta musique 1', file: 'music1.mp3', chunkPrefix: 'music1-', chunks: 5, mime: 'audio/mpeg' },
+        { title: 'Ta musique 2', file: 'music2.mp3', chunkPrefix: 'music2-', chunks: 5, mime: 'audio/mpeg' }
+      ]
     },
     {
-      id: 'marcel',
-      name: 'Radio Marcel',
-      short: 'Radio Marcel',
+      id: 'drill', name: 'Station Drill de l’Empire', short: 'Drill de l’Empire',
+      desc: 'Tes deux musiques drill, enchaînées : la première, puis Cold Iron Grip.',
+      note: 'Crédits : musiques générées par IA (Gemini), choisies et validées ' +
+            'après écoute par le souverain. Audio extrait sans recompression.',
+      tracks: [
+        { title: 'Drill de l’Empire, premier morceau', file: 'drill1.m4a', chunkPrefix: 'drill1-', chunks: 6, mime: 'audio/mp4' },
+        { title: 'Cold Iron Grip', file: 'drill2.m4a', chunkPrefix: 'drill2-', chunks: 6, mime: 'audio/mp4' }
+      ]
+    },
+    {
+      id: 'marcel', name: 'Radio Marcel', short: 'Radio Marcel',
       desc: 'Jingle et annonce de Marcel, puis infos de la ville en texte lu par VoiceOver.',
       note: 'Crédits : annonce de Marcel, voix générée par IA. ' +
             'Infos fictives de la ville du jeu, en texte lu par VoiceOver.'
-    },
-    {
-      id: 'neon',
-      name: 'Ambiance néon',
-      short: 'Ambiance néon',
-      desc: 'Musiques proposées écartées après écoute, pas intégrées.',
-      note: 'Station désactivée : les musiques proposées ont été écartées ' +
-            'après écoute, aucune n’est intégrée ni jouée.',
-      pending: true
     }
   ];
 
-  var TRACKS = [
-    { title: 'Ta musique 1', mp3: 'music1.mp3', chunkPrefix: 'music1-' },
-    { title: 'Ta musique 2', mp3: 'music2.mp3', chunkPrefix: 'music2-' }
-  ];
-  var CHUNKS_PER_TRACK = 5;
   var MARCEL_CLIP = 'radio-marcel-annonce.txt';
 
   /* Dossier de ce script, capturé au chargement : permet de retrouver les
@@ -100,6 +101,11 @@
 
   function nextStationIndex(current) {
     return (current + 1) % STATIONS.length;
+  }
+  function stationTracks(idx) { return STATIONS[idx].tracks || null; }
+  function marcelIndex() {
+    for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].id === 'marcel') return i;
+    return -1;
   }
 
   /* ------------------------------------------------------------------ */
@@ -228,7 +234,7 @@
     mounted: false,
     playing: false,
     station: 0,          /* dernière station choisie */
-    track: 0,            /* 0 = music1, 1 = music2 */
+    trackByStation: {},  /* index du morceau, mémorisé par station */
     volume: 0.7,
     generation: 0        /* invalide les chargements en retard */
   };
@@ -237,7 +243,8 @@
   var audioEl = null;    /* élément audio unique pour les musiques */
   var trackCache = {};   /* track -> {url, mode: 'direct'|'chunks'} */
   var trackLoading = {}; /* track -> Promise */
-  var fallbackTried = {};/* track -> true si le repli base64 a déjà servi */
+  var fallbackTried = {};/* fichier -> true si le repli base64 a déjà servi */
+  var changeListeners = [];
 
   var marcelAudioEl = null; /* jingle + annonce Marcel validés */
   var marcelClipCache = null;
@@ -282,12 +289,12 @@
     }).catch(function () { return false; });
   }
 
-  function tryDirect(track) {
+  function tryDirect(def) {
     var bases = candidateBases();
     var i = 0;
     function step() {
       if (i >= bases.length) return Promise.resolve(null);
-      var url = bases[i++] + TRACKS[track].mp3;
+      var url = bases[i++] + def.file;
       return headOk(url).then(function (ok) {
         return ok ? url : step();
       });
@@ -295,7 +302,7 @@
     return step();
   }
 
-  function decodeBase64ToBlob(b64) {
+  function decodeBase64ToBlob(b64, mime) {
     var clean = b64.replace(/\s+/g, '');
     var bin = atob(clean);
     var bytes = new Uint8Array(bin.length);
@@ -305,23 +312,23 @@
       for (var k = off; k < end; k++) bytes[k] = bin.charCodeAt(k);
     }
     /* Octets strictement inchangés : aucune recompression, aucun réencodage. */
-    return new Blob([bytes], { type: 'audio/mpeg' });
+    return new Blob([bytes], { type: mime || 'audio/mpeg' });
   }
 
-  function tryChunks(track) {
+  function tryChunks(def) {
     var bases = candidateBases();
     var i = 0;
     function attempt() {
       if (i >= bases.length) return Promise.reject(new Error('morceaux introuvables'));
       var base = bases[i++];
-      var first = base + TRACKS[track].chunkPrefix + '0.txt';
+      var first = base + def.chunkPrefix + '0.txt';
       return fetch(first).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
       }).then(function (firstText) {
         var rest = [];
-        for (var c = 1; c < CHUNKS_PER_TRACK; c++) {
-          rest.push(fetch(base + TRACKS[track].chunkPrefix + c + '.txt')
+        for (var c = 1; c < def.chunks; c++) {
+          rest.push(fetch(base + def.chunkPrefix + c + '.txt')
             .then(function (r) {
               if (!r.ok) throw new Error('HTTP ' + r.status);
               return r.text();
@@ -331,7 +338,7 @@
           return [firstText].concat(parts).join('');
         });
       }).then(function (b64) {
-        return URL.createObjectURL(decodeBase64ToBlob(b64));
+        return URL.createObjectURL(decodeBase64ToBlob(b64, def.mime));
       }).catch(function () {
         return attempt();
       });
@@ -342,39 +349,23 @@
   /* Résout l'URL jouable d'une musique. forceChunks saute le MP3 direct
      (utilisé si le direct échoue à la lecture). Résultat mis en cache :
      un seul téléchargement par musique et par session. */
-  function trackURL(track, forceChunks) {
-    if (!forceChunks && trackCache[track]) return Promise.resolve(trackCache[track]);
-    if (forceChunks && trackCache[track] && trackCache[track].mode === 'chunks') {
-      return Promise.resolve(trackCache[track]);
-    }
-    var key = track + (forceChunks ? ':chunks' : ':auto');
+  function trackURL(def, forceChunks) {
+    var key0 = def.file;
+    if (!forceChunks && trackCache[key0]) return Promise.resolve(trackCache[key0]);
+    if (forceChunks && trackCache[key0] && trackCache[key0].mode === 'chunks') return Promise.resolve(trackCache[key0]);
+    var key = key0 + (forceChunks ? ':chunks' : ':auto');
     if (trackLoading[key]) return trackLoading[key];
-
     var p;
     if (forceChunks) {
-      p = tryChunks(track).then(function (url) {
-        trackCache[track] = { url: url, mode: 'chunks' };
-        return trackCache[track];
-      });
+      p = tryChunks(def).then(function (url) { trackCache[key0] = { url: url, mode: 'chunks' }; return trackCache[key0]; });
     } else {
-      p = tryDirect(track).then(function (directUrl) {
-        if (directUrl) {
-          trackCache[track] = { url: directUrl, mode: 'direct' };
-          return trackCache[track];
-        }
-        return tryChunks(track).then(function (url) {
-          trackCache[track] = { url: url, mode: 'chunks' };
-          return trackCache[track];
-        });
+      p = tryDirect(def).then(function (directUrl) {
+        if (directUrl) { trackCache[key0] = { url: directUrl, mode: 'direct' }; return trackCache[key0]; }
+        return tryChunks(def).then(function (url) { trackCache[key0] = { url: url, mode: 'chunks' }; return trackCache[key0]; });
       });
     }
-    trackLoading[key] = p.then(function (v) {
-      delete trackLoading[key];
-      return v;
-    }, function (err) {
-      delete trackLoading[key];
-      throw err;
-    });
+    trackLoading[key] = p.then(function (v) { delete trackLoading[key]; return v; },
+      function (err) { delete trackLoading[key]; throw err; });
     return trackLoading[key];
   }
 
@@ -385,67 +376,57 @@
     audioEl.setAttribute('playsinline', '');
     audioEl.volume = state.volume;
     audioEl.addEventListener('ended', function () {
-      if (!state.playing || state.station !== 0) return;
-      state.track = (state.track + 1) % TRACKS.length;
+      var tracks = stationTracks(state.station);
+      if (!state.playing || !tracks) return;
+      var cur = state.trackByStation[state.station] || 0;
+      state.trackByStation[state.station] = (cur + 1) % tracks.length;
       playMusic(state.generation);
     });
     audioEl.addEventListener('error', function () {
-      if (!state.playing || state.station !== 0) return;
-      var track = state.track;
-      var cached = trackCache[track];
-      if (cached && cached.mode === 'direct' && !fallbackTried[track]) {
-        /* Le MP3 direct a échoué à la lecture : repli morceaux base64,
-           mêmes octets, comme street.html. */
-        fallbackTried[track] = true;
-        delete trackCache[track];
-        setStatus('Le fichier direct ne répond pas, je passe par les morceaux ' +
-                  'd’origine, sans recompression.');
+      var tracks = stationTracks(state.station);
+      if (!state.playing || !tracks) return;
+      var def = tracks[state.trackByStation[state.station] || 0];
+      var cached = trackCache[def.file];
+      if (cached && cached.mode === 'direct' && !fallbackTried[def.file]) {
+        fallbackTried[def.file] = true;
+        delete trackCache[def.file];
+        setStatus('Le fichier direct ne répond pas, je passe par les morceaux d’origine, sans recompression.');
         playMusic(state.generation, true);
       } else {
         state.playing = false;
-        setStatus('Impossible de charger ' + TRACKS[track].title.toLowerCase() +
-                  '. Vérifie la connexion, puis retouche la station.');
-        updateUI();
+        setStatus('Impossible de charger ' + def.title.toLowerCase() + '. Vérifie la connexion, puis retouche la station.');
+        updateUI(); notifyChange();
       }
     });
     return audioEl;
   }
 
   function playMusic(gen, forceChunks) {
-    var track = state.track;
-    setStatus('Chargement de ' + TRACKS[track].title.toLowerCase() +
-              ', sans recompression…');
-    return trackURL(track, !!forceChunks).then(function (res) {
-      if (gen !== state.generation || !state.playing || state.station !== 0) {
-        return false;
-      }
+    var stationIdx = state.station;
+    var tracks = stationTracks(stationIdx);
+    var def = tracks[state.trackByStation[stationIdx] || 0];
+    setStatus('Chargement de ' + def.title.toLowerCase() + ', sans recompression…');
+    return trackURL(def, !!forceChunks).then(function (res) {
+      if (gen !== state.generation || !state.playing || state.station !== stationIdx) return false;
       var el = ensureAudioEl();
-      var want = track + ':' + res.mode;
-      if (el.dataset.lfTrack !== want) {
-        el.src = res.url;
-        el.dataset.lfTrack = want;
-      }
+      var want = def.file + ':' + res.mode;
+      if (el.dataset.lfTrack !== want) { el.src = res.url; el.dataset.lfTrack = want; }
       el.volume = state.volume;
       return el.play().then(function () {
         if (gen !== state.generation) return false;
-        setStatus(STATIONS[0].name + ' : ' + TRACKS[track].title + ', en lecture.');
-        updateUI();
-        return true;
+        setStatus(STATIONS[stationIdx].name + ' : ' + def.title + ', en lecture.');
+        updateUI(); notifyChange(); return true;
       }).catch(function () {
         if (gen !== state.generation) return false;
         state.playing = false;
-        setStatus('Lecture bloquée par le navigateur : touche la station ' +
-                  'Empire FM pour lancer ta musique.');
-        updateUI();
-        return false;
+        setStatus('Lecture bloquée par le navigateur : touche la station ' + STATIONS[stationIdx].short + ' pour lancer la musique.');
+        updateUI(); notifyChange(); return false;
       });
     }).catch(function () {
       if (gen !== state.generation) return false;
       state.playing = false;
-      setStatus('Impossible de charger ' + TRACKS[track].title.toLowerCase() +
-                ', ni en direct ni en morceaux. Vérifie la connexion, puis réessaie.');
-      updateUI();
-      return false;
+      setStatus('Impossible de charger ' + def.title.toLowerCase() + ', ni en direct ni en morceaux. Vérifie la connexion, puis réessaie.');
+      updateUI(); notifyChange(); return false;
     });
   }
 
@@ -481,7 +462,7 @@
 
   function playMarcelClip(gen) {
     return marcelClipURL().then(function (url) {
-      if (gen !== state.generation || !state.playing || state.station !== 1) {
+      if (gen !== state.generation || !state.playing || state.station !== marcelIndex()) {
         return false;
       }
       if (!marcelAudioEl) {
@@ -512,11 +493,11 @@
   }
 
   function startMarcel(gen) {
-    setStatus(STATIONS[1].name + ' : jingle et annonce de Marcel, ' +
+    setStatus(STATIONS[marcelIndex()].name + ' : jingle et annonce de Marcel, ' +
               'puis infos de la ville en texte lu par VoiceOver.');
     var started = false;
     function announce() {
-      if (gen !== state.generation || !state.playing || state.station !== 1) return;
+      if (gen !== state.generation || !state.playing || state.station !== marcelIndex()) return;
       setAnnouncement(marcelBag.next());
       /* Intervalle variable : aucune boucle perceptible. */
       later(announce, 21000 + Math.random() * 13000);
@@ -529,7 +510,7 @@
     /* Le texte attend la fin de l'annonce audio pour ne pas parler
        par-dessus Marcel ; repli immédiat si le clip ne joue pas. */
     playMarcelClip(gen).then(function (ok) {
-      if (gen !== state.generation || !state.playing || state.station !== 1) return;
+      if (gen !== state.generation || !state.playing || state.station !== marcelIndex()) return;
       if (ok && marcelAudioEl && !marcelAudioEl.ended) {
         marcelAudioEl.onended = first;
         later(first, 20000);
@@ -541,18 +522,14 @@
     return Promise.resolve(true);
   }
 
-  /* Station désactivée tant que l'écoute n'a pas été validée : le bouton
-     reste atteignable pour VoiceOver, le message est lu, aucun son joué. */
-  function startNeonPending() {
-    state.playing = false;
-    setStatus(STATIONS[2].name + ' : musiques proposées écartées après écoute, pas intégrées.');
-    updateUI();
-    return Promise.resolve(false);
-  }
-
   /* ------------------------------------------------------------------ */
   /* Commandes publiques                                                 */
   /* ------------------------------------------------------------------ */
+
+  function notifyChange() {
+    var snapshot = api.current();
+    changeListeners.slice().forEach(function (fn) { try { fn(snapshot); } catch (e) {} });
+  }
 
   function silenceSources() {
     clearPendingTimers();
@@ -566,7 +543,7 @@
       if (station === undefined || station === null) {
         idx = state.station;
       } else {
-        setStatus('Station inconnue. Choisis Empire FM, Radio Marcel ou Ambiance néon.');
+        setStatus('Station inconnue. Choisis Empire FM, Station Drill de l’Empire ou Radio Marcel.');
         return Promise.resolve(false);
       }
     }
@@ -578,12 +555,12 @@
     var gen = state.generation;
     silenceSources();
     state.station = idx;
-    state.playing = !STATIONS[idx].pending;
-    if (ui && ui.announcement && idx !== 1) ui.announcement.textContent = '';
+    state.playing = true;
+    if (ui && ui.announcement && idx !== marcelIndex()) ui.announcement.textContent = '';
     updateUI();
-    if (idx === 0) return playMusic(gen, false);
-    if (idx === 1) return startMarcel(gen);
-    return startNeonPending();
+    notifyChange();
+    if (stationTracks(idx)) return playMusic(gen, false);
+    return startMarcel(gen);
   }
 
   function next() {
@@ -594,12 +571,8 @@
     state.generation++;
     state.playing = false;
     silenceSources();
-    setStatus('Radio éteinte. ' + STATIONS[state.station].name +
-              ' reste la station choisie.' +
-              (STATIONS[state.station].pending
-                ? ' Les musiques proposées ont été écartées après écoute, pas intégrées.'
-                : ''));
-    updateUI();
+    setStatus('Radio éteinte. ' + STATIONS[state.station].name + ' reste la station choisie.');
+    updateUI(); notifyChange();
     return Promise.resolve(true);
   }
 
@@ -684,21 +657,13 @@
       var chosen = i === state.station;
       btn.classList.toggle('lf-radio-chosen', chosen);
       var label = st.name + '. ' + st.desc;
-      if (st.pending) {
-        label += ' Station désactivée : musiques proposées écartées après écoute, ' +
-                 'aucune intégrée ni jouée.';
-        if (chosen) label += ' Station choisie.';
-      } else if (chosen && state.playing) label += ' Station choisie, en lecture.';
+      if (chosen && state.playing) label += ' Station choisie, en lecture.';
       else if (chosen) label += ' Station choisie, radio éteinte. Touche pour écouter.';
       else label += ' Touche pour écouter.';
       btn.setAttribute('aria-label', label);
     });
     var nextStation = STATIONS[nextStationIndex(state.station)];
-    ui.nextBtn.setAttribute('aria-label',
-      'Station suivante : ' + nextStation.name + '.' +
-      (nextStation.pending
-        ? ' Station désactivée : musiques proposées écartées après écoute, pas intégrées.'
-        : ''));
+    ui.nextBtn.setAttribute('aria-label', 'Station suivante : ' + nextStation.name + '.');
     ui.stopBtn.setAttribute('aria-label', state.playing
       ? 'Éteindre la radio. Actuellement : ' + STATIONS[state.station].name + '.'
       : 'Radio déjà éteinte. Station choisie : ' + STATIONS[state.station].name + '.');
@@ -738,12 +703,9 @@
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     status.setAttribute('aria-atomic', 'true');
-    status.textContent = STATIONS[state.station].pending
-      ? STATIONS[state.station].name +
-        ' : musiques proposées écartées après écoute, pas intégrées.'
-      : state.playing
-        ? STATIONS[state.station].name + ', en lecture.'
-        : 'Radio éteinte. Choisis une station.';
+    status.textContent = state.playing
+      ? STATIONS[state.station].name + ', en lecture.'
+      : 'Radio éteinte. Choisis une station.';
     root.appendChild(status);
 
     var announcement = document.createElement('p');
@@ -830,6 +792,7 @@
     stop: stop,
     next: next,
     setVolume: setVolume,
+    onChange: function (fn) { if (typeof fn === 'function') changeListeners.push(fn); return api; },
     stations: STATIONS.map(function (s) {
       return { id: s.id, name: s.name, desc: s.desc };
     }),
@@ -838,7 +801,7 @@
         station: STATIONS[state.station].id,
         stationIndex: state.station,
         playing: state.playing,
-        track: state.track,
+        track: state.trackByStation[state.station] || 0,
         volume: state.volume
       };
     },
@@ -850,11 +813,12 @@
       announcementCount: ANNOUNCEMENTS.length,
       candidateBases: candidateBases,
       marcelClip: MARCEL_CLIP,
-      pendingStationIds: STATIONS.filter(function (st) { return !!st.pending; })
-        .map(function (st) { return st.id; }),
-      tracks: TRACKS.map(function (t) {
-        return { title: t.title, mp3: t.mp3, chunkPrefix: t.chunkPrefix };
-      })
+      pendingStationIds: [],
+      tracks: STATIONS.reduce(function (acc, st) {
+        return acc.concat((st.tracks || []).map(function (t) {
+          return { station: st.id, title: t.title, file: t.file, chunkPrefix: t.chunkPrefix, chunks: t.chunks, mime: t.mime };
+        }));
+      }, [])
     }
   };
 
