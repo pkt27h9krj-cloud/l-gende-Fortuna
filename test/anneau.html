@@ -54,8 +54,9 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
   <p class="accroche">Karim, ancien boxeur, a perdu la vue. On vient de voler la bague de mariage de son père. Lina, sa femme, est à ses côtés. Écoutez. Frappez au bon moment. Ni trop tôt, ni trop tard.</p>
   <nav class="menu">
     <button id="btn-reprendre" class="principal" hidden>Reprendre</button>
-    <button id="btn-nouveau" class="principal">Commencer le chapitre 1</button>
-    <button id="btn-ch2" hidden>Chapitre 2 — Le bar Le Phare</button>
+    <p class="chapitre" style="margin:8px 0 0">Choisir un chapitre</p>
+    <button id="btn-nouveau" aria-label="Jouer directement le chapitre 1, L'appartement">Chapitre 1 — L'appartement</button>
+    <button id="btn-ch2" aria-label="Jouer directement le chapitre 2, Le bar Le Phare, sans refaire le chapitre 1">Chapitre 2 — Le bar Le Phare</button>
     <button id="btn-aide">Comment jouer</button>
     <button id="btn-sous">Sous-titres : oui</button>
   </nav>
@@ -84,6 +85,8 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
     <button id="btn-pause-reprendre" class="principal">Reprendre</button>
     <button id="btn-pause-checkpoint">Recommencer au dernier point de contrôle</button>
     <button id="btn-pause-aide">Comment jouer</button>
+    <button id="btn-pause-ch1" aria-label="Jouer directement le chapitre 1, L'appartement">Chapitre 1 — L'appartement</button>
+    <button id="btn-pause-ch2" aria-label="Jouer directement le chapitre 2, Le bar Le Phare">Chapitre 2 — Le bar Le Phare</button>
     <button id="btn-pause-menu">Menu principal</button>
   </nav>
 </section>
@@ -1037,12 +1040,12 @@ var ORDRE=[['intro',sceneIntro],['examen',sceneExamen],['combat1',sceneAvantComb
   ['interlude1',sceneInterlude1],['combat2',sceneCombat2],['interlude2',sceneInterlude2],['combat3',sceneCombat3],
   ['ch2bar',sceneCh2Bar],['ch2explo',sceneCh2Exploration],['ch2arriere',sceneCh2Arriere],['ch2chien',sceneCh2Chien],['ch2quais',sceneCh2Quais],['ch2registre',sceneCh2Registre]];
 var REPRISE={intro:0,examen:1,combat1:2,interlude1:3,combat2:4,interlude2:5,combat3:6,ch2bar:7,ch2combat4:7,ch2explo:8,ch2combat4b:8,ch2arriere:9,ch2combat5:9,ch2chien:10,ch2combat6b:10,ch2quais:11,ch2combat6:11,ch2registre:12,fin:0};
-async function lancerChapitre(depuis){
+async function lancerChapitre(depuis,direct){
   var gen=++generation;
   initAudio();predecoderVoix();
   cacherEcrans();$('hud').hidden=false;majVie();
   var debut=REPRISE[depuis]||0;chapitreActuel=debut>=7?2:1;ambianceLieu=chapitreActuel===2?'bar':'appartement';
-  if(debut>0){vie=Math.max(save.vie||6,4);majVie();
+  if(debut>0&&!direct){vie=Math.max(save.vie||6,4);majVie();
     dire('K',"On reprend où on s'était arrêtés.",KARIM);await attendre(1600);}
   for(var i=debut;i<ORDRE.length;i++){
     if(gen!==generation)return;
@@ -1076,9 +1079,8 @@ var aideRetour='ecran-menu';
 function majMenu(){
   var peutReprendre=save.checkpoint&&save.checkpoint!=='intro'&&save.checkpoint!=='fin';
   $('btn-reprendre').hidden=!peutReprendre;
-  $('btn-nouveau').textContent=save.termine1?'Rejouer le chapitre 1':'Commencer le chapitre 1';
-  $('btn-ch2').hidden=!((save.chapitreMax||1)>=2||save.termine1);
-  $('menu-chapitre').textContent=((save.chapitreMax||1)>=2)?'Chapitre 1 — L\'appartement · Chapitre 2 — Le bar Le Phare':'Chapitre 1 — L\'appartement';
+  $('btn-reprendre').textContent='Reprendre ma partie'+(save.chapitre===2?' — chapitre 2':' — chapitre 1');
+  $('menu-chapitre').textContent='Chapitre 1 — L\'appartement · Chapitre 2 — Le bar Le Phare';
   $('btn-sous').textContent='Sous-titres : '+(save.sousTitres?'oui':'non');
   $('btn-sous').setAttribute('aria-label','Sous-titres '+(save.sousTitres?'activés':'désactivés')+'. Toucher pour '+(save.sousTitres?'désactiver':'activer')+'.');
 }
@@ -1100,13 +1102,15 @@ function retourMenu(){
   $('hud').hidden=true;indice('');sousTitre('','');
   majMenu();montrerEcran('ecran-menu');
 }
-$('btn-nouveau').addEventListener('click',function(){
-  initAudio();
-  save={chapitre:1,chapitreMax:save.chapitreMax||1,checkpoint:'intro',vie:6,termine:save.termine,termine1:save.termine1,sousTitres:save.sousTitres,
-    stats:{coups:0,parfaits:0,rates:0,blessures:0,esquives:0,morts:0}};
-  sauver();vie=6;lancerChapitre('intro');
-});
-$('btn-ch2').addEventListener('click',function(){initAudio();vie=6;majVie();lancerChapitre('ch2bar');});
+function jouerChapitreDirect(n){
+  initAudio();vie=6;majVie();
+  save.chapitreMax=Math.max(save.chapitreMax||1,n);sauver();
+  lancerChapitre(n===2?'ch2bar':'intro',true);
+}
+$('btn-nouveau').addEventListener('click',function(){jouerChapitreDirect(1);});
+$('btn-ch2').addEventListener('click',function(){jouerChapitreDirect(2);});
+$('btn-pause-ch1').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(1);});
+$('btn-pause-ch2').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(2);});
 $('btn-reprendre').addEventListener('click',function(){
   initAudio();lancerChapitre(save.checkpoint);
 });
@@ -1126,7 +1130,7 @@ $('btn-pause-checkpoint').addEventListener('click',function(){
 });
 $('btn-pause-aide').addEventListener('click',function(){aideRetour='ecran-pause';montrerEcran('ecran-aide');});
 $('btn-pause-menu').addEventListener('click',retourMenu);
-$('btn-fin-rejouer').addEventListener('click',function(){initAudio();vie=6;majVie();lancerChapitre('ch2bar');});
+$('btn-fin-rejouer').addEventListener('click',function(){jouerChapitreDirect(2);});
 $('btn-fin-ch1').addEventListener('click',function(){$('btn-nouveau').click();});
 $('btn-fin-menu').addEventListener('click',retourMenu);
 document.addEventListener('visibilitychange',function(){
