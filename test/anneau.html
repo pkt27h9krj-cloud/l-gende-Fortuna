@@ -134,6 +134,8 @@ var COMBATS={
   combat3:{pv:3,distDepart:5.8,fenetre:[1.1,1.95],pas:0.8,intervallePas:720,armement:800,degats:2,feinte:0.38,changeCote:0.42,secteur:null},
   combat4:{pv:3,distDepart:5.4,fenetre:[1.0,2.05],pas:0.74,intervallePas:780,armement:900,degats:1,feinte:0.3,changeCote:0.3,secteur:null,bouteille:true},
   combat5:{pv:3,distDepart:5.8,fenetre:[1.08,1.95],pas:0.78,intervallePas:740,armement:760,degats:2,feinte:0.45,changeCote:0.5,secteur:null,silencieuse:true},
+  combat4b:{pv:3,distDepart:5.6,fenetre:[1.05,2.0],pas:0.76,intervallePas:760,armement:860,degats:1,feinte:0.55,changeCote:0.4,secteur:null},
+  combat6b:{pv:2,distDepart:6.2,fenetre:[1.0,2.1],pas:0.95,intervallePas:620,armement:700,degats:1,feinte:0.25,changeCote:0.55,secteur:null,chien:true},
   combat6:{pv:4,distDepart:6.0,fenetre:[1.12,1.9],pas:0.66,intervallePas:860,armement:980,degats:2,feinte:0.22,changeCote:0.25,secteur:null,armure:true}
 };
 function creerEnnemi(cfg,rng){
@@ -446,8 +448,8 @@ function chargerVoix(){
   var bases=['','../games/','games/'];
   (function essayer(i){
     if(i>=bases.length)return;
-    var acc={},ok=true,restant=4;
-    [0,1,2,3].forEach(function(k){
+    var acc={},ok=true,restant=6;
+    [0,1,2,3,4,5].forEach(function(k){
       fetch(bases[i]+'anneau-voix-'+k+'.txt').then(function(r){
         if(!r.ok)throw 0;return r.json();
       }).then(function(j){Object.assign(acc,j);if(--restant===0){VOIX=acc;voixPretes=true;predecoderVoix();}})
@@ -561,7 +563,8 @@ function boucle(now){
 function sonoriser(ev){
   var ang=SECTEURS[ev.secteur!=null?ev.secteur:2];
   if(ev.type==='pas'){
-    if(combat&&combat.ennemi.cfg.silencieuse){if(ev.dist<2.6)sonSouffle(ang,ev.dist,0.3,ev.dist<1.9);}
+    if(combat&&combat.ennemi.cfg.chien){souffle({angle:ang,dist:ev.dist,f0:rnd(3000,4400),q:2.6,gain:0.12,duree:0.07});sonSouffle(ang,ev.dist,0.16,false);}
+    else if(combat&&combat.ennemi.cfg.silencieuse){if(ev.dist<2.6)sonSouffle(ang,ev.dist,0.3,ev.dist<1.9);}
     else sonPas(ang,ev.dist,true);
     /* souffle de l'ennemi de plus en plus présent : le vrai repère de timing */
     if(ev.dist<3.2)sonSouffle(ang,ev.dist,Math.min(0.34,0.1+(3.2-ev.dist)*0.13),ev.dist<2);
@@ -945,10 +948,76 @@ async function sceneCh2Registre(gen){
   await dire('K','Chapitre deux terminé. La nuit descend sous la ville.',KARIM);if(gen!==generation)return false;
   return true;
 }
+
+async function sceneCh2Exploration(gen){
+  mode='dialogue';pointDeControle('ch2explo');
+  if(!await soinLina(gen))return false;
+  await dire('L','Le client est à terre. Le bar est vide. Écoute, Karim. Trois bruits, trois réponses.',LINA_PRES);if(gen!==generation)return false;
+  mode='examen';
+  var restants={0:'jukebox',2:'caisse',4:'porte'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit du bar : gauche, devant, droite.');
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    if(restants[0])ton({angle:-58,dist:3.4,f0:392,gain:0.04,duree:0.5,forme:'triangle'});
+    if(restants[2])ton({angle:2,dist:2.6,f0:1560,gain:0.045,duree:0.12,forme:'triangle'});
+    if(restants[4])sonPorte(62,3.8,false);
+  },2700);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='jukebox'){ton({angle:-58,dist:2.6,f0:330,gain:0.07,duree:0.8,forme:'triangle'});await attendre(700);
+      await dire('K','Le juke-box. Il joue encore pour personne.',KARIM);}
+    else if(quoi==='caisse'){sonCles(2,1.9);await attendre(600);
+      await dire('L',"La caisse est ouverte. Le patron a pris l'argent avant de fuir.",LINA_PRES);}
+    else{sonPorte(62,3.0,false);await attendre(700);
+      await dire('K',"Une porte qui bat. L'air froid vient de là.",KARIM);}
+    if(gen!==generation)break;
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  await dire('L',"Derrière toi, Karim. Le videur. Il attendait qu'on soit seuls.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch2combat4b');
+  var sec=Math.floor(Math.random()*5);COMBATS.combat4b.secteur=sec;
+  await dire('L',annonceDirection(sec),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le patron m'a dit : personne ne sort d'ici en posant des questions.",{angle:SECTEURS[sec],dist:5.2});if(gen!==generation)return false;
+  await dire('K','Alors je poserai mes questions à ton souffle.',KARIM);if(gen!==generation)return false;
+  await dire('L','Il feinte beaucoup. Attends le vrai pas, pas le premier bruit.',LINA_CACHE);if(gen!==generation)return false;
+  indice('Il feinte sans arrêt. Ne frappez que sur son souffle tout près.');
+  var ok=await jouerCombat('combat4b',gen);
+  COMBATS.combat4b.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await dire('K',"Le videur dort. L'arrière-boutique, maintenant.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+async function sceneCh2Chien(gen){
+  mode='dialogue';pointDeControle('ch2chien');ambianceLieuSon('entrepot');
+  await dire('L','Les quais sont immenses. Écoute les conteneurs, Karim. Quelque chose gratte.',LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:-40,dist:4.5,f0:3200,q:2.4,gain:0.1,duree:0.12});await attendre(800);
+  await dire('K','Un chien. Dressé, et il ne grogne presque pas.',KARIM);if(gen!==generation)return false;
+  await dire('L','Je me cache. Ses griffes sur le béton, Karim. Écoute ses griffes.',LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch2combat6b');
+  var sec=Math.floor(Math.random()*5);COMBATS.combat6b.secteur=sec;
+  await dire('L',annonceDirection(sec),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V','Attaque !',{angle:SECTEURS[sec],dist:6.0});if(gen!==generation)return false;
+  indice('Rapide et bas. Ses griffes disent sa direction, son souffle dit le moment.');
+  var ok=await jouerCombat('combat6b',gen);
+  COMBATS.combat6b.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await dire('K',"Le chien est parti en boitant. L'entrepôt est à nous.",KARIM);if(gen!==generation)return false;
+  return true;
+}
 var ORDRE=[['intro',sceneIntro],['examen',sceneExamen],['combat1',sceneAvantCombat1],
   ['interlude1',sceneInterlude1],['combat2',sceneCombat2],['interlude2',sceneInterlude2],['combat3',sceneCombat3],
-  ['ch2bar',sceneCh2Bar],['ch2arriere',sceneCh2Arriere],['ch2quais',sceneCh2Quais],['ch2registre',sceneCh2Registre]];
-var REPRISE={intro:0,examen:1,combat1:2,interlude1:3,combat2:4,interlude2:5,combat3:6,ch2bar:7,ch2combat4:7,ch2arriere:8,ch2combat5:8,ch2quais:9,ch2combat6:9,ch2registre:10,fin:0};
+  ['ch2bar',sceneCh2Bar],['ch2explo',sceneCh2Exploration],['ch2arriere',sceneCh2Arriere],['ch2chien',sceneCh2Chien],['ch2quais',sceneCh2Quais],['ch2registre',sceneCh2Registre]];
+var REPRISE={intro:0,examen:1,combat1:2,interlude1:3,combat2:4,interlude2:5,combat3:6,ch2bar:7,ch2combat4:7,ch2explo:8,ch2combat4b:8,ch2arriere:9,ch2combat5:9,ch2chien:10,ch2combat6b:10,ch2quais:11,ch2combat6:11,ch2registre:12,fin:0};
 async function lancerChapitre(depuis){
   var gen=++generation;
   initAudio();predecoderVoix();
