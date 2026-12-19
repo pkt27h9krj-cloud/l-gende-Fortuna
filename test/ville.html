@@ -31,7 +31,7 @@ main{position:relative;flex:1;min-height:0}
 #btnGaz{background:linear-gradient(180deg,#0d5c2e,#083d1e);border-color:#7cfc00;font-size:19px}
 #btnFrein{background:linear-gradient(180deg,#6b1020,#420a14);border-color:#ff5252;font-size:17px}
 #btnLeft,#btnRight{font-size:24px;background:linear-gradient(180deg,#17255e,#0d1740)}
-#btnMission{background:linear-gradient(180deg,#5c0d4e,#3d0834);border-color:#ff2bd6}
+#btnMission{background:linear-gradient(180deg,#5c0d4e,#3d0834);border-color:#ff2bd6;min-height:64px;font-size:20px;width:100%}
 #btnAuto.on{background:linear-gradient(180deg,#7a5b00,#4d3a00);border-color:#ffd94d}
 #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,3,14,.72);z-index:10;padding:14px}
 #overlay.open{display:flex}
@@ -55,6 +55,11 @@ main{position:relative;flex:1;min-height:0}
   <h1>🏙️ VILLE NÉON</h1>
   <div class="hud">
     <span class="pill" id="hudCrystals" aria-label="Cristaux">💎 …</span>
+    <a class="home" href="street.html#concession" aria-label="Concession : même concession que Street Racing, mêmes voitures et mêmes cristaux">🏎️ Concession</a>
+    <button id="btnRadio" aria-label="Radio de l’empire : changer de station">📻</button>
+    <button id="btnPhone" aria-label="Téléphone : aucun message non lu">📱</button>
+    <button id="btnPause" aria-label="Mettre le jeu en pause">⏸️</button>
+    <button id="btnHelp" aria-label="Aide, réputations et records">❓</button>
     <span class="pill" id="stars" aria-label="Niveau de recherche police : aucune étoile">☆☆☆☆☆</span>
   </div>
 </header>
@@ -71,26 +76,10 @@ main{position:relative;flex:1;min-height:0}
 </main>
 <div id="controls">
   <div class="row">
-    <button id="btnLeft" aria-label="Tourner à gauche. Maintenir, ou toucher pour un coup de volant.">◀</button>
-    <button id="btnRight" aria-label="Tourner à droite. Maintenir, ou toucher pour un coup de volant.">▶</button>
-    <button id="btnHorn" aria-label="Klaxonner">📯 Klaxon</button>
-    <button id="btnFrein" aria-label="Freiner, puis marche arrière. Maintenir, ou toucher pour un coup de frein.">🛑 Frein</button>
-    <button id="btnGaz" aria-label="Accélérer. Maintenir, ou toucher pour une impulsion.">🚀 Gaz</button>
-  </div>
-  <div class="row">
-    <button id="btnMission" aria-label="Mission : accepter la prochaine mission">🎯 Mission</button>
-    <button id="btnAuto" aria-label="Pilote automatique vers l'objectif : désactivé">🤖 Pilote auto : non</button>
-    <button id="btnWhere" aria-label="Où suis-je : annoncer le quartier, la rue, la vitesse et l'objectif">📍 Où suis-je ?</button>
-  </div>
-  <div class="row small">
-    <button id="btnPhone" aria-label="Téléphone : aucun message non lu">📱 Téléphone</button>
-    <button id="btnGuide" aria-label="Guidage vocal de l'objectif : activé">🧭 Guidage : oui</button>
-    <button id="btnSound" aria-label="Sons du jeu : activés">🔊 Sons : oui</button>
-    <button id="btnPause" aria-label="Mettre le jeu en pause">⏸️ Pause</button>
-    <button id="btnRadio" aria-label="Radio de l’empire : changer de station, Empire FM, Station Drill ou Radio Marcel">📻 Radio</button>
-    <button id="btnHelp" aria-label="Aide, réputations et records">❓ Aide</button>
+    <button id="btnMission" aria-label="Mission : accepter la prochaine mission">🎯 Accepter une mission</button>
   </div>
 </div>
+<div class="sr" aria-hidden="true"><button id="btnGaz" tabindex="-1"></button><button id="btnFrein" tabindex="-1"></button><button id="btnLeft" tabindex="-1"></button><button id="btnRight" tabindex="-1"></button><button id="btnHorn" tabindex="-1"></button><button id="btnAuto" tabindex="-1"></button><button id="btnWhere" tabindex="-1"></button><button id="btnGuide" tabindex="-1"></button><button id="btnSound" tabindex="-1"></button></div>
 <div class="sr" id="live" aria-live="polite"></div>
 <div class="sr" id="liveAssert" aria-live="assertive"></div>
 <script>
@@ -717,7 +706,23 @@ function update(dt){if(paused)return;
   var now=performance.now();
   var gaz=input.gaz||now<pulse.gazUntil, frein=input.frein||now<pulse.freinUntil;
   var steer=(input.left?-1:0)+(input.right?1:0)+(now<pulse.steerUntil?pulse.steer:0);
-  if(autopilot)updateAutopilot(dt);
+  if(touchDrive.hold&&!autopilot){var maxS2=472*(P.integrity<30?.55:1);
+    var mag=Math.hypot(touchDrive.dx,touchDrive.dy);
+    if(mag>.14){var wantA=Math.atan2(touchDrive.dy,touchDrive.dx);
+      var dA=angDiff(wantA,P.angle);
+      P.angle+=clamp(dA,-3.1*dt,3.1*dt)*(0.45+0.55*clamp(Math.abs(P.speed)/220,0,1))}
+    var gazAmt=clamp(1.15-touchDrive.dy*.55,.25,1.35);
+    P.speed+=300*gazAmt*dt*(1-Math.max(0,P.speed)/maxS2*.82);
+    P.speed=clamp(P.speed,0,maxS2);
+    var hit2=moveCar(P,dt,false);
+    if(hit2&&P.speed>120){sndThud();vibrate(70);P.integrity=Math.max(5,P.integrity-6);
+      if(mission&&mission.type==="colis"&&mission.phase==="drop"){mission.fragile-=16;
+        sayAssert("💥 Choc ! Le colis fragile est à "+Math.max(0,Math.round(mission.fragile))+" %.");
+        if(mission.fragile<=0)failMission("Le colis fragile est détruit.")}
+      else say("💥 Tu as frotté un bâtiment. Intégrité : "+Math.round(P.integrity)+" %.");
+      P.speed*=.35}
+    else if(hit2)P.speed*=.6}
+  else if(autopilot)updateAutopilot(dt);
   else{var maxS=472*(P.integrity<30?.55:1);
     if(gaz)P.speed+=250*dt;else if(frein)P.speed-=380*dt;
     else P.speed-=P.speed*.55*dt;
@@ -779,7 +784,7 @@ function update(dt){if(paused)return;
     engineGain.gain.value=started?.028+sp*.05:0;
     sirenGain.gain.value=wanted>0?.016:0;
     sirenOsc.frequency.value=720+Math.sin(performance.now()/280)*190}
-  cam.x+=(P.x-cam.x)*Math.min(1,dt*4);cam.y+=(P.y-cam.y)*Math.min(1,dt*4)}
+  var look=Math.abs(P.speed)*.42;cam.x+=((P.x+Math.cos(P.angle)*look)-cam.x)*Math.min(1,dt*5.5);cam.y+=((P.y+Math.sin(P.angle)*look)-cam.y)*Math.min(1,dt*5.5)}
 /* ---------- rendu néon vue du dessus premium ---------- */
 var cv=$("game"),ctx=cv.getContext("2d"),mini=$("mini"),mctx=mini.getContext("2d");
 function resize(){var r=cv.parentElement.getBoundingClientRect();
@@ -806,7 +811,7 @@ function drawCarShape(c,x,y,angle,color,isPolice,isPlayer,label){
   if(label){c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
     c.shadowColor="#000";c.shadowBlur=6;c.fillText(label,x,y-34);c.shadowBlur=0}}
 function render(){var W=cv.width,H=cv.height;if(!W)return;
-  var zoom=clamp(Math.min(W,H)/760,.62,1.35)*(window.devicePixelRatio>1?.82:1);
+  var zoom=clamp(Math.min(W,H)/760,.62,1.35)*(window.devicePixelRatio>1?.82:1)*(1-clamp(Math.abs(P.speed)/472,0,1)*.22);
   cam.zoom=zoom;
   ctx.fillStyle="#07071a";ctx.fillRect(0,0,W,H);
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
@@ -823,7 +828,7 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
   /* rues */
   LINES.forEach(function(L){ctx.fillStyle="#151532";
     ctx.fillRect(L-52,0,104,WORLD);ctx.fillRect(0,L-52,WORLD,104)});
-  ctx.strokeStyle="rgba(0,229,255,.34)";ctx.lineWidth=2;ctx.setLineDash([26,30]);
+  ctx.strokeStyle="rgba(0,229,255,.34)";ctx.lineWidth=2;ctx.setLineDash([26,30]);ctx.lineDashOffset=-(performance.now()/14)%56;
   LINES.forEach(function(L){ctx.beginPath();ctx.moveTo(L,0);ctx.lineTo(L,WORLD);ctx.stroke();
     ctx.beginPath();ctx.moveTo(0,L);ctx.lineTo(WORLD,L);ctx.stroke()});
   ctx.setLineDash([]);
@@ -842,8 +847,15 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
   ctx.fillText("⭐",1450,1462);
   /* bâtiments pseudo-3D : ombre portée + toit néon + fenêtres */
   buildings.forEach(function(b){if(b.x+b.w<vx0||b.x>vx1||b.y+b.h<vy0||b.y>vy1)return;
+    var px=(b.x+b.w/2-cam.x)*b.height*.0016,py=(b.y+b.h/2-cam.y)*b.height*.0016;
     ctx.fillStyle="rgba(0,0,0,.55)";
     ctx.fillRect(b.x+b.height*.42,b.y+b.height*.55,b.w,b.h);
+    ctx.fillStyle="rgba(10,10,34,.92)";
+    ctx.beginPath();ctx.moveTo(b.x,b.y+b.h);ctx.lineTo(b.x+b.w,b.y+b.h);
+    ctx.lineTo(b.x+b.w+px,b.y+b.h+py);ctx.lineTo(b.x+px,b.y+b.h+py);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w,b.y+b.h);
+    ctx.lineTo(b.x+b.w+px,b.y+b.h+py);ctx.lineTo(b.x+b.w+px,b.y+py);ctx.closePath();ctx.fill();
+    ctx.save();ctx.translate(px,py);
     ctx.fillStyle=b.roof;ctx.fillRect(b.x,b.y,b.w,b.h);
     ctx.strokeStyle=b.neon;ctx.lineWidth=2;ctx.shadowColor=b.neon;ctx.shadowBlur=9;
     ctx.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);ctx.shadowBlur=0;
@@ -852,7 +864,8 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
       ctx.fillRect(b.x+6+w[0]*(b.w-14),b.y+6+w[1]*(b.h-14),4,5)});
     if(b.sign&&b.w>64){ctx.fillStyle=b.neon;ctx.font="bold 15px sans-serif";
       ctx.textAlign="center";ctx.shadowColor=b.neon;ctx.shadowBlur=12;
-      ctx.fillText(b.sign,b.x+b.w/2,b.y+b.h/2+5);ctx.shadowBlur=0}});
+      ctx.fillText(b.sign,b.x+b.w/2,b.y+b.h/2+5);ctx.shadowBlur=0}
+    ctx.restore()});
   /* noms de rues */
   ctx.fillStyle="rgba(185,196,255,.55)";ctx.font="bold 17px sans-serif";ctx.textAlign="center";
   LINES.forEach(function(L,i){if(L>vx0&&L<vx1)ctx.fillText(VSTREETS[i],L,Math.max(40,vy0+40))});
@@ -900,6 +913,11 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
     ctx.fillStyle="#ff1744";ctx.fillRect(P.x-50,P.y-64,bustMeter,9);
     ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
     ctx.fillText("ARRESTATION",P.x,P.y-72)}
+  if(Math.abs(P.speed)>180){ctx.strokeStyle="rgba(0,229,255,.5)";ctx.lineWidth=3;
+    for(var si=0;si<16;si++){var sx=cam.x+((si*173+performance.now()/3)%900)-450,
+      sy=cam.y+((si*271)%700)-350;
+      ctx.beginPath();ctx.moveTo(sx,sy);
+      ctx.lineTo(sx-Math.cos(P.angle)*70,sy-Math.sin(P.angle)*70);ctx.stroke()}}
   ctx.restore();
   $("speedo").textContent=Math.round(Math.abs(P.speed)*0.36)+" km/h";
   drawMini()}
@@ -920,6 +938,21 @@ function drawMini(){var S=224,k=S/WORLD;
     mctx.beginPath();mctx.arc(c.x*k,c.y*k,5,0,7);mctx.fill()});
   mctx.fillStyle="#fff";mctx.strokeStyle=car.color;mctx.lineWidth=3;
   mctx.beginPath();mctx.arc(P.x*k,P.y*k,7,0,7);mctx.fill();mctx.stroke()}
+
+/* conduite au doigt comme Street Racing : maintenir=gaz, glisser=diriger */
+var touchDrive={hold:false,dx:0,dy:0};
+(function(){var cvEl=$("game");
+ function setT(e){var r=cvEl.getBoundingClientRect();
+  touchDrive.dx=((e.clientX-r.left)/r.width-.5)*2;
+  touchDrive.dy=((e.clientY-r.top)/r.height-.5)*2}
+ cvEl.addEventListener("pointerdown",function(e){e.preventDefault();audioInit();
+  if(!started){started=true;paused=false}
+  touchDrive.hold=true;setT(e);
+  try{cvEl.setPointerCapture(e.pointerId)}catch(err){}});
+ cvEl.addEventListener("pointermove",function(e){if(touchDrive.hold){e.preventDefault();setT(e)}});
+ ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  cvEl.addEventListener(ev,function(){touchDrive.hold=false})});
+})();
 /* ---------- contrôles tactiles, VoiceOver, clavier ---------- */
 function holdButton(id,key,pulseFn){var el=$(id),downAt=0;
   el.addEventListener("pointerdown",function(e){e.preventDefault();audioInit();
@@ -1019,7 +1052,7 @@ showPanel("🏙️ Ville Néon",
  esc(car.name)+"</b> en liberté entre le Port Néon, le Centre Fortuna, les Hauteurs Lina et les Docks Rouges.</p>"+
  "<p>Missions pour Marcel, Lina et le Collectionneur, courses contre 5 rivaux qui se souviennent de tes victoires, police qui te poursuit avec des étoiles, événements et choix qui comptent. Les cristaux ramassés vont dans ta caisse Street Racing.</p>"+
  "<p>VoiceOver : chaque bouton dit son état, le guidage annonce l'objectif, et le pilote automatique peut conduire pour toi.</p>",
- [{label:"🚀 Commencer à conduire",desc:"Conduite libre, puis touche 🎯 Mission quand tu veux.",
+ [{label:"🚀 Commencer à conduire",desc:"Doigt maintenu = gaz, glisser = diriger. 🎯 Accepter une mission en bas.",
    fn:function(){started=true;paused=false;audioInit();
      if(!U.seen.ville_intro){U.seen.ville_intro=true;saveUnivers();
        addPhone("Marcel","Bienvenue en Ville Néon, champion ! Le garage est à toi quand ta voiture souffre. Et j'aurai des livraisons pour toi, touche le bouton Mission.")}
