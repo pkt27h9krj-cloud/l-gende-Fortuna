@@ -137,6 +137,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <div class="hmPlayRow">
 <button class="hmPlay" id="mCourse" type="button" aria-label="Jouer, les circuits s'enchaînent automatiquement">▶ JOUER</button>
 <button id="mMusic" type="button" aria-label="Musique">🎵</button>
+<button id="mRadio" type="button" aria-label="Radio de l’empire : changer de station, Empire FM, Station Drill ou Radio Marcel" style="width:66px;height:66px;flex:0 0 66px;border-radius:50%;font-size:24px;background:#111;color:#fff;border:2px solid #ff2bd6;box-shadow:0 0 14px rgba(255,43,214,.45)">📻</button>
 </div>
 <div class="hmRow">
 <button id="mShop" type="button" aria-label="Concession : choisir ou acheter une voiture"><span aria-hidden="true">🏎️</span>Concession</button>
@@ -255,7 +256,7 @@ function setMusicLevel(v){musicLevel=v;if(!musicEl)return;const target=Math.min(
 if(musicFade)clearInterval(musicFade);const from=musicEl.volume,t0=Date.now();
 musicFade=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/650);musicEl.volume=from+(target-from)*k;
 if(k>=1){clearInterval(musicFade);musicFade=null}},40)}
-function musicPlay(){if(musicOn&&musicEl&&musicEl.src&&!document.hidden&&!window.__bgPaused)musicEl.play().catch(()=>{})}
+function musicPlay(){if(window.__lfRadioOn)return;if(musicOn&&musicEl&&musicEl.src&&!document.hidden&&!window.__bgPaused)musicEl.play().catch(()=>{})}
 function musicLoad(i,gen){musicLoading=true;return musicURL(i).then(u=>{musicLoading=false;
 if(gen!==musicGen||!musicEl)return;musicEl.src=u;musicPlay();
 /* Precharge le morceau suivant : enchainement sans trou ni silence. */
@@ -681,7 +682,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
 '<button id="imp">📥 Importer ce code</button>'+
 "<h3>📱 Installer le jeu</h3><p>Dans Safari : Partager, puis « Sur l'écran d'accueil ». Le jeu s'ouvre alors plein écran depuis ton écran d'accueil.</p>"+
-"<p><small>Reconstruction originale : voitures, dessins et sons inventés pour ce projet. Aucune marque réelle, aucune musique tierce.</small></p></div>");
+"<p><small>Reconstruction originale : voitures, dessins et sons inventés pour ce projet. Aucune marque réelle. Radio de l’empire : Empire FM joue tes musiques d’origine sans recompression ; Station Drill de l’Empire joue tes musiques drill générées par IA (Gemini), validées après écoute ; Radio Marcel, annonce voix générée par IA.</small></p></div>");
 $("setAuto").onclick=()=>{a11y.auto=!a11y.auto;persist();showSettings()};
 $("setMusic").onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else if(musicEl)musicEl.pause();showSettings()};
 $("vol").oninput=e=>{vol=e.target.value/100};
@@ -993,7 +994,14 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script>document.getElementById('mMusic').onclick=function(){musicOn=!musicOn;try{localStorage.setItem('sr_music',musicOn?'1':'0')}catch(e){}this.textContent=musicOn?'🎵':'🔇';this.setAttribute('aria-label',musicOn?'Musique activée. Appuyer pour couper.':'Musique coupée. Appuyer pour activer.');if(musicOn)startMusic();else if(musicEl)musicEl.pause()};try{if(localStorage.getItem('sr_music')==='0'){musicOn=false;var mb=document.getElementById('mMusic');mb.textContent='🔇';mb.setAttribute('aria-label','Musique coupée. Appuyer pour activer.')}}catch(e){}</script><script>window.__vib=function(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+<script src="../games/lf-radio.js"></script><script>
+(function(){var rb=document.getElementById('mRadio');if(!rb)return;
+try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
+ if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
+ else{try{if(typeof musicOn!=='undefined'&&musicOn&&typeof startMusic==='function')startMusic()}catch(e){}}})}catch(e){}
+rb.onclick=function(){panel('<div class="card"><h2>📻 Radio de l\u2019empire</h2><p>Choisis ta station, elle continue en course. Empire FM : tes musiques d\u2019origine. Station Drill de l\u2019Empire : tes musiques drill générées par IA (Gemini), validées après écoute, sans recompression. Radio Marcel : annonce de Marcel, voix générée par IA, puis infos en texte lu par VoiceOver.</p><div id="streetRadioMount"></div></div>');
+ try{window.LFRadio.mount(document.getElementById('streetRadioMount'))}catch(e){document.getElementById('streetRadioMount').textContent='La radio n\u2019a pas pu se charger. La course et tes musiques restent disponibles.'}};})();
+</script><script>document.getElementById('mMusic').onclick=function(){musicOn=!musicOn;try{localStorage.setItem('sr_music',musicOn?'1':'0')}catch(e){}this.textContent=musicOn?'🎵':'🔇';this.setAttribute('aria-label',musicOn?'Musique activée. Appuyer pour couper.':'Musique coupée. Appuyer pour activer.');if(musicOn)startMusic();else if(musicEl)musicEl.pause()};try{if(localStorage.getItem('sr_music')==='0'){musicOn=false;var mb=document.getElementById('mMusic');mb.textContent='🔇';mb.setAttribute('aria-label','Musique coupée. Appuyer pour activer.')}}catch(e){}</script><script>window.__vib=function(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('button'))__vib(8)},true);</script><script>(function(){var last=null;setInterval(function(){try{if(typeof save!=='undefined'){if(last!==null&&save.c>last)__vib(12);last=save.c}}catch(e){}},120)})();</script>
 <div id="lfGameProfile" hidden role="dialog" aria-modal="true" aria-label="Profil Street Racing" style="position:fixed;inset:0;z-index:99995;background:#0b0b14;color:#fff;overflow:auto;padding:24px 16px 40px;font-family:-apple-system,system-ui,sans-serif">
 <button id="lfGpClose" aria-label="Fermer le profil" style="padding:12px 18px;border-radius:999px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-weight:900">‹ Retour</button>
