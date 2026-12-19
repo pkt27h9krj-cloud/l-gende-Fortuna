@@ -2,10 +2,23 @@
    Sans serveur VAPID, aucun push ne peut réveiller un site fermé :
    ce SW gère le cache, les notifications locales quand l'app vit,
    et il est prêt à recevoir un vrai push le jour où un serveur existera. */
-const CACHE='lf-v2';
+const CACHE='lf-v3-20261219-desamorcage';
 const SHELL=['./','index.html','manifest.json'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(CACHE);
+  await Promise.all(SHELL.map(async u=>{
+    const r=await fetch(u,{cache:'no-store'});
+    if(r.ok)await c.put(u,r);
+  }));
+  await self.skipWaiting();
+})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  const ks=await caches.keys();
+  await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  cs.forEach(c=>c.postMessage({type:'lf-sw-updated',cache:CACHE}));
+})())});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
@@ -16,7 +29,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   /* code et pages : réseau d'abord, cache seulement en secours hors-ligne */
-  e.respondWith(fetch(e.request).then(r=>{
+  e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{
     if(r.ok&&/\.(html|json|js)$/.test(u.pathname)){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}
     return r;
   }).catch(()=>caches.match(e.request)));

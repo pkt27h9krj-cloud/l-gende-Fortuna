@@ -871,14 +871,25 @@ function schedule(){
   timer=setTimeout(function(){fire();schedule()},Math.min(nextDelay(),2147483647));
 }
 if('serviceWorker'in navigator){
-  navigator.serviceWorker.register('sw.js').then(function(r){
-    reg=r;schedule();
+  var lfHadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(lfHadController&&!sessionStorage.getItem('lf_sw_reload_v3')){
+      sessionStorage.setItem('lf_sw_reload_v3','1');location.reload();
+    }
+  });
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='lf-sw-updated'&&lfHadController&&!sessionStorage.getItem('lf_sw_reload_v3')){
+      sessionStorage.setItem('lf_sw_reload_v3','1');location.reload();
+    }
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
+    reg=r;if(r.update)r.update().catch(function(){});schedule();
     if(r.periodicSync&&'Notification'in window&&Notification.permission==='granted'&&localStorage.getItem(KEY)==='1'){
       r.periodicSync.register('lf-serie',{minInterval:24*60*60*1000}).catch(function(){});
     }
   }).catch(function(){});
 }
-document.addEventListener('visibilitychange',function(){if(!document.hidden)schedule()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){schedule();if(reg&&reg.update)reg.update().catch(function(){})}});
 async function ensureSubscription(){
   try{
     var r=reg||await navigator.serviceWorker.ready;
