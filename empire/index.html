@@ -36,7 +36,7 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <div class="card" id="niveaux"></div>
 
 <h2>Protection de cette page, en toute honnêteté</h2>
-<p>Cette page n'est reliée depuis aucun écran du jeu et elle demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc toute personne qui connaîtrait l'adresse de cette page ou les clés des compteurs pourrait lire les chiffres, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
+<p>Cette page est accessible depuis ton Profil dans le jeu, et elle demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc toute personne qui connaîtrait l'adresse de cette page ou les clés des compteurs pourrait lire les chiffres, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
 <p>Le jour où tu veux un vrai tableau de bord privé : un compte gratuit GoatCounter (sans cookies, sans données personnelles) ou Cloudflare Web Analytics, créé par toi en quelques minutes, puis je branche le script et les chiffres deviennent privés derrière ta connexion. Rien n'a été créé à ton nom.</p>
 <p class="small">Astuce : ouvre ton jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse sur ton iPhone, et tes propres visites ne seront plus comptées dans tes chiffres.</p>
 </main>
@@ -60,15 +60,12 @@ function load(){
   function P(k){var p=get(k);jobs.push(p);return p}
   var visites=P('visites');
   var jours=[];for(var i=0;i<7;i++)jours.push(P('visites-'+dayKey(i)));
-  var jeux=[['🏎️ Street Racing',P('open-street')],['🔥 La Guerre des Flammes',P('open-flammes')],['🎰 FORTUNA casino',P('open-casino')]];
+  var jeux=[['🏎️ Street Racing',P('open-street')],['🔥 La Guerre des Flammes',P('open-flammes')],['🎰 FORTUNA casino',P('open-casino')],['⚫ L\'Anneau Noir',P('open-anneau')]];
   var diff=[['Flammes, Facile',P('flammes-diff-facile')],
             ['Flammes, Normale',P('flammes-diff-normale')],['Flammes, Difficile',P('flammes-diff-difficile')]];
   var niv=[['Casino, niveau 1',P('casino-niveau-0')],['Casino, niveaux 2 à 4',P('casino-niveau-1')],
            ['Casino, niveaux 5 à 9',P('casino-niveau-2')],['Casino, niveaux 10 à 19',P('casino-niveau-3')],
            ['Casino, niveau 20 et plus',P('casino-niveau-4')],
-           
-           
-           
            ['Flammes, recrue sans XP',P('flammes-xp-0')],['Flammes, moins de 300 XP',P('flammes-xp-1')],
            ['Flammes, 300 à 1 299 XP',P('flammes-xp-2')],['Flammes, 1 300 à 3 499 XP',P('flammes-xp-3')],
            ['Flammes, 3 500 XP et plus, commandant',P('flammes-xp-4')],
