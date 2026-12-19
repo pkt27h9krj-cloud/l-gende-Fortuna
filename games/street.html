@@ -72,7 +72,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 /* ===== BLOC B (2026-12-18) : accueil comme l'original NEON OVERDRIVE,
    voiture 3D tournante au centre, JOUER + boutons colles en bas ===== */
 #home{display:flex;flex-direction:column;align-items:center;height:100dvh;max-height:100dvh;overflow:hidden;
- padding:calc(58px + env(safe-area-inset-top,0px)) 14px calc(184px + env(safe-area-inset-bottom,0px));
+ padding:calc(58px + env(safe-area-inset-top,0px)) 14px calc(248px + env(safe-area-inset-bottom,0px));
  background:radial-gradient(120% 55% at 50% 40%,rgba(255,43,214,.26),transparent 62%),linear-gradient(#07001a 0%,#15003d 44%,#05050f 100%)}
 .hmSun{top:19%;width:250px;height:250px;opacity:.9;filter:none;
  background:linear-gradient(#ffd800 8%,#ff7a18 42%,#ff2bd6 78%);
@@ -106,6 +106,9 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 #mMusic{position:static;width:66px;height:66px;flex:0 0 66px;border-radius:50%;font-size:24px}
 .hmRow{width:min(94vw,430px);margin:0;gap:8px}
 .hmRow button{height:58px;font-size:11px;border-radius:18px}
+.hmVille{display:flex;align-items:center;justify-content:center;width:min(94vw,430px);height:54px;border-radius:20px;text-decoration:none;color:#fff;font-size:19px;font-weight:900;font-style:italic;letter-spacing:.5px;background:linear-gradient(90deg,#2a0a5e,#7a0a5e 55%,#0a3a5e);border:2px solid #00e5ff;box-shadow:0 0 20px rgba(0,229,255,.45),0 0 26px rgba(255,43,214,.35)}
+.hmVille:active{transform:scale(.97)}
+.hmVille:focus-visible{outline:3px solid #ffd94d;outline-offset:2px}
 #mShop{position:static;right:auto;bottom:auto;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
  padding:4px;font-size:11px;font-weight:700;box-shadow:none}
 #cPower{position:absolute;right:14px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:6;
@@ -139,6 +142,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="mMusic" type="button" aria-label="Musique">🎵</button>
 <button id="mRadio" type="button" aria-label="Radio de l’empire : changer de station, Empire FM, Station Drill ou Radio Marcel" style="width:66px;height:66px;flex:0 0 66px;border-radius:50%;font-size:24px;background:#111;color:#fff;border:2px solid #ff2bd6;box-shadow:0 0 14px rgba(255,43,214,.45)">📻</button>
 </div>
+<a class="hmVille" id="mVille" href="ville.html" aria-label="Ville Néon, monde ouvert : rouler librement dans la ville, missions et police">🌃 Ville Néon — monde ouvert</a>
 <div class="hmRow">
 <button id="mShop" type="button" aria-label="Concession : choisir ou acheter une voiture"><span aria-hidden="true">🏎️</span>Concession</button>
 <button id="mGarage" type="button" aria-label="Style : personnaliser ta voiture"><span aria-hidden="true">🎨</span>Style</button>
@@ -806,20 +810,31 @@ R.effDist=R.dist+R.y*45;
    puis jonction. Types en rotation. */
 if(!R.fork)R.fork={at:700,idx:0,state:"approach",side:null,endsAt:0,announced:false};
 {const F=R.fork,types=[
- {l:"cristaux en rafale",r:"grande rampe"},
- {l:"voie étroite et rapide",r:"voie large et sûre"},
- {l:"décor doré, combo doublé",r:"décor cyan, bouclier"}];
- const ty=types[F.idx%3];F.type=ty;
- if(F.state==="approach"&&!F.announced&&R.dist>=F.at-280){F.announced=true;
-  say("Bifurcation devant ! À gauche : "+ty.l+". À droite : "+ty.r+". Glisse ton doigt du côté que tu choisis.")}
- if(F.state==="approach"&&R.dist>=F.at){F.state="branch";F.side=R.x<0?"gauche":"droite";F.endsAt=R.dist+380;
-  const left=F.side==="gauche";
-  if(F.idx%3===0){if(left){for(let j=0;j<14;j++)R.items.push({z:R.dist+30+j*22,lane:-.55,taken:false,fork:true})}
-   else R.ramps.push({z:R.dist+150,lane:.55,said:true,done:false,fork:true})}
-  else if(F.idx%3===1){if(left)R.forkBoostUntil=R.t+9;else{R.forkSafeUntil=R.t+9;
-   R.traffic.forEach(tr=>{if(tr.z>R.dist&&tr.z<R.dist+420)tr.lane=.65})}}
-  else{if(left)R.forkComboUntil=R.t+9;else R.forkShieldUntil=R.t+9}
-  say("Chemin de "+F.side+" choisi : "+(left?ty.l:ty.r)+". Jonction dans 380 mètres.");beep(left?760:980,.18)}
+ {lk:"rampes",rk:"plateformes",l:"🚀 Chemin des rampes",r:"🪜 Plateformes à sauter",lc:"#7cfc00",rc:"#ff9f0a"},
+ {lk:"or",rk:"vitesse",l:"✨ Voie dorée",r:"⚡ Voie rapide",lc:"#ffcc33",rc:"#33e5ff"},
+ {lk:"combo",rk:"slalom",l:"🔗 Voie combo",r:"〰 Slalom ×2",lc:"#ff33d9",rc:"#33ff80"},
+ {lk:"piege",rk:"or",l:"💣 Voie piégée ×3",r:"✨ Voie dorée",lc:"#ff3340",rc:"#ffcc33"},
+ {lk:"plateformes",rk:"rampes",l:"🪜 Plateformes à sauter",r:"🚀 Chemin des rampes",lc:"#ff9f0a",rc:"#7cfc00"}];
+ const ty=types[F.idx%types.length];F.type=ty;
+ if(F.state==="approach"&&!F.announced&&R.dist>=F.at-340){F.announced=true;
+  say("Bifurcation devant, la route se sépare en deux ! À gauche : "+ty.l+". À droite : "+ty.r+". Glisse ton doigt du côté que tu choisis, les panneaux sont au-dessus de chaque chemin.")}
+ if(F.state==="approach"&&R.dist>=F.at){F.state="branch";F.side=R.x<0?"gauche":"droite";F.endsAt=R.dist+430;
+  const left=F.side==="gauche",kind=left?ty.lk:ty.rk,lane=left?-.55:.55;
+  if(kind==="rampes"){for(let j=0;j<4;j++){R.ramps.push({z:R.dist+70+j*85,lane:lane,said:j>0,done:false,fork:true});
+   for(let k=0;k<5;k++)R.items.push({z:R.dist+95+j*85+k*9,lane:lane,taken:false,air:true,h:2.2,fork:true})}}
+  else if(kind==="plateformes"){R.platforms=R.platforms||[];
+   for(let j=0;j<5;j++){R.platforms.push({z:R.dist+60+j*68,lane:lane+(j%2?.18:-.18),done:false,fork:true});
+    R.items.push({z:R.dist+60+j*68,lane:lane+(j%2?.18:-.18),taken:false,air:true,h:2.6,fork:true})}}
+  else if(kind==="or"){for(let j=0;j<16;j++)R.items.push({z:R.dist+30+j*20,lane:lane+(j%2?.22:-.22),taken:false,fork:true})}
+  else if(kind==="vitesse"){R.forkBoostUntil=R.t+10;
+   for(let j=0;j<10;j++)R.items.push({z:R.dist+40+j*32,lane:lane+(j%2?.25:-.25),taken:false,fork:true})}
+  else if(kind==="combo"){R.forkComboUntil=R.t+10;
+   for(let j=0;j<24;j++)R.items.push({z:R.dist+25+j*14,lane:lane+Math.sin(j*.9)*.25,taken:false,fork:true})}
+  else if(kind==="slalom"){for(let j=0;j<18;j++)R.items.push({z:R.dist+30+j*19,lane:lane+Math.sin(j*1.4)*.4,taken:false,fork:true})}
+  else if(kind==="piege"){R.forkComboUntil=R.t+10;
+   for(let j=0;j<14;j++)R.items.push({z:R.dist+35+j*24,lane:lane,taken:false,fork:true});
+   R.traffic.forEach((tr,i)=>{if(i<3){tr.z=R.dist+110+i*120;tr.lane=lane+(i%2?.35:-.35);tr.passed=false}})}
+  say("Chemin de "+F.side+" choisi : "+(left?ty.l:ty.r)+". Jonction dans 430 mètres.");beep(left?760:980,.18)}
  if(F.state==="branch"&&R.dist>=F.endsAt){say("Jonction : les deux chemins se rejoignent.");beep(880,.15);
   R.fork={at:R.dist+1250,idx:F.idx+1,state:"approach",side:null,endsAt:0,announced:false}}}
 engineSound(car.i,R.speed/st.spd,true);
@@ -828,6 +843,10 @@ if(!rp.done&&R.dist>=rp.z&&R.dist<=rp.z+30){rp.done=true;
 if((rp.big||Math.abs(R.x-rp.lane)<.42)&&R.speed>(rp.big?55:110)&&R.jump<=0){R.jump=1;R.jumpPower=rp.big?1.7:1;R.slow=rp.big?.8:.55;R.airGot=0;
 say(rp.big?("Grande rampe de départ ! Elle se termine dans le vide, chute sur la piste !"+(rp.arc?" Attrape les "+rp.n+" cristaux en l'air !":"")):"Rampe ! Saut, attrape les cristaux !");
 if(window.__vib)__vib([30,40,30])}}});
+(R.platforms||[]).forEach(pf=>{if(!pf.done&&R.dist>=pf.z-6&&R.dist<=pf.z+26){pf.done=true;
+if(Math.abs(R.x-pf.lane)<.55&&R.speed>45){R.jump=1;R.jumpPower=1.25;R.slow=.7;R.airGot=0;
+say("Plateforme ! Saute de plateforme en plateforme, attrape les cristaux en l'air !");
+if(window.__vib)__vib([25,35,25])}}});
 const jumpH=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI):0;
 R.items.forEach(it=>{const reach=it.air?16:(pw&&pw.magnetR>0?18:10);
 if(!it.taken&&Math.abs(it.z-(R.effDist||R.dist))<reach&&Math.abs(it.lane-R.x)<.36+(pw?pw.magnetR:0)&&(it.air?jumpH>.18:jumpH<.55)){
@@ -1255,22 +1274,78 @@ if(cross(7)){x.fillStyle=_A;x.shadowColor=_A;x.shadowBlur=10;side(function(sd){
 }
 function proj(z,lane){var d=z-R.dist;if(d<-6||d>460)return null;var sc=projSc(d);
 return{x:W/2+(lane*6.2-R.x*4.4)*sc+Math.sin(z*.006+circ.id.length)*sc*.4,y:horizon+camH*sc-hillAt(z)*.03*sc,s:sc}}
-/* Bifurcation visible : deux chemins qui partent a gauche et a droite,
-   chacun sa couleur et son panneau, cote choisi illumine. */
-if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<460)){
- var _fa=R.fork.state==="branch"?1:Math.max(0,1-(R.fork.at-R.dist)/460);
- var _cols=["#ffd94d","#00e5ff"];
- [-1,1].forEach(function(sd,i){var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
-  x.globalAlpha=(chosen?.42:.20)*_fa;x.fillStyle=_cols[i];x.beginPath();
-  x.moveTo(W/2+sd*W*.03,H);x.lineTo(W/2+sd*W*.46,H);
-  x.lineTo(W/2+sd*W*.30,horizon+H*.03);x.lineTo(W/2+sd*W*.015,horizon+H*.03);
-  x.closePath();x.fill();x.globalAlpha=1;
-  x.strokeStyle=_cols[i];x.lineWidth=chosen?7:4;x.shadowColor=_cols[i];x.shadowBlur=16;
-  x.beginPath();x.moveTo(W/2+sd*W*.24,H);x.lineTo(W/2+sd*W*.16,horizon+H*.03);x.stroke();x.shadowBlur=0});
- if(R.fork.type){x.font="900 "+Math.max(15,W*.038)+"px system-ui";x.textAlign="center";
-  x.fillStyle="#ffd94d";x.shadowColor="#000";x.shadowBlur=8;
-  x.fillText("⬅ "+R.fork.type.l.toUpperCase(),W*.26,horizon-H*.055);
-  x.fillStyle="#00e5ff";x.fillText(R.fork.type.r.toUpperCase()+" ➡",W*.74,horizon-H*.055);x.shadowBlur=0}}
+/* Bifurcation comme l'original v50 : la route se SEPARE en deux chemins
+   solides et bien visibles, ilot central noir a chevrons, panneaux
+   au-dessus de chaque chemin (nom + couleur), fleches animees au sol.
+   Le cote choisi est illumine, l'autre reste visible mais attenue. */
+if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<520)){
+ var _fd=R.fork.state==="branch"?0:Math.max(0,R.fork.at-R.dist);
+ var _fa=R.fork.state==="branch"?1:Math.max(0,1-_fd/520);
+ var _ty=R.fork.type||{l:"Gauche",r:"Droite",lc:"#ffd94d",rc:"#00e5ff"};
+ var _cols=[_ty.lc||"#ffd94d",_ty.rc||"#00e5ff"];
+ var _hor=horizon+H*.02;
+ /* deux routes solides qui divergent depuis le point de separation */
+ [-1,1].forEach(function(sd,i){
+  var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
+  var dim=R.fork.state==="branch"&&!chosen;
+  /* chaussee sombre pleine, pas un voile transparent */
+  x.globalAlpha=(dim?.55:1)*Math.min(1,_fa*1.6);
+  x.fillStyle=dim?"#0a0d18":"#141a2e";x.beginPath();
+  x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2+sd*W*.50,H);
+  x.lineTo(W/2+sd*W*.335,_hor);x.lineTo(W/2+sd*W*.045,_hor);
+  x.closePath();x.fill();
+  /* bord exterieur epais couleur du chemin */
+  x.strokeStyle=_cols[i];x.lineWidth=chosen?11:8;x.shadowColor=_cols[i];x.shadowBlur=chosen?26:16;
+  x.beginPath();x.moveTo(W/2+sd*W*.50,H);x.lineTo(W/2+sd*W*.335,_hor);x.stroke();
+  /* bord interieur epais couleur du chemin */
+  x.beginPath();x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2+sd*W*.045,_hor);x.stroke();
+  x.shadowBlur=0;
+  /* fleches animees au sol vers le chemin */
+  x.fillStyle=_cols[i];
+  for(var a=0;a<4;a++){var t=((a/4)+(R.t*.55)%0.25);var yy=H-(H-_hor)*t;
+   var cx=W/2+sd*(W*.26-W*.075*t);var sz=(1-t)*W*.055+8;
+   x.globalAlpha=(dim?.35:.95)*Math.min(1,_fa*1.6);
+   x.beginPath();x.moveTo(cx+sd*sz,yy);x.lineTo(cx-sd*sz*.7,yy-sz*.55);
+   x.lineTo(cx-sd*sz*.7,yy+sz*.55);x.closePath();x.fill()}
+  x.globalAlpha=1});
+ /* ilot central noir a chevrons rouges/blancs entre les deux chemins */
+ x.globalAlpha=Math.min(1,_fa*1.6);x.fillStyle="#05050c";x.beginPath();
+ x.moveTo(W/2-W*.015,H);x.lineTo(W/2+W*.015,H);
+ x.lineTo(W/2+W*.045,_hor);x.lineTo(W/2-W*.045,_hor);x.closePath();x.fill();
+ for(var c2=0;c2<6;c2++){var t2=c2/6,yy2=H-(H-_hor)*t2,w2=W*(.015+.03*t2);
+  x.fillStyle=c2%2?"#ffffff":"#ff3b30";
+  x.beginPath();x.moveTo(W/2-w2,yy2);x.lineTo(W/2,yy2-(H-_hor)*.045);
+  x.lineTo(W/2+w2,yy2);x.lineTo(W/2+w2,yy2+(H-_hor)*.03);
+  x.lineTo(W/2,yy2-(H-_hor)*.015);x.lineTo(W/2-w2,yy2+(H-_hor)*.03);
+  x.closePath();x.fill()}
+ x.globalAlpha=1;
+ /* panneaux pleins au-dessus de chaque chemin, comme l'original */
+ [-1,1].forEach(function(sd,i){
+  var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
+  var pw2=Math.min(W*.46,340),ph2=54,px=W/2+sd*W*.25-pw2/2,py=Math.max(64,_hor-H*.16);
+  x.globalAlpha=(R.fork.state==="branch"&&!chosen?.55:1)*Math.min(1,_fa*1.8);
+  x.fillStyle="rgba(5,5,20,.92)";x.strokeStyle=_cols[i];x.lineWidth=chosen?6:4;
+  x.shadowColor=_cols[i];x.shadowBlur=chosen?24:12;
+  x.beginPath();x.roundRect(px,py,pw2,ph2,12);x.fill();x.stroke();x.shadowBlur=0;
+  x.fillStyle="#ffffff";x.textAlign="center";
+  x.font="900 "+Math.max(15,Math.min(21,W*.042))+"px system-ui";
+  x.fillText((sd<0?"◀ ":"")+(_ty[i===0?"l":"r"])+(sd>0?" ▶":""),W/2+sd*W*.25,py+ph2/2+7);
+  /* poteau du panneau */
+  x.fillStyle=_cols[i];x.fillRect(W/2+sd*W*.25-3,py+ph2,6,Math.max(10,_hor-py-ph2));
+  x.globalAlpha=1});
+ /* titre bifurcation pendant l'approche */
+ if(R.fork.state!=="branch"){x.font="900 "+Math.max(20,W*.055)+"px system-ui";
+  x.textAlign="center";x.fillStyle="#ffffff";x.shadowColor="#000";x.shadowBlur=10;
+  x.fillText("🔀 BIFURCATION — CHOISIS TON CHEMIN",W/2,Math.max(46,_hor-H*.21));x.shadowBlur=0}}
+/* Plateformes flottantes : dalles neon en perspective, cristaux au-dessus */
+(R.platforms||[]).forEach(function(pf){var q=proj(pf.z,pf.lane);if(!q)return;
+ var w3=2.6*q.s,h3=Math.max(5,.5*q.s),lift=2.1*q.s;
+ x.fillStyle="#1a1030";x.strokeStyle="#ff9f0a";x.lineWidth=Math.max(2,.09*q.s);
+ x.shadowColor="#ff9f0a";x.shadowBlur=16;
+ x.beginPath();x.moveTo(q.x-w3,q.y-lift);x.lineTo(q.x+w3,q.y-lift);
+ x.lineTo(q.x+w3*.82,q.y-lift+h3);x.lineTo(q.x-w3*.82,q.y-lift+h3);x.closePath();
+ x.fill();x.stroke();x.shadowBlur=0;
+ x.fillStyle="rgba(255,159,10,.85)";x.fillRect(q.x-w3,q.y-lift,w3*2,Math.max(3,h3*.35))});
 /* Rampes : coin en perspective, bandes jaune -> orange -> rouge, flanc sombre, comme les autres. */
 (R.ramps||[]).forEach(function(rp){var d0=rp.z-R.dist;if(d0<-40||d0>620)return;var cols=["#ffd800","#ff9500","#ff3b30"];
 for(var q2=0;q2<7;q2++){var za=rp.z+q2*2,zb=za+2,pa=proj(za,rp.lane),pb=proj(zb,rp.lane);if(!pa||!pb)continue;
