@@ -87,6 +87,7 @@ main{position:relative;flex:1;min-height:0}
     <button id="btnGuide" aria-label="Guidage vocal de l'objectif : activé">🧭 Guidage : oui</button>
     <button id="btnSound" aria-label="Sons du jeu : activés">🔊 Sons : oui</button>
     <button id="btnPause" aria-label="Mettre le jeu en pause">⏸️ Pause</button>
+    <button id="btnRadio" aria-label="Radio de l’empire : changer de station, Empire FM, Station Drill ou Radio Marcel">📻 Radio</button>
     <button id="btnHelp" aria-label="Aide, réputations et records">❓ Aide</button>
   </div>
 </div>
@@ -968,6 +969,10 @@ $("btnPhone").onclick=function(){audioInit();
     "<p>Aucun message pour le moment. Marcel, Lina, les rivaux et le Collectionneur t'écriront ici aux moments importants.</p>";
   U.phone.forEach(function(m){m.read=true});saveUnivers();refreshPhoneBtn();
   showPanel("📱 Téléphone",html,[{label:"Fermer le téléphone",fn:function(){}}])};
+$("btnRadio").onclick=function(){audioInit();
+  showPanel("📻 Radio de l’empire","<p>Choisis ta station, elle continue pendant que tu conduis. Empire FM : tes musiques d’origine. Station Drill de l’Empire : tes musiques drill générées par IA (Gemini), validées après écoute. Radio Marcel : annonce de Marcel, voix générée par IA, puis infos en texte.</p><div id='villeRadioMount'></div>",
+   [{label:"Retour à la conduite, la radio continue",fn:function(){}}]);
+  try{window.LFRadio.mount(document.getElementById("villeRadioMount"))}catch(e){document.getElementById("villeRadioMount").textContent="La radio n’a pas pu se charger. La conduite et les missions restent disponibles."}};
 $("btnHelp").onclick=function(){audioInit();
   var rep=U.rep;
   function repTxt(v){return v>0?"+"+v:String(v)}
@@ -977,7 +982,7 @@ $("btnHelp").onclick=function(){audioInit();
    "<p><b>But :</b> conduite libre dans la Ville Néon, missions enchaînées (livraison Marcel, course contre un rival, colis de Lina, fuite de police, défi du Collectionneur), cristaux à ramasser crédités sur ta caisse Street Racing.</p>"+
    "<p><b>Contrôles :</b> boutons Gaz, Frein, ◀ ▶ à maintenir, ou à toucher pour une impulsion (VoiceOver). Clavier : flèches ou ZQSD, H klaxon, M mission, Espace frein. Le <b>pilote automatique</b> suit les rues vers l'objectif ; le <b>guidage</b> annonce distance et direction. Bouton 📍 pour savoir où tu es.</p>"+
    "<p><b>Police :</b> percuter le trafic, forcer un barrage ou fuir un contrôle fait monter les étoiles. Reste loin de leurs voitures pour les semer ; si tu es coincé à l'arrêt, arrestation et amende en cristaux.</p>"+
-   "<p><b>Sons :</b> moteur, klaxon, sirène et cristaux sont <b>synthétisés en direct par le navigateur</b> (WebAudio), ce ne sont pas des enregistrements réels. Les <b>voix des rivaux sont générées par IA</b> (ce ne sont pas de vrais enregistrements, et jamais la voix du téléphone) ; elles se coupent avec le bouton Sons. Le texte reste aussi en VoiceOver et en messages 📱.</p>"+
+   "<p><b>Sons :</b> moteur, klaxon, sirène et cristaux sont <b>synthétisés en direct par le navigateur</b> (WebAudio), ce ne sont pas des enregistrements réels. La <b>Station Drill de l’Empire</b> joue tes musiques drill <b>générées par IA (Gemini)</b>, validées après écoute, audio sans recompression ; Empire FM joue tes musiques d’origine. Les <b>voix des rivaux sont générées par IA</b> (ce ne sont pas de vrais enregistrements, et jamais la voix du téléphone) ; elles se coupent avec le bouton Sons. Le texte reste aussi en VoiceOver et en messages 📱.</p>"+
    "<div class='statline'><span>🔧 Réputation Marcel</span><b>"+repTxt(rep.marcel)+"</b></div>"+
    "<div class='statline'><span>🌙 Réputation Lina</span><b>"+repTxt(rep.lina)+"</b></div>"+
    "<div class='statline'><span>🗝️ Réputation Collectionneur</span><b>"+repTxt(rep.collectionneur)+"</b></div>"+
@@ -1027,5 +1032,6 @@ window.__VILLE__={clamp:clamp,bearingName:bearingName,fineFor:fineFor,
   mergeUnivers:mergeUnivers,gridPath:gridPath,pathLength:pathLength,
   districtAt:districtAt,RIVALS:RIVALS,LINES:LINES};
 </script>
+<script src="../games/lf-radio.js"></script>
 </body>
 </html>
