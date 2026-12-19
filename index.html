@@ -873,13 +873,13 @@ function schedule(){
 if('serviceWorker'in navigator){
   var lfHadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(lfHadController&&!sessionStorage.getItem('lf_sw_reload_v5')){
-      sessionStorage.setItem('lf_sw_reload_v5','1');location.reload();
+    if(lfHadController&&!sessionStorage.getItem('lf_sw_reload_v6')){
+      sessionStorage.setItem('lf_sw_reload_v6','1');location.reload();
     }
   });
   navigator.serviceWorker.addEventListener('message',function(e){
-    if(e.data&&e.data.type==='lf-sw-updated'&&lfHadController&&!sessionStorage.getItem('lf_sw_reload_v5')){
-      sessionStorage.setItem('lf_sw_reload_v5','1');location.reload();
+    if(e.data&&e.data.type==='lf-sw-updated'&&lfHadController&&!sessionStorage.getItem('lf_sw_reload_v6')){
+      sessionStorage.setItem('lf_sw_reload_v6','1');location.reload();
     }
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
