@@ -72,7 +72,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 /* ===== BLOC B (2026-12-18) : accueil comme l'original NEON OVERDRIVE,
    voiture 3D tournante au centre, JOUER + boutons colles en bas ===== */
 #home{display:flex;flex-direction:column;align-items:center;height:100dvh;max-height:100dvh;overflow:hidden;
- padding:calc(58px + env(safe-area-inset-top,0px)) 14px calc(248px + env(safe-area-inset-bottom,0px));
+ padding:calc(58px + env(safe-area-inset-top,0px)) 14px calc(184px + env(safe-area-inset-bottom,0px));
  background:radial-gradient(120% 55% at 50% 40%,rgba(255,43,214,.26),transparent 62%),linear-gradient(#07001a 0%,#15003d 44%,#05050f 100%)}
 .hmSun{top:19%;width:250px;height:250px;opacity:.9;filter:none;
  background:linear-gradient(#ffd800 8%,#ff7a18 42%,#ff2bd6 78%);
@@ -106,9 +106,6 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 #mMusic{position:static;width:66px;height:66px;flex:0 0 66px;border-radius:50%;font-size:24px}
 .hmRow{width:min(94vw,430px);margin:0;gap:8px}
 .hmRow button{height:58px;font-size:11px;border-radius:18px}
-.hmVille{display:flex;align-items:center;justify-content:center;width:min(94vw,430px);height:54px;border-radius:20px;text-decoration:none;color:#fff;font-size:19px;font-weight:900;font-style:italic;letter-spacing:.5px;background:linear-gradient(90deg,#2a0a5e,#7a0a5e 55%,#0a3a5e);border:2px solid #00e5ff;box-shadow:0 0 20px rgba(0,229,255,.45),0 0 26px rgba(255,43,214,.35)}
-.hmVille:active{transform:scale(.97)}
-.hmVille:focus-visible{outline:3px solid #ffd94d;outline-offset:2px}
 #mShop{position:static;right:auto;bottom:auto;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
  padding:4px;font-size:11px;font-weight:700;box-shadow:none}
 #cPower{position:absolute;right:14px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:6;
@@ -142,7 +139,6 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="mMusic" type="button" aria-label="Musique">🎵</button>
 <button id="mRadio" type="button" aria-label="Radio de l’empire : changer de station, Empire FM, Station Drill ou Radio Marcel" style="width:66px;height:66px;flex:0 0 66px;border-radius:50%;font-size:24px;background:#111;color:#fff;border:2px solid #ff2bd6;box-shadow:0 0 14px rgba(255,43,214,.45)">📻</button>
 </div>
-<a class="hmVille" id="mVille" href="ville.html" aria-label="Ville Néon, monde ouvert : rouler librement dans la ville, missions et police">🌃 Ville Néon — monde ouvert</a>
 <div class="hmRow">
 <button id="mShop" type="button" aria-label="Concession : choisir ou acheter une voiture"><span aria-hidden="true">🏎️</span>Concession</button>
 <button id="mGarage" type="button" aria-label="Style : personnaliser ta voiture"><span aria-hidden="true">🎨</span>Style</button>
@@ -697,7 +693,7 @@ if(d.save&&typeof d.save.c==="number"){save=d.save;champ=d.champ||0;extra=Object
 persist();wallet();say("Sauvegarde importée : "+save.c+" cristaux")}}catch(e){say("Code invalide")}}}
 $("mCourse").onclick=()=>startChain(false);
 $("mChamp").onclick=()=>showCourse(true);
-$("mShop").onclick=showShop;$("mGarage").onclick=showGarage;
+$("mShop").onclick=showShop;if(location.hash==="#concession")setTimeout(showShop,350);$("mGarage").onclick=showGarage;
 $("mMissions").onclick=showMissions;$("mSettings").onclick=showSettings;
 /* ---------- Course pseudo-3D ---------- */
 let R=null;
