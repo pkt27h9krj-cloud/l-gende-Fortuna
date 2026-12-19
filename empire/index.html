@@ -60,8 +60,7 @@ function load(){
   function P(k){var p=get(k);jobs.push(p);return p}
   var visites=P('visites');
   var jours=[];for(var i=0;i<7;i++)jours.push(P('visites-'+dayKey(i)));
-  var jeux=[['🏎️ Street Racing',P('open-street')],['🏃 Poursuite',P('open-poursuite')],
-            ['🔥 La Guerre des Flammes',P('open-flammes')],['🎰 FORTUNA casino',P('open-casino')]];
+  var jeux=[['🏎️ Street Racing',P('open-street')],['🔥 La Guerre des Flammes',P('open-flammes')],['🎰 FORTUNA casino',P('open-casino')]];
   var diff=[['Flammes, Facile',P('flammes-diff-facile')],
             ['Flammes, Normale',P('flammes-diff-normale')],['Flammes, Difficile',P('flammes-diff-difficile')]];
   var niv=[['Casino, niveau 1',P('casino-niveau-0')],['Casino, niveaux 2 à 4',P('casino-niveau-1')],
