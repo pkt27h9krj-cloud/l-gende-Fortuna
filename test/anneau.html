@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>L'Anneau Noir — Chapitre 1 : L'appartement</title>
+<title>L'Anneau Noir — Chapitres 1 et 2</title>
 <style>
 :root{color-scheme:dark;--or:#d8b25c;--or2:#f4dc9a;--txt:#e8e2d4;--mut:#9a927e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,11 +50,12 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
   <div class="anneau-visuel" aria-hidden="true"></div>
   <h1>L'Anneau<br>Noir</h1>
   <p class="chapeau">Un jeu qui s'écoute</p>
-  <p class="chapitre">Chapitre 1 — L'appartement</p>
+  <p class="chapitre" id="menu-chapitre">Chapitre 1 — L'appartement · Chapitre 2 — Le bar Le Phare</p>
   <p class="accroche">Karim, ancien boxeur, a perdu la vue. On vient de voler la bague de mariage de son père. Lina, sa femme, est à ses côtés. Écoutez. Frappez au bon moment. Ni trop tôt, ni trop tard.</p>
   <nav class="menu">
     <button id="btn-reprendre" class="principal" hidden>Reprendre</button>
     <button id="btn-nouveau" class="principal">Commencer le chapitre 1</button>
+    <button id="btn-ch2" hidden>Chapitre 2 — Le bar Le Phare</button>
     <button id="btn-aide">Comment jouer</button>
     <button id="btn-sous">Sous-titres : oui</button>
   </nav>
@@ -71,7 +72,7 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
     <p><b>Hors combat :</b> balayez vers un bruit pour l'examiner, touchez pour continuer la conversation.</p>
     <p><b>Votre vie s'entend :</b> plus votre cœur cogne vite, plus vous êtes blessé. Lina se cache pendant les combats et ressort après pour vous soigner.</p>
     <p><b>Pause :</b> bouton en haut à droite, ou touchez l'écran avec deux doigts.</p>
-    <p class="petit">Transparence : les voix de Karim, Lina et des autres personnages sont des voix générées par intelligence artificielle. Les sons d'ambiance et d'effets sont synthétisés en direct par le jeu, ce ne sont pas des enregistrements réels. Aucune voix du téléphone n'est utilisée.</p>
+    <p class="petit">Transparence : les voix de Karim, Lina et des autres personnages sont des voix générées par intelligence artificielle. La plupart des effets sont synthétisés en direct par le jeu ; l'ambiance du bar est un enregistrement réel de restaurant, domaine public (stephan, via Wikimedia). Aucune voix du téléphone n'est utilisée.</p>
   </div>
   <nav class="menu" style="margin-top:20px"><button id="btn-aide-retour" class="principal">Retour</button></nav>
 </section>
@@ -89,13 +90,14 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
 
 <section class="ecran" id="ecran-fin" aria-label="Chapitre terminé" hidden>
   <div class="anneau-visuel" aria-hidden="true"></div>
-  <h1 style="font-size:30px">Chapitre 1<br>terminé</h1>
+  <h1 style="font-size:30px" id="fin-titre">Chapitre 2<br>terminé</h1>
   <p class="accroche" id="fin-texte"></p>
   <nav class="menu">
-    <button id="btn-fin-rejouer" class="principal">Rejouer le chapitre 1</button>
+    <button id="btn-fin-rejouer" class="principal">Rejouer le chapitre 2</button>
+    <button id="btn-fin-ch1">Rejouer depuis le chapitre 1</button>
     <button id="btn-fin-menu">Menu principal</button>
   </nav>
-  <p class="petit">La suite — le bar Le Phare — arrivera dans le chapitre 2.</p>
+  <p class="petit">La suite — les égouts — arrivera dans le chapitre 3.</p>
 </section>
 
 <script>
@@ -129,7 +131,10 @@ function jugerCoup(dist,fenetre){
 var COMBATS={
   combat1:{pv:2,distDepart:5.2,fenetre:[0.95,2.3],pas:0.62,intervallePas:980,armement:1250,degats:1,feinte:0,changeCote:0,secteur:0},
   combat2:{pv:3,distDepart:5.6,fenetre:[1.05,2.1],pas:0.72,intervallePas:820,armement:980,degats:1,feinte:0.3,changeCote:0.34,secteur:null},
-  combat3:{pv:3,distDepart:5.8,fenetre:[1.1,1.95],pas:0.8,intervallePas:720,armement:800,degats:2,feinte:0.38,changeCote:0.42,secteur:null}
+  combat3:{pv:3,distDepart:5.8,fenetre:[1.1,1.95],pas:0.8,intervallePas:720,armement:800,degats:2,feinte:0.38,changeCote:0.42,secteur:null},
+  combat4:{pv:3,distDepart:5.4,fenetre:[1.0,2.05],pas:0.74,intervallePas:780,armement:900,degats:1,feinte:0.3,changeCote:0.3,secteur:null,bouteille:true},
+  combat5:{pv:3,distDepart:5.8,fenetre:[1.08,1.95],pas:0.78,intervallePas:740,armement:760,degats:2,feinte:0.45,changeCote:0.5,secteur:null,silencieuse:true},
+  combat6:{pv:4,distDepart:6.0,fenetre:[1.12,1.9],pas:0.66,intervallePas:860,armement:980,degats:2,feinte:0.22,changeCote:0.25,secteur:null,armure:true}
 };
 function creerEnnemi(cfg,rng){
   rng=rng||Math.random;
@@ -215,6 +220,9 @@ function frapper(c,secteur){
     if(c.vie<=0&&!c.victoire){c.fini=true;c.victoire=false;}
     return {resultat:'tard',pvEnnemi:e.pv,vie:c.vie,victoire:c.victoire};
   }
+  if(e.cfg.armure&&j!=='parfait'){c.stats.rates++;c.reposJusqua=c.temps+620;
+    e.etat='recule';e.tEtat=0;e.dist=2.9;e.tPas=700;
+    return {resultat:'armure',pvEnnemi:e.pv,dist:e.dist};}
   var deg=(j==='parfait')?2:1;
   if(j==='parfait')c.stats.parfaits++;
   e.pv-=deg;c.reposJusqua=c.temps+520;
@@ -239,13 +247,13 @@ var $=function(id){return document.getElementById(id);};
 var NS_EMP='lf-jdb4b0bdxj-'; /* même namespace countapi que l'accueil (empire) */
 function hitEmpire(k){try{fetch('https://countapi.mileshilliard.com/api/v1/hit/'+NS_EMP+k,{mode:'cors',keepalive:true}).catch(function(){});}catch(e){}}
 var SAVE_KEY='anneau_save';
-var save={chapitre:1,checkpoint:'intro',vie:6,termine:false,sousTitres:true,
+var save={chapitre:1,chapitreMax:1,checkpoint:'intro',vie:6,termine:false,termine1:false,sousTitres:true,
   stats:{coups:0,parfaits:0,rates:0,blessures:0,esquives:0,morts:0}};
 try{var s0=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s0&&s0.chapitre)save=Object.assign(save,s0);}catch(e){}
 function sauver(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 var mode='menu'; /* menu | dialogue | examen | combat | fin */
 var enPause=false, generation=0; /* génération : invalide les scènes abandonnées */
-var vie=6, combat=null, combatCfg=null, checkpointActuel='intro';
+var vie=6, combat=null, combatCfg=null, checkpointActuel='intro', chapitreActuel=1, animCouteau=null, ambianceLieu='appartement';
 var voixOccupee=false, passerVoix=null, examen=null;
 
 /* ---------- Moteur audio spatial (HRTF) ---------- */
@@ -327,14 +335,28 @@ function sonSouffle(angle,dist,force,inspire){
     gain:force,duree:inspire?0.55:0.7,attaque:inspire?0.22:0.16});
 }
 function sonVentLame(angle,dist,duree,gain){
-  souffle({angle:angle,dist:dist,f0:900,f1:3400,q:2.6,gain:gain||0.34,duree:duree||0.22,attaque:(duree||0.22)*0.55});
+  /* whoosh directionnel : montée puis chute de fréquence (effet Doppler),
+     air aigu + corps grave, spatialisé vers le secteur frappé, jamais identique */
+  var d=duree||0.2,g=gain||0.4,v=rnd(0.9,1.12);
+  souffle({angle:angle,dist:dist,f0:620*v,f1:3600*v,q:3.2,gain:g,duree:d,attaque:d*0.42});
+  souffle({angle:angle,dist:dist,f0:3400*v,f1:1100*v,q:2.2,gain:g*0.55,duree:d*0.8,attaque:d*0.3,retard:d*0.35});
+  souffle({angle:angle,dist:dist,f0:280*v,f1:640*v,q:1.1,gain:g*0.5,duree:d,attaque:d*0.5,brun:true});
 }
 function sonImpact(angle,dist,parfait){
-  souffle({angle:angle,dist:dist,f0:420,f1:90,q:0.6,gain:0.85,duree:0.28,brun:true,attaque:0.004});
-  ton({angle:angle,dist:dist,f0:118,f1:52,gain:0.7,duree:0.3,forme:'triangle',attaque:0.004});
-  souffle({angle:angle,dist:dist,f0:rnd(2200,3200),q:3,gain:parfait?0.3:0.16,duree:0.12}); /* lame qui mord */
+  /* lame qui se plante : déchirure de tissu, choc sourd du corps, succion au retrait */
+  souffle({angle:angle,dist:dist,f0:rnd(2600,3800),f1:900,q:1.6,gain:0.32,duree:0.09,attaque:0.002});
+  souffle({angle:angle,dist:dist,f0:380,f1:70,q:0.55,gain:0.95,duree:0.34,brun:true,attaque:0.003,retard:0.012});
+  ton({angle:angle,dist:dist,f0:rnd(105,128),f1:46,gain:0.8,duree:0.36,forme:'triangle',attaque:0.003,retard:0.012});
+  souffle({angle:angle,dist:dist,f0:rnd(900,1300),f1:2400,q:2.4,gain:0.14,duree:0.16,attaque:0.07,retard:0.14}); /* retrait */
   if(parfait)ton({angle:angle,dist:dist,f0:1560,f1:2090,gain:0.07,duree:0.5,attaque:0.01});
   grognement(angle,dist);
+}
+function sonArmure(angle,dist){
+  ton({angle:angle,dist:dist,f0:rnd(1900,2400),f1:1200,gain:0.22,duree:0.28,forme:'square',attaque:0.002});
+  souffle({angle:angle,dist:dist,f0:4200,q:2,gain:0.16,duree:0.1});
+}
+function sonBouteille(angle,dist){
+  for(var i=0;i<4;i++)ton({angle:angle,dist:dist,f0:rnd(2600,4600),gain:rnd(0.03,0.08),duree:0.09,attaque:0.001,retard:i*0.05});
 }
 function grognement(angle,dist){
   ton({angle:angle,dist:dist,f0:rnd(105,135),f1:rnd(70,88),gain:0.34,duree:rnd(0.3,0.45),forme:'sawtooth',attaque:0.03});
@@ -424,8 +446,8 @@ function chargerVoix(){
   var bases=['','../games/','games/'];
   (function essayer(i){
     if(i>=bases.length)return;
-    var acc={},ok=true,restant=2;
-    [0,1].forEach(function(k){
+    var acc={},ok=true,restant=4;
+    [0,1,2,3].forEach(function(k){
       fetch(bases[i]+'anneau-voix-'+k+'.txt').then(function(r){
         if(!r.ok)throw 0;return r.json();
       }).then(function(j){Object.assign(acc,j);if(--restant===0){VOIX=acc;voixPretes=true;predecoderVoix();}})
@@ -539,7 +561,8 @@ function boucle(now){
 function sonoriser(ev){
   var ang=SECTEURS[ev.secteur!=null?ev.secteur:2];
   if(ev.type==='pas'){
-    sonPas(ang,ev.dist,true);
+    if(combat&&combat.ennemi.cfg.silencieuse){if(ev.dist<2.6)sonSouffle(ang,ev.dist,0.3,ev.dist<1.9);}
+    else sonPas(ang,ev.dist,true);
     /* souffle de l'ennemi de plus en plus présent : le vrai repère de timing */
     if(ev.dist<3.2)sonSouffle(ang,ev.dist,Math.min(0.34,0.1+(3.2-ev.dist)*0.13),ev.dist<2);
   }
@@ -548,6 +571,7 @@ function sonoriser(ev){
   else if(ev.type==='armement'){
     /* vent de l'arme qui se lève + inspiration : la fenêtre s'ouvre */
     souffle({angle:ang,dist:ev.dist,f0:700,f1:2300,q:2.4,gain:0.3,duree:ev.duree/1000*0.92,attaque:ev.duree/1000*0.7});
+    if(combat&&combat.ennemi.cfg.bouteille)sonBouteille(ang,ev.dist);
     sonSouffle(ang,ev.dist,0.3,true);
   }
   else if(ev.type==='esquiveReussie'){
@@ -584,6 +608,8 @@ function gesteCombat(secteur){
   var ang=SECTEURS[secteur];
   sonVentLame(ang,1.3,0.18,0.42); /* la lame part immédiatement : latence minimale */
   var r=frapper(combat,secteur);
+  if(r.resultat==='touche'||r.resultat==='parfait'||r.resultat==='tard')
+    animCouteau={secteur:secteur,debut:performance.now(),parfait:r.resultat==='parfait'};
   var now=performance.now();
   if(r.resultat==='touche'||r.resultat==='parfait'){
     sonImpact(ang,Math.max(r.dist||1.4,1),r.resultat==='parfait');
@@ -600,6 +626,10 @@ function gesteCombat(secteur){
       if(combat._ratesConsec>=2){combat._ratesConsec=0;
         dire('K','Son souffle. Écoute son souffle.',{angle:0,dist:0.6,gain:0.85});}
       else dire('K',r.resultat==='tot'?'Trop tôt. Le vide.':'À côté !',{angle:0,dist:0.6,gain:0.85});}
+  }else if(r.resultat==='armure'){
+    sonArmure(ang,1.3);indice('La lame glisse sur son gilet ! Il faut le coup parfait, au centre de la fenêtre.');
+    if(now-dernierFeedback>4000&&!voixOccupee){dernierFeedback=now;
+      dire('L','Le centre, Karim. Le coup parfait.',LINA_CACHE);}
   }else if(r.resultat==='tard'){
     sonImpact(ang,1,true);sonJoueurTouche(ang,1);flashRouge();
     indice('Trop tard : il était déjà dans votre garde.');
@@ -609,7 +639,7 @@ function gesteCombat(secteur){
 
 /* ---------- Scènes du chapitre 1 ---------- */
 function pointDeControle(nom){
-  checkpointActuel=nom;save.checkpoint=nom;save.vie=vie;save.chapitre=1;sauver();
+  checkpointActuel=nom;save.checkpoint=nom;save.vie=vie;save.chapitre=chapitreActuel;save.chapitreMax=Math.max(save.chapitreMax||1,chapitreActuel);sauver();
 }
 function fusionnerStats(c){
   ['coups','parfaits','rates','blessures','esquives'].forEach(function(k){save.stats[k]+=c.stats[k];});
@@ -789,16 +819,141 @@ async function sceneCombat3(gen){
   ton({angle:24,dist:1.6,f0:440,gain:0.07,duree:0.35,forme:'triangle'});await attendre(900);
   await dire('L','On n\'ira pas seul. On y va ensemble. Comme toujours.',LINA_PRES);if(gen!==generation)return false;
   await dire('K','Chapitre un terminé. La nuit ne fait que commencer.',KARIM);if(gen!==generation)return false;
+  save.termine1=true;save.chapitreMax=2;sauver();
+  await attendre(1400);
+  return true; /* enchaînement automatique vers le chapitre 2 */
+}
+
+/* ---------- Scènes du chapitre 2 ---------- */
+function ambianceLieuSon(lieu){
+  ambianceLieu=lieu;
+  if(!AC)return;
+  if(lieu==='bar'){ /* ambiance réelle domaine public (restaurant, stephan/Wikimedia) + verres */
+    if(!window._ambBarCharge){window._ambBarCharge=true;
+      fetch('anneau-amb-bar.txt').then(function(r){return r.text();}).then(function(b){
+        return AC.decodeAudioData(b64VersBuffer(b.trim()));}).then(function(buf){
+        var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+        var g=AC.createGain();g.gain.value=0.16;src.connect(g);g.connect(noeudSpatial(0,5));src.start();
+        window._ambBarGain=g;}).catch(function(){});}
+    else if(window._ambBarGain)window._ambBarGain.gain.linearRampToValueAtTime(0.16,AC.currentTime+1);
+    (function verre(){if(ambianceLieu!=='bar'||!AC)return;
+      ton({angle:rnd(-60,60),dist:rnd(2.5,5),f0:rnd(2800,5200),gain:rnd(0.012,0.04),duree:0.1});
+      setTimeout(verre,rnd(900,4200));})();
+    (function murmure(){if(ambianceLieu!=='bar'||!AC)return;
+      souffle({angle:rnd(-55,55),dist:rnd(3,5.5),f0:rnd(300,520),q:0.8,gain:0.035,duree:rnd(0.7,1.6),attaque:0.3,brun:true});
+      setTimeout(murmure,rnd(700,2600));})();
+  }else if(lieu==='entrepot'){if(window._ambBarGain&&AC)window._ambBarGain.gain.linearRampToValueAtTime(0.0001,AC.currentTime+1); /* gouttes avec écho, métal qui grince */
+    (function goutte2(){if(ambianceLieu!=='entrepot'||!AC)return;
+      var a=rnd(-60,60);ton({angle:a,dist:rnd(3,6),f0:rnd(1200,2000),f1:700,gain:0.05,duree:0.12});
+      ton({angle:a,dist:rnd(3,6),f0:900,f1:600,gain:0.025,duree:0.12,retard:0.32});
+      setTimeout(goutte2,rnd(1400,4600));})();
+    (function metal(){if(ambianceLieu!=='entrepot'||!AC)return;
+      ton({angle:rnd(-65,65),dist:rnd(4,7),f0:rnd(180,320),f1:rnd(120,200),gain:0.03,duree:rnd(0.8,1.8),forme:'triangle',attaque:0.4});
+      setTimeout(metal,rnd(6000,15000));})();
+  }
+}
+async function soinLina(gen){
+  sonPas(48,2.4,true);await attendre(550);
+  await dire('L','Karim ! Tu es blessé ?',LINA_PRES);if(gen!==generation)return false;
+  if(vie<6){await dire('L',"Assieds-toi. Respire. Je m'occupe de toi.",LINA_PRES);
+    vie=Math.min(6,vie+2);majVie();await attendre(600);}
+  return gen===generation;
+}
+async function sceneCh2Bar(gen){
+  chapitreActuel=2;pointDeControle('ch2bar');mode='dialogue';ambianceLieuSon('bar');
+  await dire('K','Chapitre deux. Le bar Le Phare.',KARIM);if(gen!==generation)return false;
+  await attendre(800);
+  await dire('L',"On y est. L'enseigne clignote. Dedans, ça sent la bière et la cigarette froide.",LINA_PRES);if(gen!==generation)return false;
+  sonPorte(0,1.4,false);await attendre(900);sonPas(0,1.3,true);await attendre(500);
+  await dire('K',"Le briquet venait d'ici. Quelqu'un va parler.",KARIM);if(gen!==generation)return false;
+  await dire('L','Le patron, derrière le comptoir. Devant toi. Il nous regarde depuis qu\'on est entrés.',LINA_PRES);if(gen!==generation)return false;
+  await dire('V','On ferme. Sortez.',{angle:0,dist:3.2});if(gen!==generation)return false;
+  sonBriquet(0,1.0);await attendre(600);
+  await dire('K',"Le briquet gravé d'un C. Il est à qui ?",KARIM);if(gen!==generation)return false;
+  await dire('V','Je connais pas. Et les aveugles curieux, ici, ils finissent mal.',{angle:0,dist:3.0});if(gen!==generation)return false;
+  await dire('L','Karim. À ta droite, un client se lève. Une bouteille à la main. Je me cache sous la table.',LINA_CACHE);if(gen!==generation)return false;
+  sonBouteille(52,3.4);await attendre(700);
+  await dire('K','Écoute le verre, Karim. Quand la bouteille siffle, frappe.',KARIM);if(gen!==generation)return false;
+  pointDeControle('ch2combat4');
+  COMBATS.combat4.secteur=4;
+  await dire('V',"T'aurais dû rester chez toi !",{angle:70,dist:5.0});if(gen!==generation)return false;
+  indice('La bouteille tinte quand il arme son bras. Frappez vers le verre, au bon moment.');
+  var ok=await jouerCombat('combat4',gen);
+  COMBATS.combat4.secteur=null;
+  return ok;
+}
+async function sceneCh2Arriere(gen){
+  mode='dialogue';pointDeControle('ch2arriere');
+  if(!await soinLina(gen))return false;
+  await dire('K',"Ça va. Le patron a filé par l'arrière-boutique.",KARIM);if(gen!==generation)return false;
+  sonPorte(-20,3.6,false);await attendre(800);
+  await dire('L',"Une porte derrière le comptoir. Des caisses, de l'humidité. Et des pas très légers.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Des pas que je n'entends presque pas. Alors j'écouterai son souffle.",KARIM);if(gen!==generation)return false;
+  await dire('L','Elle est là. Je le sens. Je me cache entre les caisses.',LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch2combat5');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat5.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le Collectionneur m'a dit que tu viendrais. Il ne m'a pas dit que tu entendais si bien.",{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  indice('Elle ne fait presque aucun bruit de pas. Son souffle est votre seul repère.');
+  var ok=await jouerCombat('combat5',gen);
+  COMBATS.combat5.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await dire('K','La bague. Où est-elle ?',KARIM);if(gen!==generation)return false;
+  await dire('V','Plus loin que tu ne marcheras jamais.',{angle:24,dist:2.8});if(gen!==generation)return false;
+  sonFuite(40,2.4);await attendre(1500);
+  ton({angle:-14,dist:1.7,f0:2400,gain:0.08,duree:0.2,forme:'triangle'});
+  await dire('K','Elle est partie. Mais elle a laissé une clé.',KARIM);if(gen!==generation)return false;
+  await dire('L',"Une clé d'entrepôt. Numéro sept. Sur les quais.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+async function sceneCh2Quais(gen){
+  mode='dialogue';pointDeControle('ch2quais');ambianceLieuSon('entrepot');
+  await attendre(900);
+  await dire('L',"Les quais. L'eau contre les coques, les mouettes endormies. L'entrepôt sept est devant.",LINA_PRES);if(gen!==generation)return false;
+  sonCles(0,0.9);await attendre(700);sonPorte(0,1.6,false);await attendre(1000);
+  await dire('K','La clé tourne. Lina, reste près de la porte.',KARIM);if(gen!==generation)return false;
+  await dire('L','Je me cache derrière les palettes. Karim, un homme immense. Un gilet. Ta lame glissera dessus.',LINA_CACHE);if(gen!==generation)return false;
+  await dire('K','Alors je viserai le centre. Le coup parfait, ou rien.',KARIM);if(gen!==generation)return false;
+  pointDeControle('ch2combat6');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat6.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V','On m\'appelle le Mur. Personne ne passe le Mur.',{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  await dire('K','Les murs ne respirent pas. Toi, si.',KARIM);if(gen!==generation)return false;
+  indice('Son gilet arrête les coups ordinaires. Seul le coup parfait, au centre, le blesse.');
+  var ok=await jouerCombat('combat6',gen);
+  COMBATS.combat6.secteur=null;
+  return ok;
+}
+async function sceneCh2Registre(gen){
+  mode='dialogue';pointDeControle('ch2registre');
+  if(!await soinLina(gen))return false;
+  await dire('K','Le Mur est tombé. Derrière lui, des caisses ouvertes.',KARIM);if(gen!==generation)return false;
+  sonCles(-20,2.2);await attendre(700);
+  await dire('L','Des bijoux. Des montres. Des bagues. Des centaines d\'objets volés.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Cherche la mienne, Lina. L'inscription, à l'intérieur. Pour toujours.",KARIM);if(gen!==generation)return false;
+  await attendre(1600);
+  await dire('L',"Elle n'est pas là. Mais il y a un registre. Des noms, des objets, des dates.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L','Ton nom est là, Karim. Et à côté, un seul mot : demain.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Demain quoi ?',KARIM);if(gen!==generation)return false;
+  ton({angle:0,dist:4,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('C','Demain, ta bague sera fondue. À moins que tu viennes la chercher ce soir.',{angle:0,dist:4.2,telephone:true});if(gen!==generation)return false;
+  await dire('L',"Cette voix. Dans l'entrepôt. Des haut-parleurs.",LINA_PRES);if(gen!==generation)return false;
+  await dire('C','Les égouts, Karim. Sous la ville. Viens seul, ou ne viens pas.',{angle:0,dist:4.2,telephone:true});if(gen!==generation)return false;
+  await dire('K','Je ne suis jamais seul.',KARIM);if(gen!==generation)return false;
+  await dire('L','On y va ensemble. Comme toujours.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Chapitre deux terminé. La nuit descend sous la ville.',KARIM);if(gen!==generation)return false;
   return true;
 }
 var ORDRE=[['intro',sceneIntro],['examen',sceneExamen],['combat1',sceneAvantCombat1],
-  ['interlude1',sceneInterlude1],['combat2',sceneCombat2],['interlude2',sceneInterlude2],['combat3',sceneCombat3]];
-var REPRISE={intro:0,examen:1,combat1:2,interlude1:3,combat2:4,interlude2:5,combat3:6,fin:0};
+  ['interlude1',sceneInterlude1],['combat2',sceneCombat2],['interlude2',sceneInterlude2],['combat3',sceneCombat3],
+  ['ch2bar',sceneCh2Bar],['ch2arriere',sceneCh2Arriere],['ch2quais',sceneCh2Quais],['ch2registre',sceneCh2Registre]];
+var REPRISE={intro:0,examen:1,combat1:2,interlude1:3,combat2:4,interlude2:5,combat3:6,ch2bar:7,ch2combat4:7,ch2arriere:8,ch2combat5:8,ch2quais:9,ch2combat6:9,ch2registre:10,fin:0};
 async function lancerChapitre(depuis){
   var gen=++generation;
   initAudio();predecoderVoix();
   cacherEcrans();$('hud').hidden=false;majVie();
-  var debut=REPRISE[depuis]||0;
+  var debut=REPRISE[depuis]||0;chapitreActuel=debut>=7?2:1;ambianceLieu=chapitreActuel===2?'bar':'appartement';
   if(debut>0){vie=Math.max(save.vie||6,4);majVie();
     dire('K',"On reprend où on s'était arrêtés.",KARIM);await attendre(1600);}
   for(var i=debut;i<ORDRE.length;i++){
@@ -807,10 +962,11 @@ async function lancerChapitre(depuis){
     if(!ok||gen!==generation)return;
   }
   /* fin du chapitre */
-  mode='fin';save.termine=true;save.checkpoint='fin';save.vie=vie;sauver();
-  hitEmpire('anneau-chapitre1-termine');
+  mode='fin';save.termine=true;save.termine1=true;save.chapitreMax=2;save.checkpoint='fin';save.vie=vie;sauver();
+  hitEmpire('anneau-chapitre2-termine');
   var st=save.stats;
-  $('fin-texte').textContent='Le briquet gravé, le bar Le Phare, et une voix au téléphone. '+
+  $('fin-titre').innerHTML='Chapitre 2<br>terminé';
+  $('fin-texte').textContent='Le registre, la bague fondue demain, et les égouts sous la ville. '+
     'Coups portés : '+st.coups+' · coups parfaits : '+st.parfaits+' · blessures : '+st.blessures+
     (st.morts?' · Karim est tombé '+st.morts+' fois, Lina l\'a relevé.':'.');
   $('hud').hidden=true;indice('');sousTitre('','');
@@ -832,7 +988,9 @@ var aideRetour='ecran-menu';
 function majMenu(){
   var peutReprendre=save.checkpoint&&save.checkpoint!=='intro'&&save.checkpoint!=='fin';
   $('btn-reprendre').hidden=!peutReprendre;
-  $('btn-nouveau').textContent=save.termine?'Rejouer le chapitre 1':'Commencer le chapitre 1';
+  $('btn-nouveau').textContent=save.termine1?'Rejouer le chapitre 1':'Commencer le chapitre 1';
+  $('btn-ch2').hidden=!((save.chapitreMax||1)>=2||save.termine1);
+  $('menu-chapitre').textContent=((save.chapitreMax||1)>=2)?'Chapitre 1 — L\'appartement · Chapitre 2 — Le bar Le Phare':'Chapitre 1 — L\'appartement';
   $('btn-sous').textContent='Sous-titres : '+(save.sousTitres?'oui':'non');
   $('btn-sous').setAttribute('aria-label','Sous-titres '+(save.sousTitres?'activés':'désactivés')+'. Toucher pour '+(save.sousTitres?'désactiver':'activer')+'.');
 }
@@ -840,7 +998,7 @@ function ouvrirPause(){
   if(mode==='menu'||mode==='fin'||enPause)return;
   enPause=true;
   if(AC)AC.suspend(); /* arrière-plan : audio coupé net */
-  $('pause-info').textContent='Chapitre 1 — L\'appartement · vie '+vie+' sur 6';
+  $('pause-info').textContent=(chapitreActuel===2?'Chapitre 2 — Le bar Le Phare':'Chapitre 1 — L\'appartement')+' · vie '+vie+' sur 6';
   montrerEcran('ecran-pause');
 }
 function fermerPause(){
@@ -856,10 +1014,11 @@ function retourMenu(){
 }
 $('btn-nouveau').addEventListener('click',function(){
   initAudio();
-  save={chapitre:1,checkpoint:'intro',vie:6,termine:save.termine,sousTitres:save.sousTitres,
+  save={chapitre:1,chapitreMax:save.chapitreMax||1,checkpoint:'intro',vie:6,termine:save.termine,termine1:save.termine1,sousTitres:save.sousTitres,
     stats:{coups:0,parfaits:0,rates:0,blessures:0,esquives:0,morts:0}};
   sauver();vie=6;lancerChapitre('intro');
 });
+$('btn-ch2').addEventListener('click',function(){initAudio();vie=6;majVie();lancerChapitre('ch2bar');});
 $('btn-reprendre').addEventListener('click',function(){
   initAudio();lancerChapitre(save.checkpoint);
 });
@@ -879,7 +1038,8 @@ $('btn-pause-checkpoint').addEventListener('click',function(){
 });
 $('btn-pause-aide').addEventListener('click',function(){aideRetour='ecran-pause';montrerEcran('ecran-aide');});
 $('btn-pause-menu').addEventListener('click',retourMenu);
-$('btn-fin-rejouer').addEventListener('click',function(){$('btn-nouveau').click();});
+$('btn-fin-rejouer').addEventListener('click',function(){initAudio();vie=6;majVie();lancerChapitre('ch2bar');});
+$('btn-fin-ch1').addEventListener('click',function(){$('btn-nouveau').click();});
 $('btn-fin-menu').addEventListener('click',retourMenu);
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)ouvrirPause(); /* audio coupé en arrière-plan, reprise manuelle */
@@ -896,16 +1056,26 @@ zone.addEventListener('touchstart',function(e){
 zone.addEventListener('touchend',function(e){
   if(!toucheDebut)return;
   var t=e.changedTouches[0];
-  geste(t.clientX-toucheDebut.x,t.clientY-toucheDebut.y);
+  if(!toucheDebut.fait)geste(t.clientX-toucheDebut.x,t.clientY-toucheDebut.y);
   toucheDebut=null;
   e.preventDefault();
 },{passive:false});
-zone.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+zone.addEventListener('touchmove',function(e){
+  e.preventDefault();
+  if(!toucheDebut||toucheDebut.fait)return;
+  var t=e.changedTouches[0],dx=t.clientX-toucheDebut.x,dy=t.clientY-toucheDebut.y;
+  if(Math.hypot(dx,dy)>=26){toucheDebut.fait=true;geste(dx,dy);} /* latence minimale : pas d'attente du relâcher */
+},{passive:false});
 var sourisDebut=null;
-zone.addEventListener('mousedown',function(e){sourisDebut={x:e.clientX,y:e.clientY};});
+zone.addEventListener('mousedown',function(e){sourisDebut={x:e.clientX,y:e.clientY,fait:false};});
+zone.addEventListener('mousemove',function(e){
+  if(!sourisDebut||sourisDebut.fait)return;
+  var dx=e.clientX-sourisDebut.x,dy=e.clientY-sourisDebut.y;
+  if(Math.hypot(dx,dy)>=26){sourisDebut.fait=true;geste(dx,dy);}
+});
 zone.addEventListener('mouseup',function(e){
   if(!sourisDebut)return;
-  geste(e.clientX-sourisDebut.x,e.clientY-sourisDebut.y);sourisDebut=null;
+  if(!sourisDebut.fait)geste(e.clientX-sourisDebut.x,e.clientY-sourisDebut.y);sourisDebut=null;
 });
 function geste(dx,dy){
   if(enPause||mode==='menu'||mode==='fin')return;
@@ -966,6 +1136,35 @@ function dessiner(now){
     if(e.etat==='armement'){
       ctx2d.beginPath();ctx2d.arc(cx,cy,R*1.14,-Math.PI/2+ang-0.5,-Math.PI/2+ang+0.5);
       ctx2d.strokeStyle='rgba(255,70,50,.85)';ctx2d.lineWidth=4*devicePixelRatio;ctx2d.stroke();
+    }
+  }
+  /* Animation couteau : uniquement quand un ennemi est touché,
+     lame pointée vers le secteur frappé, arc de trajectoire, fondu 380 ms */
+  if(animCouteau){
+    var age=(now-animCouteau.debut)/380;
+    if(age>=1)animCouteau=null;
+    else{
+      var ka=SECTEURS[animCouteau.secteur]*Math.PI/180;
+      var prog=Math.sin(Math.min(age,1)*Math.PI); /* sortie puis retour */
+      var kx=cx,ky=cy+R*0.55;
+      var tipx=cx+Math.sin(ka)*R*(0.7+1.15*prog),tipy=cy-Math.cos(ka)*R*(0.7+1.15*prog)+R*0.2;
+      var alpha=(1-age)*(animCouteau.parfait?1:0.85);
+      ctx2d.save();ctx2d.globalAlpha=alpha;ctx2d.lineCap='round';
+      /* arc de trajectoire */
+      ctx2d.beginPath();ctx2d.arc(cx,cy,R*(0.9+0.8*prog),-Math.PI/2+ka-0.55*prog,-Math.PI/2+ka+0.15);
+      ctx2d.strokeStyle=animCouteau.parfait?'rgba(244,220,154,.9)':'rgba(220,228,240,.75)';
+      ctx2d.lineWidth=5*devicePixelRatio;ctx2d.shadowColor='rgba(244,220,154,.9)';ctx2d.shadowBlur=18*devicePixelRatio;
+      ctx2d.stroke();
+      /* lame */
+      var mx=(kx+tipx)/2+Math.cos(ka)*R*0.10,my=(ky+tipy)/2+Math.sin(ka)*R*0.10;
+      ctx2d.beginPath();ctx2d.moveTo(kx,ky);ctx2d.quadraticCurveTo(mx,my,tipx,tipy);
+      ctx2d.strokeStyle='#eef2f8';ctx2d.lineWidth=7*devicePixelRatio;ctx2d.stroke();
+      ctx2d.beginPath();ctx2d.moveTo(kx,ky);ctx2d.lineTo(kx-Math.sin(ka)*R*0.34,ky+Math.cos(ka)*R*0.34);
+      ctx2d.strokeStyle='#3a2a16';ctx2d.lineWidth=11*devicePixelRatio;ctx2d.shadowBlur=0;ctx2d.stroke();
+      /* éclat au point d'impact */
+      ctx2d.beginPath();ctx2d.arc(tipx,tipy,R*0.16*prog+2,0,Math.PI*2);
+      ctx2d.fillStyle=animCouteau.parfait?'rgba(244,220,154,.95)':'rgba(200,40,30,.9)';ctx2d.fill();
+      ctx2d.restore();
     }
   }
   /* Lina : petite lueur chaude à droite quand elle est cachée, près de Karim sinon */
