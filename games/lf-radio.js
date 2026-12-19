@@ -13,10 +13,12 @@
  *      dossier de ce script) ; en repli, les morceaux music1-0.txt … music1-4.txt
  *      en base64, exactement comme street.html (concaténation, décodage, Blob
  *      audio/mpeg). Les octets décodés sont identiques au MP3 d'origine.
- *   2. Radio Marcel : annonces et infos de la ville en texte seulement
- *      (aria-live), lues par VoiceOver. Aucun son généré.
- *   3. Ambiance néon : désactivée, en attente de ton écoute, pas encore
- *      intégrée. Aucun son généré n'est joué.
+ *   2. Radio Marcel : jingle et annonce de Marcel validés après écoute
+ *      (radio-marcel-annonce.txt, base64 décodé en Blob), puis infos de
+ *      la ville en texte (aria-live), lues par VoiceOver.
+ *      Crédits : annonce de Marcel, voix générée par IA.
+ *   3. Ambiance néon : désactivée. Les musiques proposées (drill, trap,
+ *      réussite, ambiance) ont été écartées après écoute : pas intégrées.
  *
  * Règle : les musiques générées sont d'abord envoyées pour écoute et
  * validation ; elles ne sont intégrées qu'après verdict favorable.
@@ -43,17 +45,17 @@
       id: 'marcel',
       name: 'Radio Marcel',
       short: 'Radio Marcel',
-      desc: 'Annonces et infos de la ville de l’empire, en texte lu par VoiceOver.',
-      note: 'Annonces en texte seulement, lues par VoiceOver. Aucun son généré. ' +
-            'Infos fictives de la ville du jeu.'
+      desc: 'Jingle et annonce de Marcel, puis infos de la ville en texte lu par VoiceOver.',
+      note: 'Crédits : annonce de Marcel, voix générée par IA. ' +
+            'Infos fictives de la ville du jeu, en texte lu par VoiceOver.'
     },
     {
       id: 'neon',
       name: 'Ambiance néon',
       short: 'Ambiance néon',
-      desc: 'En attente de ton écoute, pas encore intégrée.',
-      note: 'Station désactivée : en attente de ton écoute, pas encore intégrée. ' +
-            'Aucun son généré ne sera joué avant ton verdict.',
+      desc: 'Musiques proposées écartées après écoute, pas intégrées.',
+      note: 'Station désactivée : les musiques proposées ont été écartées ' +
+            'après écoute, aucune n’est intégrée ni jouée.',
       pending: true
     }
   ];
@@ -63,6 +65,7 @@
     { title: 'Ta musique 2', mp3: 'music2.mp3', chunkPrefix: 'music2-' }
   ];
   var CHUNKS_PER_TRACK = 5;
+  var MARCEL_CLIP = 'radio-marcel-annonce.txt';
 
   /* Dossier de ce script, capturé au chargement : permet de retrouver les
      musiques même si la page qui monte la radio n'est pas dans games/. */
@@ -236,7 +239,10 @@
   var trackLoading = {}; /* track -> Promise */
   var fallbackTried = {};/* track -> true si le repli base64 a déjà servi */
 
-  var pendingTimers = []; /* minuteurs des annonces Marcel (texte seulement) */
+  var marcelAudioEl = null; /* jingle + annonce Marcel validés */
+  var marcelClipCache = null;
+  var marcelClipLoading = null;
+  var pendingTimers = []; /* minuteurs des annonces Marcel */
   var marcelBag = createAnnouncementBag();
 
   /* ------------------------------------------------------------------ */
@@ -444,10 +450,55 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Radio Marcel : texte seulement. Ambiance néon : en attente.         */
-  /* Règle : une musique générée est d'abord envoyée pour écoute et     */
-  /* validation ; rien de généré n'est intégré ni joué avant verdict.   */
+  /* Radio Marcel : jingle + annonce validés après écoute, puis texte.  */
+  /* Ambiance néon : musiques proposées écartées, rien n'est joué.      */
   /* ------------------------------------------------------------------ */
+
+  function marcelClipURL() {
+    if (marcelClipCache) return Promise.resolve(marcelClipCache);
+    if (marcelClipLoading) return marcelClipLoading;
+    var bases = candidateBases();
+    var i = 0;
+    function attempt() {
+      if (i >= bases.length) return Promise.reject(new Error('annonce introuvable'));
+      return fetch(bases[i++] + MARCEL_CLIP).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function (b64) {
+        marcelClipCache = URL.createObjectURL(decodeBase64ToBlob(b64));
+        return marcelClipCache;
+      }).catch(function () { return attempt(); });
+    }
+    marcelClipLoading = attempt().then(function (v) {
+      marcelClipLoading = null;
+      return v;
+    }, function (err) {
+      marcelClipLoading = null;
+      throw err;
+    });
+    return marcelClipLoading;
+  }
+
+  function playMarcelClip(gen) {
+    return marcelClipURL().then(function (url) {
+      if (gen !== state.generation || !state.playing || state.station !== 1) {
+        return false;
+      }
+      if (!marcelAudioEl) {
+        marcelAudioEl = new Audio();
+        marcelAudioEl.preload = 'auto';
+        marcelAudioEl.setAttribute('playsinline', '');
+      }
+      if (marcelAudioEl.dataset.lfClip !== 'marcel') {
+        marcelAudioEl.src = url;
+        marcelAudioEl.dataset.lfClip = 'marcel';
+      }
+      marcelAudioEl.volume = state.volume;
+      try { marcelAudioEl.currentTime = 0; } catch (e) {}
+      return marcelAudioEl.play().then(function () { return true; })
+        .catch(function () { return false; });
+    }).catch(function () { return false; });
+  }
 
   function later(fn, ms) {
     var t = setTimeout(fn, ms);
@@ -461,15 +512,31 @@
   }
 
   function startMarcel(gen) {
-    setStatus(STATIONS[1].name + ' : annonces en texte seulement, lues par VoiceOver. ' +
-              'Aucun son généré.');
+    setStatus(STATIONS[1].name + ' : jingle et annonce de Marcel, ' +
+              'puis infos de la ville en texte lu par VoiceOver.');
+    var started = false;
     function announce() {
       if (gen !== state.generation || !state.playing || state.station !== 1) return;
       setAnnouncement(marcelBag.next());
       /* Intervalle variable : aucune boucle perceptible. */
       later(announce, 21000 + Math.random() * 13000);
     }
-    announce();
+    function first() {
+      if (started) return;
+      started = true;
+      announce();
+    }
+    /* Le texte attend la fin de l'annonce audio pour ne pas parler
+       par-dessus Marcel ; repli immédiat si le clip ne joue pas. */
+    playMarcelClip(gen).then(function (ok) {
+      if (gen !== state.generation || !state.playing || state.station !== 1) return;
+      if (ok && marcelAudioEl && !marcelAudioEl.ended) {
+        marcelAudioEl.onended = first;
+        later(first, 20000);
+      } else {
+        first();
+      }
+    });
     updateUI();
     return Promise.resolve(true);
   }
@@ -478,7 +545,7 @@
      reste atteignable pour VoiceOver, le message est lu, aucun son joué. */
   function startNeonPending() {
     state.playing = false;
-    setStatus(STATIONS[2].name + ' : en attente de ton écoute, pas encore intégrée.');
+    setStatus(STATIONS[2].name + ' : musiques proposées écartées après écoute, pas intégrées.');
     updateUI();
     return Promise.resolve(false);
   }
@@ -490,6 +557,7 @@
   function silenceSources() {
     clearPendingTimers();
     if (audioEl) audioEl.pause();
+    if (marcelAudioEl) { marcelAudioEl.onended = null; marcelAudioEl.pause(); }
   }
 
   function play(station) {
@@ -529,7 +597,7 @@
     setStatus('Radio éteinte. ' + STATIONS[state.station].name +
               ' reste la station choisie.' +
               (STATIONS[state.station].pending
-                ? ' Elle est en attente de ton écoute, pas encore intégrée.'
+                ? ' Les musiques proposées ont été écartées après écoute, pas intégrées.'
                 : ''));
     updateUI();
     return Promise.resolve(true);
@@ -538,6 +606,7 @@
   function setVolume(v) {
     state.volume = clamp01(typeof v === 'number' ? v : state.volume);
     if (audioEl) audioEl.volume = state.volume;
+    if (marcelAudioEl) marcelAudioEl.volume = state.volume;
     updateUI();
     return state.volume;
   }
@@ -616,8 +685,8 @@
       btn.classList.toggle('lf-radio-chosen', chosen);
       var label = st.name + '. ' + st.desc;
       if (st.pending) {
-        label += ' Station désactivée : en attente de ton écoute, pas encore ' +
-                 'intégrée. Aucun son généré ne sera joué.';
+        label += ' Station désactivée : musiques proposées écartées après écoute, ' +
+                 'aucune intégrée ni jouée.';
         if (chosen) label += ' Station choisie.';
       } else if (chosen && state.playing) label += ' Station choisie, en lecture.';
       else if (chosen) label += ' Station choisie, radio éteinte. Touche pour écouter.';
@@ -628,7 +697,7 @@
     ui.nextBtn.setAttribute('aria-label',
       'Station suivante : ' + nextStation.name + '.' +
       (nextStation.pending
-        ? ' Station désactivée : en attente de ton écoute, pas encore intégrée.'
+        ? ' Station désactivée : musiques proposées écartées après écoute, pas intégrées.'
         : ''));
     ui.stopBtn.setAttribute('aria-label', state.playing
       ? 'Éteindre la radio. Actuellement : ' + STATIONS[state.station].name + '.'
@@ -671,7 +740,7 @@
     status.setAttribute('aria-atomic', 'true');
     status.textContent = STATIONS[state.station].pending
       ? STATIONS[state.station].name +
-        ' : en attente de ton écoute, pas encore intégrée.'
+        ' : musiques proposées écartées après écoute, pas intégrées.'
       : state.playing
         ? STATIONS[state.station].name + ', en lecture.'
         : 'Radio éteinte. Choisis une station.';
@@ -780,6 +849,7 @@
       createAnnouncementBag: createAnnouncementBag,
       announcementCount: ANNOUNCEMENTS.length,
       candidateBases: candidateBases,
+      marcelClip: MARCEL_CLIP,
       pendingStationIds: STATIONS.filter(function (st) { return !!st.pending; })
         .map(function (st) { return st.id; }),
       tracks: TRACKS.map(function (t) {
