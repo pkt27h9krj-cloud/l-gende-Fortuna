@@ -3298,7 +3298,7 @@ async function sceneCh10Epilogue(gen){
   await attendre(1600);
   /* ===== FIN DU JEU ===== */
   mode='fin';
-  save.termine=true;save.chapitre=10;save.chapitreMax=10;
+  save.termine=true;save.chapitreTermine=10;save.chapitre=10;save.chapitreMax=10;
   save.checkpoint='fin-jeu';save.vie=vie;sauver();
   hitEmpire('anneau-jeu-termine');
   indice('');
@@ -3324,7 +3324,7 @@ async function lancerChapitre(depuis,direct){
     dire('K',"On reprend où on s'était arrêtés.",KARIM);await attendre(1600);}
   for(var i=debut;i<ORDRE.length;i++){
     if(gen!==generation)return;
-    var mChap=ORDRE[i][0].match(/^ch(\d+)/);chapitreActuel=mChap?parseInt(mChap[1]):1;save.chapitre=chapitreActuel;save.chapitreMax=Math.max(save.chapitreMax||1,chapitreActuel);sauver();
+    var mChap=ORDRE[i][0].match(/^ch(\d+)/);var nouveauChap=mChap?parseInt(mChap[1]):1;if(nouveauChap>chapitreActuel&&i>debut){save.chapitreTermine=Math.max(save.chapitreTermine||0,nouveauChap-1);}chapitreActuel=nouveauChap;save.chapitre=chapitreActuel;save.chapitreMax=Math.max(save.chapitreMax||1,chapitreActuel);sauver();
     var ok=await ORDRE[i][1](gen);
     if(!ok||gen!==generation)return;
   }
@@ -3350,10 +3350,35 @@ function montrerEcran(id){
   if(b)setTimeout(function(){b.focus();},60);
 }
 var aideRetour='ecran-menu';
+
+var TITRES_CHAPITRES={1:"L'appartement",2:'Le bar Le Phare',3:'Les égouts',4:"L'immeuble abandonné",5:'Le marché noir',6:'La fonderie',7:"L'hôpital abandonné",8:'Le toit',9:'La galerie du Collectionneur',10:"L'Anneau Noir"};
+function chapitreDebloqueMax(){
+  var m=save.chapitreTermine||0;
+  if(save.termine1)m=Math.max(m,1);
+  if(save.termine&&save.checkpoint==='fin')m=Math.max(m,2);
+  if(save.checkpoint==='fin-jeu')m=10;
+  return Math.min(10,m+1);
+}
+function majVerrousChapitres(){
+  var max=chapitreDebloqueMax();
+  for(var n=1;n<=10;n++){
+    var bloque=n>max;
+    ['btn-ch'+n,'btn-pause-ch'+n].forEach(function(id){
+      var b=$(id);if(!b)return;
+      b.disabled=bloque;
+      b.textContent=(bloque?'🔒 ':'')+'Chapitre '+n+' — '+TITRES_CHAPITRES[n];
+      b.setAttribute('aria-label',bloque?('Chapitre '+n+', bloqué, termine le chapitre précédent'):('Jouer directement le chapitre '+n+', '+TITRES_CHAPITRES[n]));
+      b.style.opacity=bloque?'0.45':'1';
+    });
+  }
+  var b1=$('btn-nouveau');if(b1){b1.disabled=false;b1.textContent='Chapitre 1 — '+TITRES_CHAPITRES[1];}
+  var bp1=$('btn-pause-ch1');if(bp1){bp1.disabled=false;bp1.textContent='Chapitre 1 — '+TITRES_CHAPITRES[1];}
+}
 function majMenu(){
   var peutReprendre=save.checkpoint&&save.checkpoint!=='intro'&&save.checkpoint!=='fin'&&save.checkpoint!=='fin-jeu';
   $('btn-reprendre').hidden=!peutReprendre;
   $('btn-reprendre').textContent='Reprendre ma partie — chapitre '+(save.chapitre||1);
+  majVerrousChapitres();
   $('menu-chapitre').textContent='Chapitre 1 — L\'appartement · Chapitre 2 — Le bar Le Phare';
   $('btn-sous').textContent='Sous-titres : '+(save.sousTitres?'oui':'non');
   $('btn-sous').setAttribute('aria-label','Sous-titres '+(save.sousTitres?'activés':'désactivés')+'. Toucher pour '+(save.sousTitres?'désactiver':'activer')+'.');
@@ -3363,7 +3388,7 @@ function ouvrirPause(){
   enPause=true;
   if(AC)AC.suspend(); /* arrière-plan : audio coupé net */
   $('pause-info').textContent='Chapitre '+chapitreActuel+' · vie '+vie+' sur 6';
-  montrerEcran('ecran-pause');
+  majVerrousChapitres();montrerEcran('ecran-pause');
 }
 function fermerPause(){
   enPause=false;cacherEcrans();
@@ -3377,6 +3402,7 @@ function retourMenu(){
   majMenu();montrerEcran('ecran-menu');
 }
 function jouerChapitreDirect(n){
+  if(n>chapitreDebloqueMax())return;
   initAudio();vie=6;majVie();
   save.chapitreMax=Math.max(save.chapitreMax||1,n);sauver();
   lancerChapitre({"1": "intro", "2": "ch2bar", "3": "ch3descente", "4": "ch4cave", "5": "ch5arrivee", "6": "ch6arrivee", "7": "ch7hopital", "8": "ch8toit", "9": "ch9galerie", "10": "ch10anneau"}[n]||'intro',true);
@@ -3406,7 +3432,7 @@ $('btn-reprendre').addEventListener('click',function(){
 });
 $('btn-aide').addEventListener('click',function(){aideRetour='ecran-menu';montrerEcran('ecran-aide');});
 $('btn-aide-retour').addEventListener('click',function(){
-  if(aideRetour==='ecran-pause')montrerEcran('ecran-pause');else{montrerEcran('ecran-menu');}
+  if(aideRetour==='ecran-pause'){majVerrousChapitres();montrerEcran('ecran-pause');}else{montrerEcran('ecran-menu');}
 });
 $('btn-sous').addEventListener('click',function(){
   save.sousTitres=!save.sousTitres;sauver();majMenu();
