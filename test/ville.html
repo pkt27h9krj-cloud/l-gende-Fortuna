@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ville Néon — Street Racing · Légendes Fortuna</title>
+<meta name="theme-color" content="#050510">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#050510;color:#f4f6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(180deg,#0b0b26,#050510);border-bottom:1px solid rgba(0,229,255,.35);z-index:5}
+header h1{font-size:17px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,#00e5ff,#ff2bd6,#ffd94d);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.hud{margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px}
+.pill{background:#10102e;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 10px;white-space:nowrap}
+#stars{color:#ffd94d;letter-spacing:2px}
+a.home,button{font:inherit;color:#fff;background:#14143a;border:2px solid rgba(0,229,255,.55);border-radius:14px;padding:9px 12px;font-weight:800;cursor:pointer;text-decoration:none}
+a.home:active,button:active{transform:scale(.96);background:#1e1e55}
+button:focus-visible,a.home:focus-visible{outline:3px solid #ffd94d;outline-offset:2px}
+main{position:relative;flex:1;min-height:0}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#mini{position:absolute;top:8px;right:8px;width:112px;height:112px;border-radius:14px;border:2px solid rgba(0,229,255,.6);background:rgba(5,5,20,.82);box-shadow:0 0 18px rgba(0,229,255,.35)}
+#banner{position:absolute;top:8px;left:8px;max-width:min(62vw,420px);background:rgba(8,8,30,.88);border:1px solid rgba(255,43,214,.65);border-radius:14px;padding:8px 11px;font-size:14px;line-height:1.35;box-shadow:0 0 16px rgba(255,43,214,.3)}
+#banner b{color:#ffd94d}
+#speedo{position:absolute;right:8px;top:128px;background:rgba(8,8,30,.85);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px}
+#controls{background:linear-gradient(180deg,#07071c,#0b0b26);border-top:1px solid rgba(255,43,214,.4);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.row{display:flex;gap:8px;align-items:stretch}
+.row+.row{margin-top:8px}
+.row button{flex:1;min-height:58px;font-size:16px;border-radius:16px}
+.row.small button{min-height:46px;font-size:13.5px;padding:6px 4px}
+#btnGaz{background:linear-gradient(180deg,#0d5c2e,#083d1e);border-color:#7cfc00;font-size:19px}
+#btnFrein{background:linear-gradient(180deg,#6b1020,#420a14);border-color:#ff5252;font-size:17px}
+#btnLeft,#btnRight{font-size:24px;background:linear-gradient(180deg,#17255e,#0d1740)}
+#btnMission{background:linear-gradient(180deg,#5c0d4e,#3d0834);border-color:#ff2bd6}
+#btnAuto.on{background:linear-gradient(180deg,#7a5b00,#4d3a00);border-color:#ffd94d}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,3,14,.72);z-index:10;padding:14px}
+#overlay.open{display:flex}
+.panel{background:linear-gradient(180deg,#12122e,#0a0a22);border:2px solid rgba(0,229,255,.6);border-radius:20px;max-width:560px;width:100%;max-height:92%;overflow:auto;padding:18px;box-shadow:0 0 34px rgba(0,229,255,.35)}
+.panel h2{margin:0 0 10px;font-size:22px;color:#00e5ff}
+.panel p{line-height:1.5;font-size:15.5px}
+.panel .opts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.panel .opts button{min-height:54px;text-align:left;font-size:15.5px;line-height:1.35}
+.panel .opts button small{display:block;font-weight:600;color:#b9c4ff}
+.msg{border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;margin:8px 0;background:#0d0d28}
+.msg b{color:#ffd94d}
+.msg .when{color:#93a0d8;font-size:12px}
+.statline{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:430px){header h1{font-size:15px}.pill{padding:4px 8px;font-size:13px}#mini{width:92px;height:92px}#speedo{top:108px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html" aria-label="Retour à l'accueil Légendes Fortuna">← Accueil</a>
+  <h1>🏙️ VILLE NÉON</h1>
+  <div class="hud">
+    <span class="pill" id="hudCrystals" aria-label="Cristaux">💎 …</span>
+    <span class="pill" id="stars" aria-label="Niveau de recherche police : aucune étoile">☆☆☆☆☆</span>
+  </div>
+</header>
+<main>
+  <canvas id="game" role="img" aria-label="Vue du dessus de la Ville Néon : ta voiture au centre, rues et bâtiments néon autour, flèche vers l'objectif. Utilise le bouton Où suis-je pour la description parlée."></canvas>
+  <div id="banner" aria-hidden="true"><b>Conduite libre</b><br>Explore la Ville Néon, ramasse les cristaux 💎</div>
+  <canvas id="mini" role="img" aria-label="Mini-carte de la ville : point blanc ta voiture, point doré l'objectif, points rouges la police."></canvas>
+  <div id="speedo" aria-hidden="true">0 km/h</div>
+  <div id="overlay"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <h2 id="panelTitle" tabindex="-1">Ville Néon</h2>
+    <div id="panelBody"></div>
+    <div class="opts" id="panelOpts"></div>
+  </div></div>
+</main>
+<div id="controls">
+  <div class="row">
+    <button id="btnLeft" aria-label="Tourner à gauche. Maintenir, ou toucher pour un coup de volant.">◀</button>
+    <button id="btnRight" aria-label="Tourner à droite. Maintenir, ou toucher pour un coup de volant.">▶</button>
+    <button id="btnHorn" aria-label="Klaxonner">📯 Klaxon</button>
+    <button id="btnFrein" aria-label="Freiner, puis marche arrière. Maintenir, ou toucher pour un coup de frein.">🛑 Frein</button>
+    <button id="btnGaz" aria-label="Accélérer. Maintenir, ou toucher pour une impulsion.">🚀 Gaz</button>
+  </div>
+  <div class="row">
+    <button id="btnMission" aria-label="Mission : accepter la prochaine mission">🎯 Mission</button>
+    <button id="btnAuto" aria-label="Pilote automatique vers l'objectif : désactivé">🤖 Pilote auto : non</button>
+    <button id="btnWhere" aria-label="Où suis-je : annoncer le quartier, la rue, la vitesse et l'objectif">📍 Où suis-je ?</button>
+  </div>
+  <div class="row small">
+    <button id="btnPhone" aria-label="Téléphone : aucun message non lu">📱 Téléphone</button>
+    <button id="btnGuide" aria-label="Guidage vocal de l'objectif : activé">🧭 Guidage : oui</button>
+    <button id="btnSound" aria-label="Sons du jeu : activés">🔊 Sons : oui</button>
+    <button id="btnPause" aria-label="Mettre le jeu en pause">⏸️ Pause</button>
+    <button id="btnHelp" aria-label="Aide, réputations et records">❓ Aide</button>
+  </div>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+<div class="sr" id="liveAssert" aria-live="assertive"></div>
+<script>
+"use strict";
+/*PURE-START*/
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function dist2(ax,ay,bx,by){var dx=bx-ax,dy=by-ay;return Math.sqrt(dx*dx+dy*dy)}
+function bearingName(dx,dy){if(Math.abs(dx)<1&&Math.abs(dy)<1)return"sur place";
+  var names=["nord","nord-est","est","sud-est","sud","sud-ouest","ouest","nord-ouest"];
+  var ang=Math.atan2(dx,-dy);var idx=Math.round(ang/(Math.PI/4));idx=((idx%8)+8)%8;return names[idx]}
+function fineFor(wanted,repPolice){if(wanted<=0)return 0;
+  var base=40*wanted+30*wanted*wanted;var disc=1-clamp(repPolice,-5,8)*0.05;
+  return Math.max(20,Math.round(base*disc/5)*5)}
+var MISSION_SEQ=["livraison","course","colis","fuite","collectionneur"];
+function nextMissionType(doneCount){return MISSION_SEQ[((doneCount%MISSION_SEQ.length)+MISSION_SEQ.length)%MISSION_SEQ.length]}
+function missionReward(type,level){var base={livraison:110,course:160,colis:130,fuite:180,collectionneur:200}[type]||100;
+  return base+Math.min(10,level)*15}
+function defaultUnivers(){return{v:1,rep:{marcel:0,lina:0,collectionneur:0,police:0},
+  rivals:{},choices:{},flags:{},phone:[],events:[],
+  ville:{missionsDone:[],wanted:0,escapes:0,arrests:0},seen:{}}}
+function mergeUnivers(raw){var u=defaultUnivers();if(!raw||typeof raw!=="object"||Array.isArray(raw))return u;
+  var out={};for(var k in raw)out[k]=raw[k]; /* clés inconnues des autres jeux : conservées telles quelles */
+  out.v=1;
+  out.rep=Object.assign({},u.rep,(raw.rep&&typeof raw.rep==="object")?raw.rep:{});
+  ["marcel","lina","collectionneur","police"].forEach(function(k){
+    out.rep[k]=clamp(Number(out.rep[k])||0,-10,10)});
+  out.rivals=(raw.rivals&&typeof raw.rivals==="object"&&!Array.isArray(raw.rivals))?raw.rivals:{};
+  out.choices=(raw.choices&&typeof raw.choices==="object"&&!Array.isArray(raw.choices))?raw.choices:{};
+  out.flags=(raw.flags&&typeof raw.flags==="object"&&!Array.isArray(raw.flags))?raw.flags:{};
+  out.seen=(raw.seen&&typeof raw.seen==="object"&&!Array.isArray(raw.seen))?raw.seen:{};
+  out.phone=Array.isArray(raw.phone)?raw.phone.slice(-60):[];
+  out.events=Array.isArray(raw.events)?raw.events.slice(-80):[];
+  var v=(raw.ville&&typeof raw.ville==="object")?raw.ville:{};
+  out.ville=Object.assign({},v,{missionsDone:Array.isArray(v.missionsDone)?v.missionsDone.slice(-200):[],
+    wanted:clamp(Math.round(Number(v.wanted)||0),0,5),
+    escapes:Math.max(0,Math.round(Number(v.escapes)||0)),
+    arrests:Math.max(0,Math.round(Number(v.arrests)||0))});
+  return out}
+function gridPath(lines,ax,ay,bx,by){ /* BFS sur les carrefours ; renvoie des points de passage sur les rues */
+  function nearest(x,y){var bi=0,bj=0,bd=1e18;
+    for(var i=0;i<lines.length;i++)for(var j=0;j<lines.length;j++){
+      var d=dist2(x,y,lines[i],lines[j]);if(d<bd){bd=d;bi=i;bj=j}}return[bi,bj]}
+  var s=nearest(ax,ay),t=nearest(bx,by),n=lines.length;
+  var key=function(i,j){return i*n+j};var prev={},seen={},q=[s];seen[key(s[0],s[1])]=1;
+  while(q.length){var cur=q.shift();if(cur[0]===t[0]&&cur[1]===t[1])break;
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var d=0;d<4;d++){var ni=cur[0]+dirs[d][0],nj=cur[1]+dirs[d][1];
+      if(ni<0||nj<0||ni>=n||nj>=n||seen[key(ni,nj)])continue;
+      seen[key(ni,nj)]=1;prev[key(ni,nj)]=cur;q.push([ni,nj])}}
+  var path=[],cur2=t,guard=0;
+  while(cur2&&guard++<500){path.unshift({x:lines[cur2[0]],y:lines[cur2[1]]});
+    if(cur2[0]===s[0]&&cur2[1]===s[1])break;cur2=prev[key(cur2[0],cur2[1])]}
+  path.push({x:bx,y:by});return path}
+function pathLength(pts,fromX,fromY){var L=0,px=fromX,py=fromY;
+  for(var i=0;i<pts.length;i++){L+=dist2(px,py,pts[i].x,pts[i].y);px=pts[i].x;py=pts[i].y}return L}
+/*PURE-END*/
+/* ================= Ville Néon — monde ouvert Street Racing ================= */
+var $=function(id){return document.getElementById(id)};
+var WORLD=2600, LINES=[250,550,850,1150,1450,1750,2050,2350];
+var VSTREETS=["Avenue du Port","Rue des Brumes","Avenue Fortuna","Rue Marcel","Boulevard Lina","Rue du Collectionneur","Avenue des Étoiles","Rue du Phare"];
+var HSTREETS=["Rue des Hauteurs","Avenue Lina","Rue du Marché","Boulevard Fortuna","Rue des Néons","Avenue du Collectionneur","Rue des Docks","Quai du Port"];
+var LANDMARKS=[
+ {id:"garage",name:"Garage de Marcel",x:550,y:1150,icon:"🔧",color:"#ffd94d"},
+ {id:"casino",name:"Casino FORTUNA",x:1450,y:850,icon:"🎰",color:"#ff2bd6"},
+ {id:"hotel",name:"Hôtel de Lina",x:850,y:550,icon:"🌙",color:"#ff80ab"},
+ {id:"commissariat",name:"Commissariat",x:2050,y:550,icon:"🚔",color:"#40c4ff"},
+ {id:"phare",name:"Bar Le Phare",x:850,y:2050,icon:"🍸",color:"#69f0ae"},
+ {id:"entrepot",name:"Entrepôt du Collectionneur",x:2050,y:2050,icon:"🗝️",color:"#b388ff"},
+ {id:"port",name:"Port Néon",x:550,y:2350,icon:"⚓",color:"#00e5ff"},
+ {id:"plaza",name:"Place Fortuna",x:1450,y:1450,icon:"⭐",color:"#ffd94d"}];
+var CARS=[["Vortex GT-Ra","#00e5ff"],["Aurora S9","#ff2bd6"],["Kobra Venin","#7cfc00"],["Zephyr Aile","#ffd94d"],
+["Onyx Foudre","#9c6bff"],["Soleil V12","#ff7a1f"],["Volt Citadine","#b3ecff"],["Volt Familiale X","#ffffff"],
+["Flèche F1 Azur","#00b0ff"],["Flèche F1 Rouge","#ff1744"],["Flèche F1 Nuit","#546e7a"],["Puma RS Violet","#b388ff"],
+["Lynx Sport","#69f0ae"],["Sakura Turbo","#ff80ab"],["Ronin Drift","#40c4ff"],["Kaiju GT","#76ff03"],
+["Bison V8","#ff6d00"],["Mustangue Libre","#d50000"],["Tonnerre Hemi-X","#ffd600"],["Comète Huayra-X","#cfd8dc"],
+["Phantom P1-X","#82b1ff"],["Éclair Nevera-X","#00e5ff"],["Horizon Bleu","#1f4fd8"],["Aventis Soleil","#f07d12"],
+["GT Le Mans-X","#eef1f4"]];
+var RIVALS=[
+ {id:"nadia",name:"Nadia « Comète » Voss",color:"#ff2bd6",skill:.93,style:"arrogante mais fair-play",
+  taunt:"Nadia « Comète » Voss : « Tu conduis comme tu parles, champion : trop lentement. »",
+  win:"Nadia : « Battue, et proprement. Respect. La revanche sera une autre histoire. »",
+  lose:"Nadia : « La Comète passe, les autres regardent. Reviens quand tu sauras tourner. »"},
+ {id:"rico",name:"Rico « Serpent » Alvarez",color:"#7cfc00",skill:.90,style:"provocateur, prêt à tous les raccourcis",
+  taunt:"Rico « Serpent » Alvarez : « Hé, Fortuna ! Ton moteur tousse ou c'est toi qui trembles ? »",
+  win:"Rico : « T'as eu de la chance, serpent ou pas. La prochaine, je mords. »",
+  lose:"Rico : « Le Serpent ne perd jamais, il laisse juste les autres espérer. »"},
+ {id:"meme",name:"Rose « Mémé Turbo » Fabre",color:"#ffd94d",skill:.86,style:"72 ans, tricot sur le siège passager, pied au plancher",
+  taunt:"Mémé Turbo : « Mon petit, j'ai dépassé des champions avant ta naissance. Allez, montre-moi. »",
+  win:"Mémé Turbo : « Bien joué, mon petit. Je te ferai des cookies… après la revanche. »",
+  lose:"Mémé Turbo : « Tu vois, l'expérience, ça ne s'achète pas en cristaux. »"},
+ {id:"kaito",name:"Kaito « Ronin » Sato",color:"#40c4ff",skill:.96,style:"silencieux, honneur avant tout, trajectoires parfaites",
+  taunt:"Kaito « Ronin » Sato : « La rue décide. Pas les mots. »",
+  win:"Kaito : « Tu as gagné avec honneur. Je m'incline. »",
+  lose:"Kaito : « Ton esprit hésite dans les virages. Reviens quand il sera calme. »"},
+ {id:"zara",name:"Zara « Voltage » Ndiaye",color:"#00e5ff",skill:.94,style:"électrique, démarrages foudroyants, rire contagieux",
+  taunt:"Zara « Voltage » Ndiaye : « Prêt à prendre une décharge, beau gosse de la nuit ? »",
+  win:"Zara : « OK, tu m'as grillée ! On remet ça, je veux ma revanche électrique. »",
+  lose:"Zara : « Voltage 1, toi 0. Ça picote, hein ? »"}];
+function rivalById(id){for(var i=0;i<RIVALS.length;i++)if(RIVALS[i].id===id)return RIVALS[i];return RIVALS[0]}
+function landmark(id){for(var i=0;i<LANDMARKS.length;i++)if(LANDMARKS[i].id===id)return LANDMARKS[i];return LANDMARKS[0]}
+function districtAt(x,y){
+  if(x<950&&y<950)return"Hauteurs Lina";
+  if(x>1650&&y<950)return"Quartier du Collectionneur";
+  if(x<950&&y>1650)return"Port Néon";
+  if(x>1650&&y>1650)return"Docks Rouges";
+  if(x>=950&&x<=1650&&y>=950&&y<=1650)return"Centre Fortuna";
+  if(y<950)return"Cité des Brumes";
+  if(y>1650)return"Marché Marcel";
+  return x<1300?"Marché Marcel":"Cité des Brumes"}
+function nearestStreet(x,y){var bi=0,bd=1e9,bj=0;
+  LINES.forEach(function(L,i){if(Math.abs(x-L)<bd){bd=Math.abs(x-L);bi=i}});
+  var bd2=1e9;LINES.forEach(function(L,j){if(Math.abs(y-L)<bd2){bd2=Math.abs(y-L);bj=j}});
+  return bd<bd2?VSTREETS[bi]:HSTREETS[bj]}
+/* ---------- sauvegarde partagée : jamais d'écrasement ---------- */
+var U=mergeUnivers(null);
+function loadUnivers(){try{U=mergeUnivers(JSON.parse(localStorage.getItem("lf_univers_v1")||"null"))}catch(e){U=mergeUnivers(null)}return U}
+function saveUnivers(){try{localStorage.setItem("lf_univers_v1",JSON.stringify(U))}catch(e){}}
+function addRep(who,delta){U.rep[who]=clamp((Number(U.rep[who])||0)+delta,-10,10);saveUnivers()}
+function logEvent(type,text){U.events.push({type:type,text:text,ts:Date.now()});
+  if(U.events.length>80)U.events=U.events.slice(-80);saveUnivers()}
+function addPhone(from,text,announceIt){
+  U.phone.push({id:"m"+Date.now()+"_"+Math.floor(Math.random()*9999),from:from,text:text,ts:Date.now(),read:false});
+  if(U.phone.length>60)U.phone=U.phone.slice(-60);saveUnivers();refreshPhoneBtn();
+  if(announceIt!==false)say("📱 Message de "+from+" : "+text)}
+function recordChoice(key,value){var c=U.choices[key]||{n:0};c.v=value;c.n=(c.n||0)+1;c.ts=Date.now();
+  U.choices[key]=c;saveUnivers()}
+/* cristaux Street Racing : relecture fraîche, fusion, jamais de reset */
+function readF1(){try{var s=JSON.parse(localStorage.getItem("f1save")||"null");
+  if(s&&typeof s==="object"&&typeof s.c==="number")return s}catch(e){}return null}
+function crystalBalance(){var s=readF1();return s?Math.max(0,Math.floor(s.c)):0}
+function creditCrystals(n){if(!n)return crystalBalance();
+  var raw=null;try{raw=localStorage.getItem("f1save")}catch(e){}
+  var s=readF1();
+  if(!s){if(raw)return crystalBalance(); /* sauvegarde illisible : on ne touche à rien */
+    s={c:0,o:[0],r:{}}}
+  s.c=Math.max(0,Math.floor(s.c)+Math.round(n));
+  try{localStorage.setItem("f1save",JSON.stringify(s))}catch(e){}
+  refreshHud();return s.c}
+function debitCrystals(n){var bal=crystalBalance();var paid=Math.min(bal,Math.max(0,Math.round(n)));
+  if(paid>0)creditCrystals(-paid);return paid}
+function playerCar(){var sel=0;try{sel=parseInt(localStorage.getItem("f1mode"),10)||0}catch(e){}
+  var s=readF1();
+  if(s&&Array.isArray(s.o)&&s.o.length&&s.o.indexOf(sel)<0)sel=s.o[0];
+  if(sel<0||sel>=CARS.length)sel=0;
+  return{name:CARS[sel][0],color:CARS[sel][1],index:sel}}
+/* ---------- voix d'écran + sons synthétisés (honnêtement étiquetés) ---------- */
+var lastSay=0,lastSayText="";
+function say(text,force){var now=Date.now();
+  if(!force&&text===lastSayText&&now-lastSay<4000)return;
+  lastSay=now;lastSayText=text;
+  var el=$("live");el.textContent="";setTimeout(function(){el.textContent=text},30)}
+function sayAssert(text){var el=$("liveAssert");el.textContent="";setTimeout(function(){el.textContent=text},30)}
+var AC=null,soundOn=true,engineOsc=null,engineGain=null,sirenOsc=null,sirenGain=null;
+function audioInit(){if(AC||!soundOn)return;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+  engineOsc=AC.createOscillator();engineOsc.type="sawtooth";engineOsc.frequency.value=55;
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
+  engineGain=AC.createGain();engineGain.gain.value=0;
+  engineOsc.connect(f);f.connect(engineGain);engineGain.connect(AC.destination);engineOsc.start();
+  sirenOsc=AC.createOscillator();sirenOsc.type="triangle";sirenOsc.frequency.value=760;
+  sirenGain=AC.createGain();sirenGain.gain.value=0;
+  sirenOsc.connect(sirenGain);sirenGain.connect(AC.destination);sirenOsc.start()}
+function beep(freq,dur,type,vol,when){if(!AC||!soundOn)return;
+  var t=AC.currentTime+(when||0);var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
+function noiseBurst(dur,vol){if(!AC||!soundOn)return;
+  var len=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),
+      d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=AC.createBufferSource();src.buffer=buf;
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=500;
+  var g=AC.createGain();g.gain.value=vol||.2;
+  src.connect(f);f.connect(g);g.connect(AC.destination);src.start()}
+function sndCrystal(){var base=880+Math.random()*440;beep(base,.14,"sine",.10);beep(base*1.5,.2,"sine",.08,.07)}
+function sndHorn(){beep(370,.32,"square",.10);beep(466,.32,"square",.10)}
+function sndSuccess(){[523,659,784,1046].forEach(function(f,i){beep(f,.22,"triangle",.12,i*.11)})}
+function sndFail(){[392,330,262].forEach(function(f,i){beep(f,.26,"triangle",.11,i*.14)})}
+function sndThud(){noiseBurst(.16,.22);beep(70,.18,"sine",.16)}
+function vibrate(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+/* ---------- voix des rivaux : générées par IA (étiquetées, jamais de vrais
+   enregistrements, zéro voix du téléphone). Chargement paresseux du fichier
+   ville-rivaux-voix-0.txt au premier besoin, file d'attente une voix à la
+   fois, repli silence + texte VoiceOver si le clip manque ou échoue.
+   Respecte le bouton Sons existant (soundOn). ---------- */
+var RIVAL_LINES={
+ nadia:{depart:"Tu conduis comme tu parles, champion : trop lentement.",
+  gagne:"Battue, et proprement. Respect. La revanche sera une autre histoire.",
+  perd:"La Comète passe, les autres regardent. Reviens quand tu sauras tourner.",
+  revanche:"Toi, encore. La dernière fois ne compte pas : ce soir, la Comète ne te laisse rien."},
+ rico:{depart:"Hé, Fortuna ! Ton moteur tousse ou c'est toi qui trembles ?",
+  gagne:"T'as eu de la chance, serpent ou pas. La prochaine, je mords.",
+  perd:"Le Serpent ne perd jamais, il laisse juste les autres espérer.",
+  revanche:"On se retrouve, Fortuna. J'ai gardé ton odeur : cette fois, le Serpent mord d'abord."},
+ meme:{depart:"Mon petit, j'ai dépassé des champions avant ta naissance. Allez, montre-moi.",
+  gagne:"Bien joué, mon petit. Je te ferai des cookies… après la revanche.",
+  perd:"Tu vois, l'expérience, ça ne s'achète pas en cristaux.",
+  revanche:"Rebonjour, mon petit. Mémé a ressorti le tricot… et le pied au plancher."},
+ kaito:{depart:"La rue décide. Pas les mots.",
+  gagne:"Tu as gagné avec honneur. Je m'incline.",
+  perd:"Ton esprit hésite dans les virages. Reviens quand il sera calme.",
+  revanche:"Nous nous retrouvons. Mon honneur exige une revanche, sans un mot de trop."},
+ zara:{depart:"Prêt à prendre une décharge, beau gosse de la nuit ?",
+  gagne:"OK, tu m'as grillée ! On remet ça, je veux ma revanche électrique.",
+  perd:"Voltage 1, toi 0. Ça picote, hein ?",
+  revanche:"Revanche, beau gosse ! J'ai rechargé les batteries, prépare-toi à griller."}};
+var rivalVoix=null,rivalVoixLoading=null,rivalVoixQueue=[],rivalVoixBusy=false,rivalVoixSrc=null;
+function rivalVoixLoad(){
+  if(rivalVoix)return Promise.resolve(rivalVoix);
+  if(rivalVoixLoading)return rivalVoixLoading;
+  var paths=["ville-rivaux-voix-0.txt","games/ville-rivaux-voix-0.txt","../games/ville-rivaux-voix-0.txt"];
+  function tryPath(i){
+    if(i>=paths.length)return Promise.reject(new Error("voix rivaux introuvables"));
+    return fetch(paths[i]).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
+      .catch(function(){return tryPath(i+1)})}
+  rivalVoixLoading=tryPath(0).then(function(j){rivalVoix=j;return j})
+    .catch(function(){rivalVoix={};return rivalVoix});
+  return rivalVoixLoading}
+function rivalVoixStop(){rivalVoixQueue.length=0;
+  if(rivalVoixSrc){try{rivalVoixSrc.onended=null;rivalVoixSrc.stop()}catch(e){}rivalVoixSrc=null}
+  rivalVoixBusy=false}
+function rivalVoice(rv,kind){
+  if(!rv||!soundOn)return;
+  var lines=RIVAL_LINES[rv.id];if(!lines||!lines[kind])return;
+  rivalVoixQueue.push(lines[kind]);rivalVoixNext()}
+function rivalDepartVoice(rv){
+  var rec=U.rivals[rv.id];
+  var deja=rec&&((rec.wins||0)+(rec.losses||0)>0);
+  rivalVoice(rv,deja?"revanche":"depart")}
+function rivalVoixNext(){
+  if(rivalVoixBusy||!rivalVoixQueue.length)return;
+  if(!soundOn){rivalVoixQueue.length=0;return}
+  rivalVoixBusy=true;
+  var text=rivalVoixQueue.shift();
+  audioInit();
+  if(!AC){rivalVoixBusy=false;return}
+  if(AC.state==="suspended"){try{AC.resume()}catch(e){}}
+  rivalVoixLoad().then(function(map){
+    var b64=map[text];if(!b64||!soundOn)throw new Error("clip absent");
+    var bin=atob(b64),buf=new ArrayBuffer(bin.length),view=new Uint8Array(buf);
+    for(var i=0;i<bin.length;i++)view[i]=bin.charCodeAt(i);
+    return AC.decodeAudioData(buf);
+  }).then(function(audio){
+    if(!soundOn)throw new Error("sons coupés");
+    var src=AC.createBufferSource();src.buffer=audio;
+    var g=AC.createGain();g.gain.value=.95;
+    src.connect(g);g.connect(AC.destination);
+    rivalVoixSrc=src;
+    src.onended=function(){rivalVoixSrc=null;rivalVoixBusy=false;rivalVoixNext()};
+    src.start();
+  }).catch(function(){rivalVoixSrc=null;rivalVoixBusy=false;rivalVoixNext()})}
+
+/* ---------- génération de la ville (déterministe) ---------- */
+function seeded(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var buildings=[],signs=["CASINO","BAR","HÔTEL","GARAGE","NÉON","CLUB","CAFÉ","TATTOO","PIZZA","DISCO","FORTUNA","PHARMACIE"];
+(function genCity(){var rnd=seeded(20261219);
+  var palette=["#141436","#1a1033","#0e1e3a","#22103a","#101c2e","#1c0f2e"];
+  var neon=["#00e5ff","#ff2bd6","#ffd94d","#7cfc00","#ff7a1f","#b388ff","#69f0ae"];
+  for(var i=0;i<LINES.length-1;i++)for(var j=0;j<LINES.length-1;j++){
+    var x0=LINES[i]+62,x1=LINES[i+1]-62,y0=LINES[j]+62,y1=LINES[j+1]-62;
+    var cols=2,rows=2,cw=(x1-x0)/cols,ch=(y1-y0)/rows;
+    for(var a=0;a<cols;a++)for(var b=0;b<rows;b++){
+      if(rnd()<.14)continue; /* parc / parking */
+      var w=cw*(.62+rnd()*.3),h=ch*(.62+rnd()*.3);
+      var bx=x0+a*cw+(cw-w)/2,by=y0+b*ch+(ch-h)/2;
+      var wins=[];var nw=8+Math.floor(rnd()*16);
+      for(var k=0;k<nw;k++)wins.push([rnd(),rnd(),rnd()<.75]);
+      buildings.push({x:bx,y:by,w:w,h:h,height:14+rnd()*46,
+        roof:palette[Math.floor(rnd()*palette.length)],
+        neon:neon[Math.floor(rnd()*neon.length)],wins:wins,
+        sign:rnd()<.30?signs[Math.floor(rnd()*signs.length)]:null})}}
+})();
+/* ---------- état de jeu ---------- */
+var car=playerCar();
+var P={x:1450,y:1450,angle:-Math.PI/2,speed:0,integrity:100};
+var input={gaz:false,frein:false,left:false,right:false};
+var pulse={gazUntil:0,freinUntil:0,steer:0,steerUntil:0};
+var autopilot=false,guidance=true,paused=true,started=false;
+var mission=null,police=[],traffic=[],crystals=[],rivalCar=null;
+var wanted=0,bustMeter=0,pursuitPeak=0,noSightTimer=0,hitCooldown=0,spawnCooldown=0;
+var districtNow=districtAt(P.x,P.y),guideTimer=0,eventTimer=55,tauntTimer=0;
+var autoPath=[],autoIdx=0,autoRepath=0,wanderTarget=null;
+var cam={x:P.x,y:P.y,zoom:1};
+function rnd(a,b){return a+Math.random()*(b-a)}
+function randomIntersection(farFrom,minD){var best=null;
+  for(var t=0;t<24;t++){var x=LINES[Math.floor(Math.random()*LINES.length)],
+    y=LINES[Math.floor(Math.random()*LINES.length)];
+    if(!farFrom||dist2(x,y,farFrom.x,farFrom.y)>=(minD||700))return{x:x,y:y};
+    best={x:x,y:y}}return best}
+function spawnCrystals(){crystals=[];
+  for(var i=0;i<26;i++){var p=randomIntersection(null,0);
+    crystals.push({x:p.x+rnd(-30,30),y:p.y+rnd(-30,30),taken:false,ph:Math.random()*6.28})}}
+function spawnTraffic(){traffic=[];var cols=["#90a4ae","#78909c","#b0bec5","#8d6e63","#5c6bc0","#26a69a","#ef5350","#ffee58"];
+  for(var i=0;i<14;i++){var vert=Math.random()<.5,line=LINES[Math.floor(Math.random()*LINES.length)],
+    dir=Math.random()<.5?1:-1,lane=dir>0?24:-24,pos=rnd(200,2400);
+    traffic.push({x:vert?line+lane:pos,y:vert?pos:line+lane,vert:vert,dir:dir,
+      speed:rnd(55,115),color:cols[i%cols.length]})}}
+/* ---------- interface ---------- */
+function refreshHud(){$("hudCrystals").textContent="💎 "+crystalBalance().toLocaleString("fr-FR");
+  $("hudCrystals").setAttribute("aria-label",crystalBalance()+" cristaux Street Racing");
+  var s="";for(var i=0;i<5;i++)s+=i<wanted?"★":"☆";
+  $("stars").textContent=s;
+  $("stars").setAttribute("aria-label",wanted===0?"Niveau de recherche police : aucune étoile":
+    "Niveau de recherche police : "+wanted+" étoile"+(wanted>1?"s":"")+" sur 5")}
+function setBanner(html){$("banner").innerHTML=html}
+function refreshPhoneBtn(){var n=U.phone.filter(function(m){return!m.read}).length;
+  $("btnPhone").textContent="📱 Téléphone"+(n?" ("+n+")":"");
+  $("btnPhone").setAttribute("aria-label","Téléphone : "+(n?n+" message"+(n>1?"s":"")+" non lu"+(n>1?"s":""):"aucun message non lu"))}
+var panelWasPaused=false;
+function showPanel(title,bodyHtml,options){panelWasPaused=paused;paused=true;
+  $("panelTitle").textContent=title;$("panelBody").innerHTML=bodyHtml||"";
+  var box=$("panelOpts");box.innerHTML="";
+  (options||[]).forEach(function(o){var b=document.createElement("button");
+    b.innerHTML=o.label+(o.desc?"<small>"+o.desc+"</small>":"");
+    b.setAttribute("aria-label",o.aria||(o.label.replace(/<[^>]+>/g,"")+(o.desc?". "+o.desc:"")));
+    b.onclick=function(){closePanel();if(o.fn)o.fn()};
+    box.appendChild(b)});
+  $("overlay").classList.add("open");
+  setTimeout(function(){$("panelTitle").focus()},60)}
+function closePanel(){$("overlay").classList.remove("open");paused=panelWasPaused&&!started?true:false;
+  if(!started)paused=true}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function objective(){if(mission&&mission.target)return mission.target;return null}
+function objectiveText(){var o=objective();if(!o)return"Pas d'objectif en cours. Conduite libre dans "+districtNow+".";
+  var d=Math.round(dist2(P.x,P.y,o.x,o.y)/10)*10;
+  return o.label+" : à environ "+d+" mètres, direction "+bearingName(o.x-P.x,o.y-P.y)+"."}
+function whereAmI(){var kmh=Math.round(Math.abs(P.speed)*0.36);
+  say("Tu es dans le quartier "+districtNow+", près de "+nearestStreet(P.x,P.y)+
+    ", au volant de ta "+car.name+", à "+kmh+" kilomètres-heure. "+
+    (wanted?"La police te recherche : "+wanted+" étoile"+(wanted>1?"s":"")+". ":"")+
+    objectiveText(),true)}
+/* ---------- missions ---------- */
+function missionLevel(){return U.ville.missionsDone.length}
+function startMission(){if(mission){say("Mission déjà en cours : "+mission.title+". "+objectiveText(),true);return}
+  audioInit();var type=nextMissionType(missionLevel()),lvl=missionLevel();
+  var reward=missionReward(type,lvl);
+  if(type==="livraison"){var from=landmark("garage"),to=randomIntersection(P,900);
+    mission={type:type,title:"Livraison pour Marcel",phase:"pickup",reward:reward,
+      target:{x:from.x,y:from.y,label:"Récupère le colis au Garage de Marcel"},drop:to,
+      deadline:Date.now()+1000*(150+lvl*5)};
+    addPhone("Marcel","Champion, j'ai un colis urgent au garage. Tu passes le prendre et tu le livres sans traîner, je paie "+reward+" cristaux. — Marcel");
+    say("Nouvelle mission : livraison pour Marcel. Va au Garage de Marcel récupérer le colis.",true)}
+  else if(type==="course"){var rv=RIVALS[Math.floor(Math.random()*RIVALS.length)];
+    var dest=randomIntersection(P,1500);
+    mission={type:type,title:"Course contre "+rv.name,phase:"race",reward:reward,rival:rv,
+      target:{x:dest.x,y:dest.y,label:"Arrivée de la course contre "+rv.name},
+      deadline:Date.now()+1000*240};
+    rivalCar={x:P.x+70,y:P.y,angle:P.angle,speed:0,rival:rv,
+      path:gridPath(LINES,P.x+70,P.y,dest.x,dest.y),idx:0,finished:false};
+    addPhone(rv.name.split(" «")[0],rv.taunt.split(": ")[1]||rv.taunt);
+    say("Nouvelle mission : course point à point contre "+rv.name+", "+rv.style+". Premier arrivé à l'objectif gagne "+reward+" cristaux.",true);
+    rivalDepartVoice(rv)}
+  else if(type==="colis"){var h=landmark("hotel"),to2=randomIntersection(P,900);
+    mission={type:type,title:"Colis fragile de Lina",phase:"pickup",reward:reward,fragile:100,
+      target:{x:h.x,y:h.y,label:"Récupère le colis fragile à l'Hôtel de Lina"},drop:to2,
+      deadline:Date.now()+1000*210};
+    addPhone("Lina","Coucou, c'est Lina. J'ai un colis fragile à l'hôtel, il doit arriver entier. Conduis doux, d'accord ? "+reward+" cristaux pour toi.");
+    say("Nouvelle mission : colis fragile de Lina. Récupère-le à l'Hôtel de Lina, puis livre-le sans chocs.",true)}
+  else if(type==="fuite"){var zone=randomIntersection(P,1300);
+    mission={type:type,title:"Échapper à la police",phase:"escape",reward:reward,
+      target:{x:zone.x,y:zone.y,label:"Zone de fuite"},deadline:Date.now()+1000*180};
+    setWanted(Math.max(wanted,3),"La police a ton signalement !");
+    addPhone("Marcel","Fais attention, les flics cherchent une voiture comme la tienne. Fuis jusqu'à la zone marquée, ne te fais pas coincer !");
+    say("Nouvelle mission : échapper à la police, 3 étoiles. Atteins la zone de fuite ou sème-les complètement.",true)}
+  else{var need=6+Math.min(6,Math.floor(lvl/2));
+    mission={type:"collectionneur",title:"Défi du Collectionneur",phase:"collect",reward:reward,
+      need:need,got:0,target:null,deadline:Date.now()+1000*150};
+    addPhone("Le Collectionneur","Petit champion… Ramasse "+need+" cristaux dans mes rues avant la fin du temps. Réussis, et je saurai que tu vaux quelque chose. "+reward+" cristaux.");
+    say("Nouvelle mission : défi du Collectionneur. Ramasse "+need+" cristaux dans la ville avant la fin du temps.",true)}
+  logEvent("mission_start",mission.title);refreshMissionBtn();updateBanner()}
+function refreshMissionBtn(){$("btnMission").textContent=mission?"🎯 "+mission.title.slice(0,22):"🎯 Mission";
+  $("btnMission").setAttribute("aria-label",mission?
+    "Mission en cours : "+mission.title+". Toucher pour entendre l'objectif.":
+    "Mission : accepter la prochaine mission")}
+function updateBanner(){if(!mission){setBanner("<b>Conduite libre</b> — "+esc(districtNow)+
+    "<br>Ramasse les cristaux 💎, touche 🎯 pour une mission.");return}
+  var secs=Math.max(0,Math.round((mission.deadline-Date.now())/1000));
+  var extra="";
+  if(mission.type==="collectionneur")extra="Cristaux : "+mission.got+" / "+mission.need+" · ";
+  if(mission.type==="colis"&&mission.phase==="drop")extra="Colis : "+Math.round(mission.fragile)+" % intact · ";
+  setBanner("<b>"+esc(mission.title)+"</b><br>"+esc(mission.target?mission.target.label:"Ramasse les cristaux")+
+    "<br>"+extra+"Temps : "+Math.floor(secs/60)+" min "+(secs%60)+" s · Prime : "+mission.reward+" 💎")}
+function completeMission(extraText){if(!mission)return;var m=mission;mission=null;rivalCar=null;
+  U.ville.missionsDone.push(m.type);saveUnivers();
+  creditCrystals(m.reward);sndSuccess();vibrate([60,40,60]);
+  logEvent("mission_done",m.title+" +"+m.reward);
+  if(m.type==="livraison"){addRep("marcel",2);
+    addPhone("Marcel","Livraison impeccable, champion. "+m.reward+" cristaux, comme promis. Tu es mon pilote officiel.")}
+  if(m.type==="colis"){addRep("lina",2);
+    addPhone("Lina","Le colis est arrivé entier, merci ! Tu conduis comme un ange… un ange très rapide.")}
+  if(m.type==="collectionneur"){addRep("collectionneur",2);
+    addPhone("Le Collectionneur","Impressionnant. Tu as l'œil, petit champion. Nous nous reparlerons…")}
+  if(m.type==="fuite"){addRep("police",-1);
+    addPhone("Marcel","Tu les as semés ! Toute la ville en parle. Chapeau, champion.")}
+  sayAssert("Mission accomplie : "+m.title+". Plus "+m.reward+" cristaux. "+(extraText||""));
+  refreshMissionBtn();updateBanner();refreshHud()}
+function failMission(reason){if(!mission)return;var m=mission;mission=null;rivalCar=null;
+  sndFail();logEvent("mission_fail",m.title+" : "+reason);
+  if(m.type==="livraison")addPhone("Marcel","Le colis n'est jamais arrivé, champion… On réessaiera. Je compte sur toi.");
+  if(m.type==="colis"){addRep("lina",-1);addPhone("Lina","Oh non, le colis… Ce n'est pas grave, tu feras mieux la prochaine fois.")}
+  if(m.type==="collectionneur")addPhone("Le Collectionneur","Décevant. Mes cristaux attendront un pilote plus… affamé.");
+  sayAssert("Mission ratée : "+m.title+". "+reason);
+  refreshMissionBtn();updateBanner()}
+function rivalRecord(id,win){var r=U.rivals[id]||{wins:0,losses:0,last:null};
+  if(win)r.wins=(r.wins||0)+1;else r.losses=(r.losses||0)+1;
+  r.last=win?"victoire":"défaite";r.lastTs=Date.now();U.rivals[id]=r;saveUnivers();return r}
+function finishRace(playerWon){if(!mission||mission.type!=="course")return;
+  var rv=mission.rival,rec=rivalRecord(rv.id,playerWon);
+  if(playerWon){completeMission(rv.win+" Ton bilan contre "+rv.name.split(" «")[0]+" : "+
+      rec.wins+" victoire"+(rec.wins>1?"s":"")+", "+rec.losses+" défaite"+(rec.losses>1?"s":"")+".");
+    rivalVoice(rv,"gagne");
+    setTimeout(function(){addPhone(rv.name.split(" «")[0],rv.win)},6000)}
+  else{var m=mission;mission=null;rivalCar=null;sndFail();
+    logEvent("race_lost",rv.name);
+    sayAssert("Course perdue contre "+rv.name+". "+rv.lose+" Ton bilan : "+rec.wins+
+      " victoire"+(rec.wins>1?"s":"")+", "+rec.losses+" défaite"+(rec.losses>1?"s":"")+".");
+    rivalVoice(rv,"perd");
+    setTimeout(function(){addPhone(rv.name.split(" «")[0],rv.lose)},6000);
+    refreshMissionBtn();updateBanner()}}
+/* ---------- police ---------- */
+function setWanted(n,why){n=clamp(Math.round(n),0,5);
+  if(n>wanted){wanted=n;pursuitPeak=Math.max(pursuitPeak,n);
+    sayAssert("🚔 Police : "+wanted+" étoile"+(wanted>1?"s":"")+" de recherche. "+(why||""))}
+  else wanted=n;
+  U.ville.wanted=wanted;saveUnivers();refreshHud()}
+function spawnPolice(){var a=Math.random()*6.28,d=rnd(650,850);
+  police.push({x:clamp(P.x+Math.cos(a)*d,80,WORLD-80),y:clamp(P.y+Math.sin(a)*d,80,WORLD-80),
+    angle:0,speed:0,stuck:0})}
+function arrest(){var fine=fineFor(wanted,U.rep.police);var paid=debitCrystals(fine);
+  U.ville.arrests++;addRep("police",-1);logEvent("arrest","amende "+paid);
+  wanted=0;pursuitPeak=0;bustMeter=0;police=[];U.ville.wanted=0;saveUnivers();
+  var c=landmark("commissariat");P.x=c.x;P.y=c.y+90;P.speed=0;P.angle=Math.PI/2;
+  if(mission&&mission.type==="fuite"){var m=mission;mission=null;
+    sayAssert("🚔 Arrêté ! Amende de "+paid+" cristaux. La mission de fuite est ratée. Tu repars devant le commissariat.")}
+  else sayAssert("🚔 Arrêté par la police ! Amende de "+paid+" cristaux"+
+    (paid<fine?" (tu n'avais pas assez, ils ont tout pris)":"")+
+    ". Tu repars devant le commissariat, casier remis à zéro.");
+  addPhone("Marcel","J'ai appris pour l'arrestation… "+paid+" cristaux d'amende, ça pique. La prochaine fois, sème-les pour de bon, champion.");
+  sndFail();vibrate(200);refreshHud();refreshMissionBtn();updateBanner()}
+function escaped(){U.ville.escapes++;saveUnivers();logEvent("escape","étoiles "+pursuitPeak);
+  var bonus=30*pursuitPeak;creditCrystals(bonus);
+  sayAssert("✅ Tu as semé la police ! Plus aucun recherché. Bonus de fuite : "+bonus+" cristaux.");
+  pursuitPeak=0;police=[];bustMeter=0;
+  if(mission&&mission.type==="fuite")completeMission("Fuite parfaite, sans te faire coincer.");
+  refreshHud()}
+function updatePolice(dt){spawnCooldown-=dt;
+  var wantCount=wanted===0?0:Math.min(1+wanted,4);
+  if(police.length<wantCount&&spawnCooldown<=0){spawnPolice();spawnCooldown=2.5}
+  if(wanted===0&&police.length)police=[];
+  var nearest=1e9;
+  police.forEach(function(c){var d=dist2(c.x,c.y,P.x,P.y);nearest=Math.min(nearest,d);
+    var tx=P.x+Math.cos(P.angle)*P.speed*.35,ty=P.y+Math.sin(P.angle)*P.speed*.35;
+    var want=Math.atan2(ty-c.y,tx-c.x);var diff=angDiff(want,c.angle);
+    c.angle+=clamp(diff,-2.4*dt,2.4*dt);
+    var maxS=430+wanted*22+(U.rep.police<=-3?25:0);
+    var targetS=d<90?Math.min(maxS,Math.abs(P.speed)+40):maxS;
+    c.speed+=clamp(targetS-c.speed,-260*dt,190*dt);
+    moveCar(c,dt,true);
+    if(d<52&&Math.abs(P.speed)>150&&hitCooldown<=0){hitCooldown=4;
+      setWanted(wanted+1,"Tu as percuté une voiture de police !");sndThud();vibrate(90)}});
+  if(wanted>0){if(nearest>560){noSightTimer+=dt;
+      if(noSightTimer>14){noSightTimer=0;setWanted(wanted-1);
+        if(wanted===0)escaped();
+        else say("La police perd ta trace… Plus que "+wanted+" étoile"+(wanted>1?"s":"")+". Continue de te cacher !")}}
+    else noSightTimer=0;
+    if(nearest<78&&Math.abs(P.speed)<65){bustMeter+=dt*(16+wanted*4);
+      if(bustMeter>25&&Math.floor(bustMeter)%25===0)
+        sayAssert("🚔 Ils t'encerclent ! Accélère, sinon arrestation !");
+      if(bustMeter>=100)arrest()}
+    else bustMeter=Math.max(0,bustMeter-dt*22)}}
+function angDiff(a,b){var d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+function moveCar(c,dt,isPolice){c.x+=Math.cos(c.angle)*c.speed*dt;c.y+=Math.sin(c.angle)*c.speed*dt;
+  c.x=clamp(c.x,60,WORLD-60);c.y=clamp(c.y,60,WORLD-60);
+  for(var i=0;i<buildings.length;i++){var b=buildings[i];
+    if(c.x>b.x-16&&c.x<b.x+b.w+16&&c.y>b.y-16&&c.y<b.y+b.h+16){
+      var left=Math.abs(c.x-(b.x-16)),right=Math.abs(c.x-(b.x+b.w+16)),
+          top=Math.abs(c.y-(b.y-16)),bot=Math.abs(c.y-(b.y+b.h+16));
+      var m=Math.min(left,right,top,bot);
+      if(m===left)c.x=b.x-16;else if(m===right)c.x=b.x+b.w+16;
+      else if(m===top)c.y=b.y-16;else c.y=b.y+b.h+16;
+      if(isPolice)c.speed*=.45;return true}}return false}
+/* ---------- événements aléatoires et choix qui comptent ---------- */
+function randomEvent(){if(mission||paused||!started)return;
+  var pool=["braquage","controle","panne","colis_perdu","pieton","defi"];
+  var ev=pool[Math.floor(Math.random()*pool.length)];
+  logEvent("event",ev);sndHorn();
+  if(ev==="braquage")showPanel("🚨 Braquage en cours !",
+    "<p>Devant toi, deux braqueurs sortent d'une bijouterie de "+esc(districtNow)+
+    ", sacs pleins, et sautent dans une voiture noire. La police arrive au loin. Que fais-tu ?</p>",
+    [{label:"🚔 Aider la police",desc:"Bloquer les braqueurs. Réputation police en hausse, prime possible.",
+      fn:function(){recordChoice("braquage","aider_police");addRep("police",2);
+        setWanted(0);var prime=60+Math.floor(Math.random()*60);creditCrystals(prime);
+        sayAssert("Tu bloques les braqueurs, la police les arrête. Prime : "+prime+" cristaux. La police te doit une faveur.");
+        addPhone("Lina","J'ai vu les infos ! C'est toi qui as arrêté les braqueurs ? Héros de la Ville Néon !")}},
+     {label:"🕶️ Suivre les braqueurs",desc:"Part du butin… mais la police te prendra pour un complice.",
+      fn:function(){recordChoice("braquage","suivre_braqueurs");addRep("collectionneur",1);addRep("police",-2);
+        var gain=110+Math.floor(Math.random()*90);creditCrystals(gain);setWanted(Math.max(wanted,2),"La police te prend pour un complice du braquage !");
+        sayAssert("Les braqueurs te jettent un sac : "+gain+" cristaux. Mais la police est sur toi, 2 étoiles ! Fuis !");
+        addPhone("Le Collectionneur","Joli coup, petit champion. Je savais que tu avais le sens des affaires…")}},
+     {label:"🚗 Passer ton chemin",desc:"Ce ne sont pas tes affaires.",
+      fn:function(){recordChoice("braquage","ignorer");
+        say("Tu passes ton chemin. Les braqueurs disparaissent dans la nuit néon.",true)}}]);
+  else if(ev==="controle")showPanel("🚔 Contrôle de police",
+    "<p>Un barrage de police sur "+esc(nearestStreet(P.x,P.y))+
+    ". Un agent te fait signe de t'arrêter. Tes papiers ne sont pas tout à fait en règle…</p>",
+    [{label:"🤝 Coopérer et payer 40 cristaux",desc:"Amende immédiate, mais la police apprécie.",
+      fn:function(){recordChoice("controle","payer");var paid=debitCrystals(40);addRep("police",1);
+        sayAssert("Tu paies "+paid+" cristaux. L'agent te laisse repartir avec un clin d'œil.")}},
+     {label:"💬 Discuter et négocier",desc:"Ta réputation auprès de la police peut tout changer.",
+      fn:function(){recordChoice("controle","negocier");
+        if(U.rep.police>=2){sayAssert("L'agent te reconnaît : « C'est vous, le héros ? Circulez, champion. » Contrôle passé sans amende !")}
+        else{var paid=debitCrystals(70);sayAssert("La discussion tourne mal : amende de "+paid+" cristaux. Ta réputation police est trop basse pour négocier.")}}},
+     {label:"🏎️ Forcer le barrage et fuir",desc:"Gratuit… si tu les sèmes. 2 étoiles de recherche.",
+      fn:function(){recordChoice("controle","fuir");addRep("police",-2);
+        setWanted(Math.max(wanted,2),"Tu as forcé un barrage de police !");
+        sayAssert("Tu forces le barrage ! La police te poursuit, 2 étoiles. Sème-les !")}}]);
+  else if(ev==="panne"){P.integrity=Math.min(P.integrity,25);
+    showPanel("🔧 Panne !",
+    "<p>Ta "+esc(car.name)+" tousse et cale en pleine rue de "+esc(districtNow)+
+    ". Fumée sous le capot. Il faut agir.</p>",
+    [{label:"💎 Payer un mécano : 50 cristaux",desc:"Réparation immédiate, voiture comme neuve.",
+      fn:function(){recordChoice("panne","mecano");var paid=debitCrystals(50);P.integrity=100;
+        sayAssert("Mécano payé "+paid+" cristaux. Ta voiture ronronne de nouveau.")}},
+     {label:"📱 Appeler Marcel",desc:"Il peut te dépanner… selon votre relation.",
+      fn:function(){recordChoice("panne","marcel");
+        if(U.rep.marcel>=2){P.integrity=100;
+          sayAssert("Marcel arrive en dix minutes : « Pour mon pilote officiel, c'est gratuit ! » Voiture réparée.");
+          addPhone("Marcel","Voiture réparée, champion. On ne laisse pas tomber la famille.")}
+        else{P.integrity=70;U.flags.dette_marcel=true;saveUnivers();
+          sayAssert("Marcel te dépanne à contrecœur : « Tu me devras une livraison, champion. » Voiture réparée à 70 %.");
+          addPhone("Marcel","Je t'ai dépanné. En échange, ta prochaine livraison pour moi, tu la fais sans discuter, d'accord ?")}}},
+     {label:"💪 Pousser jusqu'au garage",desc:"Gratuit, mais lent et fatigant. Voiture à moitié réparée.",
+      fn:function(){recordChoice("panne","pousser");P.integrity=55;P.speed=0;
+        sayAssert("Tu pousses ta voiture sous les néons… Réparation de fortune : 55 %. Le garage de Marcel répare mieux.")}}])}
+  else if(ev==="colis_perdu")showPanel("📦 Colis abandonné",
+    "<p>Un colis scellé, sans adresse, est posé sur le trottoir. Il tinte quand tu le secoues : des cristaux, sûrement. Un autocollant : « Propriété du Collectionneur ».</p>",
+    [{label:"🌙 Le rendre à Lina",desc:"Elle saura quoi en faire. Réputation Lina en hausse.",
+      fn:function(){recordChoice("colis_perdu","rendre_lina");addRep("lina",2);creditCrystals(50);
+        sayAssert("Lina te remercie et te donne 50 cristaux de récompense. « Tu es quelqu'un de bien. »");
+        addPhone("Lina","Merci encore pour le colis. Le Collectionneur ne saura jamais qu'il l'avait perdu, grâce à toi.")}},
+     {label:"🗝️ L'ouvrir et garder les cristaux",desc:"Le Collectionneur finira par le savoir…",
+      fn:function(){recordChoice("colis_perdu","ouvrir");var gain=90+Math.floor(Math.random()*80);
+        creditCrystals(gain);U.flags.colis_ouvert=true;saveUnivers();
+        sayAssert("Le colis contient "+gain+" cristaux ! Mais quelque part, le Collectionneur vient de le remarquer…");
+        setTimeout(function(){addRep("collectionneur",-1);
+          addPhone("Le Collectionneur","Un de mes colis a disparu dans tes rues, petit champion. Je n'oublie jamais une dette… ni un vol.")},25000)}},
+     {label:"🚶 Le laisser là",desc:"Pas ton problème.",
+      fn:function(){recordChoice("colis_perdu","laisser");say("Tu laisses le colis sur le trottoir et tu repars.",true)}}]);
+  else if(ev==="pieton")showPanel("🆘 Piéton en détresse",
+    "<p>Une vieille dame est tombée sur le passage piéton, ses courses éparpillées, le trafic arrive. Tu es le seul à pouvoir l'aider vite.</p>",
+    [{label:"❤️ T'arrêter et l'aider",desc:"Quelques minutes, mais la ville s'en souviendra.",
+      fn:function(){recordChoice("pieton","aider");addRep("lina",1);addRep("marcel",1);
+        sayAssert("Tu aides la dame à traverser et ramasses ses courses. Elle te serre la main : « Il reste des gens bien dans cette ville. »");
+        addPhone("Marcel","La dame que tu as aidée, c'est ma tante Rose ! Merci, champion, tu es de la famille maintenant.")}},
+     {label:"🚗 Contourner et continuer",desc:"Tu es pressé.",
+      fn:function(){recordChoice("pieton","ignorer");addRep("lina",-1);
+        say("Tu contournes et tu continues. Dans le rétroviseur, quelqu'un d'autre s'arrête pour elle.",true)}}]);
+  else{var rv=RIVALS[Math.floor(Math.random()*RIVALS.length)];
+    showPanel("⚡ Défi inconnu",
+    "<p>Une voiture se met à ta hauteur, vitre baissée. C'est "+esc(rv.name)+
+    ", "+esc(rv.style)+". « Course jusqu'à la Place Fortuna, maintenant. Tu oses ? »</p>",
+    [{label:"🏁 Accepter le défi",desc:"Course immédiate, prime de 140 cristaux si tu gagnes.",
+      fn:function(){recordChoice("defi","accepter");var dest=landmark("plaza");
+        mission={type:"course",title:"Défi de "+rv.name,phase:"race",reward:140,rival:rv,
+          target:{x:dest.x,y:dest.y,label:"Arrivée du défi : Place Fortuna"},
+          deadline:Date.now()+1000*240};
+        rivalCar={x:P.x+70,y:P.y,angle:P.angle,speed:0,rival:rv,
+          path:gridPath(LINES,P.x+70,P.y,dest.x,dest.y),idx:0,finished:false};
+        sayAssert("Défi accepté contre "+rv.name+" ! Premier à la Place Fortuna gagne 140 cristaux.");
+        rivalDepartVoice(rv);
+        refreshMissionBtn();updateBanner()}},
+     {label:"🙅 Refuser poliment",desc:"Pas ce soir.",
+      fn:function(){recordChoice("defi","refuser");
+        say(rv.name+" hausse les épaules et disparaît dans les néons.",true);
+        setTimeout(function(){addPhone(rv.name.split(" «")[0],
+          "Tu as refusé mon défi… La prochaine fois, je ne demanderai pas si poliment.")},12000)}}])}}
+/* ---------- pilotage automatique et rival ---------- */
+function steerToward(c,tx,ty,dt,maxSpeed){var want=Math.atan2(ty-c.y,tx-c.x);
+  var diff=angDiff(want,c.angle);
+  c.angle+=clamp(diff,-2.6*dt,2.6*dt);
+  var targetS=maxSpeed*(Math.abs(diff)>1.1?.35:Math.abs(diff)>.5?.65:1);
+  c.speed+=clamp(targetS-c.speed,-320*dt,230*dt);
+  moveCar(c,dt,false)}
+function updateRival(dt){if(!rivalCar||!mission)return;var rc=rivalCar;
+  while(rc.idx<rc.path.length&&dist2(rc.x,rc.y,rc.path[rc.idx].x,rc.path[rc.idx].y)<70)rc.idx++;
+  if(rc.idx>=rc.path.length){if(!rc.finished){rc.finished=true;finishRace(false)}return}
+  var wp=rc.path[rc.idx];
+  var rivalLeft=pathLength(rc.path.slice(rc.idx),rc.x,rc.y);
+  var playerLeft=dist2(P.x,P.y,mission.target.x,mission.target.y);
+  var rubber=1;if(rivalLeft>playerLeft+450)rubber=1.07;else if(rivalLeft<playerLeft-450)rubber=.94;
+  steerToward(rc,wp.x,wp.y,dt,472*rc.rival.skill*rubber);
+  tauntTimer-=dt;
+  if(tauntTimer<=0){tauntTimer=26;
+    say((rivalLeft<playerLeft?"⚡ "+rc.rival.name.split(" «")[0]+" est devant toi ! ":"✅ Tu mènes la course, "+rc.rival.name.split(" «")[0]+" est derrière. ")+objectiveText())}}
+function updateAutopilot(dt){var o=objective();
+  var dest=o||wanderTarget;
+  if(!dest){wanderTarget=randomIntersection(P,600);dest=wanderTarget}
+  autoRepath-=dt;
+  if(autoRepath<=0||!autoPath.length){autoPath=gridPath(LINES,P.x,P.y,dest.x,dest.y);autoIdx=0;autoRepath=6}
+  while(autoIdx<autoPath.length&&dist2(P.x,P.y,autoPath[autoIdx].x,autoPath[autoIdx].y)<64)autoIdx++;
+  if(autoIdx>=autoPath.length){if(!o)wanderTarget=null;P.speed*=.9;return}
+  var wp=autoPath[autoIdx];
+  var cap=(wanted>0||(mission&&mission.type==="course"))?472:330;
+  steerToward(P,wp.x,wp.y,dt,cap)}
+/* ---------- boucle de jeu ---------- */
+function updateMission(dt){if(!mission)return;
+  if(Date.now()>mission.deadline){failMission("Le temps est écoulé.");return}
+  var o=mission.target;
+  if(o&&dist2(P.x,P.y,o.x,o.y)<78){
+    if(mission.phase==="pickup"){mission.phase="drop";
+      mission.target={x:mission.drop.x,y:mission.drop.y,
+        label:(mission.type==="colis"?"Livre le colis fragile à l'adresse marquée":"Livre le colis de Marcel à l'adresse marquée")};
+      mission.deadline=Date.now()+1000*180;sndSuccess();autoPath=[];
+      sayAssert(mission.type==="colis"?"📦 Colis fragile récupéré, 100 % intact. Livre-le sans chocs !":"📦 Colis de Marcel récupéré ! Direction l'adresse de livraison.");
+      updateBanner();return}
+    if(mission.type==="course"){finishRace(true);return}
+    if(mission.type==="fuite"){setWanted(0);police=[];pursuitPeak=0;
+      completeMission("Tu as atteint la zone de fuite, la police a perdu ta trace.");return}
+    if(mission.phase==="drop"){completeMission();return}}
+  updateBanner()}
+function update(dt){if(paused)return;
+  hitCooldown-=dt;
+  var now=performance.now();
+  var gaz=input.gaz||now<pulse.gazUntil, frein=input.frein||now<pulse.freinUntil;
+  var steer=(input.left?-1:0)+(input.right?1:0)+(now<pulse.steerUntil?pulse.steer:0);
+  if(autopilot)updateAutopilot(dt);
+  else{var maxS=472*(P.integrity<30?.55:1);
+    if(gaz)P.speed+=250*dt;else if(frein)P.speed-=380*dt;
+    else P.speed-=P.speed*.55*dt;
+    if(frein&&P.speed<0)P.speed=Math.max(P.speed,-130);
+    P.speed=clamp(P.speed,-130,maxS);
+    if(Math.abs(P.speed)>4)P.angle+=clamp(steer,-1,1)*2.35*dt*
+      clamp(Math.abs(P.speed)/170,0,1)*(P.speed<0?-1:1);
+    var hit=moveCar(P,dt,false);
+    if(hit&&Math.abs(P.speed)>120){sndThud();vibrate(70);
+      P.integrity=Math.max(5,P.integrity-6);
+      if(mission&&mission.type==="colis"&&mission.phase==="drop"){
+        mission.fragile-=16;sayAssert("💥 Choc ! Le colis fragile est à "+Math.max(0,Math.round(mission.fragile))+" %.");
+        if(mission.fragile<=0){failMission("Le colis fragile est détruit.");}}
+      else say("💥 Tu as frotté un bâtiment. Intégrité de la voiture : "+Math.round(P.integrity)+" %.");
+      P.speed*=.35}
+    else if(hit)P.speed*=.6}
+  /* trafic */
+  traffic.forEach(function(t){if(t.vert){t.y+=t.dir*t.speed*dt;
+      if(t.y>2480)t.y=120;if(t.y<120)t.y=2480}
+    else{t.x+=t.dir*t.speed*dt;if(t.x>2480)t.x=120;if(t.x<120)t.x=2480}
+    if(dist2(t.x,t.y,P.x,P.y)<46){if(Math.abs(P.speed)>170&&hitCooldown<=0){
+        hitCooldown=5;setWanted(wanted+1,"Tu as percuté une voiture en pleine ville !");
+        sndThud();vibrate(90);P.integrity=Math.max(5,P.integrity-8);
+        if(mission&&mission.type==="colis"&&mission.phase==="drop"){mission.fragile-=20;
+          if(mission.fragile<=0)failMission("Le colis fragile est détruit dans l'accident.")}}
+      else if(Math.abs(P.speed)>60){sndHorn();say("📯 Attention, trafic !")}
+      P.speed*=.45}});
+  /* cristaux */
+  crystals.forEach(function(c){if(!c.taken&&dist2(c.x,c.y,P.x,P.y)<52){c.taken=true;
+      creditCrystals(5);sndCrystal();vibrate(25);
+      if(mission&&mission.type==="collectionneur"){mission.got++;
+        say("💎 Cristal du Collectionneur : "+mission.got+" sur "+mission.need+".");
+        if(mission.got>=mission.need)completeMission();
+        updateBanner()}
+      else say("💎 Cristal ramassé : plus 5 cristaux. Total "+crystalBalance()+".");
+      setTimeout(function(){var p=randomIntersection(P,500);
+        c.x=p.x+rnd(-30,30);c.y=p.y+rnd(-30,30);c.taken=false},4000)}});
+  /* garage de Marcel : réparation */
+  var g=landmark("garage");
+  if(dist2(P.x,P.y,g.x,g.y)<85&&Math.abs(P.speed)<25&&P.integrity<100&&!update._garageMsg){
+    update._garageMsg=true;
+    var cost=U.rep.marcel>=3?0:Math.round((100-P.integrity)*.6);
+    var paid=cost?debitCrystals(cost):0;P.integrity=100;
+    sayAssert("🔧 Garage de Marcel : voiture réparée à 100 %"+(paid?", pour "+paid+" cristaux.":", gratuitement, Marcel te doit bien ça."));
+    setTimeout(function(){update._garageMsg=false},20000)}
+  /* quartier */
+  var dNow=districtAt(P.x,P.y);
+  if(dNow!==districtNow){districtNow=dNow;say("🏙️ Tu entres dans le quartier "+dNow+".");updateBanner()}
+  updatePolice(dt);updateRival(dt);updateMission(dt);
+  /* guidage vocal périodique */
+  guideTimer-=dt;
+  if(guidance&&mission&&guideTimer<=0){guideTimer=14;say("🧭 "+objectiveText())}
+  /* événements aléatoires en conduite libre */
+  if(!mission){eventTimer-=dt;
+    if(eventTimer<=0){eventTimer=rnd(50,95);if(Math.random()<.75)randomEvent()}}
+  /* sons moteur et sirène : synthèse WebAudio, volume doux */
+  if(AC&&soundOn){var sp=Math.abs(P.speed)/472;
+    engineOsc.frequency.value=52+sp*165+(gaz?14:0);
+    engineGain.gain.value=started?.028+sp*.05:0;
+    sirenGain.gain.value=wanted>0?.016:0;
+    sirenOsc.frequency.value=720+Math.sin(performance.now()/280)*190}
+  cam.x+=(P.x-cam.x)*Math.min(1,dt*4);cam.y+=(P.y-cam.y)*Math.min(1,dt*4)}
+/* ---------- rendu néon vue du dessus premium ---------- */
+var cv=$("game"),ctx=cv.getContext("2d"),mini=$("mini"),mctx=mini.getContext("2d");
+function resize(){var r=cv.parentElement.getBoundingClientRect();
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.max(300,r.width*dpr);cv.height=Math.max(300,r.height*dpr);
+  mini.width=224;mini.height=224}
+window.addEventListener("resize",resize);
+function drawCarShape(c,x,y,angle,color,isPolice,isPlayer,label){
+  c.save();c.translate(x,y);c.rotate(angle);
+  c.shadowColor=color;c.shadowBlur=isPlayer?26:14;
+  c.fillStyle=color;
+  c.beginPath();c.roundRect(-26,-13,52,26,9);c.fill();
+  c.shadowBlur=0;
+  c.fillStyle="rgba(8,10,26,.92)";c.beginPath();c.roundRect(-8,-10,20,20,6);c.fill();
+  c.fillStyle="rgba(255,255,255,.85)";c.fillRect(22,-11,4,6);c.fillRect(22,5,4,6);
+  c.fillStyle="#111";[[-17,-14],[13,-14],[-17,10],[13,10]].forEach(function(w){
+    c.beginPath();c.roundRect(w[0],w[1],11,5,2);c.fill()});
+  if(isPolice){var ph=Math.floor(performance.now()/220)%2;
+    c.fillStyle=ph?"#ff1744":"#2979ff";c.beginPath();c.arc(0,-5,5,0,7);c.fill();
+    c.fillStyle=ph?"#2979ff":"#ff1744";c.beginPath();c.arc(0,5,5,0,7);c.fill();
+    c.fillStyle="#fff";c.font="bold 9px sans-serif";c.textAlign="center";
+    c.fillText("POLICE",-2,3)}
+  c.restore();
+  if(label){c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
+    c.shadowColor="#000";c.shadowBlur=6;c.fillText(label,x,y-34);c.shadowBlur=0}}
+function render(){var W=cv.width,H=cv.height;if(!W)return;
+  var zoom=clamp(Math.min(W,H)/760,.62,1.35)*(window.devicePixelRatio>1?.82:1);
+  cam.zoom=zoom;
+  ctx.fillStyle="#07071a";ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+  var vx0=cam.x-W/2/zoom-80,vx1=cam.x+W/2/zoom+80,vy0=cam.y-H/2/zoom-80,vy1=cam.y+H/2/zoom+80;
+  /* sol des quartiers */
+  ctx.fillStyle="#0a0a24";ctx.fillRect(0,0,WORLD,WORLD);
+  /* port : eau néon au sud */
+  var grad=ctx.createLinearGradient(0,2440,0,WORLD);
+  grad.addColorStop(0,"#062a4a");grad.addColorStop(1,"#03182e");
+  ctx.fillStyle=grad;ctx.fillRect(0,2440,WORLD,WORLD-2440);
+  ctx.strokeStyle="rgba(0,229,255,.5)";ctx.lineWidth=2;
+  for(var wi=0;wi<26;wi++){var wy=2465+((wi*37)%110),wx=(wi*173+((performance.now()/40)%60))%WORLD;
+    ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+34,wy);ctx.stroke()}
+  /* rues */
+  LINES.forEach(function(L){ctx.fillStyle="#151532";
+    ctx.fillRect(L-52,0,104,WORLD);ctx.fillRect(0,L-52,WORLD,104)});
+  ctx.strokeStyle="rgba(0,229,255,.34)";ctx.lineWidth=2;ctx.setLineDash([26,30]);
+  LINES.forEach(function(L){ctx.beginPath();ctx.moveTo(L,0);ctx.lineTo(L,WORLD);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,L);ctx.lineTo(WORLD,L);ctx.stroke()});
+  ctx.setLineDash([]);
+  /* passages piétons + lampadaires */
+  LINES.forEach(function(x){LINES.forEach(function(y){
+    if(x<vx0||x>vx1||y<vy0||y>vy1)return;
+    ctx.fillStyle="rgba(255,255,255,.20)";
+    for(var s=-40;s<=40;s+=16){ctx.fillRect(x+s-4,y-64,8,16);ctx.fillRect(x+s-4,y+48,8,16)}
+    var lg=ctx.createRadialGradient(x-58,y-58,2,x-58,y-58,66);
+    lg.addColorStop(0,"rgba(255,217,77,.34)");lg.addColorStop(1,"rgba(255,217,77,0)");
+    ctx.fillStyle=lg;ctx.beginPath();ctx.arc(x-58,y-58,66,0,7);ctx.fill()})});
+  /* place Fortuna : rond-point doré */
+  ctx.strokeStyle="rgba(255,217,77,.75)";ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(1450,1450,74,0,7);ctx.stroke();
+  ctx.fillStyle="#ffd94d";ctx.font="34px sans-serif";ctx.textAlign="center";
+  ctx.fillText("⭐",1450,1462);
+  /* bâtiments pseudo-3D : ombre portée + toit néon + fenêtres */
+  buildings.forEach(function(b){if(b.x+b.w<vx0||b.x>vx1||b.y+b.h<vy0||b.y>vy1)return;
+    ctx.fillStyle="rgba(0,0,0,.55)";
+    ctx.fillRect(b.x+b.height*.42,b.y+b.height*.55,b.w,b.h);
+    ctx.fillStyle=b.roof;ctx.fillRect(b.x,b.y,b.w,b.h);
+    ctx.strokeStyle=b.neon;ctx.lineWidth=2;ctx.shadowColor=b.neon;ctx.shadowBlur=9;
+    ctx.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);ctx.shadowBlur=0;
+    b.wins.forEach(function(w){if(!w[2])return;
+      ctx.fillStyle="rgba(255,236,170,.75)";
+      ctx.fillRect(b.x+6+w[0]*(b.w-14),b.y+6+w[1]*(b.h-14),4,5)});
+    if(b.sign&&b.w>64){ctx.fillStyle=b.neon;ctx.font="bold 15px sans-serif";
+      ctx.textAlign="center";ctx.shadowColor=b.neon;ctx.shadowBlur=12;
+      ctx.fillText(b.sign,b.x+b.w/2,b.y+b.h/2+5);ctx.shadowBlur=0}});
+  /* noms de rues */
+  ctx.fillStyle="rgba(185,196,255,.55)";ctx.font="bold 17px sans-serif";ctx.textAlign="center";
+  LINES.forEach(function(L,i){if(L>vx0&&L<vx1)ctx.fillText(VSTREETS[i],L,Math.max(40,vy0+40))});
+  /* lieux connus */
+  LANDMARKS.forEach(function(l){if(l.x<vx0||l.x>vx1||l.y<vy0||l.y>vy1)return;
+    ctx.font="30px sans-serif";ctx.textAlign="center";
+    ctx.shadowColor=l.color;ctx.shadowBlur=16;ctx.fillText(l.icon,l.x,l.y-58);ctx.shadowBlur=0;
+    ctx.fillStyle="#fff";ctx.font="bold 15px sans-serif";
+    ctx.shadowColor="#000";ctx.shadowBlur=6;ctx.fillText(l.name,l.x,l.y-34);ctx.shadowBlur=0});
+  /* cristaux */
+  var t=performance.now()/1000;
+  crystals.forEach(function(c){if(c.taken||c.x<vx0||c.x>vx1||c.y<vy0||c.y>vy1)return;
+    var bob=Math.sin(t*3+c.ph)*4;
+    ctx.save();ctx.translate(c.x,c.y+bob);ctx.rotate(Math.PI/4);
+    ctx.fillStyle="#4df3ff";ctx.shadowColor="#00e5ff";ctx.shadowBlur=18;
+    ctx.fillRect(-9,-9,18,18);ctx.restore()});
+  /* objectif : colonne de lumière + flèche depuis le joueur */
+  var o=objective();
+  if(o){var pulseR=52+Math.sin(t*4)*10;
+    ctx.strokeStyle="#ffd94d";ctx.lineWidth=5;ctx.shadowColor="#ffd94d";ctx.shadowBlur=20;
+    ctx.beginPath();ctx.arc(o.x,o.y,pulseR,0,7);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle="#ffd94d";ctx.font="36px sans-serif";ctx.textAlign="center";
+    ctx.fillText("🎯",o.x,o.y-70+Math.sin(t*3)*6);
+    var ang=Math.atan2(o.y-P.y,o.x-P.x);
+    ctx.save();ctx.translate(P.x+Math.cos(ang)*86,P.y+Math.sin(ang)*86);ctx.rotate(ang);
+    ctx.fillStyle="#ffd94d";ctx.shadowColor="#ffd94d";ctx.shadowBlur=14;
+    ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-12);ctx.lineTo(-12,12);ctx.closePath();ctx.fill();
+    ctx.restore()}
+  /* trafic, rival, police, joueur */
+  traffic.forEach(function(tc){if(tc.x<vx0||tc.x>vx1||tc.y<vy0||tc.y>vy1)return;
+    var a=tc.vert?(tc.dir>0?Math.PI/2:-Math.PI/2):(tc.dir>0?0:Math.PI);
+    drawCarShape(ctx,tc.x,tc.y,a,tc.color,false,false,null)});
+  if(rivalCar)drawCarShape(ctx,rivalCar.x,rivalCar.y,rivalCar.angle,rivalCar.rival.color,
+    false,false,rivalCar.rival.name.split(" «")[0]);
+  police.forEach(function(c){drawCarShape(ctx,c.x,c.y,c.angle,"#eceff1",true,false,null)});
+  /* phares du joueur */
+  ctx.save();ctx.translate(P.x,P.y);ctx.rotate(P.angle);
+  var hg=ctx.createRadialGradient(30,0,6,150,0,170);
+  hg.addColorStop(0,"rgba(255,244,190,.30)");hg.addColorStop(1,"rgba(255,244,190,0)");
+  ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(24,-12);ctx.lineTo(190,-64);
+  ctx.lineTo(190,64);ctx.lineTo(24,12);ctx.closePath();ctx.fill();ctx.restore();
+  drawCarShape(ctx,P.x,P.y,P.angle,car.color,false,true,"TOI");
+  /* jauge d'arrestation */
+  if(bustMeter>4){ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(P.x-52,P.y-66,104,13);
+    ctx.fillStyle="#ff1744";ctx.fillRect(P.x-50,P.y-64,bustMeter,9);
+    ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+    ctx.fillText("ARRESTATION",P.x,P.y-72)}
+  ctx.restore();
+  $("speedo").textContent=Math.round(Math.abs(P.speed)*0.36)+" km/h";
+  drawMini()}
+function drawMini(){var S=224,k=S/WORLD;
+  mctx.fillStyle="rgba(6,6,24,.95)";mctx.fillRect(0,0,S,S);
+  mctx.strokeStyle="rgba(0,229,255,.4)";mctx.lineWidth=3;
+  LINES.forEach(function(L){mctx.beginPath();mctx.moveTo(L*k,0);mctx.lineTo(L*k,S);mctx.stroke();
+    mctx.beginPath();mctx.moveTo(0,L*k);mctx.lineTo(S,L*k);mctx.stroke()});
+  LANDMARKS.forEach(function(l){mctx.fillStyle=l.color;
+    mctx.beginPath();mctx.arc(l.x*k,l.y*k,4,0,7);mctx.fill()});
+  crystals.forEach(function(c){if(c.taken)return;mctx.fillStyle="#4df3ff";
+    mctx.fillRect(c.x*k-2,c.y*k-2,4,4)});
+  var o=objective();
+  if(o){mctx.fillStyle="#ffd94d";mctx.beginPath();mctx.arc(o.x*k,o.y*k,7,0,7);mctx.fill()}
+  if(rivalCar){mctx.fillStyle=rivalCar.rival.color;
+    mctx.beginPath();mctx.arc(rivalCar.x*k,rivalCar.y*k,6,0,7);mctx.fill()}
+  police.forEach(function(c){mctx.fillStyle="#ff1744";
+    mctx.beginPath();mctx.arc(c.x*k,c.y*k,5,0,7);mctx.fill()});
+  mctx.fillStyle="#fff";mctx.strokeStyle=car.color;mctx.lineWidth=3;
+  mctx.beginPath();mctx.arc(P.x*k,P.y*k,7,0,7);mctx.fill();mctx.stroke()}
+/* ---------- contrôles tactiles, VoiceOver, clavier ---------- */
+function holdButton(id,key,pulseFn){var el=$(id),downAt=0;
+  el.addEventListener("pointerdown",function(e){e.preventDefault();audioInit();
+    downAt=performance.now();if(key)input[key]=true});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    el.addEventListener(ev,function(){if(key)input[key]=false})});
+  el.addEventListener("click",function(){audioInit();
+    if(performance.now()-downAt<350&&pulseFn)pulseFn()})}
+holdButton("btnGaz","gaz",function(){pulse.gazUntil=performance.now()+1100;
+  say("Gaz ! Vitesse "+Math.round(Math.abs(P.speed)*0.36)+" kilomètres-heure.")});
+holdButton("btnFrein","frein",function(){pulse.freinUntil=performance.now()+900;say("Frein.")});
+holdButton("btnLeft","left",function(){pulse.steer=-1;pulse.steerUntil=performance.now()+650;say("Volant à gauche.")});
+holdButton("btnRight","right",function(){pulse.steer=1;pulse.steerUntil=performance.now()+650;say("Volant à droite.")});
+$("btnHorn").onclick=function(){audioInit();sndHorn();vibrate(30);
+  say("📯 Klaxon ! Le trafic s'écarte.",true);
+  traffic.forEach(function(t){if(dist2(t.x,t.y,P.x,P.y)<190)t.speed=Math.min(150,t.speed+45)})};
+$("btnMission").onclick=function(){audioInit();
+  if(mission)say(mission.title+". "+objectiveText(),true);else startMission()};
+function refreshAutoBtn(){$("btnAuto").textContent="🤖 Pilote auto : "+(autopilot?"oui":"non");
+  $("btnAuto").classList.toggle("on",autopilot);
+  $("btnAuto").setAttribute("aria-label","Pilote automatique vers l'objectif : "+(autopilot?"activé":"désactivé"))}
+$("btnAuto").onclick=function(){audioInit();autopilot=!autopilot;autoPath=[];refreshAutoBtn();
+  say(autopilot?"🤖 Pilote automatique activé : la voiture suit les rues vers l'objectif. Touche encore pour reprendre le volant.":
+    "🤖 Pilote automatique désactivé : à toi le volant, champion.",true)};
+$("btnWhere").onclick=function(){audioInit();whereAmI()};
+$("btnGuide").onclick=function(){guidance=!guidance;
+  $("btnGuide").textContent="🧭 Guidage : "+(guidance?"oui":"non");
+  $("btnGuide").setAttribute("aria-label","Guidage vocal de l'objectif : "+(guidance?"activé":"désactivé"));
+  say("Guidage vocal "+(guidance?"activé : je t'annonce la distance et la direction de l'objectif toutes les 14 secondes.":"désactivé."),true)};
+$("btnSound").onclick=function(){soundOn=!soundOn;
+  $("btnSound").textContent="🔊 Sons : "+(soundOn?"oui":"non");
+  $("btnSound").setAttribute("aria-label","Sons du jeu : "+(soundOn?"activés":"désactivés"));
+  if(soundOn){audioInit();sndCrystal()}
+  else{rivalVoixStop();if(AC){engineGain.gain.value=0;sirenGain.gain.value=0}}
+  say("Sons "+(soundOn?"activés":"coupés")+".",true)};
+$("btnPause").onclick=function(){if(!started)return;paused=!paused;
+  $("btnPause").textContent=paused?"▶️ Reprendre":"⏸️ Pause";
+  $("btnPause").setAttribute("aria-label",paused?"Reprendre le jeu":"Mettre le jeu en pause");
+  say(paused?"⏸️ Jeu en pause.":"▶️ C'est reparti !",true)};
+$("btnPhone").onclick=function(){audioInit();
+  var msgs=U.phone.slice().reverse();
+  var html=msgs.length?msgs.map(function(m){
+    var d=new Date(m.ts);
+    return"<div class='msg'><b>"+esc(m.from)+"</b> <span class='when'>"+
+      d.toLocaleDateString("fr-FR")+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+
+      (m.read?"":" · nouveau")+"</span><br>"+esc(m.text)+"</div>"}).join(""):
+    "<p>Aucun message pour le moment. Marcel, Lina, les rivaux et le Collectionneur t'écriront ici aux moments importants.</p>";
+  U.phone.forEach(function(m){m.read=true});saveUnivers();refreshPhoneBtn();
+  showPanel("📱 Téléphone",html,[{label:"Fermer le téléphone",fn:function(){}}])};
+$("btnHelp").onclick=function(){audioInit();
+  var rep=U.rep;
+  function repTxt(v){return v>0?"+"+v:String(v)}
+  var rivalsHtml=RIVALS.map(function(r){var rec=U.rivals[r.id]||{wins:0,losses:0};
+    return"<div class='statline'><span>"+esc(r.name)+"</span><b>"+rec.wins+" V · "+rec.losses+" D</b></div>"}).join("");
+  showPanel("❓ Aide et réputations",
+   "<p><b>But :</b> conduite libre dans la Ville Néon, missions enchaînées (livraison Marcel, course contre un rival, colis de Lina, fuite de police, défi du Collectionneur), cristaux à ramasser crédités sur ta caisse Street Racing.</p>"+
+   "<p><b>Contrôles :</b> boutons Gaz, Frein, ◀ ▶ à maintenir, ou à toucher pour une impulsion (VoiceOver). Clavier : flèches ou ZQSD, H klaxon, M mission, Espace frein. Le <b>pilote automatique</b> suit les rues vers l'objectif ; le <b>guidage</b> annonce distance et direction. Bouton 📍 pour savoir où tu es.</p>"+
+   "<p><b>Police :</b> percuter le trafic, forcer un barrage ou fuir un contrôle fait monter les étoiles. Reste loin de leurs voitures pour les semer ; si tu es coincé à l'arrêt, arrestation et amende en cristaux.</p>"+
+   "<p><b>Sons :</b> moteur, klaxon, sirène et cristaux sont <b>synthétisés en direct par le navigateur</b> (WebAudio), ce ne sont pas des enregistrements réels. Les <b>voix des rivaux sont générées par IA</b> (ce ne sont pas de vrais enregistrements, et jamais la voix du téléphone) ; elles se coupent avec le bouton Sons. Le texte reste aussi en VoiceOver et en messages 📱.</p>"+
+   "<div class='statline'><span>🔧 Réputation Marcel</span><b>"+repTxt(rep.marcel)+"</b></div>"+
+   "<div class='statline'><span>🌙 Réputation Lina</span><b>"+repTxt(rep.lina)+"</b></div>"+
+   "<div class='statline'><span>🗝️ Réputation Collectionneur</span><b>"+repTxt(rep.collectionneur)+"</b></div>"+
+   "<div class='statline'><span>🚔 Réputation Police</span><b>"+repTxt(rep.police)+"</b></div>"+
+   "<div class='statline'><span>🎯 Missions terminées</span><b>"+U.ville.missionsDone.length+"</b></div>"+
+   "<div class='statline'><span>🏃 Fuites réussies / arrestations</span><b>"+U.ville.escapes+" / "+U.ville.arrests+"</b></div>"+
+   "<div class='statline'><span>🚗 Ta voiture</span><b>"+esc(car.name)+"</b></div>"+
+   "<p><b>Rivaux (victoires · défaites) :</b></p>"+rivalsHtml,
+   [{label:"Retour à la conduite",fn:function(){}}])};
+var keys={};
+window.addEventListener("keydown",function(e){var k=e.key.toLowerCase();keys[k]=true;audioInit();
+  if(k==="arrowup"||k==="z"||k==="w")input.gaz=true;
+  if(k==="arrowdown"||k==="s"||k===" ")input.frein=true;
+  if(k==="arrowleft"||k==="q"||k==="a")input.left=true;
+  if(k==="arrowright"||k==="d")input.right=true;
+  if(k==="h")$("btnHorn").click();
+  if(k==="m")$("btnMission").click();
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0)e.preventDefault()});
+window.addEventListener("keyup",function(e){var k=e.key.toLowerCase();keys[k]=false;
+  if(k==="arrowup"||k==="z"||k==="w")input.gaz=false;
+  if(k==="arrowdown"||k==="s"||k===" ")input.frein=false;
+  if(k==="arrowleft"||k==="q"||k==="a")input.left=false;
+  if(k==="arrowright"||k==="d")input.right=false});
+/* ---------- démarrage ---------- */
+loadUnivers();
+wanted=clamp(U.ville.wanted||0,0,5);pursuitPeak=wanted;
+spawnCrystals();spawnTraffic();resize();refreshHud();refreshPhoneBtn();refreshAutoBtn();
+var lastT=performance.now();
+function loop(t){var dt=Math.min(.05,(t-lastT)/1000);lastT=t;
+  update(dt);render();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+showPanel("🏙️ Ville Néon",
+ "<p>Bienvenue dans la <b>Ville Néon</b>, le monde ouvert de Street Racing. Tu conduis ta <b>"+
+ esc(car.name)+"</b> en liberté entre le Port Néon, le Centre Fortuna, les Hauteurs Lina et les Docks Rouges.</p>"+
+ "<p>Missions pour Marcel, Lina et le Collectionneur, courses contre 5 rivaux qui se souviennent de tes victoires, police qui te poursuit avec des étoiles, événements et choix qui comptent. Les cristaux ramassés vont dans ta caisse Street Racing.</p>"+
+ "<p>VoiceOver : chaque bouton dit son état, le guidage annonce l'objectif, et le pilote automatique peut conduire pour toi.</p>",
+ [{label:"🚀 Commencer à conduire",desc:"Conduite libre, puis touche 🎯 Mission quand tu veux.",
+   fn:function(){started=true;paused=false;audioInit();
+     if(!U.seen.ville_intro){U.seen.ville_intro=true;saveUnivers();
+       addPhone("Marcel","Bienvenue en Ville Néon, champion ! Le garage est à toi quand ta voiture souffre. Et j'aurai des livraisons pour toi, touche le bouton Mission.")}
+     say("C'est parti ! Tu es Place Fortuna, au volant de ta "+car.name+
+       ". Gaz pour avancer, ou active le pilote automatique. Touche Mission pour ta première mission.",true)}},
+  {label:"🎯 Commencer directement par une mission",
+   fn:function(){started=true;paused=false;audioInit();startMission()}}]);
+window.__VILLE__={clamp:clamp,bearingName:bearingName,fineFor:fineFor,
+  nextMissionType:nextMissionType,missionReward:missionReward,
+  mergeUnivers:mergeUnivers,gridPath:gridPath,pathLength:pathLength,
+  districtAt:districtAt,RIVALS:RIVALS,LINES:LINES};
+</script>
+</body>
+</html>

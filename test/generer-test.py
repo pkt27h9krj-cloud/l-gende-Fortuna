@@ -3,7 +3,7 @@
 import pathlib,re
 root=pathlib.Path.home()/"workspace/github-pages-site"
 s=(root/"index.html").read_text()
-t=s.replace('"games/','"../games/').replace('href="manifest.json"','href="../manifest.json"')
+t=s.replace('"games/','"../games/').replace('src="games/','src="../games/').replace('href="manifest.json"','href="../manifest.json"')
 t=re.sub(r"if\('serviceWorker'in navigator\)\{.*?\n\}\n","/* zone de test : pas de service worker */\n",t,flags=re.S)
 assert 'serviceWorker.register' not in t
 if '<title>' in t: t=t.replace('<title>','<meta name="robots" content="noindex,nofollow"><title>TEST — ',1)
