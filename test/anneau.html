@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>L'Anneau Noir — Chapitres 1 et 2</title>
+<title>L'Anneau Noir — Chapitres 1 à 10</title>
 <style>
 :root{color-scheme:dark;--or:#d8b25c;--or2:#f4dc9a;--txt:#e8e2d4;--mut:#9a927e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,13 +50,22 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
   <div class="anneau-visuel" aria-hidden="true"></div>
   <h1>L'Anneau<br>Noir</h1>
   <p class="chapeau">Un jeu qui s'écoute</p>
-  <p class="chapitre" id="menu-chapitre">Chapitre 1 — L'appartement · Chapitre 2 — Le bar Le Phare</p>
+  <p class="chapitre" id="menu-chapitre">Chapitres 1 à 10 — de l'appartement à la galerie du Collectionneur</p>
   <p class="accroche">Karim, ancien boxeur, a perdu la vue. On vient de voler la bague de mariage de son père. Lina, sa femme, est à ses côtés. Écoutez. Frappez au bon moment. Ni trop tôt, ni trop tard.</p>
   <nav class="menu">
     <button id="btn-reprendre" class="principal" hidden>Reprendre</button>
     <p class="chapitre" style="margin:8px 0 0">Choisir un chapitre</p>
     <button id="btn-nouveau" aria-label="Jouer directement le chapitre 1, L'appartement">Chapitre 1 — L'appartement</button>
     <button id="btn-ch2" aria-label="Jouer directement le chapitre 2, Le bar Le Phare, sans refaire le chapitre 1">Chapitre 2 — Le bar Le Phare</button>
+    
+    <button id="btn-ch3" aria-label="Jouer directement le chapitre 3, Les égouts">Chapitre 3 — Les égouts</button>
+    <button id="btn-ch4" aria-label="Jouer directement le chapitre 4, L'immeuble abandonné">Chapitre 4 — L'immeuble abandonné</button>
+    <button id="btn-ch5" aria-label="Jouer directement le chapitre 5, Le marché noir">Chapitre 5 — Le marché noir</button>
+    <button id="btn-ch6" aria-label="Jouer directement le chapitre 6, La fonderie">Chapitre 6 — La fonderie</button>
+    <button id="btn-ch7" aria-label="Jouer directement le chapitre 7, L'hôpital abandonné">Chapitre 7 — L'hôpital abandonné</button>
+    <button id="btn-ch8" aria-label="Jouer directement le chapitre 8, Le toit">Chapitre 8 — Le toit</button>
+    <button id="btn-ch9" aria-label="Jouer directement le chapitre 9, La galerie du Collectionneur">Chapitre 9 — La galerie du Collectionneur</button>
+    <button id="btn-ch10" aria-label="Jouer directement le chapitre 10, L'Anneau Noir">Chapitre 10 — L'Anneau Noir</button>
     <button id="btn-aide">Comment jouer</button>
     <button id="btn-sous">Sous-titres : oui</button>
   </nav>
@@ -87,6 +96,15 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
     <button id="btn-pause-aide">Comment jouer</button>
     <button id="btn-pause-ch1" aria-label="Jouer directement le chapitre 1, L'appartement">Chapitre 1 — L'appartement</button>
     <button id="btn-pause-ch2" aria-label="Jouer directement le chapitre 2, Le bar Le Phare">Chapitre 2 — Le bar Le Phare</button>
+    
+    <button id="btn-pause-ch3" aria-label="Jouer directement le chapitre 3, Les égouts">Chapitre 3 — Les égouts</button>
+    <button id="btn-pause-ch4" aria-label="Jouer directement le chapitre 4, L'immeuble abandonné">Chapitre 4 — L'immeuble abandonné</button>
+    <button id="btn-pause-ch5" aria-label="Jouer directement le chapitre 5, Le marché noir">Chapitre 5 — Le marché noir</button>
+    <button id="btn-pause-ch6" aria-label="Jouer directement le chapitre 6, La fonderie">Chapitre 6 — La fonderie</button>
+    <button id="btn-pause-ch7" aria-label="Jouer directement le chapitre 7, L'hôpital abandonné">Chapitre 7 — L'hôpital abandonné</button>
+    <button id="btn-pause-ch8" aria-label="Jouer directement le chapitre 8, Le toit">Chapitre 8 — Le toit</button>
+    <button id="btn-pause-ch9" aria-label="Jouer directement le chapitre 9, La galerie du Collectionneur">Chapitre 9 — La galerie du Collectionneur</button>
+    <button id="btn-pause-ch10" aria-label="Jouer directement le chapitre 10, L'Anneau Noir">Chapitre 10 — L'Anneau Noir</button>
     <button id="btn-pause-menu">Menu principal</button>
   </nav>
 </section>
@@ -100,7 +118,7 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
     <button id="btn-fin-ch1">Rejouer depuis le chapitre 1</button>
     <button id="btn-fin-menu">Menu principal</button>
   </nav>
-  <p class="petit">La suite — les égouts — arrivera dans le chapitre 3.</p>
+  <p class="petit">Merci d'avoir écouté jusqu'au bout.</p>
 </section>
 
 <script>
@@ -456,8 +474,8 @@ function chargerVoix(){
   var bases=['','../games/','games/'];
   (function essayer(i){
     if(i>=bases.length)return;
-    var acc={},ok=true,restant=6;
-    [0,1,2,3,4,5].forEach(function(k){
+    var acc={},ok=true,restant=62;
+    [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61].forEach(function(k){
       fetch(bases[i]+'anneau-voix-'+k+'.txt').then(function(r){
         if(!r.ok)throw 0;return r.json();
       }).then(function(j){Object.assign(acc,j);if(--restant===0){VOIX=acc;voixPretes=true;predecoderVoix();}})
@@ -478,7 +496,7 @@ function predecoderVoix(){
     AC.decodeAudioData(b64VersBuffer(VOIX[t])).then(function(b){buffersVoix[t]=b;}).catch(function(){});
   });
 }
-var QUI={K:'Karim',L:'Lina',V:"L'homme",C:'Au téléphone'};
+var QUI={K:'Karim',L:'Lina',V:"L'homme",C:'Le Collectionneur'};
 function sousTitre(qui,texte){
   $('live').textContent=(qui?QUI[qui]+' : ':'')+texte;
   if(save.sousTitres)$('sous').innerHTML=(qui?'<span class="qui">'+QUI[qui]+'</span>':'')+texte;
@@ -844,6 +862,7 @@ async function sceneCombat3(gen){
 
 /* ---------- Scènes du chapitre 2 ---------- */
 function ambianceLieuSon(lieu){
+  if(lieu==='egouts'||lieu==='immeuble'||lieu==='galerie')lieu='entrepot';
   ambianceLieu=lieu;
   if(!AC)return;
   if(lieu==='bar'){ /* ambiance réelle domaine public (restaurant, stephan/Wikimedia) + verres */
@@ -1036,30 +1055,2285 @@ async function sceneCh2Chien(gen){
   await dire('K',"Le chien est parti en boitant. L'entrepôt est à nous.",KARIM);if(gen!==generation)return false;
   return true;
 }
+/* ================================================================
+   L'ANNEAU NOIR — Chapitres 3 et 4 (fragment à intégrer)
+   Chapitre 3 : Les égouts. Chapitre 4 : L'immeuble abandonné.
+   À coller dans anneau.html après les scènes du chapitre 2,
+   avant la déclaration de ORDRE. Ne modifie aucune fonction
+   existante : réutilise dire(), KARIM, LINA_PRES, LINA_CACHE,
+   annonceDirection(), jouerCombat(), pointDeControle(),
+   soinLina(), ambianceLieuSon(), sonPas/sonPorte/sonCles/
+   sonBriquet/ton/souffle, mode, indice(), attendre(), SECTEURS.
+
+   INTÉGRATION (à faire par l'intégrateur, hors fragment) :
+   1. ORDRE : ajouter après ['ch2registre',sceneCh2Registre] :
+      ['ch3descente',sceneCh3Descente],['ch3explo',sceneCh3Exploration],
+      ['ch3bottes',sceneCh3Bottes],['ch3silencieux',sceneCh3Silencieux],
+      ['ch3rat',sceneCh3Rat],
+      ['ch4cave',sceneCh4Cave],['ch4etages',sceneCh4Etages],
+      ['ch4chaine',sceneCh4Chaine],['ch4sniper',sceneCh4Sniper],
+      ['ch4jumelles',sceneCh4Jumelles]
+      REPRISE : ch3descente/ch3combat7 -> index de ch3descente ou
+      ch3bottes selon le point de contrôle, etc. (même principe
+      que ch2 : un checkpoint de combat reprend au début de la
+      scène qui contient ce combat).
+   2. ambianceLieuSon() : ajouter les branches 'egouts' et
+      'immeuble' (le fragment les appelle déjà). Suggestion :
+      égouts = eau lointaine grave + gouttes avec écho retardé,
+      aucun bruit directionnel fort pendant les combats ;
+      immeuble = vent dans les fenêtres cassées, plancher qui
+      craque rarement, goutte régulière. Même règle que le bar
+      et l'entrepôt : rien qui masque pas et souffle ennemis.
+   3. Flags de combat nouveaux, simples marqueurs (le combat
+      reste jouable sans eux, pas et souffle suffisent) :
+      eau (combat7), chaine (combat10, doublé de bouteille:true
+      pour le tintement métallique à l'armement dès maintenant),
+      sniper (combat11, armement long = visée, esquive vers le
+      bas). Si sonoriser() est étendu : eau = souffle grave
+      éclaboussé sur chaque pas ; chaine = ton métallique aigu
+      répété pendant l'armement ; sniper = sifflement montant
+      pendant l'armement. Aucun de ces sons ne doit arriver
+      avant le vrai pas : l'écho des égouts est toujours après,
+      plus faible, jamais une fausse direction.
+   4. Jumelles (combat12) : un seul ennemi moteur, les deux
+      sœurs se relaient — chaque changement de côté, c'est
+      l'autre qui prend le relais. C'est annoncé en dialogue.
+   5. Voix : toutes les répliques dire() du fragment sont dans
+      ch3-4-repliques.json (uniques, texte exact). soinLina()
+      et annonceDirection() réutilisent des répliques déjà
+      enregistrées ; les 5 directions sont quand même listées
+      dans le JSON pour contrôle. Aucune voix du téléphone :
+      le Collectionneur passe par haut-parleurs (telephone:true,
+      comme au chapitre 2), jamais par la voix du téléphone.
+   ================================================================ */
+
+/* Combats 7 à 12 : difficulté progressive après le Mur (combat6).
+   Fenêtres resserrées, feintes et changements de côté plus
+   fréquents, mais toujours lisibles : jamais deux changements
+   de côté de suite, jamais tard (règles du moteur). */
+Object.assign(COMBATS,{
+  /* Bottes dans l'eau : lourdes, lentes, très lisibles. Il
+     éclabousse, on l'entend venir de loin. Premier combat des
+     égouts, dégâts faibles : on apprend l'écho sans mourir. */
+  combat7:{pv:3,distDepart:5.8,fenetre:[1.05,2.05],pas:0.7,intervallePas:840,armement:950,degats:1,feinte:0.25,changeCote:0.3,secteur:null,eau:true},
+  /* L'ennemi silencieux de la galerie sèche : presque aucun
+     pas (flag silencieuse du moteur), seul son souffle dit
+     la direction et le moment. Plus rapide, dégâts doubles. */
+  combat8:{pv:3,distDepart:5.8,fenetre:[1.1,1.95],pas:0.8,intervallePas:720,armement:780,degats:2,feinte:0.45,changeCote:0.5,secteur:null,silencieuse:true},
+  /* Le Rat, boss intermédiaire : endurant, feinte et change
+     de côté sans arrêt, frappe fort. Le vrai test du ch. 3. */
+  combat9:{pv:5,distDepart:6.2,fenetre:[1.12,1.9],pas:0.82,intervallePas:700,armement:760,degats:2,feinte:0.5,changeCote:0.55,secteur:null},
+  /* Le gardien à la chaîne : la chaîne tinte quand il arme
+     son bras (bouteille:true réutilisé pour le métal), donc
+     l'armement s'entend très bien, mais il frappe fort. */
+  combat10:{pv:4,distDepart:6.0,fenetre:[1.12,1.88],pas:0.78,intervallePas:720,armement:860,degats:2,feinte:0.4,changeCote:0.45,secteur:null,bouteille:true,chaine:true},
+  /* Le sniper descendu du toit d'en face : il avance lentement
+     et vise longtemps (armement de 1400 ms). Le sifflement de
+     la visée appelle l'esquive vers le bas, puis la frappe
+     quand il se découvre. Dégâts doubles s'il touche. */
+  combat11:{pv:3,distDepart:6.4,fenetre:[1.1,1.9],pas:0.6,intervallePas:900,armement:1400,degats:2,feinte:0.35,changeCote:0.4,secteur:null,sniper:true},
+  /* Les jumelles : elles se relaient, chaque changement de
+     côté est l'autre sœur. Très endurantes à deux, rapides,
+     fenêtre la plus étroite du jeu jusqu'ici. Boss du ch. 4. */
+  combat12:{pv:6,distDepart:6.2,fenetre:[1.12,1.85],pas:0.84,intervallePas:680,armement:720,degats:2,feinte:0.5,changeCote:0.6,secteur:null}
+});
+
+/* ---------- Chapitre 3 : Les égouts ---------- */
+async function sceneCh3Descente(gen){
+  chapitreActuel=3;pointDeControle('ch3descente');mode='dialogue';ambianceLieuSon('egouts');
+  vie=Math.max(vie,5);majVie();
+  await dire('K','Chapitre trois. Les égouts.',KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  souffle({angle:58,dist:5,f0:700,f1:1400,q:1,gain:0.1,duree:1.1,attaque:0.35});await attendre(800);
+  await dire('L',"La rue est vide, Karim. La plaque est là, sous tes pieds. Elle est lourde, et elle sent la rouille.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le Collectionneur a dit ce soir. Alors c'est ce soir. Aide-moi à la soulever.",KARIM);if(gen!==generation)return false;
+  ton({angle:0,dist:1.6,f0:220,f1:110,gain:0.3,duree:0.7,forme:'triangle',attaque:0.05});
+  souffle({angle:0,dist:1.6,f0:900,f1:300,q:1.4,gain:0.22,duree:0.8,brun:true});await attendre(1100);
+  await dire('L',"Ça y est. En dessous, c'est noir. Une échelle de fer, et l'eau tout au fond. On l'entend couler.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je descends le premier. Si quelqu'un nous attend, c'est moi qu'il entendra.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Doucement. Les barreaux sont glissants. Compte avec moi. Un. Deux. Trois.",LINA_PRES);if(gen!==generation)return false;
+  for(var i=0;i<4;i++){ton({angle:0,dist:1.1,f0:640-i*60,f1:320,gain:0.14,duree:0.28,forme:'triangle'});await attendre(620);}
+  souffle({angle:0,dist:1.2,f0:500,f1:180,q:0.7,gain:0.4,duree:0.6,brun:true});await attendre(800);
+  await dire('K',"L'eau jusqu'aux chevilles. Froide. Et cette odeur... la ville entière passe ici.",KARIM);if(gen!==generation)return false;
+  sonPas(-24,1.8,true);await attendre(600);
+  souffle({angle:-24,dist:1.6,f0:600,f1:200,q:0.7,gain:0.3,duree:0.5,brun:true});await attendre(700);
+  await dire('L',"Je suis là. Ta main. Voilà. La galerie part devant nous, voûtée, en pierre. À gauche, un canal. À droite, un trottoir de béton.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Écoute l'écho, Lina. Chaque goutte revient deux fois. La première, c'est la vraie. La deuxième, c'est le mur qui répète.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Alors on écoute le premier bruit. Toujours le premier. L'écho arrive après, plus faible.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Exactement. Sur un ring, c'est pareil. Le vrai coup arrive avant le bruit de la foule.",KARIM);if(gen!==generation)return false;
+  ton({angle:-48,dist:4.5,f0:1500,f1:900,gain:0.05,duree:0.14});await attendre(450);
+  ton({angle:-48,dist:5.5,f0:1200,f1:800,gain:0.025,duree:0.14});await attendre(900);
+  await dire('L',"Karim... avant de descendre, je dois te dire quelque chose. Ton père connaissait ces galeries.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Mon père ? Il réparait des montres, Lina. Il ne descendait pas dans les égouts.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Il réparait des montres le jour. La nuit, il gardait des choses pour des gens qui ne pouvaient pas les garder chez eux.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('K',"Et la bague faisait partie de ces choses.",KARIM);if(gen!==generation)return false;
+  await dire('L',"La bague, c'était la sienne. La seule qui était vraiment à lui. Le reste, il le protégeait.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Tu savais tout ça, et tu ne m'as rien dit.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Il m'avait fait promettre. Le jour où on viendrait la chercher, je devais te guider. Pas avant.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('K',"Alors guide-moi. Et cette fois, dis-moi tout, au fur et à mesure.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Promis. Devant nous, la galerie tourne. Il y a trois bruits, Karim. Écoute-les un par un.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+/* Exploration des égouts : trois bruits, gauche / devant / droite.
+   Chaque bruit apprend quelque chose : la grille dit le chemin,
+   la vanne dit le danger, la caisse dit qu'on est attendus. */
+async function sceneCh3Exploration(gen){
+  mode='dialogue';pointDeControle('ch3explo');
+  await dire('L',"Balaye vers chaque bruit. À gauche, ça grince. Devant, ça goutte. À droite, ça gratte.",LINA_PRES);if(gen!==generation)return false;
+  mode='examen';
+  var restants={0:'grille',2:'vanne',4:'caisse'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit des égouts : gauche, devant, droite.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois, direction claire */
+    if(k===0)ton({angle:-62,dist:3.6,f0:340,f1:210,gain:0.07,duree:0.6,forme:'triangle',attaque:0.15});
+    else if(k===2)ton({angle:2,dist:3.2,f0:1350,f1:750,gain:0.055,duree:0.13});
+    else souffle({angle:62,dist:3.6,f0:2600,q:2.6,gain:0.07,duree:0.16});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore, le premier bruit seulement.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='grille'){ton({angle:-62,dist:2.4,f0:300,f1:180,gain:0.12,duree:0.8,forme:'triangle',attaque:0.1});
+      souffle({angle:-62,dist:2.4,f0:800,f1:300,q:1.2,gain:0.12,duree:0.7,brun:true});await attendre(800);
+      await dire('K',"Une grille. Rouillée, mais la serrure est neuve. Quelqu'un l'a changée récemment.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Derrière, la galerie continue, plus sèche. Et sur le mur, une flèche à la craie. Encore fraîche.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"On nous a préparé le chemin. Comme au bar. Comme à l'entrepôt.",KARIM);}
+    else if(quoi==='vanne'){ton({angle:2,dist:2.2,f0:1500,f1:800,gain:0.09,duree:0.14});await attendre(500);
+      ton({angle:2,dist:2.6,f0:1250,f1:700,gain:0.045,duree:0.14});await attendre(700);
+      await dire('K',"Une vanne qui goutte. Régulière comme une horloge. Et derrière elle, beaucoup d'eau retenue.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Si elle s'ouvre, la galerie se remplit en quelques minutes, Karim. Retiens ce bruit.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Je le retiens. Goutte, écho. Goutte, écho. Si le rythme change, on court.",KARIM);}
+    else{souffle({angle:62,dist:2.6,f0:3000,q:2.4,gain:0.1,duree:0.2});await attendre(500);
+      sonCles(58,2.4);await attendre(700);
+      await dire('L',"Des rats, d'abord. Et derrière eux, une caisse en métal. Des chaînes, des cadenas neufs.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Ça sent l'essence. Le même tabac froid que le briquet. Ils campent ici, Lina.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Alors ils savent qu'on vient. Ils ont toujours su.",LINA_PRES);}
+    if(gen!==generation)break;
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner. Balayez vers lui.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  await attendre(800);
+  souffle({angle:35,dist:6,f0:420,f1:150,q:0.7,gain:0.28,duree:0.5,brun:true});await attendre(750);
+  souffle({angle:35,dist:6.5,f0:380,f1:140,q:0.7,gain:0.14,duree:0.5,brun:true});await attendre(900);
+  await dire('L',"Karim. Des bottes dans l'eau. Loin, à droite. Et l'écho juste après, comme tu l'as dit.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le premier bruit est le vrai. Il éclabousse à chaque pas. Celui-là, je vais l'entendre venir de très loin.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je me mets sur le trottoir, contre le mur. Je retiens mon souffle.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(52,2.2,true);await attendre(600);
+  return true;
+}
+async function sceneCh3Bottes(gen){
+  mode='dialogue';pointDeControle('ch3bottes');
+  souffle({angle:-35,dist:5.6,f0:450,f1:160,q:0.7,gain:0.3,duree:0.5,brun:true});await attendre(800);
+  await dire('L',"Il a changé de côté. Il marche dans le canal, maintenant. Ses bottes font un bruit énorme.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('K',"L'eau dit tout. La direction, la distance, même son poids. Laisse-le venir.",KARIM);if(gen!==generation)return false;
+  pointDeControle('ch3combat7');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat7.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le Collectionneur m'a dit de te noyer ici, l'aveugle. L'eau fera le reste.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  await dire('K',"L'eau parle plus fort que toi. Elle me dit exactement où tu es.",KARIM);if(gen!==generation)return false;
+  indice("Ses bottes éclaboussent à chaque pas : écoutez le premier bruit, pas l'écho. Frappez quand son souffle est tout près.");
+  var ok=await jouerCombat('combat7',gen);
+  COMBATS.combat7.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:20,dist:2.4,f0:520,f1:140,q:0.7,gain:0.55,duree:0.7,brun:true});await attendre(900);
+  await dire('V',"Attends... le Rat va te régler ton compte. Il connaît ces galeries par cœur.",{angle:20,dist:2.6});if(gen!==generation)return false;
+  await dire('K',"Le Rat. C'est lui qui garde la bague ?",KARIM);if(gen!==generation)return false;
+  await dire('V',"La bague n'est même plus ici. Elle voyage. Comme tout ce qu'il collectionne.",{angle:24,dist:3});if(gen!==generation)return false;
+  souffle({angle:48,dist:3,f0:480,f1:150,q:0.7,gain:0.4,duree:0.6,brun:true});await attendre(700);
+  souffle({angle:62,dist:4.5,f0:440,f1:140,q:0.7,gain:0.3,duree:0.6,brun:true});await attendre(1000);
+  if(!await soinLina(gen))return false;
+  await dire('L',"Il s'enfuit dans le canal. Karim, la bague voyage, il a dit. Ça veut dire qu'on court après elle depuis le début.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on court plus vite. La grille, Lina. La galerie sèche, derrière.",KARIM);if(gen!==generation)return false;
+  sonCles(-40,2);await attendre(700);
+  ton({angle:-52,dist:2.6,f0:280,f1:160,gain:0.14,duree:0.9,forme:'triangle',attaque:0.1});await attendre(1000);
+  await dire('L',"La serrure neuve, avec la clé de l'entrepôt... elle tourne. Karim, la même clé ouvre tout, chez eux.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Une seule clé pour toutes les portes. Le Collectionneur aime l'ordre. Ça le perdra.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+async function sceneCh3Silencieux(gen){
+  mode='dialogue';pointDeControle('ch3silencieux');
+  await attendre(800);
+  await dire('L',"Ici, c'est sec. De la poussière, des briques, et des rails rouillés au sol. On dirait un ancien tunnel de service.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Plus d'eau. Plus d'éclaboussures. Le silence, ici, il est épais.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Karim... je ne l'ai pas entendu arriver, mais je le vois. Au bout du tunnel. Il ne fait aucun bruit.",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:0,dist:5.2,f0:800,f1:1150,q:0.65,gain:0.1,duree:0.55,attaque:0.22});await attendre(1000);
+  await dire('K',"Si. Il respire. Lentement, par le nez. C'est tout ce qu'il me donne, et ça me suffit.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Il a des semelles de feutre, Karim. Et il te regarde. Il sait que tu l'écoutes.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(52,2.2,true);await attendre(600);
+  await dire('K',"Alors qu'il sache aussi que je l'entends. Reste cachée, Lina. Quoi qu'il arrive, ne fais aucun bruit.",KARIM);if(gen!==generation)return false;
+  pointDeControle('ch3combat8');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat8.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await attendre(900); /* il ne parle pas : le silence est sa signature */
+  souffle({angle:SECTEURS[secteur],dist:5,f0:760,f1:1100,q:0.65,gain:0.13,duree:0.55,attaque:0.22});await attendre(900);
+  indice('Aucun pas, seulement son souffle. Quand il inspire tout près, il va frapper : esquivez ou frappez au bon moment.');
+  var ok=await jouerCombat('combat8',gen);
+  COMBATS.combat8.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await attendre(800);
+  souffle({angle:-30,dist:2.6,f0:700,f1:380,q:0.65,gain:0.2,duree:0.7,attaque:0.16});await attendre(900);
+  await dire('K',"Il est à terre. Il respire encore. Lina, regarde ses poches, vite.",KARIM);if(gen!==generation)return false;
+  sonCles(-24,1.9);await attendre(700);
+  await dire('L',"Une carte. Un plan des galeries, dessiné à la main. Et une croix, plus loin. Une grande salle voûtée.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"C'est là que le Rat nous attend. Et la croix, c'est quoi, à côté ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"Un mot, écrit au crayon. Vanne. Karim, la grande vanne est juste au-dessus de cette salle.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Donc s'il perd, il noie la salle. Et nous avec. Il faudra être plus rapide que l'eau.",KARIM);if(gen!==generation)return false;
+  if(!await soinLina(gen))return false;
+  await dire('L',"Tu saignes encore. Karim, on peut remonter. La bague voyage, tu l'as entendu. Elle n'est peut-être même plus dessous.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le Rat sait où elle voyage. Et le Collectionneur sait qu'on est là. Si on remonte, on perd la piste.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Alors on descend encore. Mais promets-moi une chose. Si l'eau monte, on court. La bague ne vaut pas ta vie.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Promis. Si l'eau monte, on court. Ensemble.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+async function sceneCh3Rat(gen){
+  mode='dialogue';pointDeControle('ch3rat');
+  await attendre(900);
+  souffle({angle:0,dist:6,f0:300,f1:120,q:0.6,gain:0.25,duree:1.4,brun:true,attaque:0.4});await attendre(1200);
+  await dire('L',"La salle voûtée. Elle est immense, Karim. Des piliers, des tuyaux partout, et une lumière jaune au fond.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Et l'odeur d'essence. Plus forte ici. Il vit là, ton Rat.",KARIM);if(gen!==generation)return false;
+  ton({angle:14,dist:5,f0:1180,gain:0.05,duree:0.35,forme:'triangle'});await attendre(800);
+  await dire('V',"On m'appelle le Rat parce que je survis à tout. Aux inondations, aux descentes de police, aux aveugles curieux.",{angle:14,dist:5.2});if(gen!==generation)return false;
+  await dire('K',"Je ne suis pas curieux. Je viens reprendre ce qui est à moi.",KARIM);if(gen!==generation)return false;
+  await dire('V',"La bague de ton père. Il la portait le jour où il m'a sorti de l'eau, tu sais. Il y a vingt ans.",{angle:10,dist:4.8});if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('K',"Mon père t'a sauvé la vie, et tu travailles pour l'homme qui lui a volé sa bague.",KARIM);if(gen!==generation)return false;
+  await dire('V',"Ton père gardait les affaires des autres. Le Collectionneur, lui, les prend. C'est le même métier, Karim. À l'envers.",{angle:6,dist:4.6});if(gen!==generation)return false;
+  await dire('L',"Ne l'écoute pas. Il veut te faire douter. Ton père protégeait les gens, lui, il les dépouille.",LINA_PRES);if(gen!==generation)return false;
+  await dire('V',"La petite guide parle. Elle sait des choses, ta Lina. Demande-lui ce que ton père devait au Collectionneur.",{angle:2,dist:4.4});if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('K',"Lina. Qu'est-ce que mon père lui devait ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"Pas de l'argent, Karim. Un secret. Ton père savait où le Collectionneur cache sa vraie collection.",LINA_PRES);if(gen!==generation)return false;
+  await dire('V',"Et il est mort sans le dire. Alors le Collectionneur prend ses affaires, une par une. La bague d'abord. Toi ensuite, peut-être.",{angle:-4,dist:4.2});if(gen!==generation)return false;
+  await dire('K',"La bague n'est pas un trésor, alors. C'est un message. Il me dit : je sais qui tu es.",KARIM);if(gen!==generation)return false;
+  await dire('V',"Tu comprends vite, pour un aveugle. Dommage que tu sois descendu si bas. Ici, c'est moi qui décide qui remonte.",{angle:-8,dist:4});if(gen!==generation)return false;
+  await dire('L',"Karim, il bouge. Il tourne autour des piliers. Je me cache derrière le tuyau, à ta droite.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(52,2.2,true);await attendre(600);
+  await dire('K',"Tourne, le Rat. Chaque pilier te trahit. L'écho arrive après toi, et moi, j'écoute le premier bruit.",KARIM);if(gen!==generation)return false;
+  pointDeControle('ch3combat9');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat9.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Alors écoute bien, fils de gardien. Ce sont les derniers bruits que tu entendras.",{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  indice('Le Rat feinte et change de côté sans arrêt. Ne frappez que sur son souffle tout près, ni trop tôt, ni trop tard.');
+  var ok=await jouerCombat('combat9',gen);
+  COMBATS.combat9.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:-18,dist:2.4,f0:420,f1:120,q:0.6,gain:0.5,duree:0.6,brun:true});await attendre(900);
+  await dire('V',"Arrête... arrête. Tu frappes comme lui. Ton père, sur le ring, il écoutait pareil.",{angle:-18,dist:2.6});if(gen!==generation)return false;
+  await dire('K',"La bague. Où est-elle, maintenant, exactement ?",KARIM);if(gen!==generation)return false;
+  await dire('V',"Elle n'a jamais été fondue. Le registre, demain, tout ça, c'était pour te faire descendre. Il voulait te voir à l'œuvre.",{angle:-16,dist:2.6});if(gen!==generation)return false;
+  await dire('L',"Un piège, depuis le début. Le bar, l'entrepôt, les égouts. Il nous regarde depuis le début.",LINA_PRES);if(gen!==generation)return false;
+  await dire('V',"Elle est dans l'immeuble abandonné, au-dessus de nous. Troisième étage. Mais les jumelles la gardent, et elles ne dorment jamais.",{angle:-14,dist:2.8});if(gen!==generation)return false;
+  await dire('K',"Pourquoi tu me le dis, le Rat ?",KARIM);if(gen!==generation)return false;
+  await dire('V',"Parce que ton père m'a sorti de l'eau. Une dette, ça se paie. Maintenant, cours. La vanne...",{angle:-12,dist:3});if(gen!==generation)return false;
+  ton({angle:0,dist:4,f0:160,f1:80,gain:0.35,duree:1.1,forme:'triangle',attaque:0.08});
+  souffle({angle:0,dist:4.5,f0:380,f1:120,q:0.6,gain:0.5,duree:1.3,brun:true,attaque:0.3});await attendre(1300);
+  await dire('L',"Le rythme a changé, Karim ! La vanne s'ouvre ! L'eau arrive par la galerie !",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le conduit, Lina ! Celui qui monte vers l'immeuble ! Ta main, vite !",KARIM);if(gen!==generation)return false;
+  souffle({angle:-40,dist:3.5,f0:500,f1:150,q:0.7,gain:0.55,duree:0.9,brun:true});await attendre(800);
+  souffle({angle:40,dist:3,f0:520,f1:150,q:0.7,gain:0.6,duree:0.9,brun:true});await attendre(800);
+  ton({angle:0,dist:4.2,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('C',"Bravo, Karim. Tu cherches une bague. Moi, je cherche ce que ton père a caché. Monte. Je t'attends en haut.",{angle:0,dist:4.2,telephone:true});if(gen!==generation)return false;
+  await dire('L',"Sa voix, encore. Des haut-parleurs, même ici. Karim, l'eau est à nos genoux !",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on monte. Chapitre trois terminé. La nuit remonte sous la ville.",KARIM);if(gen!==generation)return false;
+  await attendre(1200);
+  return true; /* enchaînement automatique vers le chapitre 4 */
+}
+
+/* ---------- Chapitre 4 : L'immeuble abandonné ---------- */
+async function sceneCh4Cave(gen){
+  chapitreActuel=4;pointDeControle('ch4cave');mode='dialogue';ambianceLieuSon('immeuble');
+  vie=Math.max(vie,5);majVie();
+  await dire('K',"Chapitre quatre. L'immeuble abandonné.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  souffle({angle:0,dist:2,f0:480,f1:150,q:0.7,gain:0.45,duree:0.8,brun:true});await attendre(800);
+  ton({angle:8,dist:2.4,f0:190,f1:95,gain:0.28,duree:0.5,forme:'triangle'});await attendre(800);
+  await dire('L',"Le conduit débouche dans une cave, Karim. On est sortis de l'eau. Respire. Doucement.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Mes chaussures sont pleines d'eau. Et l'air, ici, il sent la poussière et le plâtre mouillé.",KARIM);if(gen!==generation)return false;
+  await dire('L',"L'immeuble est condamné depuis des années. Trois étages, un toit, et des fenêtres sans vitres. Le Rat a dit : troisième étage.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Et les jumelles qui ne dorment jamais. Tu les connais, Lina ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"De réputation. Deux sœurs. L'une parle, l'autre frappe. Ou l'inverse. Personne ne sait laquelle est laquelle.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors je les écouterai toutes les deux. Deux souffles, deux rythmes. Ça ne peut pas être le même.",KARIM);if(gen!==generation)return false;
+  sonPorte(-30,3.8,false);await attendre(900);
+  await dire('L',"Un escalier, à ta gauche. Les marches sont en bois, et certaines sont cassées. Je passe devant, tu suis ma voix.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(-24,2,true);await attendre(650);sonPas(-20,2.4,true);await attendre(750);
+  ton({angle:-18,dist:2.6,f0:150,f1:85,gain:0.16,duree:0.5,forme:'triangle',attaque:0.06});await attendre(800);
+  await dire('L',"Première marche. Elle craque. Deuxième. Celle-là tient. Karim, ta main sur la rampe, elle est froide et rouillée.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je te suis. Sur le ring, on appelait ça avancer à l'aveugle. Ici, c'est littéral.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Tu fais des blagues, maintenant. C'est bon signe. Encore six marches, et on est au premier étage.",LINA_PRES);if(gen!==generation)return false;
+  for(var i=0;i<3;i++){sonPas(-14+i*6,2.2,true);await attendre(680);}
+  souffle({angle:55,dist:4,f0:800,f1:1600,q:1,gain:0.14,duree:1,attaque:0.3});await attendre(900);
+  await dire('K',"Le vent. Une fenêtre cassée, à droite. L'air de la rue, enfin. Ça sent la pluie, pas les égouts.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Premier étage. Un couloir, des portes ouvertes, des papiers partout. Karim, quelqu'un a vécu ici, récemment.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Ou quelqu'un y garde des choses. Écoutons l'étage, Lina. Trois bruits, comme toujours.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+/* Exploration du premier étage : trois bruits. La porte dit le
+   passage, le plancher dit qu'on n'est pas seuls, le tuyau dit
+   que la bague a été déplacée récemment. */
+async function sceneCh4Etages(gen){
+  mode='dialogue';pointDeControle('ch4etages');
+  await dire('L',"Balaye vers chaque bruit. À gauche, une porte bat. Devant, le plancher craque. À droite, un tuyau goutte.",LINA_PRES);if(gen!==generation)return false;
+  mode='examen';
+  var restants={0:'porte',2:'plancher',4:'tuyau'};
+  examen={restants:restants};
+  indice("Balayez vers un bruit de l'étage : gauche, devant, droite.");
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois, direction claire */
+    if(k===0)sonPorte(-62,3.8,false);
+    else if(k===2)ton({angle:2,dist:3.4,f0:165,f1:95,gain:0.08,duree:0.45,forme:'triangle',attaque:0.08});
+    else ton({angle:62,dist:3.4,f0:1450,f1:820,gain:0.05,duree:0.12});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='porte'){sonPorte(-62,2.8,false);await attendre(800);
+      await dire('K',"Une porte qui bat dans le courant d'air. Derrière, l'escalier du deuxième étage. L'air descend de là-haut.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Et sur la porte, encore une flèche à la craie. La même main que dans les égouts, Karim.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Il nous guide jusqu'à lui. C'est presque poli. Presque.",KARIM);}
+    else if(quoi==='plancher'){ton({angle:2,dist:2.6,f0:150,f1:88,gain:0.13,duree:0.55,forme:'triangle',attaque:0.08});await attendre(700);
+      ton({angle:8,dist:3,f0:140,f1:82,gain:0.09,duree:0.5,forme:'triangle',attaque:0.08});await attendre(800);
+      await dire('K',"Le plancher craque tout seul, devant. Poids lent, régulier. Quelqu'un marche au-dessus de nous.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Au deuxième étage. Il fait les cent pas. Il nous attend, Karim, il sait qu'on monte.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Alors ne le faisons pas attendre. Mais d'abord, finissons d'écouter cet étage.",KARIM);}
+    else{ton({angle:62,dist:2.6,f0:1550,f1:860,gain:0.08,duree:0.13});await attendre(600);
+      sonCles(56,2.4);await attendre(700);
+      await dire('L',"Un tuyau qui goutte, et en dessous, une bassine en métal. Et Karim... des étiquettes, collées au mur.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Lis-les-moi, Lina. Toutes.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Des noms. Des dates. Comme le registre de l'entrepôt. Et la dernière étiquette est encore humide de colle.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"La bague a été déplacée ici récemment. On est sur la bonne piste, pour une fois.",KARIM);}
+    if(gen!==generation)break;
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner. Balayez vers lui.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  await attendre(800);
+  ton({angle:6,dist:4.5,f0:1700,f1:1000,gain:0.06,duree:0.18});await attendre(500);
+  ton({angle:6,dist:4.5,f0:1900,f1:1100,gain:0.06,duree:0.18});await attendre(900);
+  await dire('L',"Karim. Ce bruit, là-haut. Du métal, des maillons. Une chaîne qu'on traîne sur le plancher.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le gardien du deuxième étage. Sa chaîne va le trahir à chaque geste. Monte, Lina, mais reste derrière moi.",KARIM);if(gen!==generation)return false;
+  sonPas(-16,2.2,true);await attendre(650);sonPas(-10,2.6,true);await attendre(750);
+  return true;
+}
+async function sceneCh4Chaine(gen){
+  mode='dialogue';pointDeControle('ch4chaine');
+  await dire('L',"Deuxième étage. Un grand palier, des gravats, et lui, au milieu. La chaîne autour du poing, Karim.",LINA_PRES);if(gen!==generation)return false;
+  ton({angle:0,dist:4.6,f0:1800,f1:1050,gain:0.09,duree:0.2});await attendre(450);
+  ton({angle:0,dist:4.6,f0:2100,f1:1200,gain:0.09,duree:0.2});await attendre(800);
+  await dire('V',"Personne ne monte au troisième. Ordre du Collectionneur. Redescends, l'aveugle.",{angle:0,dist:4.8});if(gen!==generation)return false;
+  await dire('K',"Ta chaîne chante quand tu lèves le bras. Tu ne pourras pas me surprendre.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je me mets derrière la colonne, à ta droite. Quand la chaîne tinte fort, il va frapper.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(52,2.2,true);await attendre(600);
+  pointDeControle('ch4combat10');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat10.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Alors écoute bien le chant de ma chaîne. C'est le dernier que tu entendras.",{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  indice('La chaîne tinte quand il arme son bras. Esquivez vers le bas, ou frappez au centre de la fenêtre.');
+  var ok=await jouerCombat('combat10',gen);
+  COMBATS.combat10.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  ton({angle:22,dist:2.6,f0:1500,f1:800,gain:0.1,duree:0.5});await attendre(800);
+  await dire('V',"Les jumelles... elles vont te découper. Et le sniper, sur le toit d'en face, il te voit déjà.",{angle:22,dist:2.8});if(gen!==generation)return false;
+  await dire('K',"Un sniper. Lina, loin des fenêtres. À partir de maintenant, on longe les murs.",KARIM);if(gen!==generation)return false;
+  if(!await soinLina(gen))return false;
+  await dire('L',"Le troisième étage est juste au-dessus. L'escalier est à gauche, mais la fenêtre du palier donne sur le toit d'en face.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on traverse vite, et bas. Sur un ring, quand l'autre vise, on ne reste jamais dans l'axe.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+async function sceneCh4Sniper(gen){
+  mode='dialogue';pointDeControle('ch4sniper');
+  sonPas(-20,2.2,true);await attendre(650);sonPas(-14,2.6,true);await attendre(750);
+  souffle({angle:48,dist:4.2,f0:850,f1:1700,q:1,gain:0.16,duree:1,attaque:0.3});await attendre(900);
+  await dire('L',"Le palier du troisième. La fenêtre est grande ouverte, Karim. Le toit d'en face est à vingt mètres.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je sens le courant d'air sur ma joue droite. Reste à gauche, Lina, contre le mur plein.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  souffle({angle:62,dist:6,f0:3200,f1:900,q:2.6,gain:0.32,duree:0.35,attaque:0.04});
+  ton({angle:62,dist:6,f0:140,f1:60,gain:0.4,duree:0.5,forme:'triangle'});await attendre(700);
+  souffle({angle:-30,dist:2.2,f0:2400,f1:700,q:1.8,gain:0.2,duree:0.3,brun:true});await attendre(800);
+  await dire('L',"Karim ! Un tir ! Le plâtre a éclaté juste au-dessus de ta tête !",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je l'ai entendu passer. Il vise haut, ou il nous avertit. Lina, tu n'es pas touchée ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"Non. Mais il recharge, je vois le reflet de sa lunette. Il va tirer encore.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors écoute-moi bien. Quand tu vois le reflet bouger, tu cries, et je me baisse. Balayer vers le bas, comme une esquive.",KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  souffle({angle:58,dist:6,f0:3400,f1:950,q:2.6,gain:0.3,duree:0.35,attaque:0.04});
+  ton({angle:58,dist:6,f0:135,f1:58,gain:0.38,duree:0.5,forme:'triangle'});await attendre(800);
+  await dire('L',"Raté ! Il a touché la rampe. Karim, il descend de son toit. Il vient finir ça de près.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"De près, c'est mon terrain. Un fusil, c'est long à lever. Quand il vise, il siffle entre ses dents.",KARIM);if(gen!==generation)return false;
+  sonPorte(40,4.4,false);await attendre(900);
+  sonPas(38,4,true);await attendre(700);sonPas(34,3.6,true);await attendre(800);
+  await dire('L',"Il est sur le palier. Je me cache dans l'embrasure, à ta droite. Karim, son arme siffle quand il la lève.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(52,2.2,true);await attendre(600);
+  pointDeControle('ch4combat11');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat11.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Deux tirs manqués. Le troisième, je le mets entre tes yeux, l'aveugle.",{angle:SECTEURS[secteur],dist:5.8});if(gen!==generation)return false;
+  await dire('K',"Tu vises longtemps. Trop longtemps. Pendant que tu vises, moi, j'écoute.",KARIM);if(gen!==generation)return false;
+  indice('Il vise longtemps avant de frapper : esquivez vers le bas pendant le sifflement, puis frappez quand il se découvre.');
+  var ok=await jouerCombat('combat11',gen);
+  COMBATS.combat11.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:-24,dist:2.6,f0:430,f1:130,q:0.6,gain:0.45,duree:0.6,brun:true});await attendre(900);
+  sonCles(-20,2.2);await attendre(700);
+  await dire('L',"Il est à terre. Sa douille est gravée d'un C, Karim. Comme le briquet. Tout est signé, chez eux.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le Collectionneur signe ses pièges. Il veut qu'on sache que c'est lui. C'est de l'orgueil, Lina.",KARIM);if(gen!==generation)return false;
+  if(!await soinLina(gen))return false;
+  await dire('L',"Derrière cette porte, la pièce du troisième étage. Et Karim... j'entends deux respirations. Calmes. Identiques.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Les jumelles. Elles nous attendent depuis le début, sans bouger. Ouvre la porte, Lina. Doucement.",KARIM);if(gen!==generation)return false;
+  sonPorte(0,2.2,false);await attendre(1000);
+  return true;
+}
+async function sceneCh4Jumelles(gen){
+  mode='dialogue';pointDeControle('ch4jumelles');
+  await attendre(900);
+  await dire('L',"Une grande pièce, Karim. Des caisses, une table, et elles, debout près de la fenêtre. Elles se ressemblent trait pour trait.",LINA_PRES);if(gen!==generation)return false;
+  await dire('V',"Bienvenue au troisième étage, Karim. Je suis la première.",{angle:-30,dist:4.6});if(gen!==generation)return false;
+  await dire('V',"Et moi, la deuxième. Ou l'inverse. Tu ne sauras jamais.",{angle:30,dist:4.6});if(gen!==generation)return false;
+  await dire('K',"Vos voix sont identiques. Mais vos souffles, non. L'une respire vite, l'autre lentement.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  sonPas(48,2.6,true);await attendre(550);sonPas(40,2.2,true);await attendre(600);
+  await dire('L',"Karim ! L'une d'elles m'a attrapé le bras ! Lâche-moi !",LINA_PRES);if(gen!==generation)return false;
+  await dire('V',"La guide reste avec nous. Pose ton couteau, Karim, et on te rend la bague.",{angle:38,dist:3});if(gen!==generation)return false;
+  await dire('K',"Si vous touchez à Lina, il n'y aura plus de négociation. Il n'y aura que moi.",KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  souffle({angle:36,dist:2.6,f0:900,f1:420,q:1,gain:0.25,duree:0.4});await attendre(600);
+  sonPas(48,2.4,true);await attendre(600);
+  await dire('L',"Je me suis dégagée, Karim ! Je suis derrière la caisse, à ta droite. Elles se relaient, écoute bien.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('L',"Quand le bruit change de côté, c'est l'autre sœur qui prend le relais. Ne frappe jamais le premier bruit.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('K',"Deux rythmes, un seul combat. Sur le ring, on appelait ça danser avec deux ombres.",KARIM);if(gen!==generation)return false;
+  pointDeControle('ch4combat12');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat12.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Dansons, alors. Nous deux contre tes oreilles, Karim.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  indice("Elles se relaient : chaque changement de côté, c'est l'autre sœur. Attendez le souffle tout près, ni trop tôt, ni trop tard.");
+  var ok=await jouerCombat('combat12',gen);
+  COMBATS.combat12.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await attendre(900);
+  sonPas(48,2.4,true);await attendre(550);sonPas(30,1.9,true);await attendre(600);
+  await dire('L',"Elles sont parties par la fenêtre, Karim. Les deux. Tu es blessé ? Dis-moi la vérité, cette fois.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"La vérité, c'est que je tiens debout. Et que la table, là, elle sent le métal et la colle fraîche.",KARIM);if(gen!==generation)return false;
+  if(vie<6){await dire('L',"Assieds-toi deux minutes. Je regarde la table, et je te raconte tout, au fur et à mesure.",LINA_PRES);
+    vie=Math.min(6,vie+2);majVie();await attendre(700);}
+  if(gen!==generation)return false;
+  sonCles(6,1.9);await attendre(800);
+  await dire('L',"Un coffret, Karim. Ouvert. Dedans, du velours, et la forme d'une bague dans le velours. Elle était là.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Était. Encore ce mot. Elle voyage, elle était là. Lina, cherche une étiquette, un mot, n'importe quoi.",KARIM);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('L',"Une étiquette, sous le coffret. Écrit à la main. Karim... pièce deux sur deux. Déplacée à l'atelier, à l'aube.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Pièce deux sur deux. Ça veut dire qu'il y a une autre bague. Une deuxième, identique à la mienne.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Ton père en avait fait faire deux, Karim. Une vraie, et une copie. Pour protéger la vraie, le jour où on viendrait la chercher.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('K',"Alors laquelle est-ce qu'ils ont volée chez nous ? La vraie, ou la copie ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je ne sais pas. Et le Collectionneur non plus, peut-être. C'est pour ça qu'il te fait courir. Il veut que tu la reconnaisses.",LINA_PRES);if(gen!==generation)return false;
+  ton({angle:0,dist:4.2,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('C',"À l'aube, Karim, à l'atelier, tu choisiras. La vraie bague, ou la fausse. Choisis bien. Ton père, lui, ne s'est jamais trompé.",{angle:0,dist:4.2,telephone:true});if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('K',"Je la reconnaîtrai au toucher, Lina. L'inscription, le poids, l'usure. Mon père l'a portée vingt ans.",KARIM);if(gen!==generation)return false;
+  await dire('L',"On y va ensemble. Comme toujours. Mais d'abord, on redescend, et on dort une heure. Même les héros dorment, Karim.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Chapitre quatre terminé. À l'aube, je choisirai. Et je ne me tromperai pas.",KARIM);if(gen!==generation)return false;
+  await attendre(1400);
+  return true;
+}
+
+/* ================================================================
+   L'ANNEAU NOIR — Chapitres 5 et 6
+   Chapitre 5 : Le marché noir (entrepôt de nuit)
+   Chapitre 6 : La fonderie
+   À coller dans anneau.html après les scènes du chapitre 2 (même
+   moteur : dire / KARIM / LINA_PRES / LINA_CACHE / annonceDirection /
+   jouerCombat / pointDeControle / soinLina / ambianceLieuSon / sons /
+   mode / indice / attendre / SECTEURS). Ne définit aucun nouveau
+   mécanisme : particularités de combat = flags existants
+   (bouteille = métal qui tinte, silencieuse, armure, feinte, changeCote).
+   Intégration : ajouter à ORDRE, dans l'ordre, les entrées de
+   ORDRE_CH5_CH6 ci-dessous, et à REPRISE chaque checkpoint pointant
+   sur sa scène (ch5combat* -> scène du combat, idem ch6).
+   Répliques neuves : ch5-6-repliques.json (annonceDirection et
+   soinLina réutilisent les clips existants).
+   ================================================================ */
+
+/* ---------- Configs de combat (difficulté progressive) ---------- */
+COMBATS.combatCh5Chaine  ={pv:3,distDepart:5.8,fenetre:[1.08,1.95],pas:0.78,intervallePas:720,armement:780,degats:1,feinte:0.42,changeCote:0.45,secteur:null,bouteille:true};
+COMBATS.combatCh5Silence ={pv:3,distDepart:6.0,fenetre:[1.12,1.9], pas:0.8, intervallePas:700,armement:720,degats:2,feinte:0.5, changeCote:0.55,secteur:null,silencieuse:true};
+COMBATS.combatCh5Gilet   ={pv:4,distDepart:6.0,fenetre:[1.12,1.9], pas:0.7, intervallePas:800,armement:880,degats:2,feinte:0.35,changeCote:0.4, secteur:null,armure:true};
+COMBATS.combatCh5Boss    ={pv:5,distDepart:6.2,fenetre:[1.15,1.85],pas:0.72,intervallePas:760,armement:700,degats:2,feinte:0.5, changeCote:0.55,secteur:null,armure:true,bouteille:true};
+COMBATS.combatCh6Fondeur ={pv:4,distDepart:6.0,fenetre:[1.12,1.88],pas:0.82,intervallePas:680,armement:700,degats:2,feinte:0.45,changeCote:0.5, secteur:null,bouteille:true};
+COMBATS.combatCh6Passerelle={pv:4,distDepart:6.2,fenetre:[1.15,1.85],pas:0.84,intervallePas:660,armement:680,degats:2,feinte:0.55,changeCote:0.6, secteur:null,silencieuse:true};
+COMBATS.combatCh6Garde   ={pv:5,distDepart:6.2,fenetre:[1.15,1.82],pas:0.74,intervallePas:720,armement:660,degats:2,feinte:0.5, changeCote:0.55,secteur:null,armure:true,silencieuse:true};
+
+/* ---------- Ambiances locales (synthèse, boucles aléatoires) ---------- */
+function baisserBar(){if(window._ambBarGain&&AC)window._ambBarGain.gain.linearRampToValueAtTime(0.0001,AC.currentTime+1);}
+function demarrerSonsMarche(){
+  baisserBar();
+  if(!AC||window._ambMarcheLoops)return;window._ambMarcheLoops=true;
+  (function murmure(){if(!AC)return;
+    if(ambianceLieu==='marche'&&mode!=='combat')souffle({angle:rnd(-60,60),dist:rnd(4,7),f0:rnd(280,480),q:0.8,gain:0.03,duree:rnd(0.8,1.8),attaque:0.35,brun:true});
+    setTimeout(murmure,rnd(900,3200));})();
+  (function chariot(){if(!AC)return;
+    if(ambianceLieu==='marche'&&mode!=='combat'){var a=rnd(-55,55);
+      ton({angle:a,dist:rnd(4,6.5),f0:rnd(900,1500),gain:0.02,duree:0.1});
+      souffle({angle:a,dist:rnd(4,6.5),f0:500,f1:900,q:1.2,gain:0.025,duree:0.7,attaque:0.25});}
+    setTimeout(chariot,rnd(7000,16000));})();
+  (function goutte(){if(!AC)return;
+    if(ambianceLieu==='marche'&&mode!=='combat')ton({angle:rnd(-60,60),dist:rnd(3,6),f0:rnd(1100,1900),f1:650,gain:0.04,duree:0.12});
+    setTimeout(goutte,rnd(1600,5200));})();
+}
+function demarrerSonsFonderie(){
+  baisserBar();
+  if(!AC||window._ambFonderieLoops)return;window._ambFonderieLoops=true;
+  (function four(){if(!AC)return;
+    if(ambianceLieu==='fonderie'&&mode!=='combat')souffle({angle:rnd(-18,18),dist:rnd(4,6),f0:rnd(160,240),f1:rnd(90,140),q:0.6,gain:0.09,duree:rnd(1.6,2.8),attaque:0.7,brun:true});
+    setTimeout(four,rnd(1400,3000));})();
+  (function metal(){if(!AC)return;
+    if(ambianceLieu==='fonderie'&&mode!=='combat')ton({angle:rnd(-65,65),dist:rnd(3,6),f0:rnd(1700,3400),gain:rnd(0.015,0.045),duree:rnd(0.2,0.6),attaque:0.004});
+    setTimeout(metal,rnd(2400,7000));})();
+  (function sifflement(){if(!AC)return;
+    if(ambianceLieu==='fonderie'&&mode!=='combat')souffle({angle:rnd(-50,50),dist:rnd(3,5.5),f0:rnd(2600,3800),f1:1400,q:2.4,gain:0.035,duree:rnd(0.5,1),attaque:0.15});
+    setTimeout(sifflement,rnd(5000,12000));})();
+}
+
+/* Infiltration guidée : Lina dit une direction, le joueur balaye vers elle.
+   Tolérance d'un secteur, aucune punition : elle répète, on réessaie. */
+async function suivreGuide(gen,secteurAttendu,texteIndice){
+  mode='examen';examen={};indice(texteIndice);
+  while(gen===generation){
+    var s=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    if(Math.abs(s-secteurAttendu)<=1)break;
+    indice('Pas par là. Écoutez Lina, puis balayez dans la direction dite.');
+  }
+  examen=null;indice('');mode='dialogue';
+  return gen===generation;
+}
+
+/* ================================================================
+   CHAPITRE 5 — LE MARCHÉ NOIR
+   ================================================================ */
+async function sceneCh5Arrivee(gen){
+  chapitreActuel=5;pointDeControle('ch5arrivee');mode='dialogue';ambianceLieuSon('marche');demarrerSonsMarche();
+  await dire('K',"Chapitre cinq. Le marché noir.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"Une heure de sommeil, et nous revoilà. L'entrepôt derrière les voies. La fonderie ne reçoit rien en direct, Karim. Tout passe par ici, la nuit.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Et ma bague transite ici ce soir. Avant la fonte.",KARIM);if(gen!==generation)return false;
+  await dire('L',"C'est ce que disait le contremaître de l'immeuble. Un marché, sans vitrine, sans enseigne. Juste des gens qui chuchotent et des caisses qui changent de main.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(-30,5.5,true);await attendre(700);sonPas(-24,4.8,true);await attendre(700);
+  await dire('L',"Stop. Une patrouille, à ta gauche. On se fige derrière les palettes. Balaye à gauche, lentement, comme si tu te glissais dans l'ombre.",LINA_PRES);if(gen!==generation)return false;
+  if(!await suivreGuide(gen,0,'Balayez vers la gauche pour vous glisser dans l’ombre.'))return false;
+  sonPas(-40,3.6,true);await attendre(650);sonPas(-52,4.4,true);await attendre(800);
+  await dire('K',"Il passe. Il sent la cigarette et l'huile de moteur.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Bien. La grille de service est à ta droite. Je te guide. Balaye à droite, et avance quand je te le dis.",LINA_PRES);if(gen!==generation)return false;
+  if(!await suivreGuide(gen,4,'Balayez vers la droite pour suivre la main de Lina.'))return false;
+  sonCles(46,1.6);await attendre(650);
+  await dire('L',"La clé de l'entrepôt sept ouvre aussi ici. Le Collectionneur recycle tout. Même ses serrures.",LINA_PRES);if(gen!==generation)return false;
+  sonPorte(30,1.8,false);await attendre(950);
+  await dire('K',"Dedans, ça sent le carton mouillé, le métal froid... et le parfum cher. Quelqu'un fait ses courses ici.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Des allées de caisses, jusqu'au plafond. Reste contre moi. Si je te serre le bras, tu t'arrêtes. Si je te pousse, tu avances.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Comme sur un ring, sauf que je ne vois pas les cordes.",KARIM);if(gen!==generation)return false;
+  await dire('V',"Une alliance, or dix-huit carats. La dame pleurait en la vendant. Ça fait monter le prix, paraît-il.",{angle:-48,dist:5});if(gen!==generation)return false;
+  await dire('L',"Tu entends ça ? Ils vendent les larmes avec l'or.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Un jour, je reviendrai ici avec la police. Et chaque étiquette retrouvera un nom.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Un jour. Cette nuit, on ne prend que ta bague. Et on ressort vivants.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Tu n'as jamais eu besoin de les voir. Écoute : trois bruits, trois réponses. Comme au bar.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh5Exploration(gen){
+  mode='dialogue';pointDeControle('ch5explo');
+  mode='examen';
+  var restants={0:'caisse',2:'balance',4:'etiquettes'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit de l’entrepôt : gauche, devant, droite.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois, direction claire */
+    if(k===0)sonCles(-58,3.2);
+    else if(k===2)ton({angle:2,dist:2.8,f0:880,gain:0.045,duree:0.22,forme:'triangle'});
+    else souffle({angle:58,dist:3.2,f0:2400,f1:1600,q:1.4,gain:0.06,duree:0.4,attaque:0.08});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='caisse'){sonCles(-58,1.9);await attendre(600);
+      await dire('L',"Une caisse de bagues, Karim. Des dizaines. Chacune dans un sachet, avec un numéro.",LINA_PRES);if(gen!==generation){clearInterval(cues);examen=null;return false;}
+      await dire('K',"Des vies entières, rangées comme des vis. La mienne n'est pas là. Je le saurais au toucher.",KARIM);if(gen!==generation){clearInterval(cues);examen=null;return false;}}
+    else if(quoi==='balance'){ton({angle:2,dist:1.9,f0:1174,gain:0.07,duree:0.35,forme:'triangle'});await attendre(600);
+      await dire('K',"Une balance de précision. Ils pèsent l'or au gramme, avant de le fondre.",KARIM);if(gen!==generation){clearInterval(cues);examen=null;return false;}
+      await dire('L',"Au gramme. Et les souvenirs, eux, ils les jettent gratuitement.",LINA_PRES);if(gen!==generation){clearInterval(cues);examen=null;return false;}}
+    else{souffle({angle:58,dist:2.2,f0:2600,f1:1500,q:1.4,gain:0.1,duree:0.5,attaque:0.06});await attendre(550);
+      await dire('L',"Des étiquettes. Des noms, des dates de fonte. Karim... il y en a pour toute la semaine.",LINA_PRES);if(gen!==generation){clearInterval(cues);examen=null;return false;}
+      await dire('K',"Alors on n'est pas les seuls à courir après quelque chose, cette nuit.",KARIM);if(gen!==generation){clearInterval(cues);examen=null;return false;}}
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner. Balayez vers lui.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  sonBouteille(-44,4.6);await attendre(750);
+  await dire('L',"Karim. Ce tintement, à gauche. Une chaîne. Quelqu'un vient entre les caisses.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('K',"Je l'entends. Chaque pas, la chaîne chante. C'est presque honnête, pour un voleur.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh5Chaine(gen){
+  mode='dialogue';pointDeControle('ch5chaine');
+  await dire('L',"Je me cache derrière les caisses. Écoute la chaîne : quand elle tinte fort, il arme son bras.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch5combat1');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combatCh5Chaine.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Hé ! Les clients, c'est par l'autre porte. Les curieux, c'est par la morgue.",{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  await dire('K',"Je ne suis pas un client. Je suis le propriétaire d'une de vos étiquettes.",KARIM);if(gen!==generation)return false;
+  indice('Sa chaîne tinte quand il arme son bras. Frappez vers le métal, au bon moment.');
+  var ok=await jouerCombat('combatCh5Chaine',gen);
+  COMBATS.combatCh5Chaine.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  sonBouteille(20,2.2);await attendre(700);
+  await dire('V',"Le Régisseur va te découper en étiquettes, l'aveugle !",{angle:24,dist:2.6});if(gen!==generation)return false;
+  sonFuite(40,2.4);await attendre(1500);
+  await dire('K',"Le Régisseur. C'est lui qui tient ce marché, j'imagine.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh5Silencieuse(gen){
+  mode='dialogue';pointDeControle('ch5silencieuse');
+  if(!await soinLina(gen))return false;
+  await dire('L',"Viens. L'allée du fond, là où les caisses sont scellées. C'est là qu'ils gardent ce qui part à la fonderie.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(0,1.5,true);await attendre(550);sonPas(0,1.4,true);await attendre(700);
+  await dire('K',"Attends. L'air bouge, devant. Quelqu'un respire, mais je n'entends aucun pas.",KARIM);if(gen!==generation)return false;
+  sonSouffle(18,4.2,0.13,true);await attendre(950);
+  await dire('L',"Des semelles de feutre. Elle glisse entre les caisses. Je me cache. Son souffle, Karim. Rien que son souffle.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch5combat2');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combatCh5Silence.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Tu entends trop bien pour un mort, Karim.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  await dire('K',"Et toi, tu respires trop fort pour un fantôme.",KARIM);if(gen!==generation)return false;
+  indice('Aucun bruit de pas. Son souffle est votre seul repère, et elle change de côté.');
+  var ok=await jouerCombat('combatCh5Silence',gen);
+  COMBATS.combatCh5Silence.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await dire('V',"La bague de ton père... elle vaut plus fondue que portée, tu sais.",{angle:-22,dist:2.7});if(gen!==generation)return false;
+  await dire('K',"Pour vous. Pour moi, elle vaut une vie entière.",KARIM);if(gen!==generation)return false;
+  sonFuite(-36,2.4);await attendre(1500);
+  return true;
+}
+
+async function sceneCh5Liste(gen){
+  mode='dialogue';pointDeControle('ch5liste');
+  if(!await soinLina(gen))return false;
+  sonPorte(-18,3.2,false);await attendre(850);
+  await dire('L',"Un bureau, au fond. Une lampe, des registres... et un classeur ouvert. Laisse-moi regarder.",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:-20,dist:2,f0:2800,f1:1700,q:1.3,gain:0.08,duree:0.45,attaque:0.06});await attendre(900);
+  await dire('L',"Karim. Ce n'est pas un registre de stock. C'est une liste de victimes.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Lis-moi ça. Doucement.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Des noms, des adresses, des objets. Une alliance. Une montre de gousset. Une médaille d'enfant. Et pour chacun, une date de fonte.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Il y a des gens qui dorment, ce soir, sans savoir que demain on fondra ce qu'ils ont de plus cher.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Et mon nom ?",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"Il est là. Avec un point d'interrogation. Comme si tu étais le seul qui pose un problème.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Écoute les dates, Karim. Demain, demain, demain. Tout fond demain, à l'aube.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors l'aube est notre ennemie. On a la nuit pour la battre.",KARIM);if(gen!==generation)return false;
+  await dire('L',"La nuit, et toi. Ça a toujours suffi.",LINA_PRES);if(gen!==generation)return false;
+  sonCles(48,3.4);await attendre(700);
+  await dire('V',"S'il vous plaît... Par ici. Ne partez pas.",{angle:56,dist:3.6});if(gen!==generation)return false;
+  await dire('L',"Karim, à droite. Une cage de stockage. Un homme, attaché. Il a l'air mal en point.",LINA_PRES);if(gen!==generation)return false;
+  await dire('V',"Je m'appelle Yanis. Je livrais pour eux. J'ai voulu garder une bague, une seule, pour ma sœur. Ils m'ont enfermé ici.",{angle:56,dist:3.2});if(gen!==generation)return false;
+  await dire('V',"Libérez-moi et je vous dis où part la tienne. Laissez-moi, et demain ils me font disparaître avec les étiquettes.",{angle:56,dist:3.2});if(gen!==generation)return false;
+  await dire('L',"Si on ouvre, l'alarme de la cage peut sonner. Si on le laisse... Karim, je ne pourrai pas dormir avec ça.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Moi non plus. Mais c'est toi qui vois la serrure, Lina. Dis-moi ce que ton cœur te dit.",KARIM);if(gen!==generation)return false;
+  /* Choix moral bref, sans branchement : les deux voies donnent la même
+     information et mènent au Régisseur, seul le prix humain diffère. */
+  mode='examen';examen={};
+  indice('Choisissez : balayez à gauche pour libérer Yanis, à droite pour partir sans lui.');
+  var choix=null;
+  while(gen===generation&&choix===null){
+    var s=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    if(s<=1)choix='libere';
+    else if(s>=3)choix='part';
+    else indice('À gauche pour libérer Yanis, à droite pour partir sans lui.');
+  }
+  examen=null;indice('');mode='dialogue';
+  if(gen!==generation||choix===null)return false;
+  if(choix==='libere'){
+    sonCles(52,1.8);await attendre(750);sonPorte(52,2.2,false);await attendre(800);
+    await dire('L',"C'est ouvert. Doucement, Yanis. Appuie-toi sur moi.",LINA_PRES);if(gen!==generation)return false;
+    await dire('V',"Merci. Merci. Écoute-moi : ta bague n'est plus ici. Le Régisseur l'a mise dans le coffre du bureau, pour le fourgon de l'aube.",{angle:44,dist:2.4});if(gen!==generation)return false;
+    ton({angle:0,dist:5,f0:1320,gain:0.05,duree:0.3,forme:'triangle'});await attendre(650);
+    await dire('L',"L'alarme silencieuse. Elle vient de partir. On a quelques minutes, pas plus.",LINA_PRES);if(gen!==generation)return false;
+    await dire('V',"Je file par les voies. Si je m'en sors, je dirai à tout le monde ce que vous avez fait.",{angle:60,dist:3});if(gen!==generation)return false;
+    sonFuite(62,2.6);await attendre(1400);
+  }else{
+    await attendre(900);
+    await dire('K',"Yanis. Écoute ma voix. Je reviendrai pour toi. Avant l'aube, je te le jure sur la bague de mon père.",KARIM);if(gen!==generation)return false;
+    await dire('V',"Alors écoute vite, parce que je n'ai que ça à te donner. Ta bague est dans le coffre du bureau. Le Régisseur l'envoie à la fonderie au fourgon de l'aube.",{angle:56,dist:3.2});if(gen!==generation)return false;
+    await dire('L',"On reviendra, Yanis. Tiens bon. Karim, ce serment, on le tient. Tous les deux.",LINA_PRES);if(gen!==generation)return false;
+    await dire('K',"Tous les deux. Comme toujours.",KARIM);if(gen!==generation)return false;
+  }
+  sonPas(-14,5.2,true);await attendre(700);sonPas(-10,4.6,true);await attendre(700);
+  await dire('L',"Des pas lourds. Et un gilet qui grince. Karim, celui-là est immense.",LINA_CACHE);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh5GiletEtBoss(gen){
+  mode='dialogue';pointDeControle('ch5gilet');
+  await dire('K',"Le garde du coffre, j'imagine. Lina, cache-toi derrière le bureau.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Son gilet est renforcé, comme le Mur. Le coup parfait, Karim. Au centre de la fenêtre.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch5combat3');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combatCh5Gilet.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le coffre ne s'ouvre pas. Le coffre ne se touche pas. Le coffre, c'est moi.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  indice('Gilet renforcé : seul le coup parfait, au centre, le blesse.');
+  var ok=await jouerCombat('combatCh5Gilet',gen);
+  COMBATS.combatCh5Gilet.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  if(!await soinLina(gen))return false;
+  sonCles(-16,2);await attendre(700);
+  await dire('L',"Le coffre est ouvert. Des sachets, des liasses... Karim, le sachet avec ton nom est vide.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Vide. Alors elle est déjà partie, ou quelqu'un la garde sur lui.",KARIM);if(gen!==generation)return false;
+  sonBouteille(8,5);await attendre(800);
+  await dire('V',"Sur moi, Karim. Enfin... presque. Tu arrives toujours une étiquette trop tard.",{angle:6,dist:5.2});if(gen!==generation)return false;
+  await dire('L',"Le Régisseur. Une chaîne de clés à la ceinture, et un gilet sous le manteau. Je me cache. Écoute ses clés, et vise le centre.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('K',"Rends-moi la bague de mon père, et je sors d'ici sans faire de bruit.",KARIM);if(gen!==generation)return false;
+  await dire('V',"Le bruit, c'est mon métier. Le silence, c'est le tien. Voyons lequel gagne.",{angle:6,dist:5});if(gen!==generation)return false;
+  await dire('V',"Tu sais ce qu'elle vaut, ta bague ? Trois cents euros d'or. Trois cents. Tu risques ta vie pour trois cents euros.",{angle:6,dist:5});if(gen!==generation)return false;
+  await dire('K',"Tu ne sais pas compter, Régisseur. Elle vaut les mains de mon père. Ça ne se pèse pas.",KARIM);if(gen!==generation)return false;
+  pointDeControle('ch5boss');
+  var secBoss=Math.floor(Math.random()*5);COMBATS.combatCh5Boss.secteur=secBoss;
+  await dire('L',annonceDirection(secBoss),LINA_CACHE);if(gen!==generation)return false;
+  indice('Le Régisseur : ses clés tintent quand il arme, son gilet exige le coup parfait.');
+  var okBoss=await jouerCombat('combatCh5Boss',gen);
+  COMBATS.combatCh5Boss.secteur=null;
+  if(!okBoss||gen!==generation)return false;
+  mode='dialogue';
+  sonBouteille(-18,2.4);await attendre(750);
+  await dire('V',"Tu frappes comme un homme qui n'a rien à perdre. Le Collectionneur déteste ça.",{angle:-20,dist:2.7});if(gen!==generation)return false;
+  await dire('K',"La bague. Maintenant.",KARIM);if(gen!==generation)return false;
+  await dire('V',"Partie il y a une heure. Fourgon sans plaque, direction la fonderie des quais. Le four chauffe déjà, Karim.",{angle:-20,dist:2.7});if(gen!==generation)return false;
+  sonFuite(-34,2.5);await attendre(1500);
+  return true;
+}
+
+async function sceneCh5Cliffhanger(gen){
+  mode='dialogue';pointDeControle('ch5cliff');
+  if(!await soinLina(gen))return false;
+  await dire('L',"La fonderie des quais. On connaît l'adresse, maintenant. Il nous reste la nuit, Karim. Quelques heures.",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:-20,dist:2,f0:2800,f1:1700,q:1.3,gain:0.08,duree:0.45,attaque:0.06});await attendre(900);
+  await dire('L',"Attends. La liste des victimes. Je la prends, on la donnera à la police. Je vérifie juste la dernière page...",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1300);
+  await dire('K',"Lina ? Ton souffle vient de changer. Qu'est-ce que tu lis ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"Un nom ajouté ce soir. À l'encre fraîche. Avec une date : demain.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Quel nom, Lina ?",KARIM);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('L',"Le mien, Karim. Ils ont écrit mon nom.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Lina. Écoute-moi. Si ce marché, cette fonderie, ce Collectionneur... si tout ça doit coûter quelqu'un, ce ne sera pas toi.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Ne dis pas ça. On rentre tous les deux, ou on ne rentre pas. C'est notre règle depuis le premier jour.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Notre règle. D'accord. Tous les deux.",KARIM);if(gen!==generation)return false;
+  sonTelephone(24,2.4);await attendre(1100);
+  await dire('C',"Bonsoir, Lina. Tu lis vite. C'est pour ça que je t'ai ajoutée à la liste.",{angle:24,dist:1.6,telephone:true});if(gen!==generation)return false;
+  await dire('K',"Touche-la, et je te retrouverai même dans le noir absolu.",KARIM);if(gen!==generation)return false;
+  await dire('C',"Je suis déjà dans le noir, Karim. Viens à la fonderie. Apporte ton couteau. J'apporterai le four.",{angle:24,dist:1.6,telephone:true});if(gen!==generation)return false;
+  ton({angle:24,dist:1.8,f0:440,gain:0.07,duree:0.35,forme:'triangle'});await attendre(950);
+  await dire('L',"On y va ensemble. Comme toujours. Et cette fois, c'est lui qui devrait avoir peur.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Chapitre cinq terminé. Le four nous attend.",KARIM);if(gen!==generation)return false;
+  await attendre(1400);
+  return true; /* enchaînement automatique vers le chapitre 6 */
+}
+
+/* ================================================================
+   CHAPITRE 6 — LA FONDERIE
+   ================================================================ */
+async function sceneCh6Arrivee(gen){
+  chapitreActuel=6;pointDeControle('ch6arrivee');mode='dialogue';ambianceLieuSon('fonderie');demarrerSonsFonderie();
+  await dire('K',"Chapitre six. La fonderie.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  souffle({angle:0,dist:5,f0:200,f1:110,q:0.6,gain:0.16,duree:2.2,attaque:0.7,brun:true});await attendre(1600);
+  await dire('L',"On y est. La fonderie des quais. La cheminée crache des étincelles, et l'air sent le métal chaud et la pluie sur la tôle.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je sens la chaleur sur mon visage, déjà. Le four ne dort pas.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Il chauffe depuis des heures. D'après la liste, la fonte des bagues, c'est à l'aube. Il nous reste peu de temps, Karim.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Karim, je vais te dire un truc. Depuis que j'ai lu mon nom sur la liste, mes mains tremblent. Regarde, je te les donne.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Elles tremblent, oui. Mais elles m'ont guidé jusqu'ici. Des mains qui tremblent et qui avancent, c'est du courage, Lina.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Alors on avance. Tremblants, mais ensemble.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(34,5,true);await attendre(700);sonPas(40,4.4,true);await attendre(750);
+  await dire('L',"Un garde fait sa ronde, à droite. On passe par la porte des livraisons, devant toi. Balaye devant, je te tiens le bras.",LINA_PRES);if(gen!==generation)return false;
+  if(!await suivreGuide(gen,2,'Balayez devant vous pour avancer, guidé par Lina.'))return false;
+  sonPorte(4,1.9,false);await attendre(950);
+  await dire('K',"Dedans, l'écho est immense. Chaque pas rebondit sur le métal. J'entends la pièce entière.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Un hall, des passerelles au-dessus, et le four au fond, comme une bouche orange. Reste près de moi, le sol est plein de rails.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Des rails pour les creusets. Le métal liquide voyage là-dessus.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Exactement. Et quelque part ici, dans un sachet ou un coffret, il y a la bague de ton père. Écoute : trois bruits, trois réponses.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh6Exploration(gen){
+  mode='dialogue';pointDeControle('ch6explo');
+  mode='examen';
+  var restants={0:'moules',2:'creuset',4:'convoyeur'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit de la fonderie : gauche, devant, droite.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois, direction claire */
+    if(k===0)ton({angle:-56,dist:3.4,f0:2100,gain:0.04,duree:0.3,attaque:0.004});
+    else if(k===2)souffle({angle:2,dist:3.6,f0:220,f1:120,q:0.6,gain:0.1,duree:1.1,attaque:0.4,brun:true});
+    else souffle({angle:56,dist:3.4,f0:900,f1:600,q:1.6,gain:0.06,duree:0.6,attaque:0.1});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='moules'){ton({angle:-56,dist:2.1,f0:2400,gain:0.06,duree:0.4,attaque:0.004});await attendre(650);
+      await dire('L',"Des moules, à gauche. Des lingots en attente. Ils transforment les bagues en barres d'or sans histoire.",LINA_PRES);if(gen!==generation){clearInterval(cues);examen=null;return false;}
+      await dire('K',"Sans histoire, sans nom, sans père. C'est ça, leur métier : effacer.",KARIM);if(gen!==generation){clearInterval(cues);examen=null;return false;}}
+    else if(quoi==='creuset'){souffle({angle:2,dist:2.6,f0:240,f1:120,q:0.6,gain:0.18,duree:1.4,attaque:0.5,brun:true});await attendre(1100);
+      await dire('K',"Le creuset. Je sens la chaleur par vagues, comme un cœur énorme qui bat lentement.",KARIM);if(gen!==generation){clearInterval(cues);examen=null;return false;}
+      await dire('L',"Il est suspendu au-dessus des rails. Quand il basculera, tout ce qu'il contient deviendra liquide.",LINA_PRES);if(gen!==generation){clearInterval(cues);examen=null;return false;}}
+    else{souffle({angle:56,dist:2.3,f0:1000,f1:620,q:1.6,gain:0.12,duree:0.7,attaque:0.08});await attendre(700);
+      await dire('L',"Un convoyeur, à droite. Il grince, il est arrêté. Dessus, des bacs numérotés, prêts pour l'aube.",LINA_PRES);if(gen!==generation){clearInterval(cues);examen=null;return false;}
+      await dire('K',"Des bacs numérotés. Comme les étiquettes du marché. On suit la chaîne, Lina. Elle mène à ma bague.",KARIM);if(gen!==generation){clearInterval(cues);examen=null;return false;}}
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner. Balayez vers lui.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  sonBouteille(-38,4.8);await attendre(750);
+  await dire('L',"Karim, à gauche. Un homme en tablier de cuir, une tenaille à la main. Elle tinte contre les rails.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('K',"Le fondeur de nuit. Il sait où sont les bacs. Et il vient vers nous.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh6Fondeur(gen){
+  mode='dialogue';pointDeControle('ch6fondeur');
+  await dire('L',"Je me cache derrière les moules. Sa tenaille tinte quand il lève le bras, comme la chaîne du marché.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch6combat1');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combatCh6Fondeur.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Ici, on fond les métaux. Et les intrus, on les jette aux quais.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  await dire('K',"Je cherche une bague, pas une bagarre. Mais je sais faire les deux.",KARIM);if(gen!==generation)return false;
+  indice('Sa tenaille tinte quand il arme son bras. Frappez vers le métal, au bon moment.');
+  var ok=await jouerCombat('combatCh6Fondeur',gen);
+  COMBATS.combatCh6Fondeur.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  sonBouteille(16,2.3);await attendre(700);
+  await dire('V',"Les bacs... les bacs sont sur la passerelle. Mais tu n'y arriveras jamais avant la sirène.",{angle:18,dist:2.7});if(gen!==generation)return false;
+  await dire('K',"Quelle sirène ?",KARIM);if(gen!==generation)return false;
+  await dire('V',"Celle de la fonte. Quand elle sonne, le creuset bascule. Et tout ce qui est dedans... adieu.",{angle:18,dist:2.7});if(gen!==generation)return false;
+  sonFuite(38,2.5);await attendre(1500);
+  return true;
+}
+
+async function sceneCh6Passerelle(gen){
+  mode='dialogue';pointDeControle('ch6passerelle');
+  if(!await soinLina(gen))return false;
+  await dire('L',"La passerelle, au-dessus du four. Un escalier de métal, à ta droite. Donne-moi ta main, je te guide.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(30,1.6,true);await attendre(600);ton({angle:26,dist:1.7,f0:1500,gain:0.05,duree:0.25,attaque:0.004});await attendre(700);
+  await dire('K',"Le métal vibre sous mes pieds. En dessous, la chaleur monte comme un souffle de bête.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Les bacs sont là, alignés. Je lis les numéros... Karim, le tien. Le bac de ton nom.",LINA_PRES);if(gen!==generation)return false;
+  sonCles(8,1.8);await attendre(700);
+  await dire('L',"Vide. Le bac est vide. Quelqu'un est passé avant nous.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('K',"Vide, mais encore tiède. On les suit à la trace, comme à la boxe : un pas de retard, puis on rattrape.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Un pas de retard, Karim. Pas deux. La sirène ne nous attendra pas.",LINA_PRES);if(gen!==generation)return false;
+  sonSouffle(-24,4.4,0.13,true);await attendre(900);
+  await dire('K',"Lina. Un souffle, sur la passerelle. Aucun pas. Encore une semelle de feutre.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je me cache derrière les bacs. Son souffle, Karim. Et attention, la passerelle est étroite : elle changera de côté sans arrêt.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch6combat2');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combatCh6Passerelle.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le bac était vide parce que je t'attendais, Karim. Le Collectionneur aime les rendez-vous.",{angle:SECTEURS[secteur],dist:5.8});if(gen!==generation)return false;
+  await dire('K',"Alors dis-lui que je suis ponctuel. Et que je repars avec ce qui est à moi.",KARIM);if(gen!==generation)return false;
+  indice('Aucun bruit de pas, et elle change de côté sans arrêt. Son souffle dit tout.');
+  var ok=await jouerCombat('combatCh6Passerelle',gen);
+  COMBATS.combatCh6Passerelle.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await dire('V',"Tu ne gagneras pas contre le four, Karim. Le four gagne toujours.",{angle:-26,dist:2.8});if(gen!==generation)return false;
+  sonFuite(-40,2.6);await attendre(1500);
+  ton({angle:0,dist:6,f0:660,gain:0.06,duree:0.7,forme:'triangle',attaque:0.2});await attendre(900);
+  await dire('L',"Karim... cette sirène, au loin. C'est la première. Il en reste deux avant la fonte.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on court. Enfin, toi tu cours, moi je te suis à l'oreille.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh6FausseBague(gen){
+  mode='dialogue';pointDeControle('ch6fausse');
+  if(!await soinLina(gen))return false;
+  await dire('L',"Le bureau du maître fondeur, au bout de la passerelle. Une vitrine, Karim. Et dedans, une bague, sur un coussin.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('K',"Décris-la-moi. Lentement.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Or jaune, anneau épais, une pierre sombre. Elle ressemble à la description de ton père, Karim.",LINA_PRES);if(gen!==generation)return false;
+  sonVerre(6,1.9);await attendre(750);
+  await dire('L',"La vitrine est ouverte. Je la prends... Tiens. Mets-la dans ta main.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1200);
+  await dire('K',"Non.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Quoi, non ?",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"L'inscription. À l'intérieur, mon père avait fait graver : pour toujours. Ici, c'est lisse. Et elle est trop légère. C'est la copie de mon père, Lina. Celle qu'ils ont volée chez nous.",KARIM);if(gen!==generation)return false;
+  await dire('K',"Mon père tournait sa bague quand il réfléchissait. Le métal était usé d'un côté, à force. Celle-ci n'a jamais vécu.",KARIM);if(gen!==generation)return false;
+  await dire('L',"La vraie a vécu, Karim. Et elle vivra encore. On la retrouvera.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"La copie, dans une vitrine ouverte, au bout d'une passerelle vide... Il voulait que tu la reconnaisses. Karim, c'est un piège.",LINA_PRES);if(gen!==generation)return false;
+  sonPorte(-30,3.4,true);await attendre(700);sonPorte(34,3.4,true);await attendre(800);
+  await dire('K',"Les grilles. Elles viennent de tomber des deux côtés.",KARIM);if(gen!==generation)return false;
+  ton({angle:0,dist:5,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('C',"Bravo, Karim. Tes doigts voient mieux que mes caméras. La vraie bague est dans le creuset, au-dessus du four.",{angle:0,dist:4.4,telephone:true});if(gen!==generation)return false;
+  await dire('C',"À la troisième sirène, il basculera. Tu as donc le temps d'écouter ta bague mourir, ou de venir la chercher.",{angle:0,dist:4.4,telephone:true});if(gen!==generation)return false;
+  await dire('K',"Ouvre ces grilles et je viens. Tout de suite.",KARIM);if(gen!==generation)return false;
+  await dire('C',"Je les ouvre. Mais mon garde du four va d'abord vérifier que tu mérites ta bague. Il ne fait aucun bruit, tu sais. Il a appris de toi.",{angle:0,dist:4.4,telephone:true});if(gen!==generation)return false;
+  sonPorte(30,3,false);await attendre(900);
+  await dire('L',"Une grille se lève, à droite. Et je n'entends rien venir. Karim, je me cache derrière le bureau.",LINA_CACHE);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh6Garde(gen){
+  mode='dialogue';pointDeControle('ch6garde');
+  await dire('L',"Gilet renforcé, semelles de feutre. Aucun pas, aucun métal. Juste son souffle, et le coup parfait pour le blesser.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch6combat3');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combatCh6Garde.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le four m'a appris la patience, Karim. Et toi, qui t'a appris à écouter ?",{angle:SECTEURS[secteur],dist:5.8});if(gen!==generation)return false;
+  await dire('K',"La boxe. Et une femme qui ne me lâche jamais.",KARIM);if(gen!==generation)return false;
+  indice('Silencieux et gilet renforcé : son souffle dit le moment, le coup parfait dit la fin.');
+  var ok=await jouerCombat('combatCh6Garde',gen);
+  COMBATS.combatCh6Garde.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  await dire('V',"Le creuset... la manette rouge, au bout de la passerelle. Vite. Avant la troisième sirène.",{angle:22,dist:2.8});if(gen!==generation)return false;
+  sonFuite(36,2.6);await attendre(1400);
+  ton({angle:0,dist:6,f0:660,gain:0.07,duree:0.8,forme:'triangle',attaque:0.2});await attendre(1000);
+  await dire('L',"Deuxième sirène, Karim. La manette rouge, je la vois. Cours avec moi, je te guide à la voix.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh6Cliffhanger(gen){
+  mode='dialogue';pointDeControle('ch6cliff');
+  if(!await soinLina(gen))return false;
+  sonPas(0,1.5,true);await attendre(500);sonPas(0,1.4,true);await attendre(550);
+  await dire('L',"La manette. Je la tire... Le creuset s'arrête, Karim. Il est suspendu au-dessus du four, et il ne basculera pas.",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:0,dist:3,f0:260,f1:130,q:0.6,gain:0.16,duree:1.6,attaque:0.5,brun:true});await attendre(1300);
+  await dire('K',"La bague est dedans. Je la sens presque. Il faut la pêcher avant qu'elle fonde au contact.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Une pince de fondeur, accrochée au rail. Je monte sur la passerelle de service, je la vois briller dans le creuset.",LINA_PRES);if(gen!==generation)return false;
+  ton({angle:-14,dist:2.2,f0:1900,gain:0.05,duree:0.3,attaque:0.004});await attendre(800);
+  await dire('L',"Je l'ai presque... Karim, je la tiens. L'inscription, je la sens sous la pince. Pour toujours. C'est elle.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Lina. Reviens vers moi. Doucement. Ta voix, je la suis.",KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  ton({angle:0,dist:5,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('L',"Je la tiens, Karim. Après les égouts, l'immeuble, le marché... je la tiens enfin.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors reviens. Chaque pas vers moi, dis-le-moi. Je compte tes pas comme des battements de cœur.",KARIM);if(gen!==generation)return false;
+  await dire('C',"Ne bouge plus, Lina. Tu es très belle, dans la lumière du four. Et très facile à viser.",{angle:0,dist:4.4,telephone:true});if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"Karim... Il y a un point rouge sur ma poitrine. Ne bouge pas. S'il te plaît, ne bouge pas.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Collectionneur. C'est moi que tu veux. Pas elle. Jamais elle.",KARIM);if(gen!==generation)return false;
+  await dire('C',"Choisis, Karim. La bague de ton père, ou la femme de ta vie. Tu as jusqu'à la troisième sirène.",{angle:0,dist:4.4,telephone:true});if(gen!==generation)return false;
+  ton({angle:0,dist:6,f0:660,gain:0.08,duree:1.1,forme:'triangle',attaque:0.25});await attendre(1400);
+  await dire('K',"Chapitre six terminé. Et je n'ai jamais su choisir entre ce que j'aime.",KARIM);if(gen!==generation)return false;
+  await attendre(1500);
+  return true; /* cliffhanger : Lina visée, troisième sirène */
+}
+
+/* Ordre d'enchaînement à fusionner dans ORDRE (après le chapitre 4) */
+var ORDRE_CH5_CH6=[
+  ['ch5arrivee',sceneCh5Arrivee],['ch5explo',sceneCh5Exploration],
+  ['ch5chaine',sceneCh5Chaine],['ch5silencieuse',sceneCh5Silencieuse],
+  ['ch5liste',sceneCh5Liste],['ch5gilet',sceneCh5GiletEtBoss],
+  ['ch5cliff',sceneCh5Cliffhanger],
+  ['ch6arrivee',sceneCh6Arrivee],['ch6explo',sceneCh6Exploration],
+  ['ch6fondeur',sceneCh6Fondeur],['ch6passerelle',sceneCh6Passerelle],
+  ['ch6fausse',sceneCh6FausseBague],['ch6garde',sceneCh6Garde],
+  ['ch6cliff',sceneCh6Cliffhanger]
+];
+
+/* Reprise relative : indices dans ORDRE_CH5_CH6, à décaler à la fusion */
+var REPRISE_CH5_CH6={ch5arrivee:0,ch5explo:1,ch5chaine:2,ch5combat1:2,
+  ch5silencieuse:3,ch5combat2:3,ch5liste:4,ch5gilet:5,ch5combat3:5,ch5boss:5,
+  ch5cliff:6,ch6arrivee:7,ch6explo:8,ch6fondeur:9,ch6combat1:9,
+  ch6passerelle:10,ch6combat2:10,ch6fausse:11,ch6garde:12,ch6combat3:12,ch6cliff:13};
+
+/* =====================================================================
+   L'ANNEAU NOIR — Chapitre 7 : L'hôpital abandonné
+                   Chapitre 8 : Le toit / la tour
+   ---------------------------------------------------------------------
+   À coller dans anneau.html après les scènes du chapitre 6 (mêmes
+   conventions que les chapitres 1 et 2 : dire/KARIM/LINA_PRES/
+   LINA_CACHE/annonceDirection/jouerCombat/pointDeControle/soinLina/
+   indice/attendre, sons existants, gen checks après chaque réplique).
+   Ne dépend d'aucun nouveau son ni d'aucun nouveau flag de combat :
+   particularités = bouteille (tintement métal), silencieuse (souffle
+   seul), armure (coup parfait obligatoire), feinte/changeCote.
+
+   Intégration (à faire dans anneau.html, pas ici) :
+   - ORDRE : ajouter les entrées de ORDRE_CH7_CH8 (fin de fichier)
+     après celles du chapitre 6.
+   - REPRISE : fusionner REPRISE_CH7_CH8.
+   - lancerChapitre : chapitreActuel = 7 si debut dans les scènes ch7,
+     8 si dans les scènes ch8 ; ambianceLieu initial en conséquence.
+   - Menu/pause : boutons chapitre 7 et 8, chapitreMax porté à 8.
+   - Voix : générer les clips de ch7-8-repliques.json (clé = texte).
+     Les 5 annonces de direction et les répliques de soinLina existent
+     déjà depuis les chapitres 1-2 : ne pas les régénérer.
+   ===================================================================== */
+
+/* ---------- Combats des chapitres 7 et 8 (difficulté progressive) ----------
+   Référence fin ch6 : garde pv5, fenêtre [1.15,1.82], pas 0.74/720 ms,
+   armement 660, dégâts 2, armure+silencieuse. Ici : même niveau ou
+   au-dessus, armement du sniper volontairement long (il vise). */
+COMBATS.combat7a={pv:4,distDepart:5.8,fenetre:[1.12,1.88],pas:0.8,intervallePas:680,armement:700,degats:1,feinte:0.45,changeCote:0.5,secteur:null,bouteille:true};
+COMBATS.combat7b={pv:4,distDepart:4.4,fenetre:[1.1,1.85],pas:0.64,intervallePas:640,armement:660,degats:2,feinte:0.55,changeCote:0.4,secteur:null,silencieuse:true};
+COMBATS.combat7c={pv:5,distDepart:6.0,fenetre:[1.15,1.83],pas:0.74,intervallePas:660,armement:680,degats:2,feinte:0.5,changeCote:0.55,secteur:null,armure:true};
+COMBATS.combat8a={pv:4,distDepart:5.8,fenetre:[1.12,1.86],pas:0.82,intervallePas:660,armement:680,degats:1,feinte:0.5,changeCote:0.6,secteur:null,bouteille:true};
+COMBATS.combat8b={pv:4,distDepart:6.8,fenetre:[1.14,1.84],pas:0.92,intervallePas:700,armement:1050,degats:2,feinte:0.4,changeCote:0.65,secteur:null};
+COMBATS.combat8c={pv:5,distDepart:6.0,fenetre:[1.16,1.82],pas:0.76,intervallePas:640,armement:640,degats:2,feinte:0.55,changeCote:0.6,secteur:null,armure:true};
+
+/* ---------- Ambiances hôpital / toit (même principe qu'ambianceLieuSon) ----------
+   ambianceLieuSon() du moteur ne connaît que 'bar' et 'entrepot' :
+   cette fonction locale pose ambianceLieu, coupe le gain du bar et
+   lance des boucles d'événements aléatoires (zéro boucle perceptible),
+   muettes pendant les combats pour ne jamais masquer un ennemi. */
+function ambianceHopitalToit(lieu){
+  ambianceLieu=lieu;
+  if(!AC)return;
+  if(window._ambBarGain)window._ambBarGain.gain.linearRampToValueAtTime(0.0001,AC.currentTime+1);
+  if(lieu==='hopital'&&!window._ambHopLoops){window._ambHopLoops=true;
+    (function neon(){if(!AC)return;
+      if(ambianceLieu==='hopital'&&mode!=='combat'&&!enPause)
+        souffle({angle:rnd(-50,50),dist:rnd(3,5.5),f0:rnd(2400,3400),q:6,gain:rnd(0.008,0.025),duree:rnd(0.15,0.6),attaque:0.02});
+      setTimeout(neon,rnd(2500,8000));})();
+    (function goutteHop(){if(!AC)return;
+      if(ambianceLieu==='hopital'&&mode!=='combat'&&!enPause){var a=rnd(-60,60);
+        ton({angle:a,dist:rnd(3,6),f0:rnd(1300,1900),f1:750,gain:0.04,duree:0.11});
+        ton({angle:a,dist:rnd(3,6),f0:950,f1:620,gain:0.02,duree:0.11,retard:0.38});}
+      setTimeout(goutteHop,rnd(2200,6500));})();
+    (function porteLoin(){if(!AC)return;
+      if(ambianceLieu==='hopital'&&mode!=='combat'&&!enPause)
+        sonPorte(rnd(-65,65),rnd(6,9),Math.random()<0.5);
+      setTimeout(porteLoin,rnd(14000,30000));})();
+  }
+  if(lieu==='toit'&&!window._ambToitLoops){window._ambToitLoops=true;
+    (function vent(){if(!AC)return;
+      if(ambianceLieu==='toit'&&mode!=='combat'&&!enPause)
+        souffle({angle:rnd(-65,65),dist:rnd(2.5,5),f0:rnd(300,520),f1:rnd(160,280),q:0.6,
+          gain:rnd(0.05,0.14),duree:rnd(1.6,3.4),attaque:rnd(0.5,1.1),brun:true});
+      setTimeout(vent,rnd(1800,5200));})();
+    (function cable(){if(!AC)return;
+      if(ambianceLieu==='toit'&&mode!=='combat'&&!enPause)
+        ton({angle:rnd(-60,60),dist:rnd(3,6),f0:rnd(220,380),f1:rnd(140,220),gain:0.025,
+          duree:rnd(0.7,1.6),forme:'triangle',attaque:0.35});
+      setTimeout(cable,rnd(5000,13000));})();
+    (function ville(){if(!AC)return;
+      if(ambianceLieu==='toit'&&mode!=='combat'&&!enPause)
+        souffle({angle:rnd(-70,70),dist:9,f0:200,f1:110,q:0.5,gain:0.035,duree:rnd(2.5,4.5),attaque:1,brun:true});
+      setTimeout(ville,rnd(9000,20000));})();
+  }
+}
+
+/* ================= CHAPITRE 7 — L'HÔPITAL ABANDONNÉ ================= */
+
+async function sceneCh7Hopital(gen){
+  chapitreActuel=7;pointDeControle('ch7hopital');mode='dialogue';ambianceHopitalToit('hopital');
+  await dire('K',"Chapitre sept. L'hôpital abandonné.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  /* Raccord cliffhanger ch6 : Lina tenait la vraie bague à la pince,
+     point rouge sur la poitrine, troisième sirène. */
+  ton({angle:0,dist:6,f0:660,gain:0.08,duree:1.1,forme:'triangle',attaque:0.25});await attendre(1300);
+  await dire('K',"Lâche la pince, Lina. La bague ne vaut pas ta vie. Rien ne vaut ta vie.",KARIM);if(gen!==generation)return false;
+  souffle({angle:10,dist:5,f0:3800,f1:900,q:1.4,gain:0.5,duree:0.22,attaque:0.002});
+  ton({angle:10,dist:5,f0:140,f1:60,gain:0.4,duree:0.3,forme:'triangle'});
+  await attendre(900);
+  sonVerre(18,2.4);await attendre(750);
+  await dire('L',"La balle a brisé la pince. La bague est tombée dans la goulotte, Karim. Un homme l'a ramassée.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Et toi ? Tu es touchée ?",KARIM);if(gen!==generation)return false;
+  await dire('L',"Éraflée. Rien de plus. Il a fui, mais il a laissé tomber son badge.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1000);
+  souffle({angle:40,dist:4,f0:420,f1:180,q:0.6,gain:0.16,duree:1.8,attaque:0.5,brun:true});
+  await dire('L',"Le badge du tireur de la fonderie. Ancien hôpital Sainte-Claire. Fermé depuis six ans.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Et pourtant le badge marche. Quelqu'un entre ici la nuit.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Karim... c'est ici qu'on t'a opéré des yeux. Tu es sûr de vouloir entrer ?",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('K',"Il a visé sur toi, Lina. À la fonderie. Alors oui. J'entre.",KARIM);if(gen!==generation)return false;
+  sonCles(0,0.9);await attendre(700);sonPorte(0,1.5,false);await attendre(1100);
+  sonPas(0,1.3,true);await attendre(520);sonPas(0,1.15,true);await attendre(800);
+  sonPorte(0,1.8,true);await attendre(900);
+  await dire('L',"Le hall. Des chaises renversées, un comptoir vide. Ça sent encore le désinfectant.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je connais ce couloir. Je comptais les pas jusqu'à la radio.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Quarante-deux pas. Tu me l'avais dit. Prends ma main, je te guide.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(-18,1.4,true);await attendre(560);sonPas(-14,1.3,true);await attendre(560);
+  sonPas(-10,1.2,true);await attendre(900);
+  await dire('K',"Le néon grésille. Il y a encore du courant dans ce bâtiment.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Un groupe électrogène, quelque part. Le Collectionneur garde l'endroit vivant.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Écoute. Trois bruits dans le couloir. Dis-moi ce que tu entends.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+
+/* Examen du couloir : brancard (gauche) / néon et panneau (devant) /
+   perfusion et bracelet (droite) — le bracelet ouvre le passé de Karim. */
+async function sceneCh7Couloirs(gen){
+  mode='dialogue';pointDeControle('ch7couloirs');ambianceHopitalToit('hopital');
+  mode='examen';
+  var restants={0:'brancard',2:'panneau',4:'perfusion'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit du couloir : gauche, devant, droite.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois, direction claire */
+    if(k===0){sonPas(-58,3.2,true);ton({angle:-58,dist:3.2,f0:640,f1:420,gain:0.05,duree:0.3,forme:'triangle'});}
+    else if(k===2)souffle({angle:2,dist:3,f0:2900,q:6,gain:0.035,duree:0.35,attaque:0.02});
+    else ton({angle:58,dist:3.2,f0:1500,f1:820,gain:0.05,duree:0.12});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='brancard'){sonPas(-58,2.2,true);ton({angle:-58,dist:2.2,f0:520,f1:300,gain:0.09,duree:0.45,forme:'triangle'});await attendre(650);
+      await dire('K',"Un brancard. Une roue voilée, elle couine à chaque tour.",KARIM);}
+    else if(quoi==='panneau'){souffle({angle:2,dist:2.4,f0:2900,q:6,gain:0.06,duree:0.6,attaque:0.02});await attendre(700);
+      await dire('L',"Le panneau des urgences. Une lettre sur deux est morte.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Urgences. C'est par là qu'ils m'ont amené, cette nuit-là.",KARIM);}
+    else{ton({angle:58,dist:2.2,f0:1600,f1:860,gain:0.08,duree:0.14});await attendre(600);
+      await dire('K',"Une perfusion qui goutte. Dans un hôpital fermé. Quelqu'un soigne des gens ici.",KARIM);
+      if(gen!==generation)break;
+      sonCles(44,1.6);await attendre(600);
+      await dire('L',"Karim... un bracelet de patient, par terre. Avec ton nom dessus.",LINA_PRES);
+      if(gen!==generation)break;
+      await attendre(1000);
+      await dire('K',"Ils ont gardé mon dossier. Après toutes ces années.",KARIM);}
+    if(gen!==generation)break;
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner. Balayez vers lui.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  ton({angle:-30,dist:5,f0:480,f1:300,gain:0.06,duree:0.5,forme:'triangle'});
+  await attendre(800);
+  await dire('L',"Chut. Un chariot, au fond du couloir. Du métal qui tinte. Il vient vers nous.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Je me cache dans l'alcôve. Écoute le tintement, Karim. C'est lui qui te dira le moment.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(500);
+  return true;
+}
+
+/* Combat 7a : le Brancardier — chariot d'instruments qui tinte (bouteille). */
+async function sceneCh7Brancardier(gen){
+  mode='dialogue';pointDeControle('ch7combat7a');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat7a.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  sonBouteille(SECTEURS[secteur],4.6);await attendre(700);
+  await dire('V',"Le Collectionneur paie pour les dossiers. Pas pour les visiteurs.",{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  await dire('K',"Alors viens chercher ton salaire.",KARIM);if(gen!==generation)return false;
+  indice("Ses instruments tintent quand il arme son bras. Frappez vers le métal, au bon moment.");
+  var ok=await jouerCombat('combat7a',gen);
+  COMBATS.combat7a.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:20,dist:2.4,f0:380,f1:110,q:0.6,gain:0.45,duree:0.55,brun:true});await attendre(750);
+  sonBouteille(20,2.2);await attendre(800);
+  await dire('K',"Le chariot est renversé. Et lui avec.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+/* La chambre où Karim s'est réveillé aveugle : passé, avant les archives. */
+async function sceneCh7Chambre(gen){
+  mode='dialogue';pointDeControle('ch7chambre');ambianceHopitalToit('hopital');
+  sonPas(-14,1.5,true);await attendre(580);sonPas(-10,1.4,true);await attendre(750);
+  sonPorte(-20,2.6,false);await attendre(900);
+  await dire('L',"Attends. Cette porte... chambre douze. C'est la tienne, Karim.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1000);
+  sonPas(-8,1.4,true);await attendre(600);sonPas(-6,1.3,true);await attendre(850);
+  await dire('K',"Le lit contre le mur. La fenêtre à droite. Je m'en souviens sans les voir.",KARIM);if(gen!==generation)return false;
+  ton({angle:34,dist:2.8,f0:392,gain:0.035,duree:0.7,forme:'triangle'});await attendre(850);
+  await dire('L',"La radio est toujours là. Tu écoutais les matchs, la nuit, très bas.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je comptais les rounds des autres. En me demandant si je remonterais un jour.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"Le premier matin, tu m'as demandé de te décrire la lumière. Je ne savais pas quoi dire.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Tu m'as dit : elle est comme ta voix quand tu ris. Je m'en souviens encore.",KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  souffle({angle:-24,dist:1.7,f0:2400,f1:1300,q:1.1,gain:0.07,duree:0.45,attaque:0.07});
+  await attendre(750);
+  await dire('L',"Sous le matelas... une photo. Toi, sur le ring, la ceinture sur l'épaule. Ton père à côté.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Il portait la bague ce soir-là. Il me l'a donnée après le combat.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je la garde. On la mettra à côté de la bague, quand on l'aura reprise.",LINA_PRES);if(gen!==generation)return false;
+  sonPorte(-20,2.8,true);await attendre(850);
+  await dire('K',"Les archives, maintenant. Je veux savoir qui a signé mon malheur.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+/* Le dossier : passé de boxeur et accident de Karim révélés. */
+async function sceneCh7Dossier(gen){
+  mode='dialogue';pointDeControle('ch7dossier');
+  if(!await soinLina(gen))return false;
+  sonPorte(-16,3.2,false);await attendre(900);
+  await dire('L',"Les archives. Des étagères jusqu'au plafond. Et une lampe encore allumée.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(-20,1.6,true);await attendre(600);sonPas(-26,1.8,true);await attendre(900);
+  await dire('L',"Je cherche... B... B... Le voilà. Ton dossier, Karim. Il est épais.",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:-24,dist:1.6,f0:2600,f1:1400,q:1.2,gain:0.08,duree:0.5,attaque:0.08});
+  await attendre(800);
+  await dire('L',"Vingt-trois ans. Champion régional, poids légers. Dix-neuf victoires, aucune défaite.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"La vingtième devait payer l'appartement. Et la bague de mon père, je la portais au vestiaire.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Onzième round. Décollement de la rétine, les deux yeux. Ils t'ont opéré dans la nuit.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('K',"Au dixième round, je ne voyais déjà plus que des ombres. J'ai continué quand même.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Écoute ça. Rapport du médecin du ring : suspicion de gants alourdis. Signalé. Classé sans suite.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('K',"Des gants plombés. Ce n'était pas un accident.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Le promoteur du combat... c'est le Collectionneur, Karim. C'est lui qui avait organisé la soirée.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Il m'a pris mes yeux. Puis il est revenu prendre la bague de mon père.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Et le médecin qui a classé le rapport, c'est le docteur Vasseur. Celui qui t'a opéré.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('K',"Tu étais là, toi. Aide-soignante. Tu changeais mes pansements.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Tu m'avais demandé si je reviendrais le lendemain. Je suis revenue tous les jours.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Je te reconnaissais à ton pas. Avant même de connaître ton nom.",KARIM);if(gen!==generation)return false;
+  ton({angle:30,dist:4.5,f0:880,gain:0.05,duree:0.3,forme:'triangle'});await attendre(800);
+  await dire('L',"L'ascenseur. Il descend. Quelqu'un sait qu'on est là.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on monte le rencontrer. Les archives du sous-sol d'abord.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+/* Combat 7b : la Silencieuse dans l'ascenseur — cabine exiguë, souffle seul. */
+async function sceneCh7Ascenseur(gen){
+  mode='dialogue';pointDeControle('ch7ascenseur');ambianceHopitalToit('hopital');
+  sonPas(0,1.4,true);await attendre(560);sonPas(0,1.3,true);await attendre(700);
+  ton({angle:0,dist:2.6,f0:1560,gain:0.07,duree:0.25,forme:'triangle'});await attendre(700);
+  souffle({angle:0,dist:2.4,f0:500,f1:220,q:0.7,gain:0.3,duree:0.9,attaque:0.15,brun:true});
+  await attendre(1000);
+  await dire('L',"Les portes s'ouvrent. La cabine est vide. La lumière clignote.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(0,1.2,true);await attendre(560);sonPas(6,1.1,true);await attendre(800);
+  souffle({angle:0,dist:1.6,f0:420,f1:180,q:0.7,gain:0.34,duree:1.1,attaque:0.2,brun:true});
+  await attendre(1100);
+  await dire('K',"On descend. Tiens-toi à la barre, Lina.",KARIM);if(gen!==generation)return false;
+  ton({angle:0,dist:2,f0:1180,gain:0.05,duree:0.2,forme:'triangle'});await attendre(650);
+  ton({angle:0,dist:2,f0:880,gain:0.05,duree:0.2,forme:'triangle'});await attendre(900);
+  souffle({angle:0,dist:1.8,f0:300,f1:90,q:0.6,gain:0.5,duree:0.7,brun:true});await attendre(900);
+  await dire('L',"On s'est arrêtés entre deux étages. Karim... on n'est pas seuls dans la cabine.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  sonSouffle(-44,2.8,0.16,true);await attendre(1000);
+  await dire('K',"Je l'entends. Elle retient son souffle, comme à l'arrière du bar.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je me colle au fond, derrière toi. Il n'y a pas de place pour rater, Karim.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch7combat7b');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat7b.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le dossier n'était que le début. Le Collectionneur veut la suite.",{angle:SECTEURS[secteur],dist:4.2});if(gen!==generation)return false;
+  indice("Cabine exiguë, aucun bruit de pas. Son souffle est votre seul repère, et elle frappe fort.");
+  var ok=await jouerCombat('combat7b',gen);
+  COMBATS.combat7b.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:0,dist:1.8,f0:340,f1:120,q:0.6,gain:0.4,duree:0.6,brun:true});await attendre(800);
+  ton({angle:0,dist:2,f0:1560,gain:0.06,duree:0.25,forme:'triangle'});await attendre(800);
+  await dire('L',"Elle a filé par la trappe du plafond. L'ascenseur repart... mais il monte.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Quelqu'un nous appelle en haut. Le bloc opératoire est au dernier étage.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+/* Combat 7c, boss intermédiaire : le docteur Vasseur, tablier plombé (armure). */
+async function sceneCh7Chirurgien(gen){
+  mode='dialogue';pointDeControle('ch7chirurgien');ambianceHopitalToit('hopital');
+  if(!await soinLina(gen))return false;
+  ton({angle:0,dist:2.2,f0:1560,gain:0.07,duree:0.3,forme:'triangle'});await attendre(800);
+  souffle({angle:0,dist:2.2,f0:480,f1:200,q:0.7,gain:0.3,duree:1,attaque:0.15,brun:true});
+  await attendre(1100);
+  sonPas(0,1.3,true);await attendre(560);sonPas(0,1.2,true);await attendre(800);
+  await dire('L',"Le bloc opératoire. Les lampes sont allumées. Une table, au centre.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"C'est là que je me suis réveillé dans le noir.",KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  sonPas(-24,4.4,true);await attendre(650);sonPas(-18,3.8,true);await attendre(800);
+  await dire('V',"Karim. Tu as meilleure mine que sur ma table.",{angle:-16,dist:3.6});if(gen!==generation)return false;
+  await dire('K',"Docteur Vasseur. Vous avez classé le rapport. Vous saviez pour les gants.",KARIM);if(gen!==generation)return false;
+  await dire('V',"Le Collectionneur paie très bien les silences. Et les dossiers.",{angle:-16,dist:3.4});if(gen!==generation)return false;
+  await dire('L',"Karim, il porte un tablier plombé, de radiologie. Ta lame glissera dessus.",LINA_CACHE);if(gen!==generation)return false;
+  await dire('K',"Alors je viserai le centre. Comme sur le ring. Le coup parfait.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je me cache derrière les bouteilles d'oxygène. Ne le laisse pas t'approcher.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(500);
+  pointDeControle('ch7combat7c');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat7c.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Je t'ai laissé remonter sur le ring, aveugle. Je peux recommencer.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  indice("Tablier plombé : seul le coup parfait, au centre de la fenêtre, le blesse. Il feinte et change de côté.");
+  var ok=await jouerCombat('combat7c',gen);
+  COMBATS.combat7c.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:14,dist:2.4,f0:360,f1:100,q:0.6,gain:0.5,duree:0.6,brun:true});await attendre(850);
+  await dire('V',"Arrête ! La vraie bague n'est pas ici. Elle est dans sa tour, en face.",{angle:14,dist:2.6});if(gen!==generation)return false;
+  await dire('K',"Quelle tour ?",KARIM);if(gen!==generation)return false;
+  await dire('V',"Celle qu'on voit du toit. Il y garde tout ce qu'il a volé. Même tes gants de boxe.",{angle:14,dist:2.6});if(gen!==generation)return false;
+  sonFuite(-40,2.6);await attendre(1600);
+  await dire('L',"Il s'enfuit par l'escalier de service. Il a laissé tomber une clé. Clé du toit.",LINA_PRES);if(gen!==generation)return false;
+  sonCles(0,0.9);await attendre(700);
+  sonTelephone(24,2.4);await attendre(1100);
+  await dire('L',"Le téléphone du bloc. Karim, c'est lui. Je le sens.",LINA_PRES);if(gen!==generation)return false;
+  await dire('C',"Tu as retrouvé ton dossier, Karim. Monte sur le toit. Ma tour est juste en face.",{angle:24,dist:1.6,telephone:true});if(gen!==generation)return false;
+  await dire('K',"Et Lina ? Vous avez tiré sur elle.",KARIM);if(gen!==generation)return false;
+  await dire('C',"Un avertissement. La prochaine fois, je vise mieux. Monte, ou je recommence.",{angle:24,dist:1.6,telephone:true});if(gen!==generation)return false;
+  ton({angle:24,dist:1.8,f0:440,gain:0.07,duree:0.35,forme:'triangle'});await attendre(1000);
+  await dire('L',"Une fenêtre vient de s'allumer dans la tour d'en face. Il nous regarde, Karim.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on monte. Chapitre sept terminé. Le toit nous attend.",KARIM);if(gen!==generation)return false;
+  save.chapitreMax=Math.max(save.chapitreMax||1,8);sauver();
+  await attendre(1400);
+  return true; /* enchaînement automatique vers le chapitre 8 */
+}
+
+/* ================= CHAPITRE 8 — LE TOIT / LA TOUR ================= */
+
+async function sceneCh8Toit(gen){
+  chapitreActuel=8;pointDeControle('ch8toit');mode='dialogue';ambianceHopitalToit('toit');
+  await dire('K',"Chapitre huit. Le toit.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  souffle({angle:30,dist:3.4,f0:460,f1:170,q:0.6,gain:0.22,duree:2.2,attaque:0.6,brun:true});
+  await attendre(1200);
+  sonCles(0,0.9);await attendre(650);sonPorte(0,1.5,false);await attendre(1000);
+  sonPas(0,1.3,true);await attendre(540);sonPas(0,1.2,true);await attendre(800);
+  await dire('L',"On y est. Le vent prend tout, ici. Des antennes partout, des câbles qui claquent.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Le vide, je l'entends. La ville est loin en dessous.",KARIM);if(gen!==generation)return false;
+  await dire('L',"La tour du Collectionneur est en face. Une passerelle de maintenance nous relie à elle.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Une passerelle. Au-dessus du vide. Bien sûr.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Écoute le toit d'abord. Trois bruits. Dis-moi ce que tu entends.",LINA_PRES);if(gen!==generation)return false;
+  mode='examen';
+  var restants={0:'cable',2:'relais',4:'trappe'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit du toit : gauche, devant, droite.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois, direction claire */
+    if(k===0)ton({angle:-58,dist:3.4,f0:300,f1:180,gain:0.05,duree:0.9,forme:'triangle',attaque:0.3});
+    else if(k===2)ton({angle:2,dist:3,f0:1980,gain:0.045,duree:0.12,forme:'triangle'});
+    else souffle({angle:58,dist:3.4,f0:900,f1:1600,q:1.1,gain:0.11,duree:0.7,attaque:0.25});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='cable'){ton({angle:-58,dist:2.4,f0:260,f1:150,gain:0.08,duree:1.1,forme:'triangle',attaque:0.3});await attendre(800);
+      await dire('K',"Un câble d'antenne qui vibre dans le vent. Il chante faux.",KARIM);}
+    else if(quoi==='relais'){ton({angle:2,dist:2.2,f0:1980,gain:0.07,duree:0.14,forme:'triangle'});await attendre(550);
+      ton({angle:2,dist:2.2,f0:1980,gain:0.07,duree:0.14,forme:'triangle'});await attendre(650);
+      await dire('L',"Un boîtier relais. Il bippe vers la tour. C'est par là qu'il nous écoutait.",LINA_PRES);
+      if(gen!==generation)break;
+      await dire('K',"Alors il sait déjà qu'on est sur le toit.",KARIM);}
+    else{souffle({angle:58,dist:2.6,f0:800,f1:1700,q:1,gain:0.17,duree:0.9,attaque:0.25});await attendre(700);
+      await dire('L',"La trappe des pigeons. Ils s'envolent d'un coup. Quelque chose les a dérangés.",LINA_PRES);}
+    if(gen!==generation)break;
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  sonBouteille(-34,4.8);await attendre(800);
+  await dire('L',"Karim. Un technicien, près des antennes. Une clé à molette à la main.",LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Je me cache derrière le boîtier électrique. Le vent couvre ses pas, écoute le métal.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(500);
+  return true;
+}
+
+/* Combat 8a : le technicien des antennes — clé à molette qui tinte (bouteille),
+   vent qui masque les pas, changements de côté fréquents. */
+async function sceneCh8Technicien(gen){
+  mode='dialogue';pointDeControle('ch8combat8a');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat8a.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  sonBouteille(SECTEURS[secteur],4.6);await attendre(650);
+  await dire('V',"Personne ne touche aux antennes du patron !",{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  await dire('K',"Ton patron écoute trop. Je viens baisser le volume.",KARIM);if(gen!==generation)return false;
+  indice("Le vent couvre ses pas. Sa clé tinte quand il arme son bras : frappez vers le métal.");
+  var ok=await jouerCombat('combat8a',gen);
+  COMBATS.combat8a.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:-18,dist:2.4,f0:380,f1:110,q:0.6,gain:0.45,duree:0.55,brun:true});await attendre(750);
+  sonBouteille(-18,2.2);await attendre(750);
+  await dire('K',"La clé est tombée. Lui aussi.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+/* Le pylône et la ville en dessous : respiration avant le sniper. */
+async function sceneCh8Pylone(gen){
+  mode='dialogue';pointDeControle('ch8pylone');ambianceHopitalToit('toit');
+  if(!await soinLina(gen))return false;
+  sonPas(12,1.5,true);await attendre(600);sonPas(10,1.4,true);await attendre(800);
+  ton({angle:24,dist:3,f0:280,f1:170,gain:0.06,duree:1,forme:'triangle',attaque:0.35});
+  await attendre(1000);
+  await dire('L',"Le grand pylône. Les câbles partent vers la tour, comme des cordes de ring.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Un ring, je connais. Sauf qu'ici, tomber ne fait pas perdre aux points.",KARIM);if(gen!==generation)return false;
+  souffle({angle:-36,dist:4,f0:430,f1:180,q:0.6,gain:0.18,duree:2,attaque:0.55,brun:true});
+  await attendre(1150);
+  await dire('L',"La ville en dessous. Des milliers de fenêtres. Et une seule qui nous regarde.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Décris-la-moi. La tour. Comme tu m'avais décrit la lumière.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"Noire. Plus haute que l'hôpital. Une fenêtre allumée tout en haut, comme un œil ouvert.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Alors on va lui fermer l'œil.",KARIM);if(gen!==generation)return false;
+  ton({angle:0,dist:4.5,f0:1980,gain:0.04,duree:0.12,forme:'triangle'});await attendre(650);
+  ton({angle:0,dist:4.5,f0:1980,gain:0.04,duree:0.12,forme:'triangle'});await attendre(850);
+  await dire('L',"Le relais bippe plus vite. Quelqu'un vient de l'activer depuis la tour.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(850);
+  await dire('K',"Il sait qu'on approche. Tant mieux. Je veux qu'il m'entende arriver.",KARIM);if(gen!==generation)return false;
+  sonPas(0,1.4,true);await attendre(580);sonPas(0,1.3,true);await attendre(800);
+  return true;
+}
+
+/* Combat 8b : le sniper de la tour. Préambule narratif : tirs esquivés au
+   compte de Lina, puis il traverse la passerelle pour finir au couteau —
+   armement très long (il vise), dégâts 2, changements de côté fréquents. */
+async function sceneCh8Sniper(gen){
+  mode='dialogue';pointDeControle('ch8sniper');ambianceHopitalToit('toit');
+  if(!await soinLina(gen))return false;
+  await dire('L',"La passerelle est devant. Étroit, grillagée, elle bouge dans le vent.",LINA_PRES);if(gen!==generation)return false;
+  ton({angle:0,dist:4,f0:2600,f1:1800,gain:0.05,duree:0.3,forme:'triangle'});await attendre(700);
+  await dire('K',"Attends. Un cliquetis. Loin, en face. Une culasse.",KARIM);if(gen!==generation)return false;
+  souffle({angle:8,dist:5,f0:3800,f1:900,q:1.4,gain:0.5,duree:0.22,attaque:0.002});
+  ton({angle:8,dist:5,f0:140,f1:60,gain:0.4,duree:0.3,forme:'triangle'});
+  await attendre(900);
+  sonVerre(30,2.6);await attendre(700);
+  await dire('L',"À terre ! Un sniper, sur la tour ! La balle a éclaté l'antenne derrière toi !",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:-6,dist:5,f0:3800,f1:900,q:1.4,gain:0.5,duree:0.22,attaque:0.002});
+  ton({angle:-6,dist:5,f0:140,f1:60,gain:0.4,duree:0.3,forme:'triangle'});
+  await attendre(950);
+  await dire('K',"Il tire entre les rafales. Quand le vent tombe, il vise.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je compte les rafales. Au prochain calme, tu bouges. Trois... deux... maintenant !",LINA_PRES);if(gen!==generation)return false;
+  sonPas(0,1.1,true);await attendre(420);sonPas(4,1.1,true);await attendre(700);
+  souffle({angle:14,dist:5,f0:3800,f1:900,q:1.4,gain:0.5,duree:0.22,attaque:0.002});
+  ton({angle:14,dist:5,f0:140,f1:60,gain:0.4,duree:0.3,forme:'triangle'});
+  await attendre(950);
+  await dire('L',"Raté ! Il descend de son perchoir. Il traverse la passerelle, il vient finir au couteau.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Qu'il vienne. Sur la passerelle, il n'a nulle part où se cacher.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Je me cache derrière le pylône. Il vise longtemps avant de frapper : esquive vers le bas, puis frappe.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(500);
+  pointDeControle('ch8combat8b');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat8b.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"La fonderie, c'était moi. Ta femme a eu de la chance.",{angle:SECTEURS[secteur],dist:6.2});if(gen!==generation)return false;
+  await attendre(900);
+  await dire('K',"Tu as visé Lina. Tu ne repartiras pas de ce toit.",KARIM);if(gen!==generation)return false;
+  indice("Il vise longtemps avant de frapper : esquivez vers le bas quand son arme siffle, puis frappez.");
+  var ok=await jouerCombat('combat8b',gen);
+  COMBATS.combat8b.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:10,dist:2.6,f0:360,f1:90,q:0.6,gain:0.5,duree:0.65,brun:true});await attendre(900);
+  await dire('L',"Il est tombé sur la passerelle. Il ne bouge plus. Karim, ta main tremble.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Ce n'est pas la peur. C'est la colère. Ça va passer.",KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+/* Lina courageuse : elle traverse la passerelle la première, attache le
+   câble de sécurité, revient chercher Karim et coupe le relais. */
+async function sceneCh8Lina(gen){
+  mode='dialogue';pointDeControle('ch8lina');ambianceHopitalToit('toit');
+  if(!await soinLina(gen))return false;
+  souffle({angle:-24,dist:3.2,f0:440,f1:170,q:0.6,gain:0.2,duree:2,attaque:0.55,brun:true});
+  await attendre(1100);
+  await dire('L',"La passerelle bouge beaucoup. Et le vent forcit. Il faut traverser maintenant.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Sur un ring, je sais où est le sol. Ici, le sol est trente mètres plus bas.",KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"Alors je traverse la première. J'attache le câble de sécurité de l'autre côté, et je reviens te chercher.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Lina, non. C'est toi qu'ils visent.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Justement. Je ne serai pas toujours la femme cachée derrière les caisses, Karim.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(800);
+  sonPas(0,1.6,true);await attendre(620);sonPas(0,2.1,true);await attendre(700);
+  ton({angle:0,dist:2.8,f0:420,f1:260,gain:0.07,duree:0.6,forme:'triangle'});await attendre(850);
+  sonPas(0,3.2,true);await attendre(750);sonPas(0,3.9,true);await attendre(950);
+  await dire('L',"Je suis au milieu. Elle tangue, mais elle tient. Ne bouge pas, je reviens.",{angle:0,dist:4.4,chuchote:true});if(gen!==generation)return false;
+  sonPas(0,4.6,true);await attendre(800);
+  ton({angle:0,dist:5,f0:640,f1:380,gain:0.08,duree:0.4,forme:'triangle'});await attendre(800);
+  sonCles(0,4.8);await attendre(900);
+  await dire('L',"Câble attaché ! Je reviens. Écoute mes pas sur la grille.",{angle:0,dist:4.6,chuchote:true});if(gen!==generation)return false;
+  sonPas(0,3.8,true);await attendre(700);sonPas(0,3,true);await attendre(700);
+  sonPas(0,2.2,true);await attendre(650);sonPas(0,1.6,true);await attendre(800);
+  await dire('L',"Me voilà. Prends ma main. Cette fois, c'est moi qui te guide de l'autre côté.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('K',"Je te suis. Comme à l'hôpital. Comme toujours.",KARIM);if(gen!==generation)return false;
+  sonPas(0,1.5,true);await attendre(680);sonPas(0,1.9,true);await attendre(720);
+  ton({angle:0,dist:2.6,f0:400,f1:240,gain:0.08,duree:0.7,forme:'triangle'});await attendre(900);
+  souffle({angle:-30,dist:3,f0:480,f1:180,q:0.6,gain:0.2,duree:1.8,attaque:0.5,brun:true});
+  await attendre(1100);
+  sonPas(0,2.8,true);await attendre(720);sonPas(0,3.4,true);await attendre(900);
+  await dire('L',"Encore quelques pas. Le vent te pousse, appuie-toi sur moi.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(0,2,true);await attendre(650);sonPas(0,1.6,true);await attendre(800);
+  sonPorte(0,1.7,true);await attendre(900);
+  await dire('L',"On est sur la tour. Le toit est en dur, sous tes pieds. Tu peux souffler.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('K',"Tu as traversé deux fois. Pour moi.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Pour nous. Et regarde : le boîtier relais, de ce côté. Je coupe son alimentation.",LINA_PRES);if(gen!==generation)return false;
+  sonCles(20,1.8);await attendre(650);
+  ton({angle:20,dist:2,f0:1980,f1:700,gain:0.08,duree:0.5,forme:'triangle'});await attendre(900);
+  await dire('L',"Voilà. Il ne nous écoute plus. Maintenant, c'est lui qui est aveugle.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  sonPas(-28,5,true);await attendre(700);sonPas(-22,4.4,true);await attendre(850);
+  await dire('K',"Des pas lourds. Réguliers. Un garde du corps, pas un technicien.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Immense, Karim. Gilet renforcé, comme le Mur. Je me cache derrière la cage d'ascenseur.",LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(500);
+  return true;
+}
+
+/* Combat 8c : le garde du corps du Collectionneur — armure, feintes de boxeur. */
+async function sceneCh8Garde(gen){
+  mode='dialogue';pointDeControle('ch8garde');ambianceHopitalToit('toit');
+  var secteur=Math.floor(Math.random()*5);COMBATS.combat8c.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V',"Le patron t'attend en bas. Moi, je suis la porte.",{angle:SECTEURS[secteur],dist:5.6});if(gen!==generation)return false;
+  await dire('K',"Les portes, je les ouvre. Demande à ton patron.",KARIM);if(gen!==generation)return false;
+  await dire('L',"Il feinte comme un boxeur, Karim. Attends son vrai souffle, pas ses épaules.",LINA_CACHE);if(gen!==generation)return false;
+  pointDeControle('ch8combat8c');
+  indice("Gilet renforcé : seul le coup parfait le blesse. Il feinte et change de côté sans arrêt.");
+  var ok=await jouerCombat('combat8c',gen);
+  COMBATS.combat8c.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:16,dist:2.6,f0:340,f1:90,q:0.6,gain:0.55,duree:0.7,brun:true});await attendre(950);
+  await dire('V',"Le patron... il garde ta bague au dernier étage. Sous verre. Comme un trophée.",{angle:16,dist:2.8});if(gen!==generation)return false;
+  sonCles(16,2.2);await attendre(750);
+  await dire('L',"Son badge est tombé. Il ouvre la tour entière, Karim.",LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+
+/* Le vrai repaire localisé, cliffhanger de fin de chapitre 8. */
+async function sceneCh8Repaire(gen){
+  mode='dialogue';pointDeControle('ch8repaire');ambianceHopitalToit('toit');
+  if(!await soinLina(gen))return false;
+  sonPas(0,1.4,true);await attendre(580);sonPas(0,1.3,true);await attendre(750);
+  await dire('L',"De ce toit, je vois tout. La tour n'a qu'une fenêtre éclairée. Au dernier étage.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"C'est là. Son repaire. Pas un entrepôt, pas une fonderie. Chez lui.",KARIM);if(gen!==generation)return false;
+  sonCles(0,0.9);await attendre(700);
+  ton({angle:0,dist:1.8,f0:1560,gain:0.07,duree:0.2,forme:'triangle'});await attendre(700);
+  await dire('L',"Le badge marche. La cage d'ascenseur s'ouvre. Il descend vers nous, tout seul.",LINA_PRES);if(gen!==generation)return false;
+  souffle({angle:0,dist:2.4,f0:460,f1:190,q:0.7,gain:0.3,duree:1.2,attaque:0.25,brun:true});
+  await attendre(1300);
+  ton({angle:0,dist:2.2,f0:1560,gain:0.07,duree:0.3,forme:'triangle'});await attendre(850);
+  souffle({angle:0,dist:2,f0:500,f1:220,q:0.7,gain:0.3,duree:1,attaque:0.15,brun:true});
+  await attendre(1100);
+  await dire('L',"Karim... dans l'ascenseur, par terre. Tes gants de boxe. Ceux de ton dernier combat.",LINA_PRES);if(gen!==generation)return false;
+  await attendre(1200);
+  await dire('K',"Il les a gardés. Comme la bague. Comme tout ce qu'il m'a pris.",KARIM);if(gen!==generation)return false;
+  sonTelephone(0,3);await attendre(1100);
+  await dire('C',"Tu as trouvé ma tour, Karim. Monte. Ta bague t'attend, sous verre.",{angle:0,dist:3,telephone:true});if(gen!==generation)return false;
+  await dire('K',"Et après ? Vous me la rendez, comme ça ?",KARIM);if(gen!==generation)return false;
+  await dire('C',"Après, on finit le combat que tu n'as jamais terminé. Lina peut regarder.",{angle:0,dist:3,telephone:true});if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('L',"On monte ensemble. Comme toujours. Mais cette fois, c'est moi qui tiens la porte.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(0,1.3,true);await attendre(560);sonPas(4,1.2,true);await attendre(800);
+  souffle({angle:0,dist:1.8,f0:440,f1:200,q:0.7,gain:0.32,duree:1,attaque:0.18,brun:true});
+  await attendre(1100);
+  await dire('K',"Chapitre huit terminé. Le dernier round commence.",KARIM);if(gen!==generation)return false;
+  save.chapitreMax=Math.max(save.chapitreMax||1,8);sauver();
+  await attendre(1500);
+  return true; /* enchaînement automatique vers le chapitre 9 */
+}
+
+/* ---------- Ordre et reprises (à fusionner dans ORDRE / REPRISE) ---------- */
+var ORDRE_CH7_CH8=[['ch7hopital',sceneCh7Hopital],['ch7couloirs',sceneCh7Couloirs],
+  ['ch7combat7a',sceneCh7Brancardier],['ch7chambre',sceneCh7Chambre],['ch7dossier',sceneCh7Dossier],
+  ['ch7ascenseur',sceneCh7Ascenseur],['ch7chirurgien',sceneCh7Chirurgien],
+  ['ch8toit',sceneCh8Toit],['ch8combat8a',sceneCh8Technicien],['ch8pylone',sceneCh8Pylone],
+  ['ch8sniper',sceneCh8Sniper],['ch8lina',sceneCh8Lina],
+  ['ch8garde',sceneCh8Garde],['ch8repaire',sceneCh8Repaire]];
+/* Index relatifs à ORDRE_CH7_CH8 : à décaler du nombre de scènes des
+   chapitres 1 à 6 lors de la fusion dans REPRISE. Les checkpoints de
+   combat reprennent à leur scène (même convention que ch2combat4). */
+var REPRISE_CH7_CH8={ch7hopital:0,ch7couloirs:1,ch7combat7a:2,ch7chambre:3,ch7dossier:4,
+  ch7ascenseur:5,ch7combat7b:5,ch7chirurgien:6,ch7combat7c:6,
+  ch8toit:7,ch8combat8a:8,ch8pylone:9,ch8sniper:10,ch8combat8b:10,ch8lina:11,
+  ch8garde:12,ch8combat8c:12,ch8repaire:13};
+
+'use strict';
+/* ================================================================
+   L'ANNEAU NOIR — Chapitre 9 : La galerie du Collectionneur
+                   Chapitre 10 : L'Anneau Noir (FINALE)
+   À coller dans anneau.html APRÈS les scènes du chapitre 2
+   (après sceneCh2Registre), avant la définition de ORDRE.
+   Ne modifie aucune fonction du moteur : utilise dire / KARIM /
+   LINA_PRES / LINA_CACHE / annonceDirection / jouerCombat /
+   pointDeControle / soinLina / ambianceLieuSon / indice /
+   attendre / souffle / ton / sons existants, mode, vie, majVie,
+   save, sauver, hitEmpire, generation. Async + gen checks partout.
+
+   INTÉGRATION (à faire par le parent, hors de ce fichier) :
+   1. ORDRE : ajouter, dans l'ordre, les entrées
+      ['ch9galerie',sceneCh9Galerie],['ch9garde',sceneCh9Garde],
+      ['ch9duel',sceneCh9Duel],['ch9verite',sceneCh9Verite],
+      ['ch9capture',sceneCh9Capture],['ch9liberation',sceneCh9Liberation],
+      ['ch10anneau',sceneCh10Anneau],['ch10phase1',sceneCh10Phase1],
+      ['ch10phase2',sceneCh10Phase2],['ch10phase3',sceneCh10Phase3],
+      ['ch10bague',sceneCh10Bague],['ch10choix',sceneCh10Choix],
+      ['ch10epilogue',sceneCh10Epilogue]
+      et les REPRISE correspondantes (ch9combat1->sceneCh9Garde,
+      ch9combat2->sceneCh9Duel, ch9combat3->sceneCh9Capture,
+      ch10combat1->sceneCh10Phase1, etc., 'fin-jeu'->menu/fin).
+   2. QUI : relabeler C en 'Le Collectionneur' (au ch.1-2 c'était
+      déjà lui au téléphone / haut-parleurs ; ici il parle en
+      personne, le sous-titre « Au téléphone » serait faux).
+      Les répliques haut-parleur gardent opts.telephone:true.
+   3. lancerChapitre / pause / écran de fin : libellés chapitres
+      9 et 10 ; après sceneCh10Epilogue (return true, mode='fin',
+      save.termine=true, checkpoint 'fin-jeu'), afficher l'écran
+      de fin du JEU (pas « chapitre 2 terminé »).
+   4. Voix : générer les clips depuis ch9-10-repliques.json
+      (toutes les répliques dire() littérales de ce fichier).
+      annonceDirection() et soinLina() réutilisent des répliques
+      déjà voicées aux chapitres 1-2, donc absentes du JSON.
+   5. ambianceLieuSon('galerie') : lieu inconnu du moteur actuel,
+      sans danger (il pose ambianceLieu et coupe les boucles
+      bar/entrepôt) ; demarrerAmbianceGalerie() ci-dessous ajoute
+      les horloges et les vitrines, coupées en combat comme le reste.
+
+   DIFFICULTÉ : maximale mais juste. Aucune fenêtre plus étroite
+   que le plus dur existant (combat6 : [1.12,1.9]) ; la difficulté
+   vient des feintes, des changements de côté, de l'armure
+   (coup parfait obligatoire) et, en phase 3, de la vitesse.
+   Ennemis toujours dans l'arc frontal, une direction à la fois.
+   ================================================================ */
+
+/* ---------- Configs de combat ch.9-10 (même format que COMBATS) ---------- */
+COMBATS.ch9garde  ={pv:4,distDepart:5.8,fenetre:[1.08,1.98],pas:0.78,intervallePas:740,armement:760,degats:2,feinte:0.45,changeCote:0.5,secteur:null,silencieuse:true};
+COMBATS.ch9duel   ={pv:4,distDepart:5.8,fenetre:[1.08,1.98],pas:0.8,intervallePas:720,armement:780,degats:2,feinte:0.65,changeCote:0.55,secteur:null};
+COMBATS.ch9geolier={pv:5,distDepart:6.0,fenetre:[1.12,1.92],pas:0.72,intervallePas:780,armement:860,degats:2,feinte:0.35,changeCote:0.4,secteur:null,armure:true};
+/* Boss final, 3 phases : feintes -> armure (parfait obligatoire) -> vitesse */
+COMBATS.ch10phase1={pv:4,distDepart:5.8,fenetre:[1.08,1.98],pas:0.8,intervallePas:710,armement:760,degats:2,feinte:0.6,changeCote:0.55,secteur:null};
+COMBATS.ch10phase2={pv:5,distDepart:6.0,fenetre:[1.12,1.92],pas:0.74,intervallePas:760,armement:820,degats:2,feinte:0.45,changeCote:0.45,secteur:null,armure:true};
+COMBATS.ch10phase3={pv:4,distDepart:6.2,fenetre:[1.05,1.95],pas:0.95,intervallePas:600,armement:640,degats:2,feinte:0.55,changeCote:0.6,secteur:null};
+
+/* Positions de voix propres à ces chapitres */
+var COLLECTEUR={angle:0,dist:3.4};                    /* en personne, devant */
+var COLLECTEUR_PRES={angle:0,dist:2.2};               /* en personne, proche */
+var COLLECTEUR_HP={angle:0,dist:4.2,telephone:true};  /* haut-parleurs de la galerie */
+var LINA_VITRE={angle:52,dist:3.1,chuchote:true};     /* derrière la vitre, à droite */
+
+/* Ambiance galerie : horloges décalées, vitrines qui vibrent à peine,
+   goutte lointaine. Synthèse variée, aucune boucle, coupée en combat. */
+function demarrerAmbianceGalerie(){
+  if(!AC||window._ambGalerieLoops)return;
+  window._ambGalerieLoops=true;
+  (function horloges(){if(!AC)return;
+    if(ambianceLieu==='galerie'&&mode!=='combat')
+      ton({angle:rnd(-64,64),dist:rnd(3,6),f0:rnd(1650,2300),gain:rnd(0.012,0.03),duree:0.03,forme:'square'});
+    setTimeout(horloges,rnd(420,1400));})();
+  (function vitrine(){if(!AC)return;
+    if(ambianceLieu==='galerie'&&mode!=='combat')
+      ton({angle:rnd(-58,58),dist:rnd(2.4,4.6),f0:rnd(2600,4800),gain:rnd(0.008,0.022),duree:rnd(0.25,0.6),forme:'triangle',attaque:0.12});
+    setTimeout(vitrine,rnd(2600,7000));})();
+  (function goutteLoin(){if(!AC)return;
+    if(ambianceLieu==='galerie'&&mode!=='combat'){
+      var a=rnd(-60,60);
+      ton({angle:a,dist:rnd(4,7),f0:rnd(1100,1700),f1:650,gain:0.035,duree:0.12});
+      ton({angle:a,dist:rnd(4,7),f0:820,f1:560,gain:0.018,duree:0.12,retard:0.38});}
+    setTimeout(goutteLoin,rnd(3200,9000));})();
+}
+
+/* ================================================================
+   CHAPITRE 9 — LA GALERIE DU COLLECTIONNEUR
+   (suite du ch.8 : le vrai repaire a été localisé)
+   ================================================================ */
+async function sceneCh9Galerie(gen){
+  chapitreActuel=9;pointDeControle('ch9galerie');mode='dialogue';
+  ambianceLieuSon('galerie');demarrerAmbianceGalerie();
+  await dire('K','Chapitre neuf. La galerie du Collectionneur.',KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L',"L'ascenseur s'arrête. Dernier étage de la tour. Karim, tes gants sont toujours dans ma main.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Garde-les. Ce soir, je finis le combat qu'il a truqué.",KARIM);if(gen!==generation)return false;
+  sonCles(0,0.9);await attendre(700);sonPorte(0,1.7,false);await attendre(1100);
+  await dire('L',"La porte blindée s'ouvre. Karim... c'est immense. Et c'est silencieux comme un musée.",LINA_PRES);if(gen!==generation)return false;
+  sonPas(0,1.3,true);await attendre(520);sonPas(0,1.2,true);await attendre(700);
+  await dire('L','Des vitrines partout. Rangées au cordeau. Une plaque sous chaque objet. Un nom, une date.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"L'air sent la cire et la poussière. Mais les vitres sont propres. Il vient ici souvent.",KARIM);if(gen!==generation)return false;
+  await dire('L','Des horloges aussi. Des dizaines. Aucune ne donne la même heure.',LINA_PRES);if(gen!==generation)return false;
+  await dire('L',"Karim, les dates sur les plaques... La plus récente, c'est la semaine dernière. Il continue, il ne s'arrête jamais.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Et la plus ancienne ?',KARIM);if(gen!==generation)return false;
+  await dire('L','Trente ans. Trente ans de vitrines, Karim. Une par deuil, sans jamais une poussière.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Il entretient sa douleur comme un jardin. Allez. Écoutons ses fleurs.',KARIM);if(gen!==generation)return false;
+  await dire('K','Écoute avec moi, Lina. Trois bruits. Trois vies volées.',KARIM);if(gen!==generation)return false;
+  /* Exploration : les objets des victimes */
+  mode='examen';
+  var restants={0:'montre',2:'alliance',4:'violon'};
+  examen={restants:restants};
+  indice('Balayez vers un bruit de la galerie : gauche, devant, droite.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var dispo=[0,2,4].filter(function(k){return restants[k];});
+    if(!dispo.length)return;
+    var k=dispo[tourCue++%dispo.length]; /* un seul bruit à la fois */
+    if(k===0)ton({angle:-60,dist:3.2,f0:2050,gain:0.035,duree:0.03,forme:'square'});
+    else if(k===2)ton({angle:3,dist:2.7,f0:3400,gain:0.04,duree:0.35,forme:'triangle'});
+    else ton({angle:60,dist:3.3,f0:440,gain:0.035,duree:0.7,forme:'triangle',attaque:0.2});
+  },1500);
+  while(Object.keys(restants).length&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    var quoi=restants[secteur];
+    if(!quoi){indice('Rien de ce côté. Écoutez encore.');continue;}
+    delete restants[secteur];mode='dialogue';indice('');
+    if(quoi==='montre'){
+      ton({angle:-60,dist:2.1,f0:2050,gain:0.06,duree:0.03,forme:'square'});await attendre(450);
+      ton({angle:-60,dist:2.1,f0:1850,gain:0.06,duree:0.03,forme:'square'});await attendre(650);
+      await dire('K','Une montre de gousset. Elle bat encore. Mais elle retarde, exprès.',KARIM);
+      if(gen!==generation)break;
+      await dire('L',"La plaque dit : « Il la remontait chaque matin pour elle. » Volée le jour de l'enterrement de sa femme.",LINA_PRES);
+    }else if(quoi==='alliance'){
+      ton({angle:3,dist:1.9,f0:3600,gain:0.07,duree:0.5,forme:'triangle'});await attendre(700);
+      await dire('K',"Une alliance de femme. Froide. Légère. Elle sonne comme une cloche minuscule.",KARIM);
+      if(gen!==generation)break;
+      await dire('L','Gravée à l\'intérieur, elle aussi. « À toi, pour la vie. » On la lui a prise à l\'hôpital, pendant qu\'elle dormait.',LINA_PRES);
+    }else{
+      ton({angle:60,dist:2.2,f0:440,f1:415,gain:0.07,duree:1,forme:'triangle',attaque:0.25});await attendre(900);
+      await dire('K',"Une corde de violon. Elle vibre toute seule. L'instrument est trop petit pour un adulte.",KARIM);
+      if(gen!==generation)break;
+      await dire('L',"Un violon d'enfant. La plaque dit : « Elle ne jouera plus. » Karim, ce n'est pas une collection. C'est un cimetière.",LINA_PRES);
+    }
+    if(gen!==generation)break;
+    if(Object.keys(restants).length){mode='examen';indice('Encore un bruit à examiner. Balayez vers lui.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  await dire('K',"Il ne vole pas des objets. Il vole le dernier morceau des gens. Et il le garde sous verre.",KARIM);if(gen!==generation)return false;
+  await attendre(800);
+  sonPas(-14,3.4,true);await attendre(560);sonPas(-8,2.9,true);await attendre(700);
+  await dire('L','Karim. Au centre de la galerie, une vitrine vide. Un coussin de velours noir. Et une plaque.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Lis-la.',KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L','« La bague du père. Pour toujours. » La place est prête, Karim. Elle t\'attendait.',LINA_PRES);if(gen!==generation)return false;
+  await dire('L','Il y a un registre, sur un lutrin. Les mêmes noms que les plaques. Et des adresses, Karim. Il sait où vivent ses victimes.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Alors un jour, on rendra tout. Objet par objet, porte par porte. Je te le promets, à eux aussi.',KARIM);if(gen!==generation)return false;
+  await dire('L',"D'abord ta bague. Ensuite, on libère les autres.",LINA_PRES);if(gen!==generation)return false;
+  ton({angle:0,dist:4,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('C','Tu as trouvé ma galerie, Karim. Regarde comme tout est calme, ici. Comme tout est à sa place.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K','Ma bague. Rends-la-moi, et je pars. Je ne toucherai à rien d\'autre.',KARIM);if(gen!==generation)return false;
+  await dire('C','Non. Tu vas visiter. C\'est fait pour ça. Et mes gardiens vont te faire la visite guidée.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('L','Karim, les lumières baissent. Je me cache derrière la grande vitrine.',LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(550);
+  return true;
+}
+
+async function sceneCh9Garde(gen){
+  mode='dialogue';pointDeControle('ch9combat1');
+  await dire('L','Celui-là ne fait presque aucun bruit de pas. Des semelles souples, sur le parquet.',LINA_CACHE);if(gen!==generation)return false;
+  var secteur=Math.floor(Math.random()*5);COMBATS.ch9garde.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V','Le patron veut que tu regardes. Pas que tu touches.',{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  await dire('K','Alors approche. Je vais te regarder de très près.',KARIM);if(gen!==generation)return false;
+  indice('Pas presque silencieux : son souffle est votre seul repère. Il feinte et change de côté.');
+  var ok=await jouerCombat('ch9garde',gen);
+  COMBATS.ch9garde.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:0,dist:2.1,f0:380,f1:95,q:0.6,gain:0.5,duree:0.55,brun:true});await attendre(750);
+  await dire('V',"Il ne vend rien, tu sais. Il ne fond rien. Il garde. Il garde tout.",{angle:18,dist:2.4});if(gen!==generation)return false;
+  await dire('K','Alors pourquoi la place de ma bague est-elle prête ? Pour la garder aussi ?',KARIM);if(gen!==generation)return false;
+  await dire('V','Pour que tu viennes la voir. Tous les jours. Dans ta tête.',{angle:18,dist:2.6});if(gen!==generation)return false;
+  await dire('K','Attends. Une dernière question. Il dort ici, ton patron ?',KARIM);if(gen!==generation)return false;
+  await dire('V','Il ne dort presque pas. Il marche entre les vitrines, la nuit. Il parle aux objets. Il leur raconte sa vie.',{angle:18,dist:2.6});if(gen!==generation)return false;
+  await dire('K',"Et ils ne répondent jamais. C'est pour ça qu'il m'a fait venir, moi. Pour que quelqu'un réponde, enfin.",KARIM);if(gen!==generation)return false;
+  sonFuite(40,2.4);await attendre(1500);
+  if(!await soinLina(gen))return false;
+  await dire('L','Il a fui par le couloir des horloges. Karim, il y a une photo, sous la vitrine vide.',LINA_PRES);if(gen!==generation)return false;
+  ton({angle:-10,dist:1.7,f0:1500,gain:0.05,duree:0.18,forme:'triangle'});await attendre(550);
+  await dire('L','Deux jeunes hommes, bras dessus bras dessous. L\'un d\'eux... c\'est ton père. Il sourit.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Mon père ne souriait jamais sur les photos. Qui est l'autre ?",KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('L','Au dos, l\'écriture de ton père. « Pardonne-moi. » C\'est tout. Pardonne-moi.',LINA_PRES);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh9Duel(gen){
+  mode='dialogue';pointDeControle('ch9combat2');
+  await dire('L',"La photo, je la garde. Ton père jeune, Karim. Tu as son sourire. Celui qu'il ne montrait plus.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Il le gardait pour son frère. Et moi, je ne savais même pas qu'il avait un frère.",KARIM);if(gen!==generation)return false;
+  await dire('K','Le Collectionneur connaissait mon père. Assez pour qu\'il lui demande pardon.',KARIM);if(gen!==generation)return false;
+  sonVerre(-46,3.6);await attendre(800);
+  await dire('L','Karim ! Une vitrine vient de vibrer, à gauche. Quelqu\'un tourne autour de nous.',LINA_PRES);if(gen!==generation)return false;
+  await dire('L','Je me cache. Celui-là feinte sans arrêt, je l\'entends à ses appuis.',LINA_CACHE);if(gen!==generation)return false;
+  sonPas(48,2.2,true);await attendre(550);
+  var secteur=Math.floor(Math.random()*5);COMBATS.ch9duel.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_CACHE);if(gen!==generation)return false;
+  await dire('V','Le patron m\'a dit : fais-le danser. Les aveugles détestent danser.',{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  await dire('K','J\'étais boxeur. Danser, c\'était mon métier. Viens.',KARIM);if(gen!==generation)return false;
+  indice('Il feinte plus que tous les autres. Ne frappez que sur le vrai pas, souffle tout près.');
+  var ok=await jouerCombat('ch9duel',gen);
+  COMBATS.ch9duel.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  sonVerre(30,2.8);await attendre(700);
+  await dire('V',"D'accord... d'accord. Tu danses mieux que moi.",{angle:30,dist:2.6});if(gen!==generation)return false;
+  sonFuite(-36,2.4);await attendre(1500);
+  if(!await soinLina(gen))return false;
+  await dire('V',"Le patron disait que tu étais juste un aveugle en colère. Il s'est trompé, hein ?",{angle:30,dist:2.8});if(gen!==generation)return false;
+  await dire('K',"Dis-lui que la colère, c'est mon carburant. Et que je ne suis jamais seul.",KARIM);if(gen!==generation)return false;
+  await dire('L','Jamais. Même cachée derrière une vitrine, je suis avec toi.',LINA_PRES);if(gen!==generation)return false;
+  await dire('L','La galerie continue, Karim. Et au fond, une porte entrouverte. De la lumière chaude.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Son bureau. Là où il garde ce qu\'il ne montre à personne.',KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh9Verite(gen){
+  mode='dialogue';pointDeControle('ch9verite');
+  sonPorte(0,2.2,false);await attendre(900);
+  sonPas(0,1.3,true);await attendre(520);sonPas(0,1.2,true);await attendre(700);
+  await dire('L','Des lettres, Karim. Des centaines de lettres, jamais ouvertes. Toutes de la même écriture.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Celle de mon père. Je reconnais l'odeur du papier. Il écrivait à quelqu'un, pendant des années.",KARIM);if(gen!==generation)return false;
+  ton({angle:0,dist:4,f0:1180,gain:0.06,duree:0.4,forme:'triangle'});await attendre(700);
+  await dire('C','Trente ans de lettres. Je n\'en ai ouvert aucune. C\'était ma façon de lui répondre.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K','Qui étiez-vous pour lui ?',KARIM);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('C','Son frère. Pas de sang. De rue, de ring, de tout. On a grandi dans la même cour, ton père et moi.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('C','Jeunes, on volait ensemble. Des montres, des bagues. Il était le meilleur de nous deux. Le plus rapide.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('L','Karim... ton père, un voleur ?',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Continue. Je veux tout entendre.',KARIM);if(gen!==generation)return false;
+  await dire('C','Un soir, il a dit stop. Il avait rencontré ta mère. Il voulait une vie propre, une bague, un fils.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('C','Moi, j\'ai fait le dernier coup tout seul. Et je me suis fait prendre. Douze ans, Karim. Douze ans de cellule.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('C','Pendant que je comptais les murs, lui, il se mariait. « Pour toujours », gravé dans l\'or. Tu imagines ?',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K','Il t\'a écrit. Trente ans. Ce n\'est pas rien.',KARIM);if(gen!==generation)return false;
+  await dire('C','Il m\'écrivait pour se pardonner, lui. Pas pour me sortir de là. Quand je suis sorti, ma femme était partie. Ma fille ne connaissait pas mon visage.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('C','Alors j\'ai commencé ma collection. Chaque objet, une vie qu\'on a arrachée à quelqu\'un. Comme on m\'a arraché la mienne.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('C','Les gens viennent pleurer devant mes vitrines, dans leur tête. Tous les jours. Comme moi devant la sienne.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K','Et ma bague, c\'est la pièce maîtresse. La vie qu\'il a eue. Celle que tu n\'as pas eue.',KARIM);if(gen!==generation)return false;
+  await dire('C','Tu comprends vite, pour un aveugle. Ton père aussi comprenait vite. C\'est pour ça qu\'il est parti à temps.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('C',"Ta mère, elle savait. Elle m'a envoyé une photo de toi, bébé. Je l'ai mise sous verre, elle aussi.",COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K','Tu as une photo de moi, dans ta galerie ?',KARIM);if(gen!==generation)return false;
+  await dire('C',"La pièce la plus douloureuse. Le fils qu'il a eu. Celui que je n'ai pas eu. Tu comprends, maintenant, pourquoi je te voulais ici ?",COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('L',"Karim, ne l'écoute pas. Il veut que tu portes sa douleur à sa place. Ce n'est pas la tienne.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Non. Mais c'est celle de mon père. Et je vais la regarder en face. Enfin, l'écouter en face.",KARIM);if(gen!==generation)return false;
+  await dire('K',"Et mes yeux ? Le combat, les gants plombés, le rapport classé. C'était toi, le promoteur.",KARIM);if(gen!==generation)return false;
+  await dire('C',"C'était moi. Je voulais que ton père regarde son fils perdre la lumière, round après round. Comme moi, j'ai regardé ma vie partir, année après année.",COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K',"Tu m'as pris les yeux pour punir un mort.",KARIM);if(gen!==generation)return false;
+  await dire('C',"Il n'était pas mort, ce soir-là. Il était au premier rang. Il a tout vu. Et il n'a rien pu faire. Comme moi, en cellule.",COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('L','Karim, respire. Il veut que tu frappes dans le vide, de rage. Ne lui donne pas ça.',LINA_PRES);if(gen!==generation)return false;
+  await dire('L','Karim, derrière toi... Karim !',LINA_PRES);if(gen!==generation)return false;
+  /* Capture de Lina */
+  souffle({angle:-30,dist:1.6,f0:900,f1:300,q:1,gain:0.4,duree:0.4});await attendre(420);
+  sonPas(-24,1.8,true);await attendre(380);sonPas(20,2.2,true);await attendre(420);
+  await dire('L','Lâchez-moi ! Karim !',LINA_CACHE);if(gen!==generation)return false;
+  sonPorte(38,3.2,true);await attendre(800);
+  await dire('K','Lina ! Lina, réponds-moi !',KARIM);if(gen!==generation)return false;
+  await attendre(1300); /* le silence, pour la première fois sans elle */
+  await dire('C','Elle va bien. Elle est dans ma réserve, avec les pièces fragiles. Elle aussi, je vais la garder sous verre.',COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K','Touche-la et je brûle ta galerie. Vitrine par vitrine.',KARIM);if(gen!==generation)return false;
+  await dire('C','Écoute-la, plutôt. Si tu sais vraiment écouter, tu la trouveras. Sinon... elle restera dans ma collection.',COLLECTEUR_HP);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh9Capture(gen){
+  mode='dialogue';pointDeControle('ch9capture');
+  await dire('K','Respire, Karim. Elle est quelque part. Elle va me faire signe. Elle sait que j\'écoute.',KARIM);if(gen!==generation)return false;
+  await dire('C',"Trois bruits, Karim. L'eau, les horloges, et elle. Choisis bien. Les horloges, ici, ne pardonnent pas.",COLLECTEUR_HP);if(gen!==generation)return false;
+  await dire('K',"Tais-toi. J'écoute ma femme, pas tes meubles.",KARIM);if(gen!==generation)return false;
+  /* Libération par écoute : retrouver Lina parmi trois bruits.
+     Seuls ses coups sur le tuyau (à droite) sont la bonne réponse ;
+     les erreurs ne punissent pas, elles apprennent à écouter. */
+  mode='examen';
+  examen={restants:{0:'eau',2:'horloges',4:'lina'}};
+  indice('Trois bruits. Balayez vers celui de Lina.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var k=[0,2,4][tourCue++%3]; /* un seul bruit à la fois */
+    if(k===0){ton({angle:-60,dist:3.6,f0:1300,f1:700,gain:0.05,duree:0.12});
+      ton({angle:-60,dist:3.6,f0:900,f1:600,gain:0.025,duree:0.12,retard:0.36});}
+    else if(k===2)ton({angle:2,dist:3.4,f0:1950,gain:0.04,duree:0.03,forme:'square'});
+    else{ton({angle:62,dist:3.5,f0:640,gain:0.07,duree:0.09,forme:'triangle'});
+      ton({angle:62,dist:3.5,f0:640,gain:0.07,duree:0.09,forme:'triangle',retard:0.24});
+      ton({angle:62,dist:3.5,f0:640,gain:0.05,duree:0.09,forme:'triangle',retard:0.62});}
+  },1700);
+  var trouve=false;
+  while(!trouve&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    mode='dialogue';indice('');
+    if(secteur===0){
+      ton({angle:-60,dist:2.6,f0:1300,f1:700,gain:0.07,duree:0.12});await attendre(650);
+      await dire('K','De l\'eau. Une goutte, un tuyau froid. Ce n\'est pas elle. Écoute encore.',KARIM);
+    }else if(secteur===2){
+      ton({angle:2,dist:2.6,f0:1950,gain:0.06,duree:0.03,forme:'square'});await attendre(450);
+      ton({angle:2,dist:2.6,f0:1750,gain:0.06,duree:0.03,forme:'square'});await attendre(650);
+      await dire('K','Les horloges. Elles battent toutes faux. Lina, elle, bat juste. Encore.',KARIM);
+    }else if(secteur===4){
+      trouve=true;
+      ton({angle:62,dist:2.4,f0:640,gain:0.1,duree:0.09,forme:'triangle'});await attendre(260);
+      ton({angle:62,dist:2.4,f0:640,gain:0.1,duree:0.09,forme:'triangle'});await attendre(700);
+      await dire('K','Là. Trois coups. Deux courts, un long. C\'est elle. C\'est notre signal.',KARIM);
+    }else{
+      indice('Trois bruits. Balayez vers celui de Lina.');
+    }
+    if(gen!==generation)break;
+    if(!trouve){mode='examen';indice('Trois bruits. Balayez vers celui de Lina.');}
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  await dire('K','Tiens bon, Lina. Je viens. Je te trouve à l\'oreille, comme toujours.',KARIM);if(gen!==generation)return false;
+  sonPas(52,3.6,true);await attendre(600);sonPas(48,3.1,true);await attendre(700);
+  await dire('V','La réserve est gardée, l\'aveugle. Et moi, je porte un gilet. Ta lame va glisser.',{angle:56,dist:4.6});if(gen!==generation)return false;
+  await dire('K','Alors je viserai le centre. Le coup parfait. Pour elle, je ne raterai pas.',KARIM);if(gen!==generation)return false;
+  pointDeControle('ch9combat3');
+  COMBATS.ch9geolier.secteur=4; /* il garde la porte de la réserve, à droite */
+  indice('Gilet : seul le coup parfait, au centre de la fenêtre, le blesse. Lina frappe le tuyau, à droite.');
+  var ok=await jouerCombat('ch9geolier',gen);
+  COMBATS.ch9geolier.secteur=null;
+  if(!ok||gen!==generation)return false;
+  mode='dialogue';
+  souffle({angle:56,dist:2.2,f0:360,f1:90,q:0.6,gain:0.55,duree:0.6,brun:true});await attendre(800);
+  sonCles(58,1.8);await attendre(700);
+  await dire('K','Ses clés. La réserve. Lina, je suis là.',KARIM);if(gen!==generation)return false;
+  sonPorte(60,1.8,false);await attendre(900);
+  return true;
+}
+
+async function sceneCh9Liberation(gen){
+  mode='dialogue';pointDeControle('ch9liberation');
+  sonPas(48,2.3,true);await attendre(520);sonPas(30,1.8,true);await attendre(600);
+  await dire('L','Karim ! Tu m\'as trouvée. Je savais que tu m\'entendrais.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Trois coups sur le tuyau. Deux courts, un long. Tu es brillante.',KARIM);if(gen!==generation)return false;
+  if(vie<6){await dire('L','Tu saignes. Assieds-toi, je m\'occupe de toi. Vite, avant qu\'il revienne.',LINA_PRES);
+    if(gen!==generation)return false;
+    vie=Math.min(6,vie+2);majVie();await attendre(650);}
+  await dire('L',"Dans la réserve, il y avait des caisses pleines d'objets pas encore exposés. Et une liste d'attente, Karim. Des noms, pour les prochains vols.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Alors ce soir, on arrête la liste. Définitivement.',KARIM);if(gen!==generation)return false;
+  await dire('L','Karim, dans la réserve, j\'ai vu un plan de la galerie. Au centre, une salle ronde. La salle de l\'anneau.',LINA_PRES);if(gen!==generation)return false;
+  await dire('L','C\'est là qu\'il garde ta bague. Pas dans la vitrine vide. Sur lui. Il la porte.',LINA_PRES);if(gen!==generation)return false;
+  await attendre(900);
+  sonPas(-10,4.2,true);await attendre(650);sonPas(-6,3.8,true);await attendre(800);
+  await dire('C',"Elle a raison. Je l'ai sortie de sa vitrine pour ce soir. Je la porte, Karim. Elle me va, tu ne trouves pas ?",COLLECTEUR);if(gen!==generation)return false;
+  ton({angle:0,dist:3.2,f0:2900,gain:0.09,duree:0.4,forme:'triangle'});await attendre(750); /* l'anneau contre le verre */
+  await dire('K','Ce son... L\'or contre le verre. C\'est elle. Je la reconnais à l\'oreille.',KARIM);if(gen!==generation)return false;
+  await dire('C','Alors viens la prendre. Seul. Dans ma salle ronde. Ta femme regardera, derrière la vitre.',COLLECTEUR);if(gen!==generation)return false;
+  sonPorte(0,2.4,false);await attendre(900);
+  sonPas(0,1.4,true);await attendre(520);sonPas(0,1.3,true);await attendre(650);
+  souffle({angle:44,dist:2.6,f0:500,f1:140,q:0.7,gain:0.65,duree:0.45,brun:true});await attendre(500);
+  sonPorte(44,2.8,true);await attendre(850); /* la porte blindée se referme entre eux */
+  await dire('L','Karim ! La porte ! Je suis de l\'autre côté de la vitre !',LINA_VITRE);if(gen!==generation)return false;
+  await dire('K','Je t\'entends, Lina. Reste avec moi. Ta voix traverse tout.',KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('C','Chapitre neuf terminé, Karim. Maintenant, c\'est entre ton père et moi. Et toi au milieu.',COLLECTEUR);if(gen!==generation)return false;
+  await attendre(1500);
+  return true; /* enchaînement automatique vers le chapitre 10, la finale */
+}
+
+/* ================================================================
+   CHAPITRE 10 — L'ANNEAU NOIR (FINALE)
+   Boss en 3 phases, bague récupérée, choix épargne / punition,
+   fin parfaite si aucune blessure et aucun coup raté sur les
+   3 phases (tentatives réussies), épilogue, crédits, FIN DU JEU.
+   ================================================================ */
+var perfFinale={coups:0,parfaits:0,rates:0,blessures:0};
+function capturerPerfFinale(){
+  if(combat&&combat.stats){
+    perfFinale.coups+=combat.stats.coups;
+    perfFinale.parfaits+=combat.stats.parfaits;
+    perfFinale.rates+=combat.stats.rates;
+    perfFinale.blessures+=combat.stats.blessures;
+  }
+}
+
+async function sceneCh10Anneau(gen){
+  chapitreActuel=10;pointDeControle('ch10anneau');mode='dialogue';
+  ambianceLieuSon('galerie');demarrerAmbianceGalerie();
+  perfFinale={coups:0,parfaits:0,rates:0,blessures:0};
+  await dire('K','Chapitre dix. L\'Anneau Noir.',KARIM);if(gen!==generation)return false;
+  await attendre(1000);
+  await dire('L','Je suis là, Karim. Derrière la vitre, à ta droite. Je vois tout. Je te dirai tout.',LINA_VITRE);if(gen!==generation)return false;
+  await dire('C','Une salle ronde. Pas de meubles, pas d\'angles. Juste nous deux, et les horloges qui nous écoutent.',COLLECTEUR);if(gen!==generation)return false;
+  ton({angle:0,dist:3.1,f0:2900,gain:0.09,duree:0.4,forme:'triangle'});await attendre(750);
+  await dire('C','Écoute-la sonner contre mon verre. Trente ans que je rêve de ce son. Et de ce soir.',COLLECTEUR);if(gen!==generation)return false;
+  await dire('K','Tu peux encore arrêter. Rends-moi la bague, ouvre la porte, et pars. Je ne te suivrai pas.',KARIM);if(gen!==generation)return false;
+  await dire('C','Partir où ? Ma collection est ici. Ma vie est ici. Ton père m\'a laissé une seule chose : cette rancune.',COLLECTEUR);if(gen!==generation)return false;
+  await dire('K','Il t\'a laissé des lettres. Tu ne les as pas ouvertes. C\'est toi qui as fermé la porte, pas lui.',KARIM);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('C','Je te propose un marché, une dernière fois. Tu pars avec ta femme, je garde la bague, et personne ne saigne.',COLLECTEUR);if(gen!==generation)return false;
+  await dire('K','Et les autres ? Ceux des vitrines ? Ils partent aussi, dans ton marché ?',KARIM);if(gen!==generation)return false;
+  await dire('C',"Eux, ils sont à moi. Pour toujours. C'est écrit dans l'or, non ?",COLLECTEUR);if(gen!==generation)return false;
+  await dire('L',"Karim, ne signe rien avec lui. Ton père a refusé son marché, lui aussi. C'est pour ça qu'il a eu une vie.",LINA_VITRE);if(gen!==generation)return false;
+  await dire('K',"Tu as entendu, l'ancien ? On refuse. Tous les deux. Comme lui.",KARIM);if(gen!==generation)return false;
+  await dire('K','Une dernière chose. Mes yeux, tu me les dois. La bague, tu me la dois. Ce soir, tu paies les deux.',KARIM);if(gen!==generation)return false;
+  await dire('C','Alors viens encaisser, champion. Dix-neuf victoires, aucune défaite... et un combat jamais terminé.',COLLECTEUR);if(gen!==generation)return false;
+  await dire('C','Assez. Sur le ring, ton père dansait. Voyons si le fils a hérité des pieds... ou seulement de la bague.',COLLECTEUR);if(gen!==generation)return false;
+  await dire('L','Karim, il enlève sa veste. Il se met en garde. Un vrai boxeur, je le vois à ses épaules.',LINA_VITRE);if(gen!==generation)return false;
+  await dire('K','Alors boxons. Mais moi, j\'ai un couteau. Et elle, elle a les yeux pour deux.',KARIM);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh10Phase1(gen){
+  mode='dialogue';pointDeControle('ch10combat1');
+  await dire('L','Il feinte des épaules, Karim. Attends le vrai pas. Le souffle, toujours le souffle.',LINA_VITRE);if(gen!==generation)return false;
+  var secteur=Math.floor(Math.random()*5);COMBATS.ch10phase1.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_VITRE);if(gen!==generation)return false;
+  await dire('C','Premier round, fils de mon frère. Montre-moi ce que tu vaux.',{angle:SECTEURS[secteur],dist:5.4});if(gen!==generation)return false;
+  indice('Phase 1 : les feintes du boxeur. Ne frappez que sur le souffle tout près.');
+  var ok=await jouerCombat('ch10phase1',gen);
+  COMBATS.ch10phase1.secteur=null;
+  if(!ok||gen!==generation)return false;
+  capturerPerfFinale();
+  mode='dialogue';
+  await dire('C','Touché. Bien touché, même. Ton père aurait été fier. Ça me rend malade.',COLLECTEUR_PRES);if(gen!==generation)return false;
+  souffle({angle:0,dist:2.4,f0:700,f1:260,q:1,gain:0.3,duree:0.6});await attendre(750);
+  await dire('L','Karim, il met un gilet. Un gilet pare-balles, sous sa chemise. Ta lame va glisser.',LINA_VITRE);if(gen!==generation)return false;
+  await dire('K','Respire. Un round à la fois. Lina, ta voix, c\'est mon coin du ring.',KARIM);if(gen!==generation)return false;
+  await dire('C','Tu sais pourquoi ton père a arrêté de voler ? Ta mère lui a dit : choisis. Moi, ou la nuit. Il a choisi le jour.',COLLECTEUR_PRES);if(gen!==generation)return false;
+  await dire('K',"Et toi, tu as choisi la nuit. Tous les soirs, depuis trente ans. C'est ton choix, pas le sien.",KARIM);if(gen!==generation)return false;
+  await dire('L','Karim, ton souffle. Ralentis. Il parle pour te fatiguer, je le vois.',LINA_VITRE);if(gen!==generation)return false;
+  vie=Math.min(6,vie+1);majVie(); /* second souffle entre les rounds */
+  await attendre(600);
+  return true;
+}
+
+async function sceneCh10Phase2(gen){
+  mode='dialogue';pointDeControle('ch10combat2');
+  await dire('C','Deuxième round. Cette fois, il faudra être parfait. Comme lui. Lui était toujours parfait.',COLLECTEUR);if(gen!==generation)return false;
+  var secteur=Math.floor(Math.random()*5);COMBATS.ch10phase2.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_VITRE);if(gen!==generation)return false;
+  await dire('L','Le centre, Karim. Le coup parfait, au cœur de la fenêtre. Rien d\'autre ne passera.',LINA_VITRE);if(gen!==generation)return false;
+  indice('Phase 2 : gilet pare-balles. Seul le coup parfait, au centre, le blesse.');
+  var ok=await jouerCombat('ch10phase2',gen);
+  COMBATS.ch10phase2.secteur=null;
+  if(!ok||gen!==generation)return false;
+  capturerPerfFinale();
+  mode='dialogue';
+  sonArmure(0,2.1);await attendre(600);
+  souffle({angle:0,dist:2.2,f0:420,f1:110,q:0.6,gain:0.55,duree:0.6,brun:true});await attendre(850);
+  await dire('C','Le gilet... Tu l\'as eu. Au centre. Exactement au centre. Comme ton père, le soir où il m\'a laissé.',COLLECTEUR_PRES);if(gen!==generation)return false;
+  await dire('L','Il jette le gilet, Karim. Il est en sueur. Et il sourit. Je n\'aime pas ce sourire.',LINA_VITRE);if(gen!==generation)return false;
+  await dire('C',"Ma fille a ton âge, Karim. Elle ne sait même pas que j'existe. Toi, au moins, tu sais qui était ton père.",COLLECTEUR_PRES);if(gen!==generation)return false;
+  await dire('K',"Je sais qui il est devenu. Le reste, je l'apprends ce soir. Et je ne le lui reprocherai pas.",KARIM);if(gen!==generation)return false;
+  await dire('C','Dernier round. Je n\'ai plus rien à perdre. Et un homme qui n\'a plus rien... va très vite.',COLLECTEUR);if(gen!==generation)return false;
+  await dire('K','Moi, j\'ai tout à retrouver. C\'est plus fort que la vitesse.',KARIM);if(gen!==generation)return false;
+  vie=Math.min(6,vie+1);majVie();
+  await attendre(600);
+  return true;
+}
+
+async function sceneCh10Phase3(gen){
+  mode='dialogue';pointDeControle('ch10combat3');
+  await dire('L','Karim, ses appuis changent. Il est léger, d\'un coup. Comme s\'il avait vingt ans.',LINA_VITRE);if(gen!==generation)return false;
+  var secteur=Math.floor(Math.random()*5);COMBATS.ch10phase3.secteur=secteur;
+  await dire('L',annonceDirection(secteur),LINA_VITRE);if(gen!==generation)return false;
+  await dire('C','Pour toujours, Karim. Voyons qui de nous deux tient le plus longtemps.',{angle:SECTEURS[secteur],dist:5.8});if(gen!==generation)return false;
+  await dire('L','Karim, je frappe la vitre si je vois un piège. Écoute mes coups comme ses pas.',LINA_VITRE);if(gen!==generation)return false;
+  await dire('K','Reçu. Toi, les yeux. Moi, les oreilles. Lui, tout seul.',KARIM);if(gen!==generation)return false;
+  indice('Phase 3 : la vitesse. Pas rapides, armement très court. Esquivez vers le bas, puis frappez.');
+  var ok=await jouerCombat('ch10phase3',gen);
+  COMBATS.ch10phase3.secteur=null;
+  if(!ok||gen!==generation)return false;
+  capturerPerfFinale();
+  mode='dialogue';
+  souffle({angle:0,dist:2,f0:340,f1:80,q:0.55,gain:0.7,duree:0.8,brun:true});await attendre(950);
+  ton({angle:14,dist:1.9,f0:3100,gain:0.1,duree:0.5,forme:'triangle'});await attendre(500);
+  ton({angle:20,dist:1.7,f0:2700,gain:0.08,duree:0.4,forme:'triangle'});await attendre(650);
+  await dire('L','Karim... la bague. Elle a glissé de son doigt. Elle roule sur le parquet, devant toi.',LINA_VITRE);if(gen!==generation)return false;
+  return true;
+}
+
+async function sceneCh10Bague(gen){
+  mode='dialogue';pointDeControle('ch10bague');
+  ton({angle:6,dist:1.5,f0:3300,gain:0.07,duree:0.6,forme:'triangle',attaque:0.05});await attendre(900);
+  await dire('K','Je l\'entends. Elle tourne sur elle-même. Elle chante, presque.',KARIM);if(gen!==generation)return false;
+  sonPas(0,1.2,true);await attendre(600);
+  souffle({angle:0,dist:0.9,f0:800,f1:350,q:1,gain:0.18,duree:0.5,attaque:0.15});await attendre(700);
+  ton({angle:0,dist:0.8,f0:3500,gain:0.08,duree:0.45,forme:'triangle'});await attendre(800);
+  await dire('K','Je l\'ai. Froide, lourde, réelle. Et à l\'intérieur, sous mon pouce... « Pour toujours. »',KARIM);if(gen!==generation)return false;
+  await attendre(1100);
+  await dire('K','Papa. Je l\'ai retrouvée. Je t\'ai retrouvé.',KARIM);if(gen!==generation)return false;
+  await dire('C',"Elle est à toi, maintenant. Vraiment à toi. Trente ans que je la garde, et elle ne m'a jamais appartenu.",COLLECTEUR_PRES);if(gen!==generation)return false;
+  await dire('K',"Parce qu'on ne garde pas l'amour sous verre. On le porte, ou on le perd.",KARIM);if(gen!==generation)return false;
+  sonCles(44,3.1);await attendre(650);sonPorte(44,2.9,false);await attendre(950);
+  sonPas(44,2.4,true);await attendre(520);sonPas(26,1.8,true);await attendre(600);
+  await dire('L','La porte s\'est ouverte. Karim !',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Lina. Viens là. Écoute mon cœur, il va exploser.',KARIM);if(gen!==generation)return false;
+  await attendre(1200);
+  if(vie<6){await dire('L','Assieds-toi contre moi. Respire. C\'est fini, Karim. Tu l\'as.',LINA_PRES);
+    if(gen!==generation)return false;
+    vie=Math.min(6,vie+2);majVie();await attendre(700);}
+  await dire('C','Alors... c\'est comme ça que ça finit. Le fils rend la bague au père. Et moi, je reste avec mes vitrines.',COLLECTEUR_PRES);if(gen!==generation)return false;
+  /* Fin parfaite : aucune blessure, aucun coup raté sur les 3 phases */
+  if(perfFinale.blessures===0&&perfFinale.rates===0){
+    await dire('C','Pas une égratignure. Pas un coup dans le vide. Tu sais ce que ça veut dire ? Tu es meilleur que lui.',COLLECTEUR_PRES);if(gen!==generation)return false;
+    await dire('K','Non. Ça veut dire que je n\'étais pas seul. Elle voyait, j\'écoutais. On était deux contre ton passé.',KARIM);if(gen!==generation)return false;
+  }else{
+    await dire('L','Tu tiens à peine debout, Karim. Mais tu tiens. Et la bague est dans ta main.',LINA_PRES);if(gen!==generation)return false;
+  }
+  return true;
+}
+
+async function sceneCh10Choix(gen){
+  mode='dialogue';pointDeControle('ch10choix');
+  await dire('C','Fais ce que tu veux de moi, Karim. Appelle la police. Brise mes vitrines. Ou laisse-moi là, avec mes horloges.',COLLECTEUR_PRES);if(gen!==generation)return false;
+  await dire('L','C\'est ton choix, Karim. Pas le mien. Pas celui de ton père. Le tien.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','À gauche, je le laisse partir. À droite, je le punis. Écoute ton cœur, Karim.',KARIM);if(gen!==generation)return false;
+  /* Choix par balayage, même geste que l'examen : gauche = épargner,
+     droite = punir, devant = hésiter (on réécoute, sans punition). */
+  mode='examen';
+  examen={restants:{0:'epargner',2:'hesiter',4:'punir'}};
+  indice('Balayez à gauche pour l\'épargner, à droite pour le punir.');
+  var tourCue=0;
+  var cues=setInterval(function(){
+    if(mode!=='examen'||enPause||!AC)return;
+    var k=[0,4][tourCue++%2]; /* les deux choix, un à la fois */
+    if(k===0)sonPorte(-58,3.4,false);       /* la porte ouverte, la liberté */
+    else sonCles(58,3.2);                   /* les clés, la police, la punition */
+  },1700);
+  var choix=null;
+  while(!choix&&gen===generation){
+    var secteur=await new Promise(function(r){examen.resoudre=r;});
+    if(gen!==generation)break;
+    if(secteur===0)choix='epargner';
+    else if(secteur===4)choix='punir';
+    else{
+      mode='dialogue';indice('');
+      await dire('K','Pas encore. Laisse-moi écouter ce que je ressens, une seconde de plus.',KARIM);
+      if(gen!==generation)break;
+      mode='examen';indice('Balayez à gauche pour l\'épargner, à droite pour le punir.');
+    }
+  }
+  clearInterval(cues);examen=null;indice('');
+  if(gen!==generation)return false;
+  mode='dialogue';
+  if(choix==='epargner'){
+    await dire('K','Lève-toi. Pars. Et emporte les lettres de mon père. Lis-les, cette fois. Toutes.',KARIM);if(gen!==generation)return false;
+    await attendre(1000);
+    await dire('C','Tu me laisses partir ? Après tout ce que je t\'ai pris ?',COLLECTEUR_PRES);if(gen!==generation)return false;
+    await dire('K','Tu ne m\'as rien pris. Tu m\'as rendu mon père, ce soir. Le reste, c\'est entre toi et lui.',KARIM);if(gen!==generation)return false;
+    await dire('L','Et la galerie, Karim ? Tous ces objets, toutes ces vies ?',LINA_PRES);if(gen!==generation)return false;
+    await dire('C','Je les rendrai. Un par un. Avec les plaques. C\'est... c\'est le moins que je puisse faire.',COLLECTEUR_PRES);if(gen!==generation)return false;
+    sonPas(-30,2.6,true);await attendre(600);sonPas(-44,3.4,true);await attendre(700);
+    sonPorte(-58,4,false);await attendre(1000);
+    await dire('L',"Tu l'as laissé partir, Karim. Après tout ça.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Mon père l'a laissé derrière lui, une fois. Moi, je le laisse devant. C'est différent. C'est la fin de l'histoire.",KARIM);if(gen!==generation)return false;
+  await dire('L','Il est parti, Karim. Avec les lettres contre sa poitrine. Comme un trésor.',LINA_PRES);if(gen!==generation)return false;
+  }else{
+    await dire('K','Non. Tu ne partiras pas comme mon père est parti. Toi, tu restes. Et tu regardes.',KARIM);if(gen!==generation)return false;
+    sonVerre(-40,2.6);await attendre(750);sonVerre(36,2.8);await attendre(850);
+    await dire('L','Karim, les vitrines... Tu les brises toutes ?',LINA_PRES);if(gen!==generation)return false;
+    await dire('K','Je les libère. Chaque objet rentrera chez lui. Chaque plaque deviendra une adresse.',KARIM);if(gen!==generation)return false;
+    await dire('C','Arrête... je t\'en prie. C\'est tout ce que j\'ai. C\'est toute ma vie, sous ce verre.',COLLECTEUR_PRES);if(gen!==generation)return false;
+    await dire('K','C\'était la vie des autres. La tienne commence quand la police arrivera. Lis les lettres de mon père en attendant.',KARIM);if(gen!==generation)return false;
+    await dire('C','Tu es plus dur que ton père, finalement. Lui, il écrivait. Toi, tu brises.',COLLECTEUR_PRES);if(gen!==generation)return false;
+  await dire('K',"Lui, il a eu trente ans pour écrire. Moi, j'ai une nuit pour finir. Chacun son round.",KARIM);if(gen!==generation)return false;
+  sonTelephone(24,2.2);await attendre(1100);
+    await dire('L','La police est en route. Il est assis au milieu de sa galerie brisée. Il pleure, Karim.',LINA_PRES);if(gen!==generation)return false;
+  }
+  return true;
+}
+
+async function sceneCh10Epilogue(gen){
+  mode='dialogue';pointDeControle('ch10epilogue');
+  ambianceLieuSon('appartement');
+  await attendre(1200);
+  sonPorte(0,1.5,false);await attendre(900);
+  sonPas(0,1.3,true);await attendre(520);sonPas(0,1.2,true);await attendre(750);
+  await dire('L','On est rentrés. L\'appartement sent le café froid et la pluie qui s\'arrête.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','La fenêtre est fermée, cette fois. Je l\'entends. Plus de courant d\'air.',KARIM);if(gen!==generation)return false;
+  ton({angle:4,dist:1.7,f0:1320,gain:0.08,duree:0.3,forme:'triangle'});await attendre(650);
+  await dire('L','Le coffret est là, Karim. Devant toi. Tu peux la remettre à sa place.',LINA_PRES);if(gen!==generation)return false;
+  await attendre(1000);
+  ton({angle:4,dist:1.2,f0:3400,gain:0.07,duree:0.45,forme:'triangle'});await attendre(850);
+  await dire('K','Non. Pas dans le coffret. Une bague, ça se porte. Donne-moi ta main, Lina.',KARIM);if(gen!==generation)return false;
+  await attendre(900);
+  await dire('L','Karim... c\'est la bague de ton père.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','C\'était la sienne. Maintenant, c\'est la nôtre. Pour toujours. Tu entends comme ça sonne juste ?',KARIM);if(gen!==generation)return false;
+  await attendre(1300);
+  await dire('L','Je l\'entends. Et je te vois, moi. Fatigué, blessé, et plus vivant que jamais.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','La ville se réveille. Les horloges donnent enfin la même heure. Et moi, j\'écoute.',KARIM);if(gen!==generation)return false;
+  await dire('L',"Demain, on commencera la tournée des vitrines. La montre, l'alliance, le violon. On rendra tout.",LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Demain. Ce soir, écoute. La pluie s'est arrêtée. La ville respire. Et nous aussi.",KARIM);if(gen!==generation)return false;
+  await dire('L','Pour toujours, Karim ?',LINA_PRES);if(gen!==generation)return false;
+  await dire('K',"Pour toujours, Lina. Et cette fois, c'est moi qui le grave.",KARIM);if(gen!==generation)return false;
+  await attendre(1400);
+  /* Crédits — transparence voix IA, dite dans le jeu */
+  await dire('K','L\'Anneau Noir. Une histoire qui s\'écoute, du premier pas au dernier souffle.',KARIM);if(gen!==generation)return false;
+  await dire('L','Les voix de Karim, de Lina et du Collectionneur sont des voix générées par intelligence artificielle.',LINA_PRES);if(gen!==generation)return false;
+  await dire('K','Merci d\'avoir écouté jusqu\'au bout. Chapitre dix terminé.',KARIM);if(gen!==generation)return false;
+  await attendre(1200);
+  await dire('L','Fin du jeu, Karim. On rentre à la maison.',LINA_PRES);if(gen!==generation)return false;
+  await attendre(1600);
+  /* ===== FIN DU JEU ===== */
+  mode='fin';
+  save.termine=true;save.chapitre=10;save.chapitreMax=10;
+  save.checkpoint='fin-jeu';save.vie=vie;sauver();
+  hitEmpire('anneau-jeu-termine');
+  indice('');
+  return true; /* FIN DU JEU : le parent affiche l'écran de fin */
+}
+
+
 var ORDRE=[['intro',sceneIntro],['examen',sceneExamen],['combat1',sceneAvantCombat1],
   ['interlude1',sceneInterlude1],['combat2',sceneCombat2],['interlude2',sceneInterlude2],['combat3',sceneCombat3],
-  ['ch2bar',sceneCh2Bar],['ch2explo',sceneCh2Exploration],['ch2arriere',sceneCh2Arriere],['ch2chien',sceneCh2Chien],['ch2quais',sceneCh2Quais],['ch2registre',sceneCh2Registre]];
+  ['ch2bar',sceneCh2Bar],['ch2explo',sceneCh2Exploration],['ch2arriere',sceneCh2Arriere],['ch2chien',sceneCh2Chien],['ch2quais',sceneCh2Quais],['ch2registre',sceneCh2Registre]].concat([['ch3descente',sceneCh3Descente],['ch3explo',sceneCh3Exploration],['ch3bottes',sceneCh3Bottes],['ch3silencieux',sceneCh3Silencieux],['ch3rat',sceneCh3Rat],['ch4cave',sceneCh4Cave],['ch4etages',sceneCh4Etages],['ch4chaine',sceneCh4Chaine],['ch4sniper',sceneCh4Sniper],['ch4jumelles',sceneCh4Jumelles]],ORDRE_CH5_CH6,ORDRE_CH7_CH8,[['ch9galerie',sceneCh9Galerie],['ch9garde',sceneCh9Garde],['ch9duel',sceneCh9Duel],['ch9verite',sceneCh9Verite],['ch9capture',sceneCh9Capture],['ch9liberation',sceneCh9Liberation],['ch10anneau',sceneCh10Anneau],['ch10phase1',sceneCh10Phase1],['ch10phase2',sceneCh10Phase2],['ch10phase3',sceneCh10Phase3],['ch10bague',sceneCh10Bague],['ch10choix',sceneCh10Choix],['ch10epilogue',sceneCh10Epilogue]]);
 var REPRISE={intro:0,examen:1,combat1:2,interlude1:3,combat2:4,interlude2:5,combat3:6,ch2bar:7,ch2combat4:7,ch2explo:8,ch2combat4b:8,ch2arriere:9,ch2combat5:9,ch2chien:10,ch2combat6b:10,ch2quais:11,ch2combat6:11,ch2registre:12,fin:0};
+Object.assign(REPRISE,{"ch3descente": 13, "ch3explo": 14, "ch3bottes": 15, "ch3silencieux": 16, "ch3rat": 17, "ch4cave": 18, "ch4etages": 19, "ch4chaine": 20, "ch4sniper": 21, "ch4jumelles": 22, "ch3combat7": 15, "ch3combat8": 16, "ch3combat9": 17, "ch4combat10": 20, "ch4combat11": 21, "ch4combat12": 22});
+Object.keys(REPRISE_CH5_CH6).forEach(function(k){REPRISE[k]=REPRISE_CH5_CH6[k]+23;});
+Object.keys(REPRISE_CH7_CH8).forEach(function(k){REPRISE[k]=REPRISE_CH7_CH8[k]+37;});
+Object.assign(REPRISE,{"ch9galerie": 51, "ch9garde": 52, "ch9duel": 53, "ch9verite": 54, "ch9capture": 55, "ch9liberation": 56, "ch10anneau": 57, "ch10phase1": 58, "ch10phase2": 59, "ch10phase3": 60, "ch10bague": 61, "ch10choix": 62, "ch10epilogue": 63});
+
 async function lancerChapitre(depuis,direct){
   var gen=++generation;
   initAudio();predecoderVoix();
   cacherEcrans();$('hud').hidden=false;majVie();
-  var debut=REPRISE[depuis]||0;chapitreActuel=debut>=7?2:1;ambianceLieu=chapitreActuel===2?'bar':'appartement';
+  var debut=REPRISE[depuis]||0;chapitreActuel=1;ambianceLieu=chapitreActuel===2?'bar':'appartement';
   if(debut>0&&!direct){vie=Math.max(save.vie||6,4);majVie();
     dire('K',"On reprend où on s'était arrêtés.",KARIM);await attendre(1600);}
   for(var i=debut;i<ORDRE.length;i++){
     if(gen!==generation)return;
+    var mChap=ORDRE[i][0].match(/^ch(\d+)/);chapitreActuel=mChap?parseInt(mChap[1]):1;save.chapitre=chapitreActuel;save.chapitreMax=Math.max(save.chapitreMax||1,chapitreActuel);sauver();
     var ok=await ORDRE[i][1](gen);
     if(!ok||gen!==generation)return;
   }
   /* fin du chapitre */
-  mode='fin';save.termine=true;save.termine1=true;save.chapitreMax=2;save.checkpoint='fin';save.vie=vie;sauver();
-  hitEmpire('anneau-chapitre2-termine');
+  mode='fin';save.termine=true;save.termine1=true;save.chapitreMax=10;save.checkpoint='fin-jeu';save.vie=vie;sauver();
+  hitEmpire('anneau-jeu-termine');
   var st=save.stats;
-  $('fin-titre').innerHTML='Chapitre 2<br>terminé';
-  $('fin-texte').textContent='Le registre, la bague fondue demain, et les égouts sous la ville. '+
-    'Coups portés : '+st.coups+' · coups parfaits : '+st.parfaits+' · blessures : '+st.blessures+
-    (st.morts?' · Karim est tombé '+st.morts+' fois, Lina l\'a relevé.':'.');
+  $('fin-titre').innerHTML='L\'Anneau Noir<br>terminé';
+  $('fin-texte').textContent='La bague est revenue. Karim et Lina rentrent à la maison. Coups portés : '+st.coups+' · coups parfaits : '+st.parfaits+' · blessures : '+st.blessures+(st.morts?' · Karim est tombé '+st.morts+' fois, Lina l\'a relevé.':'.');
   $('hud').hidden=true;indice('');sousTitre('','');
   montrerEcran('ecran-fin');
 }
@@ -1077,9 +3351,9 @@ function montrerEcran(id){
 }
 var aideRetour='ecran-menu';
 function majMenu(){
-  var peutReprendre=save.checkpoint&&save.checkpoint!=='intro'&&save.checkpoint!=='fin';
+  var peutReprendre=save.checkpoint&&save.checkpoint!=='intro'&&save.checkpoint!=='fin'&&save.checkpoint!=='fin-jeu';
   $('btn-reprendre').hidden=!peutReprendre;
-  $('btn-reprendre').textContent='Reprendre ma partie'+(save.chapitre===2?' — chapitre 2':' — chapitre 1');
+  $('btn-reprendre').textContent='Reprendre ma partie — chapitre '+(save.chapitre||1);
   $('menu-chapitre').textContent='Chapitre 1 — L\'appartement · Chapitre 2 — Le bar Le Phare';
   $('btn-sous').textContent='Sous-titres : '+(save.sousTitres?'oui':'non');
   $('btn-sous').setAttribute('aria-label','Sous-titres '+(save.sousTitres?'activés':'désactivés')+'. Toucher pour '+(save.sousTitres?'désactiver':'activer')+'.');
@@ -1088,7 +3362,7 @@ function ouvrirPause(){
   if(mode==='menu'||mode==='fin'||enPause)return;
   enPause=true;
   if(AC)AC.suspend(); /* arrière-plan : audio coupé net */
-  $('pause-info').textContent=(chapitreActuel===2?'Chapitre 2 — Le bar Le Phare':'Chapitre 1 — L\'appartement')+' · vie '+vie+' sur 6';
+  $('pause-info').textContent='Chapitre '+chapitreActuel+' · vie '+vie+' sur 6';
   montrerEcran('ecran-pause');
 }
 function fermerPause(){
@@ -1105,12 +3379,28 @@ function retourMenu(){
 function jouerChapitreDirect(n){
   initAudio();vie=6;majVie();
   save.chapitreMax=Math.max(save.chapitreMax||1,n);sauver();
-  lancerChapitre(n===2?'ch2bar':'intro',true);
+  lancerChapitre({"1": "intro", "2": "ch2bar", "3": "ch3descente", "4": "ch4cave", "5": "ch5arrivee", "6": "ch6arrivee", "7": "ch7hopital", "8": "ch8toit", "9": "ch9galerie", "10": "ch10anneau"}[n]||'intro',true);
 }
 $('btn-nouveau').addEventListener('click',function(){jouerChapitreDirect(1);});
 $('btn-ch2').addEventListener('click',function(){jouerChapitreDirect(2);});
 $('btn-pause-ch1').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(1);});
 $('btn-pause-ch2').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(2);});
+$('btn-ch3').addEventListener('click',function(){jouerChapitreDirect(3);});
+$('btn-pause-ch3').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(3);});
+$('btn-ch4').addEventListener('click',function(){jouerChapitreDirect(4);});
+$('btn-pause-ch4').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(4);});
+$('btn-ch5').addEventListener('click',function(){jouerChapitreDirect(5);});
+$('btn-pause-ch5').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(5);});
+$('btn-ch6').addEventListener('click',function(){jouerChapitreDirect(6);});
+$('btn-pause-ch6').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(6);});
+$('btn-ch7').addEventListener('click',function(){jouerChapitreDirect(7);});
+$('btn-pause-ch7').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(7);});
+$('btn-ch8').addEventListener('click',function(){jouerChapitreDirect(8);});
+$('btn-pause-ch8').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(8);});
+$('btn-ch9').addEventListener('click',function(){jouerChapitreDirect(9);});
+$('btn-pause-ch9').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(9);});
+$('btn-ch10').addEventListener('click',function(){jouerChapitreDirect(10);});
+$('btn-pause-ch10').addEventListener('click',function(){enPause=false;if(AC)AC.resume();jouerChapitreDirect(10);});
 $('btn-reprendre').addEventListener('click',function(){
   initAudio();lancerChapitre(save.checkpoint);
 });
@@ -1130,7 +3420,7 @@ $('btn-pause-checkpoint').addEventListener('click',function(){
 });
 $('btn-pause-aide').addEventListener('click',function(){aideRetour='ecran-pause';montrerEcran('ecran-aide');});
 $('btn-pause-menu').addEventListener('click',retourMenu);
-$('btn-fin-rejouer').addEventListener('click',function(){jouerChapitreDirect(2);});
+$('btn-fin-rejouer').addEventListener('click',function(){jouerChapitreDirect(10);});$('btn-fin-rejouer').textContent='Rejouer le chapitre 10';
 $('btn-fin-ch1').addEventListener('click',function(){$('btn-nouveau').click();});
 $('btn-fin-menu').addEventListener('click',retourMenu);
 document.addEventListener('visibilitychange',function(){
@@ -1233,26 +3523,26 @@ function dessiner(now){
   /* Animation couteau : uniquement quand un ennemi est touché,
      lame pointée vers le secteur frappé, arc de trajectoire, fondu 380 ms */
   if(animCouteau){
-    var age=(now-animCouteau.debut)/380;
+    var age=(now-animCouteau.debut)/700;
     if(age>=1)animCouteau=null;
     else{
       var ka=SECTEURS[animCouteau.secteur]*Math.PI/180;
       var prog=Math.sin(Math.min(age,1)*Math.PI); /* sortie puis retour */
       var kx=cx,ky=cy+R*0.55;
-      var tipx=cx+Math.sin(ka)*R*(0.7+1.15*prog),tipy=cy-Math.cos(ka)*R*(0.7+1.15*prog)+R*0.2;
+      var tipx=cx+Math.sin(ka)*R*(0.7+1.9*prog),tipy=cy-Math.cos(ka)*R*(0.7+1.9*prog)+R*0.2;
       var alpha=(1-age)*(animCouteau.parfait?1:0.85);
       ctx2d.save();ctx2d.globalAlpha=alpha;ctx2d.lineCap='round';
       /* arc de trajectoire */
       ctx2d.beginPath();ctx2d.arc(cx,cy,R*(0.9+0.8*prog),-Math.PI/2+ka-0.55*prog,-Math.PI/2+ka+0.15);
       ctx2d.strokeStyle=animCouteau.parfait?'rgba(244,220,154,.9)':'rgba(220,228,240,.75)';
-      ctx2d.lineWidth=5*devicePixelRatio;ctx2d.shadowColor='rgba(244,220,154,.9)';ctx2d.shadowBlur=18*devicePixelRatio;
+      ctx2d.lineWidth=10*devicePixelRatio;ctx2d.shadowColor='rgba(244,220,154,.9)';ctx2d.shadowBlur=18*devicePixelRatio;
       ctx2d.stroke();
       /* lame */
       var mx=(kx+tipx)/2+Math.cos(ka)*R*0.10,my=(ky+tipy)/2+Math.sin(ka)*R*0.10;
       ctx2d.beginPath();ctx2d.moveTo(kx,ky);ctx2d.quadraticCurveTo(mx,my,tipx,tipy);
-      ctx2d.strokeStyle='#eef2f8';ctx2d.lineWidth=7*devicePixelRatio;ctx2d.stroke();
+      ctx2d.strokeStyle='#ffffff';ctx2d.lineWidth=16*devicePixelRatio;ctx2d.stroke();
       ctx2d.beginPath();ctx2d.moveTo(kx,ky);ctx2d.lineTo(kx-Math.sin(ka)*R*0.34,ky+Math.cos(ka)*R*0.34);
-      ctx2d.strokeStyle='#3a2a16';ctx2d.lineWidth=11*devicePixelRatio;ctx2d.shadowBlur=0;ctx2d.stroke();
+      ctx2d.strokeStyle='#5a3a16';ctx2d.lineWidth=20*devicePixelRatio;ctx2d.shadowBlur=0;ctx2d.stroke();
       /* éclat au point d'impact */
       ctx2d.beginPath();ctx2d.arc(tipx,tipy,R*0.16*prog+2,0,Math.PI*2);
       ctx2d.fillStyle=animCouteau.parfait?'rgba(244,220,154,.95)':'rgba(200,40,30,.9)';ctx2d.fill();
