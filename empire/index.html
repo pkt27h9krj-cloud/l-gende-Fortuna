@@ -60,17 +60,16 @@ function load(){
   function P(k){var p=get(k);jobs.push(p);return p}
   var visites=P('visites');
   var jours=[];for(var i=0;i<7;i++)jours.push(P('visites-'+dayKey(i)));
-  var jeux=[['🏎️ Street Racing',P('open-street')],['🌌 Galaxie Attack',P('open-galaxie')],
+  var jeux=[['🏎️ Street Racing',P('open-street')],['🏃 Poursuite',P('open-poursuite')],
             ['🔥 La Guerre des Flammes',P('open-flammes')],['🎰 FORTUNA casino',P('open-casino')]];
-  var diff=[['Galaxie Attack, Facile',P('galaxie-diff-facile')],['Galaxie Attack, Normal',P('galaxie-diff-normal')],
-            ['Galaxie Attack, Difficile',P('galaxie-diff-difficile')],['Flammes, Facile',P('flammes-diff-facile')],
+  var diff=[['Flammes, Facile',P('flammes-diff-facile')],
             ['Flammes, Normale',P('flammes-diff-normale')],['Flammes, Difficile',P('flammes-diff-difficile')]];
   var niv=[['Casino, niveau 1',P('casino-niveau-0')],['Casino, niveaux 2 à 4',P('casino-niveau-1')],
            ['Casino, niveaux 5 à 9',P('casino-niveau-2')],['Casino, niveaux 10 à 19',P('casino-niveau-3')],
            ['Casino, niveau 20 et plus',P('casino-niveau-4')],
-           ['Galaxie, aucune élimination',P('galaxie-kills-0')],['Galaxie, 1 à 99 éliminations',P('galaxie-kills-1')],
-           ['Galaxie, 100 à 499 éliminations',P('galaxie-kills-2')],['Galaxie, 500 à 1 999 éliminations',P('galaxie-kills-3')],
-           ['Galaxie, 2 000 éliminations et plus',P('galaxie-kills-4')],
+           
+           
+           
            ['Flammes, recrue sans XP',P('flammes-xp-0')],['Flammes, moins de 300 XP',P('flammes-xp-1')],
            ['Flammes, 300 à 1 299 XP',P('flammes-xp-2')],['Flammes, 1 300 à 3 499 XP',P('flammes-xp-3')],
            ['Flammes, 3 500 XP et plus, commandant',P('flammes-xp-4')],
