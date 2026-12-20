@@ -225,10 +225,12 @@ function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudio
 /* BLOC B : aucun oscillateur moteur. Le moteur est uniquement la boucle
    reelle de la voiture (ENG_LOOPS / __realEngine plus bas) ; si elle ne
    charge pas, silence, jamais de synthese de remplacement. */
-function engineSound(family,speed01,on){if(!AC||!engOsc)return;const base={elec:180,f1:320,v12:90,v8:65,flat:80,turbo:110}[family]||90;
-engOsc.type=family==="elec"?"sine":family==="f1"?"sawtooth":"square";
-engOsc.frequency.setTargetAtTime(base+speed01*(family==="f1"?900:420),AC.currentTime,.05);
-engGain.gain.setTargetAtTime(on?.05*vol:0,AC.currentTime,.08)}
+/* Moteur V8 reel partage avec Ville Neon (lf-moteur-v8.js) : vrai HEMI
+   CC0 decoupe en 7 boucles de regime, suit vitesse, 7 rapports et doigt.
+   Meme son dans les deux jeux de course, demande du createur. */
+function engineSound(family,speed01,on){if(!AC)return;
+ var gaz=(typeof R!=="undefined"&&R&&(R.gas||R.hold))?1:.22;
+ if(window.LFMoteurV8)LFMoteurV8.drive(AC,speed01,gaz,!!on,Math.min(1,.72*vol/.8))}
 function beep(fr,dur,type){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=fr;
 g.gain.setValueAtTime(.12*vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
 o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
@@ -1009,7 +1011,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-radio.js"></script><script>
+<script src="lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
@@ -1398,7 +1400,7 @@ addEventListener("mouseup",function(){if(R)R.hold=false})})();
 function pauseAll(){if(window.__bgPaused)return;window.__bgPaused=true;
  wasPlaying=!!(typeof musicEl!=="undefined"&&musicEl&&!musicEl.paused);
  try{if(typeof musicEl!=="undefined"&&musicEl)musicEl.pause()}catch(e){}
- try{if(window.__realEngine)window.__realEngine(0,0,false)}catch(e){}
+ try{if(window.LFMoteurV8)LFMoteurV8.stop()}catch(e){} try{if(window.__realEngine)window.__realEngine(0,0,false)}catch(e){}
  try{if(typeof AC!=="undefined"&&AC&&AC.state==="running")AC.suspend()}catch(e){}}
 function resumeAll(){if(!window.__bgPaused)return;window.__bgPaused=false;
  try{if(typeof AC!=="undefined"&&AC&&AC.state==="suspended"&&typeof R!=="undefined"&&R&&!R.over)AC.resume()}catch(e){}
