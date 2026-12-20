@@ -682,7 +682,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
 "<h3>🧭 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
-"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit et inclinaison : 20 décembre 2026, v18. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
+"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison : 20 décembre 2026, v19. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -796,9 +796,9 @@ const K50=(30+160*st.grip50*(pw?pw.gripMul:1))*grip,D50=1.7*Math.sqrt(K50);
 const tiltSteer=window.LFTilt?LFTilt.get():0;
 R.steerEff=Math.max(-1,Math.min(1,R.steer+tiltSteer));
 for(let sub=0;sub<2;sub++){const h=dt/2,kDrift=(R.drift&&vWorld>14)?.32:1;
- if(R.hold&&R.steer===0){const targetX=Math.max(-1.15,Math.min(1.15,R.tx+tiltSteer*.78));
+ if((R.hold&&R.steer===0)||(!R.hold&&tiltSteer!==0)){const targetX=Math.max(-1.15,Math.min(1.15,R.hold?R.tx+tiltSteer*.78:tiltSteer*.95));
   R.vx+=(K50*kDrift*(targetX-R.x)/5.13-D50*(R.drift?.55:1)*R.vx/5.13)*h}
- R.vx+=R.steerEff*h*(2.2+st.grip50*2)*grip*(R.hold?.45:1);
+ R.vx+=R.steerEff*h*(2.2+st.grip50*2)*grip*(R.hold?.45:tiltSteer?.2:1);
  R.x+=R.vx*h;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x))}
 if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else if(!(pw&&pw.freeze))R.combo=Math.max(1,R.combo-dt*.25);
@@ -816,7 +816,7 @@ R.effDist=R.dist+R.y*45;
 /* Bifurcations reelles sur tous les circuits : approche annoncee, choix
    gauche/droite au doigt au point de separation, particularite par chemin,
    puis jonction. Types en rotation. */
-if(!R.fork)R.fork={at:700,idx:0,state:"approach",side:null,endsAt:0,announced:false};
+if(!R.fork)R.fork={at:R.dist+450,atT:R.t+11,idx:0,state:"approach",side:null,endsAt:0,endsT:0,announced:false};
 {const F=R.fork,types=[
  {lk:"rampes",rk:"plateformes",l:"🚀 Chemin des rampes",r:"🪜 Plateformes à sauter",lc:"#7cfc00",rc:"#ff9f0a"},
  {lk:"or",rk:"vitesse",l:"✨ Voie dorée",r:"⚡ Voie rapide",lc:"#ffcc33",rc:"#33e5ff"},
@@ -824,9 +824,11 @@ if(!R.fork)R.fork={at:700,idx:0,state:"approach",side:null,endsAt:0,announced:fa
  {lk:"piege",rk:"or",l:"💣 Voie piégée ×3",r:"✨ Voie dorée",lc:"#ff3340",rc:"#ffcc33"},
  {lk:"plateformes",rk:"rampes",l:"🪜 Plateformes à sauter",r:"🚀 Chemin des rampes",lc:"#ff9f0a",rc:"#7cfc00"}];
  const ty=types[F.idx%types.length];F.type=ty;
- if(F.state==="approach"&&!F.announced&&R.dist>=F.at-340){F.announced=true;
-  say("Bifurcation devant, la route se sépare en deux ! À gauche : "+ty.l+". À droite : "+ty.r+". Glisse ton doigt du côté que tu choisis, les panneaux sont au-dessus de chaque chemin.")}
- if(F.state==="approach"&&R.dist>=F.at){F.state="branch";F.side=R.x<0?"gauche":"droite";F.endsAt=R.dist+430;
+ if(R.speed<25){if(F.state==="approach")F.atT+=dt;else F.endsT+=dt}
+ if(F.state==="approach")F.at=R.dist+Math.max(0,F.atT-R.t)*Math.max(R.vWorld||0,20);
+ if(F.state==="approach"&&!F.announced&&F.atT-R.t<=5){F.announced=true;
+  say("Bifurcation devant, la route se sépare en deux ! À gauche : "+ty.l+". À droite : "+ty.r+". Glisse ton doigt ou penche le téléphone du côté que tu choisis, les panneaux sont au-dessus de chaque chemin.")}
+ if(F.state==="approach"&&R.t>=F.atT){F.state="branch";F.side=R.x<0?"gauche":"droite";F.endsT=R.t+6;F.endsAt=R.dist+Math.max(280,(R.vWorld||40)*6);
   const left=F.side==="gauche",kind=left?ty.lk:ty.rk,lane=left?-.55:.55;
   if(kind==="rampes"){for(let j=0;j<4;j++){R.ramps.push({z:R.dist+70+j*85,lane:lane,said:j>0,done:false,fork:true});
    for(let k=0;k<5;k++)R.items.push({z:R.dist+95+j*85+k*9,lane:lane,taken:false,air:true,h:2.2,fork:true})}}
@@ -842,9 +844,9 @@ if(!R.fork)R.fork={at:700,idx:0,state:"approach",side:null,endsAt:0,announced:fa
   else if(kind==="piege"){R.forkComboUntil=R.t+10;
    for(let j=0;j<14;j++)R.items.push({z:R.dist+35+j*24,lane:lane,taken:false,fork:true});
    R.traffic.forEach((tr,i)=>{if(i<3){tr.z=R.dist+110+i*120;tr.lane=lane+(i%2?.35:-.35);tr.passed=false}})}
-  say("Chemin de "+F.side+" choisi : "+(left?ty.l:ty.r)+". Jonction dans 430 mètres.");beep(left?760:980,.18)}
- if(F.state==="branch"&&R.dist>=F.endsAt){say("Jonction : les deux chemins se rejoignent.");beep(880,.15);
-  R.fork={at:R.dist+1250,idx:F.idx+1,state:"approach",side:null,endsAt:0,announced:false}}}
+  say("Chemin de "+F.side+" choisi : "+(left?ty.l:ty.r)+". Jonction dans "+Math.round(F.endsAt-R.dist)+" mètres.");beep(left?760:980,.18)}
+ if(F.state==="branch"&&R.t>=F.endsT){say("Jonction : les deux chemins se rejoignent. Prochaine bifurcation dans une quinzaine de secondes.");beep(880,.15);
+  R.fork={at:R.dist+450,atT:R.t+9,idx:F.idx+1,state:"approach",side:null,endsAt:0,endsT:0,announced:false}}}
 engineSound(car.i,R.speed/st.spd,true);
 R.ramps.forEach(rp=>{if(!rp.said&&R.dist>=rp.z-220){rp.said=true;say("Rampe devant, "+(rp.lane<-.2?"à gauche":rp.lane>.2?"à droite":"au centre")+". Fonce dessus pour sauter et attraper les cristaux en l'air.")}
 if(!rp.done&&R.dist>=rp.z&&R.dist<=rp.z+30){rp.done=true;
@@ -1170,7 +1172,7 @@ window.__decorV50={id:circ.id,kind:circ.kind,dist:R.dist,speed:R.speed,photo:fal
 function _hash(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 function _poly(pts,fill,alpha){x.globalAlpha=alpha==null?1:alpha;x.fillStyle=fill;x.beginPath();
 x.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);x.closePath();x.fill();x.globalAlpha=1}
-function _celestial(){var hx=W/2-R.x*W*.05,hy=H*.40;
+function _celestial(){var hx=W/2-R.x*W*.05,hy=H*.16;
 if(circ.id==="desert"){x.fillStyle="#ffb347";x.shadowColor="#ff8c33";x.shadowBlur=60;
 x.beginPath();x.arc(hx,hy-H*.05,Math.min(W,H)*.11,0,7);x.fill();x.shadowBlur=0}
 else if(circ.id==="pont"){x.fillStyle="#eaf2ff";x.shadowColor="#bcd6ff";x.shadowBlur=34;
@@ -1182,7 +1184,7 @@ eg.addColorStop(0,"#9fd8ff");eg.addColorStop(.55,"#2470d8");eg.addColorStop(1,"#
 x.fillStyle=eg;x.shadowColor="#33e6ff";x.shadowBlur=36;x.beginPath();x.arc(ex,ey,er,0,7);x.fill();x.shadowBlur=0;
 x.fillStyle="rgba(80,255,160,.5)";x.beginPath();x.ellipse(ex-er*.3,ey+er*.15,er*.42,er*.2,-.5,0,7);x.fill()}}
 _celestial();
-for(var i=0;i<80;i++){x.fillStyle="rgba(255,255,255,.85)";x.fillRect((i*97)%W,((i*57+R.dist*3)%(H*.42)+H*.42)%(H*.42),3,3)}
+for(var i=0;i<80;i++){x.fillStyle="rgba(255,255,255,.85)";x.fillRect((i*97)%W,((i*57+R.dist*3)%(H*.20)+H*.20)%(H*.20),3,3)}
 /* Camera de sensation v50 : FOV 58+15*sp01 deg (elargissement avec la
    vitesse), hauteur 3.1+0.6*sp01 m, recul 6.6+2*sp01 m, route 14 m de
    large, segments 2 m (DS v50). Avant : p=1/(1+d*.045) plat, horizon
@@ -1192,7 +1194,7 @@ var fovT=58+Math.min(1,sp01c)*15+(R.pwUntil>R.t?5:0)+(R.jump>0?4:0);
 R.fov=(R.fov||60)+(fovT-(R.fov||60))*.08;
 var focal=(H/2)/Math.tan(R.fov*Math.PI/360);
 var camH=3.1+Math.min(1,sp01c)*.6,camBack=6.6+Math.min(1,sp01c)*2;
-var horizon=H*.47,segLen=2,nSeg=230,base=Math.floor(R.dist/segLen),frac=(R.dist-base*segLen)/segLen;
+var _land0=W>H||document.body.classList.contains("lf-cockpit");var horizon=H*(_land0?.14:.27),segLen=2,nSeg=230,base=Math.floor(R.dist/segLen),frac=(R.dist-base*segLen)/segLen;
 function curveAt(z){return Math.sin(z*.006+circ.id.length)*1.4+Math.sin(z*.0017+circ.id.length*2)*2.0}
 function hillAt(z){return Math.sin(z*.004+circ.id.length)*26}
 function projSc(d){return focal/Math.max(1.2,d+camBack)}
@@ -1298,40 +1300,42 @@ return{x:W/2+(lane*6.2-R.x*4.4)*sc+Math.sin(z*.006+circ.id.length)*sc*.4,y:horiz
    solides et bien visibles, ilot central noir a chevrons, panneaux
    au-dessus de chaque chemin (nom + couleur), fleches animees au sol.
    Le cote choisi est illumine, l'autre reste visible mais attenue. */
-if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<520)){
+if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<700)){
  var _fd=R.fork.state==="branch"?0:Math.max(0,R.fork.at-R.dist);
- var _fa=R.fork.state==="branch"?1:Math.max(0,1-_fd/520);
+ var _fa=R.fork.state==="branch"?1:Math.max(0,1-_fd/700);
+ var _q=proj(R.fork.state==="branch"?R.fork.endsAt:R.fork.at,0);
+ var _topY=_q?Math.max(horizon,_q.y):horizon;
  var _ty=R.fork.type||{l:"Gauche",r:"Droite",lc:"#ffd94d",rc:"#00e5ff"};
  var _cols=[_ty.lc||"#ffd94d",_ty.rc||"#00e5ff"];
- var _hor=horizon+H*.02;
+ var _hor=_topY;
  /* deux routes solides qui divergent depuis le point de separation */
  [-1,1].forEach(function(sd,i){
   var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
   var dim=R.fork.state==="branch"&&!chosen;
   /* chaussee sombre pleine, pas un voile transparent */
-  x.globalAlpha=(dim?.55:1)*Math.min(1,_fa*1.6);
+  x.globalAlpha=(dim?.55:1)*(.35+.65*_fa);
   x.fillStyle=dim?"#0a0d18":"#141a2e";x.beginPath();
   x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2+sd*W*.50,H);
-  x.lineTo(W/2+sd*W*.335,_hor);x.lineTo(W/2+sd*W*.045,_hor);
+  x.lineTo(W/2+sd*W*.17,_hor);x.lineTo(W/2,_hor);
   x.closePath();x.fill();
   /* bord exterieur epais couleur du chemin */
   x.strokeStyle=_cols[i];x.lineWidth=chosen?11:8;x.shadowColor=_cols[i];x.shadowBlur=chosen?26:16;
-  x.beginPath();x.moveTo(W/2+sd*W*.50,H);x.lineTo(W/2+sd*W*.335,_hor);x.stroke();
+  x.beginPath();x.moveTo(W/2+sd*W*.50,H);x.lineTo(W/2+sd*W*.17,_hor);x.stroke();
   /* bord interieur epais couleur du chemin */
-  x.beginPath();x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2+sd*W*.045,_hor);x.stroke();
+  x.beginPath();x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2,_hor);x.stroke();
   x.shadowBlur=0;
   /* fleches animees au sol vers le chemin */
   x.fillStyle=_cols[i];
   for(var a=0;a<4;a++){var t=((a/4)+(R.t*.55)%0.25);var yy=H-(H-_hor)*t;
-   var cx=W/2+sd*(W*.26-W*.075*t);var sz=(1-t)*W*.055+8;
-   x.globalAlpha=(dim?.35:.95)*Math.min(1,_fa*1.6);
+   var cx=W/2+sd*(W*.26-W*.17*t);var sz=(1-t)*W*.055+8;
+   x.globalAlpha=(dim?.35:.95)*(.35+.65*_fa);
    x.beginPath();x.moveTo(cx+sd*sz,yy);x.lineTo(cx-sd*sz*.7,yy-sz*.55);
    x.lineTo(cx-sd*sz*.7,yy+sz*.55);x.closePath();x.fill()}
   x.globalAlpha=1});
  /* ilot central noir a chevrons rouges/blancs entre les deux chemins */
- x.globalAlpha=Math.min(1,_fa*1.6);x.fillStyle="#05050c";x.beginPath();
+ x.globalAlpha=.35+.65*_fa;x.fillStyle="#05050c";x.beginPath();
  x.moveTo(W/2-W*.015,H);x.lineTo(W/2+W*.015,H);
- x.lineTo(W/2+W*.045,_hor);x.lineTo(W/2-W*.045,_hor);x.closePath();x.fill();
+ x.lineTo(W/2,_hor);x.closePath();x.fill();
  for(var c2=0;c2<6;c2++){var t2=c2/6,yy2=H-(H-_hor)*t2,w2=W*(.015+.03*t2);
   x.fillStyle=c2%2?"#ffffff":"#ff3b30";
   x.beginPath();x.moveTo(W/2-w2,yy2);x.lineTo(W/2,yy2-(H-_hor)*.045);
@@ -1342,8 +1346,8 @@ if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<520)){
  /* panneaux pleins au-dessus de chaque chemin, comme l'original */
  [-1,1].forEach(function(sd,i){
   var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
-  var pw2=Math.min(W*.46,340),ph2=54,px=W/2+sd*W*.25-pw2/2,py=Math.max(64,_hor-H*.16);
-  x.globalAlpha=(R.fork.state==="branch"&&!chosen?.55:1)*Math.min(1,_fa*1.8);
+  var pw2=Math.min(W*.46,340),ph2=54,px=W/2+sd*W*.25-pw2/2,py=Math.max(54,Math.min(H*.40,_hor-H*.17));
+  x.globalAlpha=(R.fork.state==="branch"&&!chosen?.55:1)*(.35+.65*_fa);
   x.fillStyle="rgba(5,5,20,.92)";x.strokeStyle=_cols[i];x.lineWidth=chosen?6:4;
   x.shadowColor=_cols[i];x.shadowBlur=chosen?24:12;
   x.beginPath();x.roundRect(px,py,pw2,ph2,12);x.fill();x.stroke();x.shadowBlur=0;
@@ -1356,7 +1360,7 @@ if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<520)){
  /* titre bifurcation pendant l'approche */
  if(R.fork.state!=="branch"){x.font="900 "+Math.max(20,W*.055)+"px system-ui";
   x.textAlign="center";x.fillStyle="#ffffff";x.shadowColor="#000";x.shadowBlur=10;
-  x.fillText("🔀 BIFURCATION — CHOISIS TON CHEMIN",W/2,Math.max(46,_hor-H*.21));x.shadowBlur=0}}
+  x.fillText("🔀 BIFURCATION — CHOISIS TON CHEMIN",W/2,Math.max(36,Math.min(H*.34,_hor-H*.24)));x.shadowBlur=0}}
 /* Plateformes flottantes : dalles neon en perspective, cristaux au-dessus */
 (R.platforms||[]).forEach(function(pf){var q=proj(pf.z,pf.lane);if(!q)return;
  var w3=2.6*q.s,h3=Math.max(5,.5*q.s),lift=2.1*q.s;
