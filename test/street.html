@@ -682,7 +682,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
 "<h3>🧭 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
-"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison réactive et bifurcations de l’original : 20 décembre 2026, v23. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
+"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison réactive et bifurcations profondes : 20 décembre 2026, v24. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -822,7 +822,7 @@ R.effDist=R.dist+R.y*45;
    arches colorees a l'entree, choix quand l'ilot depasse 1 m.
    Seule adaptation : l'ecart entre bifurcations vise ~15 s de
    course (demande utilisateur) au lieu des 450-1050 m d'origine. */
-const FORK50={L:100,Lm:100,GAP:6.5,OUT:8.5};
+const FORK50={L:120,Lm:110,GAP:8.5,OUT:11};
 const BR50={or:{name:"Voie dorée",icon:"✨",css:"#ffcc33"},vitesse:{name:"Voie rapide",icon:"⚡",css:"#33e5ff"},combo:{name:"Voie combo",icon:"🔗",css:"#ff33d9"},slalom:{name:"Slalom ×2",icon:"〰",css:"#33ff80"},piege:{name:"Voie piégée ×3",icon:"💣",css:"#ff3340"}};
 const _smooth50=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 function forkU50(F,z){for(const f of F.forks){if(z<f.s0||z>f.end)continue;if(z<f.s0+FORK50.L)return _smooth50((z-f.s0)/FORK50.L);if(z<=f.s0+FORK50.L+f.B)return 1;return _smooth50((f.end-z)/FORK50.Lm)}return 0}
@@ -841,7 +841,7 @@ if(!R.fork50)R.fork50={forks:[],nextS:R.dist+380,branch:0,hud:null,pads:[]};
  const scheduleFork=s0=>{const keys=Object.keys(BR50),a=keys[(Math.random()*keys.length)|0];let b;do{b=keys[(Math.random()*keys.length)|0]}while(b===a);
   const f={s0:s0,B:240+Math.random()*140,types:[a,b],announced:false,chosen:false};
   f.end=s0+FORK50.L+f.B+FORK50.Lm;F.forks.push(f);genBranch(f,-1,a);genBranch(f,1,b);
-  const vEst=Math.max(R.vWorld||0,32);F.nextS=f.end+Math.max(90,15*vEst-(FORK50.L+f.B+FORK50.Lm))};
+  const vEst=Math.max(R.vWorld||0,40);F.nextS=f.end+Math.max(40,15*vEst-(FORK50.L+f.B+FORK50.Lm))};
  while(F.nextS<R.dist+800)scheduleFork(F.nextS);
  for(const f of F.forks){
   if(!f.announced&&R.dist>=f.s0-190){f.announced=true;F.hud=f;
@@ -1048,7 +1048,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="lf-tilt.js?v=20261220v23"></script><script>
+<script src="lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="lf-tilt.js?v=20261220v24"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
@@ -1305,9 +1305,9 @@ var alt=Math.floor(a.z/4)%2===0;/* dash v50 : 4 m on / 4 m off */
 var _F50=R.fork50,_u0=_F50?window.__FORK50.U(_F50,a.z):0,_u1=_F50?window.__FORK50.U(_F50,b.z):0;
 if(_u0>0||_u1>0){/* forkSlice v50 lignes 1624-1643, projete par segments */
  var _f=window.__FORK50.Of(_F50,a.z)||window.__FORK50.Of(_F50,b.z);
- if(_f){var _FR=[0,.07,.47,.53,.93,1],_dash=(Math.floor(a.z/2)&3)<2;
+ if(_f){var _iu=Math.max(_u0,_u1);if(_iu>.02){var _iw0=8.5*_u0*a.sc,_iw1=8.5*_u1*b.sc;x.globalAlpha=.98;x.fillStyle="#07070f";x.beginPath();x.moveTo(a.x-_iw0,a.y);x.lineTo(a.x+_iw0,a.y);x.lineTo(b.x+_iw1,b.y);x.lineTo(b.x-_iw1,b.y);x.closePath();x.fill();if(Math.floor(a.z/18)!==Math.floor(b.z/18)&&_iu>.15){var _ch=Math.min(_iw0,1.5*a.sc);x.fillStyle=(Math.floor(a.z/18)%2)?"#ff2233":"#ffffff";x.beginPath();x.moveTo(a.x,a.y-(a.y-b.y)*1.3);x.lineTo(a.x-_ch,a.y);x.lineTo(a.x+_ch,a.y);x.closePath();x.fill()}x.globalAlpha=1}var _FR=[0,.14,.47,.53,.86,1],_dash=(Math.floor(a.z/2)&3)<2;
   [-1,1].forEach(function(sd){var _col=window.__FORK50.BR[_f.types[sd<0?0:1]].css;
-   var _geo=function(p,u){var dx=window.__FORK50.slalom(_f,sd,p.z,u),inn=6.5*u,out=7+8.5*u;
+   var _geo=function(p,u){var dx=window.__FORK50.slalom(_f,sd,p.z,u),inn=8.5*u,out=7+11*u;
     return [(sd>0?inn:-out)+dx,(sd>0?out:-inn)+dx]};
    var _g0=_geo(a,_u0),_g1=_geo(b,_u1);
    var _px=function(p,g,t,y){return [p.x+(g[0]+(g[1]-g[0])*t)*(p.w/14),p.y-(y||0)*p.sc]};
@@ -1317,15 +1317,16 @@ if(_u0>0||_u1>0){/* forkSlice v50 lignes 1624-1643, projete par segments */
     x.globalAlpha=.97;x.fillStyle=_c;x.shadowColor=(kk===0||kk===4)?_col:"transparent";x.shadowBlur=(kk===0||kk===4)?12:0;
     var _q1=_px(a,_g0,_FR[kk]),_q2=_px(a,_g0,_FR[kk+1]),_q3=_px(b,_g1,_FR[kk+1]),_q4=_px(b,_g1,_FR[kk]);
     x.beginPath();x.moveTo(_q1[0],_q1[1]);x.lineTo(_q2[0],_q2[1]);x.lineTo(_q3[0],_q3[1]);x.lineTo(_q4[0],_q4[1]);x.closePath();x.fill();x.shadowBlur=0}
+   x.globalAlpha=Math.min(.48,Math.max(0,a.d/90));x.fillStyle=_col;var _t1=_px(a,_g0,0),_t2=_px(a,_g0,1),_t3=_px(b,_g1,1),_t4=_px(b,_g1,0);x.beginPath();x.moveTo(_t1[0],_t1[1]);x.lineTo(_t2[0],_t2[1]);x.lineTo(_t3[0],_t3[1]);x.lineTo(_t4[0],_t4[1]);x.closePath();x.fill();x.globalAlpha=1;
    /* glissieres v50 : mur + rail colore du chemin, interieur et exterieur */
    [0,1].forEach(function(t){var _w0=_px(a,_g0,t),_w1=_px(b,_g1,t);
     x.globalAlpha=.95;x.fillStyle="#1a1a29";x.beginPath();
-    x.moveTo(_w0[0],_w0[1]);x.lineTo(_w0[0],_w0[1]-.95*a.sc);x.lineTo(_w1[0],_w1[1]-.95*b.sc);x.lineTo(_w1[0],_w1[1]);x.closePath();x.fill();
+    x.moveTo(_w0[0],_w0[1]);x.lineTo(_w0[0],_w0[1]-1.7*a.sc);x.lineTo(_w1[0],_w1[1]-1.7*b.sc);x.lineTo(_w1[0],_w1[1]);x.closePath();x.fill();
     x.fillStyle=_col;x.beginPath();
-    x.moveTo(_w0[0],_w0[1]-.95*a.sc);x.lineTo(_w0[0],_w0[1]-1.2*a.sc);x.lineTo(_w1[0],_w1[1]-1.2*b.sc);x.lineTo(_w1[0],_w1[1]-.95*b.sc);x.closePath();x.fill()});
+    x.moveTo(_w0[0],_w0[1]-1.7*a.sc);x.lineTo(_w0[0],_w0[1]-2.15*a.sc);x.lineTo(_w1[0],_w1[1]-2.15*b.sc);x.lineTo(_w1[0],_w1[1]-1.7*b.sc);x.closePath();x.fill()});
    /* chevrons au sol ancres en distance (defilent avec la route) */
    if(Math.floor(a.z/24)!==Math.floor(b.z/24)&&_u0>.25){
-    var _cen=sd*(6.5*_u0+7+8.5*_u0)/2,_cw=1.5*(a.w/14);
+    var _cen=sd*(8.5*_u0+7+11*_u0)/2,_cw=1.5*(a.w/14);
     x.globalAlpha=.95;x.fillStyle=_col;x.shadowColor=_col;x.shadowBlur=10;
     x.beginPath();x.moveTo(a.x+_cen*(a.w/14),a.y-(a.y-b.y)*1.6);
     x.lineTo(a.x+_cen*(a.w/14)-_cw,a.y);x.lineTo(a.x+_cen*(a.w/14)+_cw,a.y);x.closePath();x.fill();x.shadowBlur=0}
@@ -1348,8 +1349,8 @@ return{x:W/2+(lane*6.2-R.x*4.4)*sc+Math.sin(z*.006+circ.id.length)*sc*.4,y:horiz
 if(R.fork50){var _BR=window.__FORK50.BR;
  R.fork50.forks.forEach(function(f){
   [-1,1].forEach(function(sd,k){var br=_BR[f.types[k]];
-   var _signZ=f.s0+100*.55,_q=proj(_signZ,sd*8.25/6.2);
-   if(_q){var _pw=Math.max(80,Math.min(340,13*_q.s)),_ph=_pw*110/320,_py=_q.y-8.5*_q.s-_ph/2;
+   var _signZ=f.s0+120*.55,_q=proj(_signZ,sd*2.1);
+   if(_q){var _pw=Math.max(110,Math.min(480,19*_q.s)),_ph=_pw*110/320,_py=_q.y-11*_q.s-_ph/2;
     x.globalAlpha=.96;x.fillStyle="rgba(5,5,20,.85)";x.strokeStyle=br.css;
     x.lineWidth=Math.max(2,_pw*.025);x.shadowColor=br.css;x.shadowBlur=14;
     x.beginPath();x.roundRect(_q.x-_pw/2,_py,_pw,_ph,8);x.fill();x.stroke();x.shadowBlur=0;
@@ -1358,10 +1359,10 @@ if(R.fork50){var _BR=window.__FORK50.BR;
     x.fillText((sd<0?"◀ ":"")+br.name+(sd>0?" ▶":""),_q.x,_py+_ph*.36);
     x.fillStyle=br.css;x.font=Math.max(11,_pw*.105)+"px -apple-system, sans-serif";
     x.fillText(br.icon,_q.x,_py+_ph*.72);x.globalAlpha=1}
-   var _archZ=f.s0+100,_qa=proj(_archZ,sd*11/6.2);
-   if(_qa){x.globalAlpha=.95;x.strokeStyle=br.css;x.lineWidth=Math.max(2,.7*_qa.s);
+   var _archZ=f.s0+120,_qa=proj(_archZ,sd*2.35);
+   if(_qa){x.globalAlpha=.95;x.strokeStyle=br.css;x.lineWidth=Math.max(3,1.1*_qa.s);
     x.shadowColor=br.css;x.shadowBlur=16;x.beginPath();
-    x.ellipse(_qa.x,_qa.y,5.9*_qa.s,5.9*_qa.s,0,Math.PI,0);x.stroke();x.shadowBlur=0;x.globalAlpha=1}});
+    x.ellipse(_qa.x,_qa.y,8.2*_qa.s,8.2*_qa.s,0,Math.PI,0);x.stroke();x.shadowBlur=0;x.globalAlpha=1}});
   R.fork50.pads.forEach(function(pd){var _p1=proj(pd.z,pd.lane-.27),_p2=proj(pd.z+4,pd.lane+.27);
    if(_p1&&_p2){x.globalAlpha=.9;x.fillStyle="#33e5ff";x.shadowColor="#33e5ff";x.shadowBlur=14;
     x.fillRect(_p1.x,_p2.y,_p2.x-_p1.x,Math.max(2,_p1.y-_p2.y));x.shadowBlur=0;x.globalAlpha=1}})});
