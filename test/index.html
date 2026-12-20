@@ -187,35 +187,15 @@ body:not(.lf-force-motion)::before{animation:none!important}
 #lfPersoStatus{color:var(--lfAccent);font-weight:700;line-height:1.45;min-height:1.4em;margin:10px 0 0}
 </style>
 <style id="lfUniversCss">
-/* Hub univers : Ville Neon, telephone, journal. Fond sombre premium,
+/* Hub univers : réputations et journal. Fond sombre premium,
    vrais boutons uniquement, aucun radio ni bascule. */
-#lfPhoneBtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:30;width:60px;height:60px;border-radius:50%;border:3px solid #00e5ff;background:rgba(10,18,28,.94);color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 0 22px rgba(0,229,255,.45),0 6px 22px #0009;display:flex;align-items:center;justify-content:center}
-#lfPhoneBtn:focus-visible,.lfUniversBtn:focus-visible,#lfPhoneClose:focus-visible,.lfChoiceBtn:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#lfPhoneBadge{position:absolute;top:-4px;right:-4px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#ff2d55;color:#fff;font-size:15px;font-weight:900;line-height:26px;text-align:center;box-shadow:0 2px 8px #000a}
-#lfPhoneBadge[hidden]{display:none!important}
 #lfUnivers{margin-top:22px;background:rgba(16,12,28,.92);border:1px solid #4a3a6b;border-radius:22px;padding:18px 16px;text-align:left;box-shadow:0 8px 28px #0008}
 #lfUnivers h2{margin:0 0 6px;font-size:22px}
 #lfUnivers .lfUniversNote{margin:0 0 14px;color:#c9c2dd;font-size:15px;line-height:1.45}
-.lfUniversBtn{display:block;width:100%;padding:16px;border-radius:16px;border:2px solid #00e5ff;background:#0b2233;color:#fff;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;margin-bottom:16px}
 #lfUnivers h3{margin:16px 0 8px;font-size:16px;text-transform:uppercase;letter-spacing:.04em;color:#aeaeb2}
 #lfRepList,#lfJournalList{list-style:none;margin:0;padding:0}
 #lfRepList li,#lfJournalList li{background:#1c1c2e;border:1px solid #38384a;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:16px;line-height:1.45;color:#fff}
 #lfJournalList .lfJournalDate{display:block;font-size:13px;color:#aeaeb2;margin-top:3px}
-#lfPhone{position:fixed;inset:0;z-index:45;background:linear-gradient(180deg,#0a0a18,#12081f);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px)}
-#lfPhone[hidden]{display:none!important}
-#lfPhoneInner{max-width:640px;margin:auto}
-#lfPhone h2{margin:10px 0 4px;font-size:28px}
-#lfPhone .lfPhoneSub{margin:0 0 16px;color:#c9c2dd;font-size:15px;line-height:1.45}
-#lfPhoneClose{padding:12px 18px;border-radius:999px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
-.lfMsg{background:#1c1c2e;border:1px solid #38384a;border-radius:18px;padding:14px 16px;margin-bottom:12px;text-align:left}
-.lfMsg.lfMsgNew{border-color:#00e5ff;box-shadow:0 0 16px rgba(0,229,255,.35)}
-.lfMsgHead{margin:0 0 6px;font-size:17px;font-weight:900}
-.lfMsgHead .lfMsgNewTag{color:#00e5ff}
-.lfMsgDate{display:block;font-size:13px;font-weight:400;color:#aeaeb2;margin-top:2px}
-.lfMsgText{margin:0;font-size:17px;line-height:1.5;color:#fff}
-.lfMsgAnswer{margin:12px 0 0;font-size:15px;color:#ffd94d;line-height:1.45}
-.lfChoiceBtn{display:block;width:100%;margin-top:10px;padding:15px;border-radius:14px;border:2px solid #ff2bd6;background:#2a0a26;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;text-align:left}
-.lfPhoneEmpty{background:#1c1c2e;border:1px solid #38384a;border-radius:18px;padding:18px;font-size:17px;line-height:1.5}
 body.lf-reduce /* Modules empire (avatar, météo, saisons, radio, spectateur, secrets) :
    fond sombre, vrais boutons des modules, aucun radio ni bascule. */
 .lfEmpireMod{background:#12101f;border:1px solid #38384a;border-radius:18px;padding:14px;margin-top:14px;text-align:left}
@@ -226,12 +206,11 @@ body.lf-reduce /* Modules empire (avatar, météo, saisons, radio, spectateur, s
 .lfModWait,.lfModFail{color:#c9c2dd;font-size:15px;line-height:1.45;margin:0}
 </style>
 </head><body>
-<main id="home"><button id="lfPhoneBtn" aria-label="Téléphone, aucun message non lu"><span aria-hidden="true">📱</span><span id="lfPhoneBadge" aria-hidden="true" hidden>0</span></button><button id="lfProfileBtn" aria-label="Profil">👤</button><h1>👑 LÉGENDES FORTUNA</h1><p class="sub">Quatre mondes. Une seule obsession.</p>
+<main id="home"><button id="lfProfileBtn" aria-label="Profil">👤</button><h1>👑 LÉGENDES FORTUNA</h1><p class="sub">Quatre mondes. Une seule obsession.</p>
 <div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino Royal fictif, jetons gratuits, aucun gain réel"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino Royal fictif, jetons gratuits, aucun gain réel</span></button><button class="card" style="--c:#c9a227" data-game="anneau" aria-label="Jouer à L’Anneau Noir. Aventure audio, couteau et timing, chapitre 1 : L’appartement"><span class="ico" aria-hidden="true">💍</span><span class="name">L’Anneau Noir</span><span class="desc">Aventure audio, couteau et timing — chapitre 1</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button></div>
 <section id="lfUnivers" aria-label="Journal de l’univers Légendes Fortuna">
 <h2>🌌 L’univers Légendes Fortuna</h2>
-<p class="lfUniversNote">Marcel, Lina, tes rivaux et le Collectionneur suivent ta progression dans les quatre jeux et t’écrivent sur ton téléphone. Tes choix comptent et changent ta réputation. Aucun événement ne touche tes jetons FORTUNA : la caisse reste juste, toujours.</p>
-<button class="lfUniversBtn" id="lfUniversPhoneBtn">📱 Ouvrir mon téléphone</button>
+<p class="lfUniversNote">Ta réputation et ton journal suivent ta progression dans les quatre jeux. Aucun événement ne touche tes jetons FORTUNA : la caisse reste juste, toujours.</p>
 <h3>Ta réputation</h3>
 <ul id="lfRepList"></ul>
 <h3>Journal de l’univers</h3>
@@ -289,21 +268,14 @@ modules.forEach(function(pair){
     el.innerHTML='';
     var p=document.createElement('p');
     p.className='lfModFail';
-    p.textContent='Ce module n’a pas pu se charger. L’accueil, ton téléphone, ton profil et tes jeux restent disponibles.';
+    p.textContent='Ce module n’a pas pu se charger. L’accueil, ton profil et tes jeux restent disponibles.';
     el.appendChild(p);
   }
 });
 })();
 </script>
 </section>
-<section id="lfPhone" hidden aria-label="Téléphone de l’univers">
-<div id="lfPhoneInner">
-<button id="lfPhoneClose" aria-label="Fermer le téléphone et revenir à l’accueil">← Accueil</button>
-<h2>📱 Ton téléphone</h2>
-<p class="lfPhoneSub" id="lfPhoneSub">Messages de Marcel, Lina, tes rivaux et le Collectionneur. Balaye pour lire chaque message, puis réponds avec les boutons quand un choix t’est proposé.</p>
-<div id="lfPhoneList"></div>
-</div>
-</section></main>
+</main>
 <section id="profil" hidden aria-label="Profil"><button id="lfProfileBack" aria-label="Retour à l’accueil">← Accueil</button><h2>👤 Profil</h2><h3 class="pfSectionTitle">Tableau de bord du souverain</h3><div class="pGroup"><button class="profRow" id="lfDashboardBtn" aria-label="Ouvrir le tableau de bord du souverain, visites et ouvertures des jeux"><span class="pi" aria-hidden="true">👑</span><span class="pn" aria-hidden="true">Tableau de bord du souverain</span><span class="chev" aria-hidden="true">›</span></button></div><h3 class="pfSectionTitle">Informations des 4 jeux</h3><div id="lfGamesInfo"></div><h3 class="pfSectionTitle">Profil principal</h3>
 
 <div id="lfProfileCustom"></div><h3 class="pfSectionTitle">Personnalisation de l’accueil</h3><div id="lfPerso"></div><h3 class="pfSectionTitle">Profils des 4 jeux</h3><div id="lfGameProfiles"></div>
@@ -1177,13 +1149,13 @@ try{
  addEventListener("resize",o);addEventListener("orientationchange",function(){setTimeout(o,60);setTimeout(o,300)});
  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",o);o()})();
 </script><script>
-/* Lot B — Hub univers : Ville Neon, telephone, histoire transversale.
+/* Hub univers : réputations et journal de l’histoire transversale.
    Etat partage localStorage 'lf_univers_v1', defensif, fusion sans ecraser
    (les cles inconnues ecrites par d'autres lots sont preservees).
    Lecture seule des progressions reelles : he_wallet/he_prog (casino),
    f1save + sr_champ_pts (Street), anneau_save, echo_pr/echo_st/echo_fins
    (Flammes), lf_game_opens_v1 (ouvertures). Aucun jeton casino offert ou
-   retire, aucun biais de jeu, aucune voix du telephone ajoutee.
+   retire, aucun biais de jeu, aucune voix de synthèse ajoutée.
    Tous les textes sont rendus en textContent : aucune injection possible. */
 (function(){
 'use strict';
@@ -1196,12 +1168,6 @@ function isObj(v){return v&&typeof v==='object'&&!Array.isArray(v)}
 function num(v,d){var n=Number(v);return isFinite(n)?n:(d||0)}
 function clampRep(n){n=Math.round(num(n,0));return Math.max(-10,Math.min(10,n))}
 function readJson(key,fb){try{var v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fb:v}catch(e){return fb}}
-function pseudo(){
-  var p='';
-  try{var c=readJson('lf_profile_custom',{});if(isObj(c)&&typeof c.pseudo==='string')p=c.pseudo}catch(e){}
-  p=String(p||'').replace(/[<>"'`;\\/]/g,'').trim().slice(0,20);
-  return p||'champion';
-}
 function defaults(){
   return {v:1,rep:{marcel:0,lina:0,collectionneur:0,police:0},rivals:{},
     choices:{},flags:{},phone:[],events:[],ville:{},seen:{}};
@@ -1236,227 +1202,23 @@ function save(){
   if(state.events.length>80)state.events=state.events.slice(-80);
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 }
-function unreadCount(){
-  return state.phone.filter(function(m){return !m.read}).length;
-}
-function addMsg(id,from,text,options){
-  if(state.seen[id])return false;
-  for(var i=0;i<state.phone.length;i++)if(state.phone[i].id===id)return false;
-  var m={id:id,from:from,text:text,ts:Date.now(),read:false};
-  if(Array.isArray(options)&&options.length)m.options=options;
-  state.phone.push(m);
-  state.seen[id]=1;
-  return true;
-}
 function addEvent(id,text){
   for(var i=0;i<state.events.length;i++)if(state.events[i].id===id)return false;
   state.events.push({id:id,text:text,ts:Date.now()});
   state.seen['ev_'+id]=1;
   return true;
 }
-function applyRep(delta){
-  if(!isObj(delta))return [];
-  var parts=[];
-  REP_KEYS.forEach(function(k){
-    var d=Math.round(num(delta[k],0));
-    if(d){state.rep[k]=clampRep(state.rep[k]+d);
-      parts.push(REP_NAMES[k].replace(/^[^ ]+ /,'')+' '+(d>0?'+':'')+d);}
-  });
-  return parts;
-}
-
-/* ---------- progression reelle, lecture seule ---------- */
-function progress(){
-  var wallet=readJson('he_wallet',{});if(!isObj(wallet))wallet={};
-  var prog=readJson('he_prog',{});if(!isObj(prog))prog={};
-  var sr=readJson('f1save',{});if(!isObj(sr))sr={};
-  var an=readJson('anneau_save',{});if(!isObj(an))an={};
-  var epr=readJson('echo_pr',{});if(!isObj(epr))epr={};
-  var est=readJson('echo_st',{});if(!isObj(est))est={};
-  var fins=readJson('echo_fins',[]);if(!Array.isArray(fins))fins=[];
-  var opens=readJson('lf_game_opens_v1',{});if(!isObj(opens))opens={};
-  var owned=Array.isArray(sr.o)?sr.o.length:(isObj(sr.o)?Object.keys(sr.o).length:0);
-  return {
-    chips:wallet.chips==null?null:num(wallet.chips,0),
-    xp:num(prog.xp,0),rounds:num(prog.rounds,0),wins:num(prog.wins,0),
-    biggest:num(prog.biggest,0),
-    trophies:isObj(prog.trophies)?Object.keys(prog.trophies).length:0,
-    cristaux:num(sr.c,0),voitures:owned,
-    champ:num(localStorage.getItem('sr_champ_pts'),0),
-    chapitre:Math.max(num(an.chapitre,1),num(an.chapitreMax,1)),
-    anneauCommence:!!(an.checkpoint&&an.checkpoint!=='intro')||num(an.chapitreMax,1)>1||!!an.termine1,
-    anneauChap1Fini:!!an.termine1||num(an.chapitreMax,1)>=2,
-    flammesXp:num(epr.xp,0),kills:num(est.kills,0),fins:fins.length,
-    opens:{street:num(opens.street,0),casino:num(opens.casino,0),
-      flammes:num(opens.flammes,0),anneau:num(opens.anneau,0)}
-  };
-}
-
-/* ---------- declencheurs deterministes, anti-spam ----------
-   Chaque candidat ne part qu'une fois (seen). Maximum 3 nouveaux
-   messages par evaluation : le reste attend la prochaine ouverture. */
-function candidates(p){
-  var ps=pseudo(),list=[];
-  function c(id,cond,fn){if(cond&&!state.seen[id])list.push({id:id,fn:fn})}
-  c('bienvenue_marcel',true,function(){return addMsg('bienvenue_marcel','Marcel',
-    'Bienvenue dans mon univers, '+ps+'. Moi c’est Marcel, patron du FORTUNA. Je regarde tes courses, tes parties, tout. Fais-moi honneur… et réponds à mes messages, ça compte.',
-    [{label:'Compter sur moi, Marcel.',rep:{marcel:1},reply:'Voilà l’attitude que j’aime. La ville entière va connaître ton nom.'},
-     {label:'On verra, Marcel. Prouve-moi que tu vaux le coup.',rep:{marcel:-1,collectionneur:1},reply:'Ha ! Du caractère. Attention, d’autres oreilles écoutent dans cette ville…'}])});
-  c('bienvenue_lina',true,function(){return addMsg('bienvenue_lina','Lina',
-    'C’est Lina. Karim m’a dit que je pouvais te faire confiance. Si tu croises le Collectionneur, ou si quelque chose cloche dans la ville, écris-moi. On se serre les coudes, d’accord ?',
-    [{label:'D’accord, Lina. On se serre les coudes.',rep:{lina:1},reply:'Merci. Ça compte plus que tu crois.'},
-     {label:'Je gère seul, Lina.',rep:{lina:-1},reply:'…D’accord. Mais ma porte reste ouverte, même si tu ne frappes pas.'}])});
-  /* Street Racing */
-  c('marcel_parie_courses',p.cristaux>=1000,function(){return addMsg('marcel_parie_courses','Marcel',
-    'J’ai parié sur toi à la dernière course, '+ps+'. Plus de 1 000 cristaux au compteur, la tribune commence à murmurer ton nom. Ne me fais pas perdre ma mise, hein ?',
-    [{label:'Ta mise est entre de bonnes mains.',rep:{marcel:1},reply:'Je savais que je pouvais compter sur toi. Fonce.'},
-     {label:'Parie contre moi la prochaine fois, tu verras.',rep:{marcel:-1},reply:'Insolent… J’adore. Mais assume jusqu’au bout.'}])});
-  c('vex_defi_cristaux',p.cristaux>=10000,function(){return addMsg('vex_defi_cristaux','Vex, ton rival',
-    '10 000 cristaux ? Pas mal pour un débutant. Moi c’est Vex. Ville Néon, minuit, toi contre moi. Sauf si tu as peur du noir.',
-    [{label:'Minuit. Ville Néon. Je serai là.',rep:{police:-1},set:'defi_vex_accepte',rival:'vex',rivalKey:'defisAcceptes',reply:'Parfait. Amène ta meilleure voiture, je ne fais pas de cadeaux.'},
-     {label:'Pas ce soir, Vex. J’ai mieux à faire.',rep:{police:1},rival:'vex',rivalKey:'defisRefuses',reply:'Fuyard. La ville retiendra ça, champion.'}])});
-  c('marcel_garage',p.voitures>=5,function(){return addMsg('marcel_garage','Marcel',
-    'Cinq voitures au garage… Tu construis un empire, '+ps+'. Passe me voir au casino, je te montrerai la table des légendes. Sans jetons offerts, les règles sont les règles, mais avec le respect.')});
-  c('vex_championnat',p.champ>=50,function(){return addMsg('vex_championnat','Vex, ton rival',
-    'Tes points de championnat commencent à me gêner. Profite-en : au prochain départ, je te colle au pare-chocs du premier au dernier virage.')});
-  c('vex_rumeur_street',p.opens.street>=5,function(){return addMsg('vex_rumeur_street','Vex, ton rival',
-    'On te voit souvent sur les circuits. Les autres pilotes parlent de toi. Moi, je prépare juste le moment où tu regarderas dans ton rétro… et où je serai déjà devant.')});
-  /* Casino FORTUNA — jamais de jetons offerts ou retires */
-  c('collectionneur_caisse',p.chips!=null&&p.chips>=20000,function(){return addMsg('collectionneur_caisse','Le Collectionneur',
-    '20 000 jetons… Je collectionne les choses rares, et ta caisse commence à briller dans ma vitrine. Le casino FORTUNA est un bel endroit pour se rencontrer, tu ne trouves pas ?',
-    [{label:'Reste loin de ma caisse, Collectionneur.',rep:{collectionneur:-1,lina:1},reply:'Quelle fougue. Karim avait le même regard, avant que je lui prenne sa bague…'},
-     {label:'Qu’est-ce que tu me veux, exactement ?',rep:{collectionneur:1,lina:-1},reply:'Juste discuter. Les gens comme toi finissent toujours par avoir besoin de moi.'}])});
-  c('marcel_xp_casino',p.xp>=500,function(){return addMsg('marcel_xp_casino','Marcel',
-    '500 XP au casino, tu deviens un habitué de la maison. Les croupiers connaissent ton nom. Continue comme ça, mais garde la tête froide : ici, l’équité ne se négocie pas.')});
-  c('marcel_gros_gain',p.biggest>=5000,function(){return addMsg('marcel_gros_gain','Marcel',
-    'Ce gain de plus de 5 000 jetons, toute la salle l’a vu ! Je n’ai rien touché, les jeux sont justes, mais quel spectacle. Tu es né sous une bonne étoile, '+ps+'.')});
-  c('marcel_caisse_basse',p.chips!=null&&p.chips<500&&p.rounds>=10,function(){return addMsg('marcel_caisse_basse','Marcel',
-    'Ta caisse est basse, je le vois. Je ne peux pas te filer de jetons, les règles de la maison sont sacrées et les jeux restent justes pour tout le monde. Mais je crois en toi : relève-toi comme un champion.',
-    [{label:'Merci Marcel. Je remonte, proprement.',rep:{marcel:1},reply:'Voilà. C’est comme ça qu’on devient une légende.'},
-     {label:'Un petit coup de pouce, juste une fois ?',rep:{marcel:-1},reply:'Jamais. Si je trafique pour toi, je trafique contre toi un jour. On reste droits.'}])});
-  c('collectionneur_trophees',p.trophies>=3,function(){return addMsg('collectionneur_trophees','Le Collectionneur',
-    'Trois trophées FORTUNA… Tu collectionnes presque aussi bien que moi. Presque. La différence, c’est que moi, je ne rends jamais ce que je prends.')});
-  c('police_controle_casino',p.rounds>=50,function(){return addMsg('police_controle_casino','Police de Ville Néon',
-    'Contrôle de routine, rien de grave : 50 parties au FORTUNA, caisse propre, jeux équitables. Continue de rouler et de jouer dans les règles, et on n’aura aucun problème.',
-    [{label:'Entendu, je reste dans les règles.',rep:{police:1},reply:'Parfait. Bonne route, champion.'},
-     {label:'Vous surveillez tout le monde comme ça ?',rep:{police:-1},reply:'Seulement ceux dont la ville parle. Et elle parle de toi.'}])});
-  /* L’Anneau Noir */
-  c('lina_inquiete',p.anneauCommence,function(){return addMsg('lina_inquiete','Lina',
-    'Karim est rentré tard hier, l’odeur du bar Le Phare sur sa veste. Le Collectionneur rôde, je le sens. Si tu le croises au casino ou en ville, préviens-moi tout de suite, promis ?',
-    [{label:'Promis, Lina. Je te préviens.',rep:{lina:1},set:'promesse_lina',reply:'Merci. Tu es quelqu’un de bien, je le savais.'},
-     {label:'Je ne peux rien promettre.',rep:{lina:-1},reply:'Au moins tu es honnête. Fais attention à toi.'}])});
-  c('lina_chapitre1',p.anneauChap1Fini,function(){return addMsg('lina_chapitre1','Lina',
-    'On a survécu à l’appartement… Karim tient debout, grâce à toi aussi. Le briquet gravé « C » nous mène au bar Le Phare. Reste près de nous, d’accord ?')});
-  c('collectionneur_anneau',p.anneauChap1Fini,function(){return addMsg('collectionneur_anneau','Le Collectionneur',
-    'Tu aides Karim et Lina, je le sais. La bague est à moi maintenant, elle dort dans ma collection. Dis-leur que je les regarde… et que je te regarde aussi.')});
-  c('lina_chapitre5',p.chapitre>=5,function(){return addMsg('lina_chapitre5','Lina',
-    'On avance loin, très loin. Karim ne lâche rien, et moi non plus. Quoi qu’il arrive dans cette histoire, je n’oublierai pas que tu étais là.')});
-  /* La Guerre des Flammes */
-  c('marcel_flammes',p.flammesXp>=1300,function(){return addMsg('marcel_flammes','Marcel',
-    'On m’a raconté tes exploits au front, radio à l’oreille. Un champion sur la piste, un soldat dans la nuit… Tu es plein de surprises, '+ps+'.')});
-  c('lina_flammes_fin',p.fins>=1,function(){return addMsg('lina_flammes_fin','Lina',
-    'Tu as vu une fin de cette guerre… J’espère que dans notre histoire à nous, la fin sera plus douce. Karim et moi, on compte sur toi.')});
-  c('vex_flammes_kills',p.kills>=50,function(){return addMsg('vex_flammes_kills','Vex, ton rival',
-    '50 éliminations ? Même moi je respecte. Sur la piste ou au front, tu ne lâches rien. C’est pour ça que te battre aura du goût.')});
-  /* Transversal */
-  c('marcel_transversal',p.opens.street>=1&&p.opens.casino>=1,function(){return addMsg('marcel_transversal','Marcel',
-    'Tu cours la nuit et tu joues au casino : exactement mon genre de client. Ville Néon relie tout ça, tu verras. Passe y faire un tour quand tu veux.')});
-  c('collectionneur_transversal',p.opens.anneau>=1&&p.opens.casino>=1,function(){return addMsg('collectionneur_transversal','Le Collectionneur',
-    'Je te vois au casino, je te sais près de Karim… Tu traverses mes territoires comme si la ville t’appartenait. Intéressant. Très intéressant.')});
-  c('lina_quatre_mondes',p.opens.street>=1&&p.opens.casino>=1&&p.opens.flammes>=1&&p.opens.anneau>=1,function(){return addMsg('lina_quatre_mondes','Lina',
-    'Quatre mondes, et tu es chez toi partout : la piste, le casino, le front, et notre histoire. Tu es vraiment la légende de cette ville, '+ps+'.')});
-  return list;
-}
-
-/* Evenement quotidien a graine : un seul par jour, deterministe,
-   aucun jeton casino en jeu. */
-function dailyCandidate(p){
-  var d=new Date();
-  var key=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-  var id='quotidien_'+key;
-  if(state.seen[id])return null;
-  var ps=pseudo();
-  var pool=[
-    {from:'Marcel',text:'Rumeur du jour au FORTUNA : un joueur mystère aurait gagné gros hier soir, proprement, sans triche. La maison reste juste, mais la salle vibre encore. Passe quand tu veux, '+ps+'.'},
-    {from:'Lina',text:'Petit message sans raison : Karim va bien aujourd’hui, on a pris un café au soleil. Merci d’être dans nos vies.'},
-    {from:'Marcel',text:'Bonus du patron, sans jetons car les règles sont les règles : je te garde la meilleure place près de la piste ce soir, et mon respect grandit.',
-     options:[{label:'Merci Marcel, j’apprécie.',rep:{marcel:1},reply:'C’est mérité. À ce soir, champion.'},
-              {label:'Garde ta place, je préfère la mienne.',rep:{marcel:-1},reply:'Ha ! Fier comme un pilote. J’aime ça, au fond.'}]}
-  ];
-  if(p.opens.street>=1)pool.push(
-    {from:'Vex, ton rival',text:'Défi du jour : un tour propre à Ville Néon, sans toucher un mur. Tu relèves, ou tu trouves encore une excuse ?',
-     options:[{label:'Défi relevé, Vex.',rep:{police:-1},rival:'vex',rivalKey:'defisAcceptes',reply:'On verra ça ce soir. Ne tremble pas.'},
-              {label:'Pas aujourd’hui.',rep:{police:1},rival:'vex',rivalKey:'defisRefuses',reply:'Un jour, tu n’auras plus d’excuses.'}]});
-  if(p.opens.casino>=1||p.opens.anneau>=1)pool.push(
-    {from:'Le Collectionneur',text:'On m’a vu rôder près du casino aujourd’hui. Ou était-ce une rumeur ? Les rumeurs aussi, je les collectionne…'});
-  if(p.opens.flammes>=1)pool.push(
-    {from:'Lina',text:'J’ai entendu la radio grésiller cette nuit, ça m’a fait penser à toi au front. Reviens entier, d’accord ?'});
-  if(p.opens.street>=1)pool.push(
-    {from:'Police de Ville Néon',text:'Patrouille du jour : les rues de Ville Néon sont calmes. Roule vite sur les circuits, doucement en ville, et tout ira bien.'});
-  var seed=0;var src=key+'|'+(p.opens.street+p.opens.casino+p.opens.flammes+p.opens.anneau);
-  for(var i=0;i<src.length;i++)seed=(seed*31+src.charCodeAt(i))>>>0;
-  var pick=pool[seed%pool.length];
-  return {id:id,fn:function(){return addMsg(id,pick.from,pick.text,pick.options)}};
-}
-
 function repMilestones(){
   if(state.rep.marcel>=3)addEvent('rep_marcel_3','Marcel te considère comme un allié de la maison FORTUNA.');
   if(state.rep.lina>=3)addEvent('rep_lina_3','Lina te fait entièrement confiance.');
   if(state.rep.lina<=-2)addEvent('rep_lina_moins2','Lina s’éloigne : tes réponses l’ont blessée.');
   if(state.rep.collectionneur>=2)addEvent('rep_collectionneur_2','Le Collectionneur s’intéresse de très près à toi.');
-  if(state.rep.police<=-2)addEvent('rep_police_moins2','La police de Ville Néon te surveille de près.');
-  if(state.rep.police>=3)addEvent('rep_police_3','La police de Ville Néon te respecte : un champion propre.');
+  if(state.rep.police<=-2)addEvent('rep_police_moins2','La police te surveille de près.');
+  if(state.rep.police>=3)addEvent('rep_police_3','La police te respecte : un champion propre.');
 }
 
-function evaluate(){
-  var firstEver=state.phone.length===0&&Object.keys(state.seen).length===0;
-  var p=progress();
-  var list=candidates(p);
-  if(!firstEver){
-    var daily=dailyCandidate(p);
-    if(daily)list.push(daily);
-  }
-  var added=0;
-  for(var i=0;i<list.length&&added<3;i++){
-    if(list[i].fn())added++;
-  }
-  repMilestones();
-  save();
-  return added;
-}
+function evaluate(){repMilestones();save();return 0}
 
-/* ---------- choix qui comptent ---------- */
-function choose(msgId,index){
-  load();
-  var msg=null;
-  for(var i=0;i<state.phone.length;i++)if(state.phone[i].id===msgId)msg=state.phone[i];
-  if(!msg||msg.answered||!Array.isArray(msg.options)||!msg.options[index])return false;
-  var opt=msg.options[index];
-  msg.answered=String(opt.label||'');
-  msg.read=true;
-  state.choices[msgId]=msg.answered;
-  if(opt.set)state.flags[String(opt.set)]=1;
-  if(opt.rival&&opt.rivalKey){
-    var r=isObj(state.rivals[opt.rival])?state.rivals[opt.rival]:{};
-    r[opt.rivalKey]=num(r[opt.rivalKey],0)+1;
-    state.rivals[opt.rival]=r;
-  }
-  var parts=applyRep(opt.rep);
-  addEvent('choix_'+msgId,'Tu as répondu à '+msg.from+' : « '+msg.answered+' »'+
-    (parts.length?' Réputation : '+parts.join(', ')+'.':''));
-  if(opt.reply)addMsg(msgId+'_reponse',msg.from,String(opt.reply));
-  repMilestones();
-  save();
-  renderAll();
-  renderPhone(false);
-  var live=document.getElementById('live');
-  if(live)live.textContent='Réponse envoyée à '+msg.from+'.'+
-    (opt.reply?' '+msg.from+' t’a répondu, nouveau message dans la liste.':'')+
-    (parts.length?' Réputation : '+parts.join(', ')+'.':'');
-  return true;
-}
-
-/* ---------- affichage, textContent uniquement ---------- */
 function repWord(n){
   if(n<=-3)return 'hostile';if(n<=-1)return 'froid';if(n===0)return 'neutre';
   if(n<=2)return 'amical';return 'allié';
@@ -1473,18 +1235,6 @@ function el(tag,cls,text){
   if(cls)e.className=cls;
   if(text!=null)e.textContent=text;
   return e;
-}
-function renderBadge(){
-  var n=unreadCount();
-  var badge=document.getElementById('lfPhoneBadge');
-  if(badge){badge.hidden=n===0;badge.textContent=n>9?'9+':String(n)}
-  var btn=document.getElementById('lfPhoneBtn');
-  if(btn)btn.setAttribute('aria-label',n===0?
-    'Téléphone, aucun message non lu':
-    'Téléphone, '+n+(n===1?' message non lu':' messages non lus'));
-  var open=document.getElementById('lfUniversPhoneBtn');
-  if(open)open.textContent=n===0?'📱 Ouvrir mon téléphone':
-    '📱 Ouvrir mon téléphone, '+n+(n===1?' message non lu':' messages non lus');
 }
 function renderJournal(){
   var repList=document.getElementById('lfRepList');
@@ -1506,7 +1256,7 @@ function renderJournal(){
   if(list){
     list.textContent='';
     if(!state.events.length){
-      list.appendChild(el('li',null,'Ton histoire commence. Joue dans les quatre mondes, réponds à tes messages, et le journal écrira la suite.'));
+      list.appendChild(el('li',null,'Ton histoire commence. Joue dans les quatre mondes, et le journal écrira la suite.'));
     }else{
       state.events.slice(-8).reverse().forEach(function(ev){
         var li=el('li',null,ev.text);
@@ -1516,71 +1266,8 @@ function renderJournal(){
     }
   }
 }
-function renderAll(){renderBadge();renderJournal()}
+function renderAll(){renderJournal()}
 
-function renderPhone(markRead){
-  var box=document.getElementById('lfPhoneList');
-  if(!box)return;
-  var fresh={};
-  state.phone.forEach(function(m){if(!m.read)fresh[m.id]=1});
-  box.textContent='';
-  if(!state.phone.length){
-    box.appendChild(el('p','lfPhoneEmpty','Aucun message pour le moment. Joue dans les quatre mondes : Marcel, Lina, tes rivaux et le Collectionneur finiront par t’écrire.'));
-  }else{
-    state.phone.slice().reverse().forEach(function(m){
-      var art=el('article','lfMsg'+(fresh[m.id]?' lfMsgNew':''));
-      var head=el('p','lfMsgHead');
-      head.appendChild(document.createTextNode(m.from));
-      if(fresh[m.id])head.appendChild(el('span','lfMsgNewTag',' — nouveau'));
-      head.appendChild(el('span','lfMsgDate',fmtDate(m.ts)));
-      art.appendChild(head);
-      art.appendChild(el('p','lfMsgText',m.text));
-      if(m.answered){
-        art.appendChild(el('p','lfMsgAnswer','Ta réponse : « '+m.answered+' »'));
-      }else if(Array.isArray(m.options)&&m.options.length){
-        m.options.forEach(function(opt,idx){
-          var b=el('button','lfChoiceBtn','Répondre : '+String(opt.label||''));
-          b.type='button';
-          b.setAttribute('aria-label','Répondre à '+m.from+' : '+String(opt.label||''));
-          b.addEventListener('click',function(){choose(m.id,idx)});
-          art.appendChild(b);
-        });
-      }
-      box.appendChild(art);
-    });
-  }
-  if(markRead){
-    var changed=false;
-    state.phone.forEach(function(m){if(!m.read){m.read=true;changed=true}});
-    if(changed)save();
-    renderBadge();
-  }
-}
-function openPhone(){
-  load();evaluate();renderAll();
-  var n=unreadCount();
-  var panel=document.getElementById('lfPhone');
-  if(!panel)return;
-  panel.hidden=false;
-  renderPhone(true);
-  var sub=document.getElementById('lfPhoneSub');
-  if(sub)sub.textContent=(n===0?'Aucun nouveau message. ':'Tu avais '+n+(n===1?' nouveau message. ':' nouveaux messages. '))+
-    'Balaye pour lire chaque message ligne par ligne, puis réponds avec les boutons quand un choix t’est proposé.';
-  var live=document.getElementById('live');
-  if(live)live.textContent='Téléphone ouvert. '+(n===0?'Aucun nouveau message.':n+(n===1?' nouveau message.':' nouveaux messages.'));
-  var close=document.getElementById('lfPhoneClose');
-  if(close)close.focus();
-  panel.scrollTop=0;
-}
-function closePhone(){
-  var panel=document.getElementById('lfPhone');
-  if(panel)panel.hidden=true;
-  renderAll();
-  var btn=document.getElementById('lfPhoneBtn');
-  if(btn)btn.focus();
-}
-
-/* ---------- branchements ---------- */
 function refresh(){
   load();
   var added=evaluate();
@@ -1588,33 +1275,12 @@ function refresh(){
   return added;
 }
 function init(){
-  load();
-  evaluate();
-  renderAll();
-  var phoneBtn=document.getElementById('lfPhoneBtn');
-  if(phoneBtn)phoneBtn.addEventListener('click',openPhone);
-  var openBtn=document.getElementById('lfUniversPhoneBtn');
-  if(openBtn)openBtn.addEventListener('click',openPhone);
-  var closeBtn=document.getElementById('lfPhoneClose');
-  if(closeBtn)closeBtn.addEventListener('click',closePhone);
-  /* Au retour d’un jeu (bouton Arcade existant, deja branche avant nous) :
-     relire la progression reelle, livrer les messages gagnes, annoncer. */
+  load();evaluate();renderAll();
   var back=document.getElementById('back');
-  if(back)back.addEventListener('click',function(){
-    var added=refresh();
-    if(added>0){
-      var live=document.getElementById('live');
-      if(live)live.textContent='Retour à l’accueil. '+added+
-        (added===1?' nouveau message':' nouveaux messages')+' sur ton téléphone.';
-    }
-  });
-  document.addEventListener('keydown',function(e){
-    var panel=document.getElementById('lfPhone');
-    if(e.key==='Escape'&&panel&&!panel.hidden)closePhone();
-  });
+  if(back)back.addEventListener('click',refresh);
 }
-window.lfUnivers={refresh:refresh,openPhone:openPhone,
-  choose:choose,get:function(){load();return JSON.parse(JSON.stringify(state))}};
+window.lfUnivers={refresh:refresh,
+  get:function(){load();return JSON.parse(JSON.stringify(state))}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 })();
