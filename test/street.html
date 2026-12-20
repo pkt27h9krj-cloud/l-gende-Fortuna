@@ -149,6 +149,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="mMissions" type="button" aria-label="Missions : défis spéciaux et voiture secrète"><span aria-hidden="true">🏅</span>Missions</button>
 <button id="mSettings" type="button" aria-label="Réglages"><span aria-hidden="true">⚙️</span>Réglages</button>
 <button id="mTilt" type="button" aria-label="Activer la direction par inclinaison du téléphone, désactivée"><span aria-hidden="true">🧭</span>Inclinaison</button>
+<button id="mCockpit" type="button" aria-label="Forcer le cockpit paysage, désactivé"><span aria-hidden="true">🏎️</span>Cockpit paysage</button>
 </div></div></div>
 <main id="panel"></main>
 <div id="live" class="sr" aria-live="assertive"></div>
@@ -681,6 +682,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
 "<h3>🧭 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
+"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit et inclinaison : 20 décembre 2026, v18. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -689,6 +691,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 "<p><small>Reconstruction originale : voitures, dessins et sons inventés pour ce projet. Aucune marque réelle. Radio de l’empire : Empire FM joue tes musiques d’origine sans recompression ; Station Drill de l’Empire joue tes musiques drill générées par IA (Gemini), validées après écoute ; Radio Marcel, annonce voix générée par IA.</small></p></div>");
 $("setAuto").onclick=()=>{a11y.auto=!a11y.auto;persist();showSettings()};
 try{if(window.LFTilt)LFTilt.mount($("streetTiltMount"),say)}catch(e){}
+if($("setCockpit"))$("setCockpit").onclick=toggleCockpit;refreshCockpit();
 $("setMusic").onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else if(musicEl)musicEl.pause();showSettings()};
 $("vol").oninput=e=>{vol=e.target.value/100};
 $("exp").onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({save,champ,extra,sel}))));
@@ -927,7 +930,17 @@ function refreshTilt(){const on=window.LFTilt&&LFTilt.enabled;
   b.setAttribute("aria-label",on?"Direction par inclinaison activée. Appuyer pour désactiver":"Activer la direction par inclinaison du téléphone, désactivée")})}
 async function toggleTilt(){if(window.LFTilt){await LFTilt.toggle(say);refreshTilt()}
  else say("Inclinaison pas encore chargée, réessaie dans une seconde.")}
-if($("mTilt"))$("mTilt").onclick=toggleTilt;refreshTilt();
+let cockpitForce=false;try{cockpitForce=localStorage.getItem("lf_cockpit_force")==="1"}catch(e){}
+function refreshCockpit(){document.body.classList.toggle("lf-cockpit",cockpitForce);
+ [["mCockpit","🏎️ Cockpit paysage"],["setCockpit","🏎️ Cockpit paysage"]].forEach(([id,txt])=>{const b=$(id);if(!b)return;
+  b.innerHTML=txt+(cockpitForce?" : activé":" : désactivé");
+  b.setAttribute("aria-label",cockpitForce?"Cockpit paysage forcé, activé. Appuyer pour revenir au portrait basique":"Forcer le cockpit paysage : caméra intérieur, volant, gaz et frein, même sans tourner le téléphone")})}
+function toggleCockpit(){cockpitForce=!cockpitForce;
+ try{localStorage.setItem("lf_cockpit_force",cockpitForce?"1":"0")}catch(e){}
+ refreshCockpit();dispatchEvent(new Event("resize"));
+ say(cockpitForce?"Cockpit paysage forcé. En course : volant intérieur, gaz en bas à droite, frein en bas à gauche, direction au doigt ou en penchant le téléphone.":"Cockpit paysage désactivé. Retour au portrait basique, doigt pour gaz et direction.")}
+if($("mCockpit"))$("mCockpit").onclick=toggleCockpit;
+if($("mTilt"))$("mTilt").onclick=toggleTilt;refreshTilt();refreshCockpit();
 addEventListener("keydown",e=>{if(!R)return;if(e.key==="ArrowLeft")R.steer=-1;if(e.key==="ArrowRight")R.steer=1;
 if(e.key==="ArrowUp"){R.gas=true;R.ty=Math.min(1,(R.ty||0)+.18)}if(e.key==="ArrowDown")R.ty=Math.max(0,(R.ty||0)-.18);if(e.key===" ")R.drift=true;if(e.key==="p"||e.key==="P")activatePower()});
 addEventListener("keyup",e=>{if(!R)return;if(e.key.startsWith("Arrow"))R.steer=0;if(e.key===" ")R.drift=false});
@@ -1374,7 +1387,7 @@ var carY=horizon+camH*sc0-carW*.10-(R.y||0)*H*.40;
 var jumpY=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI)*3.2*sc0*(R.jumpPower||1):0;
 if(jumpY>4){x.fillStyle="rgba(0,0,0,.45)";x.beginPath();x.ellipse(W/2+R.x*W*.26,carY+carW*.22,carW*.52*(1-jumpY/(H*.5)),12,0,0,7);x.fill()}
 /* trainee lumineuse v50 derriere la voiture */
-var _land=W>H;
+var _land=W>H||document.body.classList.contains("lf-cockpit");
 if(!_land&&sp01c>.15){var trG=x.createLinearGradient(0,carY,0,carY+carW*1.5);
  trG.addColorStop(0,circ.edge);trG.addColorStop(1,"rgba(0,0,0,0)");
  x.globalAlpha=Math.min(.5,(sp01c-.15)*.6);x.fillStyle=trG;
@@ -1468,6 +1481,10 @@ window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
  #home{overflow-y:auto!important} #panel{overflow-y:auto;max-height:100dvh} .hmRow{flex-wrap:wrap;justify-content:center}
  .hmBottomBar{padding-top:6px}.hmPlay{height:52px}.hmRow button{height:46px}
 }
+body.lf-cockpit #controls{pointer-events:none}
+body.lf-cockpit #cBrake{display:block!important;position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8;flex:none!important;width:118px;height:92px;border-radius:24px;font-size:20px;font-weight:900;background:rgba(80,0,10,.88);border:3px solid #ff3340;color:#fff;pointer-events:auto;touch-action:none}
+body.lf-cockpit #cGas{display:block!important;position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8;flex:none!important;width:132px;height:104px;border-radius:24px;font-size:22px;font-weight:900;background:rgba(0,70,30,.88);border:3px solid #7cfc00;color:#fff;pointer-events:auto;touch-action:none}
+body.lf-cockpit #cConcession{bottom:calc(env(safe-area-inset-bottom,0px) + 118px);pointer-events:auto}
 </style>
 <script>
 /* Bascule paysage/portrait : recalcul immediat, bouton quitter toujours haut-droite */
@@ -1479,7 +1496,7 @@ window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
   if(on&&typeof say==="function")say("Pause. Tu es repassé en portrait. Repasse en paysage pour le cockpit, ou touche Reprendre pour continuer en portrait basique.")}
  var rb=document.getElementById("cockpitResume");
  if(rb)rb.onclick=function(){setPause(false);if(typeof say==="function")say("Course reprise en portrait.")};
- function orient(){var land=innerWidth>innerHeight;
+ function orient(){var vv=window.visualViewport;var phys=(vv?vv.width:innerWidth)>(vv?vv.height:innerHeight)||innerWidth>innerHeight||(window.matchMedia&&matchMedia("(orientation:landscape)").matches);var land=phys||document.body.classList.contains("lf-cockpit");
   var racing=document.getElementById("race")&&document.getElementById("race").style.display==="block";
   if(racing&&prevLand===true&&!land)setPause(true);
   if(racing&&land&&typeof R!=="undefined"&&R&&R.paused)setPause(false);
