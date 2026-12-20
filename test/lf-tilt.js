@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var sens=1;try{sens=Math.min(2,Math.max(.5,parseFloat(localStorage.getItem("lf_tilt_sens"))||1))}catch(e){}
-var T={enabled:false,listening:false,value:0,deg:0,raw:null,base:null,last:0,sens:sens,lastSay:null,state:"off"};
+var T={enabled:false,listening:false,value:0,deg:0,raw:null,base:null,angle:null,last:0,sens:sens,lastSay:null,state:"off"};
 function clamp(v,a,b){return v<a?a:(v>b?b:v)}
 function screenAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==="number")return screen.orientation.angle}catch(e){}
  return window.orientation||0}
@@ -16,7 +16,9 @@ function rawRoll(e){if(e.gamma==null&&e.beta==null)return null;
  if(a===180)return -(e.gamma||0);
  return e.gamma||0}
 function onOrient(e){var r=rawRoll(e);if(r==null||!isFinite(r))return;
- T.raw=r;T.last=performance.now();
+ var ang=((screenAngle()%360)+360)%360;
+ if(T.angle!==null&&ang!==T.angle){T.base=r;T.value=0}
+ T.angle=ang;T.raw=r;T.last=performance.now();
  if(T.base==null)T.base=r;
  var d=r-T.base;while(d>180)d-=360;while(d<-180)d+=360;T.deg=d;
  var dead=2.5,full=24/Math.max(.5,T.sens);
@@ -37,7 +39,7 @@ T.enable=async function(){
    if(res!=="granted"){T.state="denied";return{ok:false,reason:"denied"}}}
  }catch(e){T.state="denied";return{ok:false,reason:"denied"}}
  if(!T.listening){window.addEventListener("deviceorientation",onOrient,true);T.listening=true}
- T.enabled=true;T.state="on";T.base=T.raw;T.value=0;T.last=performance.now();
+ T.enabled=true;T.state="on";T.base=null;T.angle=null;T.value=0;T.last=performance.now();
  return{ok:true}};
 T.toggle=async function(say){
  if(T.enabled){T.disable();if(say)say("Direction par inclinaison désactivée. Le doigt reste actif.");return{ok:true,enabled:false}}
