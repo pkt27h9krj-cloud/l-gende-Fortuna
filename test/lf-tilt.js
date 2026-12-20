@@ -4,7 +4,7 @@
    reglable et memorisee. Aucun son, aucune voix du telephone ici. */
 (function(){
 "use strict";
-var sens=1;try{sens=Math.min(2,Math.max(.5,parseFloat(localStorage.getItem("lf_tilt_sens"))||1))}catch(e){}
+var sens=1.4;try{var _s=parseFloat(localStorage.getItem("lf_tilt_sens"));if(!localStorage.getItem("lf_tilt_v20")){localStorage.setItem("lf_tilt_v20","1");if(!_s||_s<=1){_s=1.4;localStorage.setItem("lf_tilt_sens","1.4")}}sens=Math.min(2,Math.max(.5,_s||1.4))}catch(e){}
 var T={enabled:false,listening:false,value:0,deg:0,raw:null,base:null,angle:null,last:0,sens:sens,lastSay:null,state:"off"};
 function clamp(v,a,b){return v<a?a:(v>b?b:v)}
 function screenAngle(){try{if(screen.orientation&&typeof screen.orientation.angle==="number")return screen.orientation.angle}catch(e){}
@@ -21,11 +21,13 @@ function onOrient(e){var r=rawRoll(e);if(r==null||!isFinite(r))return;
  T.angle=ang;T.raw=r;T.last=performance.now();
  if(T.base==null)T.base=r;
  var d=r-T.base;while(d>180)d-=360;while(d<-180)d+=360;T.deg=d;
- var dead=2.5,full=24/Math.max(.5,T.sens);
- var target=Math.abs(d)<=dead?0:clamp((Math.abs(d)-dead)/(full-dead),0,1)*(d<0?-1:1);
- /* lissage fort : direction douce, pas de tremblements du capteur */
- T.value+=(target-T.value)*.22;
- if(Math.abs(T.value)<.015)T.value=0}
+ var dead=.8,full=18/Math.max(.5,T.sens);
+ var norm=Math.abs(d)<=dead?0:clamp((Math.abs(d)-dead)/(full-dead),0,1);
+ var target=Math.pow(norm,.75)*(d<0?-1:1); /* petit angle = reponse franche */
+ /* attaque quasi immediate, retour un peu plus doux : pas de retard ressenti */
+ var alpha=(Math.abs(target)>Math.abs(T.value)||target*T.value<0)?.65:.45;
+ T.value+=(target-T.value)*alpha;
+ if(Math.abs(T.value)<.01)T.value=0}
 T.get=function(){if(!T.enabled||performance.now()-T.last>1200)return 0;return T.value};
 T.calibrate=function(){if(T.raw!=null){T.base=T.raw;T.value=0;return true}T.base=null;return false};
 T.setSens=function(v){T.sens=clamp(Math.round(v*10)/10,.5,2);
