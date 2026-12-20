@@ -696,7 +696,7 @@ function openGame(id,name){
   if(!GAMES[id])return;
   var wasHidden=player.hidden;currentGame=id;
   if(wasHidden&&window.lfCountGameOpen)window.lfCountGameOpen(id);
-  if(window.__lfHit)window.__lfHit('open-'+id);frame.src=GAMES[id]+'?v=20261220v20'+(window.__lfHash||'');window.__lfHash='';frame.title=name;home.hidden=true;player.hidden=false;document.getElementById('tabBar').hidden=(id!=='casino');document.body.classList.toggle('casino-open',id==='casino');document.getElementById('profil').hidden=true;
+  if(window.__lfHit)window.__lfHit('open-'+id);frame.src=GAMES[id]+'?v=20261220v21'+(window.__lfHash||'');window.__lfHash='';frame.title=name;home.hidden=true;player.hidden=false;document.getElementById('tabBar').hidden=(id!=='casino');document.body.classList.toggle('casino-open',id==='casino');document.getElementById('profil').hidden=true;
   document.body.style.overflow='hidden';live.textContent=name+' chargé';
   if(window.lfAnimatePlayerOpen)window.lfAnimatePlayerOpen();
   if(wasHidden)document.getElementById('back').focus();
