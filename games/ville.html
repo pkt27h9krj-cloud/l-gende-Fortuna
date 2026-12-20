@@ -236,10 +236,9 @@ function sayAssert(text){var el=$("liveAssert");el.textContent="";setTimeout(fun
 var AC=null,soundOn=true,engineOsc=null,engineGain=null,sirenOsc=null,sirenGain=null;
 function audioInit(){if(AC||!soundOn)return;
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
-  engineOsc=AC.createOscillator();engineOsc.type="sawtooth";engineOsc.frequency.value=55;
-  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
-  engineGain=AC.createGain();engineGain.gain.value=0;
-  engineOsc.connect(f);f.connect(engineGain);engineGain.connect(AC.destination);engineOsc.start();
+  /* Moteur : vrai V8 HEMI partage avec Street Racing (lf-moteur-v8.js),
+     aucun oscillateur moteur. */
+  if(window.LFMoteurV8)LFMoteurV8.init(AC);
   sirenOsc=AC.createOscillator();sirenOsc.type="triangle";sirenOsc.frequency.value=760;
   sirenGain=AC.createGain();sirenGain.gain.value=0;
   sirenOsc.connect(sirenGain);sirenGain.connect(AC.destination);sirenOsc.start()}
@@ -389,7 +388,7 @@ function seeded(seed){var s=seed;return function(){s=(s*1103515245+12345)%214748
 var buildings=[],signs=["CASINO","BAR","HÔTEL","GARAGE","NÉON","CLUB","CAFÉ","TATTOO","PIZZA","DISCO","FORTUNA","PHARMACIE"];
 (function genCity(){var rnd=seeded(20261219);
   var palette=["#141436","#1a1033","#0e1e3a","#22103a","#101c2e","#1c0f2e"];
-  var neon=["#00e5ff","#ff2bd6","#ffd94d","#7cfc00","#ff7a1f","#b388ff","#69f0ae"];
+  var neon=["#00e5ff","#ff2bd6","#ffd94d","#7cfc00","#ff7a1f","#b388ff","#69f0ae","#ff1744","#18ffff","#ffea00","#d500f9","#00ff9d"];
   for(var i=0;i<LINES.length-1;i++)for(var j=0;j<LINES.length-1;j++){
     var x0=LINES[i]+62,x1=LINES[i+1]-62,y0=LINES[j]+62,y1=LINES[j+1]-62;
     var cols=2,rows=2,cw=(x1-x0)/cols,ch=(y1-y0)/rows;
@@ -402,7 +401,7 @@ var buildings=[],signs=["CASINO","BAR","HÔTEL","GARAGE","NÉON","CLUB","CAFÉ",
       buildings.push({x:bx,y:by,w:w,h:h,height:14+rnd()*46,
         roof:palette[Math.floor(rnd()*palette.length)],
         neon:neon[Math.floor(rnd()*neon.length)],wins:wins,
-        sign:rnd()<.30?signs[Math.floor(rnd()*signs.length)]:null})}}
+        sign:rnd()<.55?signs[Math.floor(rnd()*signs.length)]:null})}}
 })();
 /* ---------- état de jeu ---------- */
 var car=playerCar();
@@ -829,12 +828,13 @@ function update(dt){if(paused)return;
   /* événements aléatoires en conduite libre */
   if(!mission){eventTimer-=dt;
     if(eventTimer<=0){eventTimer=rnd(50,95);if(Math.random()<.75)randomEvent()}}
-  /* sons moteur et sirène : synthèse WebAudio, volume doux */
+  /* Moteur V8 reel : suit vitesse, rapports et doigt (gaz), meme son
+     que Street Racing. Sirene seule en synthese WebAudio. */
   if(AC&&soundOn){var sp=Math.abs(P.speed)/472;
-    engineOsc.frequency.value=52+sp*165+(gaz?14:0);
-    engineGain.gain.value=started?.028+sp*.05:0;
+    if(window.LFMoteurV8)LFMoteurV8.drive(AC,sp,gaz?1:.18,started&&!paused,.72);
     sirenGain.gain.value=wanted>0?.016:0;
     sirenOsc.frequency.value=720+Math.sin(performance.now()/280)*190}
+  else if(window.LFMoteurV8)LFMoteurV8.stop();
   var look=Math.abs(P.speed)*.42;cam.x+=((P.x+Math.cos(P.angle)*look)-cam.x)*Math.min(1,dt*5.5);cam.y+=((P.y+Math.sin(P.angle)*look)-cam.y)*Math.min(1,dt*5.5)}
 /* ---------- rendu néon vue du dessus premium ---------- */
 var cv=$("game"),ctx=cv.getContext("2d"),mini=$("mini"),mctx=mini.getContext("2d");
@@ -883,6 +883,14 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
   LINES.forEach(function(L){ctx.beginPath();ctx.moveTo(L,0);ctx.lineTo(L,WORLD);ctx.stroke();
     ctx.beginPath();ctx.moveTo(0,L);ctx.lineTo(WORLD,L);ctx.stroke()});
   ctx.setLineDash([]);
+  /* bordures néon des rues + reflets colorés sur l'asphalte mouillé */
+  LINES.forEach(function(L,i){var nc=["#00e5ff","#ff2bd6","#ffd94d","#00ff9d"][i%4];
+    ctx.strokeStyle=nc;ctx.globalAlpha=.55;ctx.lineWidth=3;ctx.shadowColor=nc;ctx.shadowBlur=14;
+    ctx.beginPath();ctx.moveTo(L-52,0);ctx.lineTo(L-52,WORLD);ctx.moveTo(L+52,0);ctx.lineTo(L+52,WORLD);
+    ctx.moveTo(0,L-52);ctx.lineTo(WORLD,L-52);ctx.moveTo(0,L+52);ctx.lineTo(WORLD,L+52);ctx.stroke();
+    ctx.globalAlpha=.13;ctx.lineWidth=16;ctx.shadowBlur=26;
+    ctx.beginPath();ctx.moveTo(L-38,0);ctx.lineTo(L-38,WORLD);ctx.moveTo(0,L+38);ctx.lineTo(WORLD,L+38);ctx.stroke();
+    ctx.globalAlpha=1;ctx.shadowBlur=0});
   /* passages piétons + lampadaires */
   LINES.forEach(function(x){LINES.forEach(function(y){
     if(x<vx0||x>vx1||y<vy0||y>vy1)return;
@@ -906,16 +914,25 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
     ctx.lineTo(b.x+b.w+px,b.y+b.h+py);ctx.lineTo(b.x+px,b.y+b.h+py);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w,b.y+b.h);
     ctx.lineTo(b.x+b.w+px,b.y+b.h+py);ctx.lineTo(b.x+b.w+px,b.y+py);ctx.closePath();ctx.fill();
+    /* halo néon au sol + reflet vers la rue */
+    var halo=ctx.createRadialGradient(b.x+b.w/2,b.y+b.h/2,4,b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)*.95);
+    halo.addColorStop(0,b.neon+"55");halo.addColorStop(1,b.neon+"00");
+    ctx.fillStyle=halo;ctx.fillRect(b.x-b.w*.6,b.y-b.h*.6,b.w*2.2,b.h*2.2);
     ctx.save();ctx.translate(px,py);
     ctx.fillStyle=b.roof;ctx.fillRect(b.x,b.y,b.w,b.h);
-    ctx.strokeStyle=b.neon;ctx.lineWidth=2;ctx.shadowColor=b.neon;ctx.shadowBlur=9;
-    ctx.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);ctx.shadowBlur=0;
+    ctx.strokeStyle=b.neon;ctx.lineWidth=3.5;ctx.shadowColor=b.neon;ctx.shadowBlur=22;
+    ctx.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);
+    ctx.strokeRect(b.x+5,b.y+5,b.w-10,b.h-10);ctx.shadowBlur=0;
     b.wins.forEach(function(w){if(!w[2])return;
-      ctx.fillStyle="rgba(255,236,170,.75)";
+      ctx.fillStyle=w[0]>.6?"rgba(0,229,255,.9)":"rgba(255,236,170,.95)";
       ctx.fillRect(b.x+6+w[0]*(b.w-14),b.y+6+w[1]*(b.h-14),4,5)});
-    if(b.sign&&b.w>64){ctx.fillStyle=b.neon;ctx.font="bold 15px sans-serif";
-      ctx.textAlign="center";ctx.shadowColor=b.neon;ctx.shadowBlur=12;
-      ctx.fillText(b.sign,b.x+b.w/2,b.y+b.h/2+5);ctx.shadowBlur=0}
+    if(b.sign&&b.w>54){var flick=(Math.sin(performance.now()/90+b.x*1.7+b.y)>.92)?.25:1;
+      ctx.globalAlpha=flick;ctx.fillStyle="#fff";ctx.font="900 19px sans-serif";
+      ctx.textAlign="center";ctx.shadowColor=b.neon;ctx.shadowBlur=26;
+      ctx.fillText(b.sign,b.x+b.w/2,b.y+b.h/2+6);
+      ctx.fillStyle=b.neon;ctx.shadowBlur=16;
+      ctx.fillText(b.sign,b.x+b.w/2,b.y+b.h/2+6);
+      ctx.globalAlpha=1;ctx.shadowBlur=0}
     ctx.restore()});
   /* noms de rues */
   ctx.fillStyle="rgba(185,196,255,.55)";ctx.font="bold 17px sans-serif";ctx.textAlign="center";
@@ -970,6 +987,14 @@ function render(){var W=cv.width,H=cv.height;if(!W)return;
       ctx.beginPath();ctx.moveTo(sx,sy);
       ctx.lineTo(sx-Math.cos(P.angle)*70,sy-Math.sin(P.angle)*70);ctx.stroke()}}
   ctx.restore();
+  /* voile néon plein écran : halos magenta/cyan qui respirent */
+  var pulse=.05+.025*Math.sin(performance.now()/700);
+  var vg=ctx.createRadialGradient(W*.15,H*.1,10,W*.15,H*.1,W*.75);
+  vg.addColorStop(0,"rgba(255,43,214,"+pulse+")");vg.addColorStop(1,"rgba(255,43,214,0)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  var vg2=ctx.createRadialGradient(W*.88,H*.92,10,W*.88,H*.92,W*.75);
+  vg2.addColorStop(0,"rgba(0,229,255,"+pulse+")");vg2.addColorStop(1,"rgba(0,229,255,0)");
+  ctx.fillStyle=vg2;ctx.fillRect(0,0,W,H);
   $("speedo").textContent=Math.round(Math.abs(P.speed)*0.36)+" km/h";
   drawMini()}
 function drawMini(){var S=224,k=S/WORLD;
@@ -1038,7 +1063,7 @@ $("btnSound").onclick=function(){soundOn=!soundOn;
   $("btnSound").textContent="🔊 Sons : "+(soundOn?"oui":"non");
   $("btnSound").setAttribute("aria-label","Sons du jeu : "+(soundOn?"activés":"désactivés"));
   if(soundOn){audioInit();sndCrystal()}
-  else{rivalVoixStop();if(AC){engineGain.gain.value=0;sirenGain.gain.value=0}}
+  else{rivalVoixStop();if(window.LFMoteurV8)LFMoteurV8.stop();if(AC){sirenGain.gain.value=0}}
   say("Sons "+(soundOn?"activés":"coupés")+".",true)};
 $("btnPause").onclick=function(){if(!started)return;paused=!paused;
   $("btnPause").textContent=paused?"▶️ Reprendre":"⏸️ Pause";
@@ -1067,7 +1092,7 @@ $("btnHelp").onclick=function(){audioInit();
    "<p><b>But :</b> conduite libre dans la Ville Néon, missions enchaînées (livraison Marcel, course contre un rival, colis de Lina, fuite de police, défi du Collectionneur), cristaux à ramasser crédités sur ta caisse Street Racing.</p>"+
    "<p><b>Contrôles :</b> boutons Gaz, Frein, ◀ ▶ à maintenir, ou à toucher pour une impulsion (VoiceOver). Clavier : flèches ou ZQSD, H klaxon, M mission, Espace frein. Le <b>pilote automatique</b> suit les rues vers l'objectif ; le <b>guidage</b> annonce distance et direction. Bouton 📍 pour savoir où tu es.</p>"+
    "<p><b>Police :</b> percuter le trafic, forcer un barrage ou fuir un contrôle fait monter les étoiles. Reste loin de leurs voitures pour les semer ; si tu es coincé à l'arrêt, arrestation et amende en cristaux.</p>"+
-   "<p><b>Sons :</b> moteur, klaxon, sirène et cristaux sont <b>synthétisés en direct par le navigateur</b> (WebAudio), ce ne sont pas des enregistrements réels. La <b>Station Drill de l’Empire</b> joue tes musiques drill <b>générées par IA (Gemini)</b>, validées après écoute, audio sans recompression ; Empire FM joue tes musiques d’origine. Les <b>annonces de missions et le bouton Où je suis exactement</b> sont dits par une <b>voix grave générée par IA</b> (clips pré-générés, jamais la voix du téléphone). Les <b>voix des rivaux sont générées par IA</b> (ce ne sont pas de vrais enregistrements, et jamais la voix du téléphone) ; elles se coupent avec le bouton Sons. Le texte reste aussi en VoiceOver et en messages 📱.</p>"+
+   "<p><b>Sons :</b> le moteur est un <b>vrai V8 Dodge Challenger SRT HEMI</b> (enregistrement jorisdjn, Freesound 760645, licence CC0), découpé en boucles de régime qui suivent ta vitesse, tes rapports et ton doigt — le même son que dans Street Racing. Klaxon, sirène et cristaux sont synthétisés en direct (WebAudio). La <b>Station Drill de l’Empire</b> joue tes musiques drill <b>générées par IA (Gemini)</b>, validées après écoute, audio sans recompression ; Empire FM joue tes musiques d’origine. Les <b>annonces de missions et le bouton Où je suis exactement</b> sont dits par une <b>voix grave générée par IA</b> (clips pré-générés, jamais la voix du téléphone). Les <b>voix des rivaux sont générées par IA</b> (ce ne sont pas de vrais enregistrements, et jamais la voix du téléphone) ; elles se coupent avec le bouton Sons. Le texte reste aussi en VoiceOver et en messages 📱.</p>"+
    "<div class='statline'><span>🔧 Réputation Marcel</span><b>"+repTxt(rep.marcel)+"</b></div>"+
    "<div class='statline'><span>🌙 Réputation Lina</span><b>"+repTxt(rep.lina)+"</b></div>"+
    "<div class='statline'><span>🗝️ Réputation Collectionneur</span><b>"+repTxt(rep.collectionneur)+"</b></div>"+
@@ -1117,6 +1142,6 @@ window.__VILLE__={clamp:clamp,bearingName:bearingName,fineFor:fineFor,
   mergeUnivers:mergeUnivers,gridPath:gridPath,pathLength:pathLength,
   districtAt:districtAt,RIVALS:RIVALS,LINES:LINES};
 </script>
-<script src="../games/lf-radio.js"></script>
+<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script>
 </body>
 </html>
