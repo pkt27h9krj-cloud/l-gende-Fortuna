@@ -2,7 +2,7 @@
    Sans serveur VAPID, aucun push ne peut réveiller un site fermé :
    ce SW gère le cache, les notifications locales quand l'app vit,
    et il est prêt à recevoir un vrai push le jour où un serveur existera. */
-const CACHE='lf-v14-20261220-sans-ville-sans-telephone';
+const CACHE='lf-v16-20261220-paysage-drill3';
 const SHELL=['./','index.html','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
@@ -22,7 +22,7 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  const isMusic=/\/games\/music[12](-\d)?\.(txt|mp3)$/.test(u.pathname);
+  const isMusic=/\/games\/(music[12]|drill[123])(-\d)?\.(txt|mp3|m4a)$/.test(u.pathname);
   if(isMusic){ /* musiques : cache d'abord (fichiers immuables, identiques bit à bit) */
     e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{
       if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r})));
@@ -49,9 +49,14 @@ self.addEventListener('push',e=>{
     body:d.body||'Viens compléter ta série, chef !',icon:'icon-512.png',badge:'icon-512.png',
     tag:'lf-serie',data:{url:d.url||'./'}}));
 });
+function safeUrl(u){
+  try{const x=new URL(u||'./',self.registration.scope);
+    return x.origin===location.origin&&x.href.startsWith(self.registration.scope)?x.href:self.registration.scope;
+  }catch(_){return self.registration.scope}
+}
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  const url=(e.notification.data&&e.notification.data.url)||'./';
+  const url=safeUrl(e.notification.data&&e.notification.data.url);
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
     for(const c of cs){if('focus'in c)return c.focus()}
     return clients.openWindow(url);

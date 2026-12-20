@@ -60,7 +60,7 @@ T.mount=function(el,say){if(!el)return;el.innerHTML="";
  var plus=btn("+ Sensibilité","Augmenter la sensibilité de l'inclinaison",function(){T.setSens(T.sens+.1);refresh(true)});
  var status=document.createElement("div");status.setAttribute("aria-live","polite");
  status.style.cssText="flex:1 1 100%;font-weight:700;line-height:1.4";wrap.appendChild(status);
- function refresh(announce){main.textContent=T.enabled?"📱 Inclinaison : activée":"📱 Activer l'inclinaison";
+ function refresh(announce){main.textContent=T.enabled?"🧭 Inclinaison : activée":"🧭 Activer l'inclinaison";
   main.setAttribute("aria-label",T.enabled?
    "Direction par inclinaison activée. Appuyer pour désactiver. Sensibilité "+Math.round(T.sens*100)+" pour cent.":
    "Activer la direction par inclinaison du téléphone. Le téléphone demandera l'autorisation. Sensibilité "+Math.round(T.sens*100)+" pour cent.");

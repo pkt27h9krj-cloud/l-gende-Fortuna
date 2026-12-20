@@ -17,7 +17,7 @@
  *      (radio-marcel-annonce.txt, base64 décodé en Blob), puis infos de
  *      la ville en texte (aria-live), lues par VoiceOver.
  *      Crédits : annonce de Marcel, voix générée par IA.
- *   3. Station Drill de l'Empire : ses deux musiques drill générées avec
+ *   3. Station Drill de l'Empire : ses trois musiques drill générées avec
  *      Gemini, validées après écoute (drill1/drill2, audio extrait en copie
  *      de flux depuis ses vidéos, zéro recompression ; morceaux base64
  *      drill1-0.txt … en repli, octets identiques).
@@ -50,12 +50,13 @@
     },
     {
       id: 'drill', name: 'Station Drill de l’Empire', short: 'Drill de l’Empire',
-      desc: 'Tes deux musiques drill, enchaînées : la première, puis Cold Iron Grip.',
+      desc: 'Tes trois musiques drill, enchaînées : la première, Cold Iron Grip, puis Midnight Perimeter.',
       note: 'Crédits : musiques générées par IA (Gemini), choisies et validées ' +
             'après écoute par le souverain. Audio extrait sans recompression.',
       tracks: [
         { title: 'Drill de l’Empire, premier morceau', file: 'drill1.m4a', chunkPrefix: 'drill1-', chunks: 6, mime: 'audio/mp4' },
-        { title: 'Cold Iron Grip', file: 'drill2.m4a', chunkPrefix: 'drill2-', chunks: 6, mime: 'audio/mp4' }
+        { title: 'Cold Iron Grip', file: 'drill2.m4a', chunkPrefix: 'drill2-', chunks: 6, mime: 'audio/mp4' },
+        { title: 'Midnight Perimeter', file: 'drill3.m4a', chunkPrefix: 'drill3-', chunks: 5, mime: 'audio/mp4' }
       ]
     },
     {
