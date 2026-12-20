@@ -2,7 +2,7 @@
    Sans serveur VAPID, aucun push ne peut réveiller un site fermé :
    ce SW gère le cache, les notifications locales quand l'app vit,
    et il est prêt à recevoir un vrai push le jour où un serveur existera. */
-const CACHE='lf-v12-20261219-anneau-noir';
+const CACHE='lf-v14-20261220-sans-ville-sans-telephone';
 const SHELL=['./','index.html','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);

@@ -154,12 +154,12 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <div id="controls">
 <button id="cLeft" aria-label="Tourner à gauche">⬅️</button>
 <button id="cDrift" aria-label="Drift">🌀 Drift</button>
-<button id="cGas" aria-label="Accélérer">🚀 Gaz</button>
+<button id="cBrake" type="button" aria-label="Freiner, maintenir" style="display:none">🛑 Frein</button><button id="cGas" aria-label="Accélérer">🚀 Gaz</button>
 <button id="cRight" aria-label="Tourner à droite">➡️</button>
 <button id="cTilt" type="button" aria-label="Activer la direction par inclinaison du téléphone">🧭 Inclinaison</button>
 <button id="cQuit" aria-label="Quitter la course">✖️</button>
 </div>
-<button id="cPower" type="button" class="cool" aria-label="Pouvoir spécial">⚡<br><small id="cPowerTxt">…</small></button>
+<div id="cockpitPause" hidden role="alertdialog" aria-label="Course en pause" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,10,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px"><p style="font-size:22px;font-weight:900;color:#fff;margin:0">⏸️ Pause<br><span style="font-size:16px;font-weight:700">Tu es repassé en portrait. Repasse en paysage pour le cockpit, ou reprends en portrait basique.</span></p><button id="cockpitResume" type="button" style="min-height:60px;padding:14px 28px;border-radius:999px;font-size:19px;font-weight:900;background:linear-gradient(90deg,#ff2bd6,#00e5ff);color:#fff;border:3px solid #fff">▶️ Reprendre en portrait</button></div><button id="cPower" type="button" class="cool" aria-label="Pouvoir spécial">⚡<br><small id="cPowerTxt">…</small></button>
 </section>
 <script>
 "use strict";
@@ -769,7 +769,7 @@ function activatePower(){if(!R||R.over)return;const pw=R.pw;
  say("Pouvoir "+pw.name+" activé : "+pw.desc+", pendant "+pw.dur+" secondes.");
  beep(880,.18);if(window.__vib)__vib([30,40,60]);updatePowerBtn(true)}
 window.__activatePower=activatePower;
-function raceLoop(now){if(!R||R.over)return;requestAnimationFrame(raceLoop);
+function raceLoop(now){if(!R||R.over)return;requestAnimationFrame(raceLoop);if(R.paused){R.last=now;return}
 const dt=Math.min(.05,Math.max(.001,(now-R.last)/1000))*(R.slow>0?.35:1);R.last=now;R.t+=dt;
 if(R.slow>0)R.slow-=dt;const car=CARS[sel],st=carStats(car),circ=CIRCUITS[R.circ];
 const grip=circ.grip*(extra.weather==="Pluie"?.85:1);
@@ -783,10 +783,10 @@ updatePowerBtn();
 const cap=st.spd*(pw?pw.speedMul:1)*((R.forkBoostUntil&&R.t<R.forkBoostUntil)?1.12:1);
 const vmax50=62*Math.pow(st.spd/360,1.7),sp01=R.speed/st.spd,vWorld=sp01*vmax50;
 if(R.hold)R.holdT=R.t;
-const gasOn=R.gas||R.hold||(R.t-(R.holdT||-9))<.16;
+const gasOn=(R.gas||R.hold||(R.t-(R.holdT||-9))<.16)&&!R.brake;
 if(gasOn){const A=32*Math.pow(st.acc50,.6)*(pw&&pw.speedMul>1?1.35:1);
  R.speed=Math.min(cap,R.speed+st.spd*(A/vmax50)*(1-R.speed/cap)*dt)}
-else R.speed=Math.max(0,R.speed-st.spd*((5+.03*vWorld)/vmax50)*(.45+.55*grip)*dt);
+else R.speed=Math.max(0,R.speed-st.spd*((5+.03*vWorld)/vmax50)*(.45+.55*grip)*(R.brake?3.4:1)*dt);
 R.vWorld=R.speed/st.spd*vmax50;
 const K50=(30+160*st.grip50*(pw?pw.gripMul:1))*grip,D50=1.7*Math.sqrt(K50);
 const tiltSteer=window.LFTilt?LFTilt.get():0;
@@ -922,6 +922,7 @@ function hold(id,on,off){const b=$(id);b.addEventListener("pointerdown",e=>{e.pr
 hold("cLeft",()=>{if(R)R.steer=-1},()=>{if(R&&R.steer<0)R.steer=0});
 hold("cRight",()=>{if(R)R.steer=1},()=>{if(R&&R.steer>0)R.steer=0});
 hold("cGas",()=>{if(R)R.gas=true},()=>{if(R&&!a11y.auto)R.gas=false});
+hold("cBrake",()=>{if(R)R.brake=true},()=>{if(R)R.brake=false});
 hold("cDrift",()=>{if(R&&!R.drift){R.drift=true;R.drifts++}},()=>{if(R)R.drift=false});
 $("cQuit").onclick=endRace;
 $("cTilt").onclick=async()=>{if(window.LFTilt){await LFTilt.toggle(say);
@@ -1374,19 +1375,43 @@ var carY=horizon+camH*sc0-carW*.10-(R.y||0)*H*.40;
 var jumpY=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI)*3.2*sc0*(R.jumpPower||1):0;
 if(jumpY>4){x.fillStyle="rgba(0,0,0,.45)";x.beginPath();x.ellipse(W/2+R.x*W*.26,carY+carW*.22,carW*.52*(1-jumpY/(H*.5)),12,0,0,7);x.fill()}
 /* trainee lumineuse v50 derriere la voiture */
-if(sp01c>.15){var trG=x.createLinearGradient(0,carY,0,carY+carW*1.5);
+var _land=W>H;
+if(!_land&&sp01c>.15){var trG=x.createLinearGradient(0,carY,0,carY+carW*1.5);
  trG.addColorStop(0,circ.edge);trG.addColorStop(1,"rgba(0,0,0,0)");
  x.globalAlpha=Math.min(.5,(sp01c-.15)*.6);x.fillStyle=trG;
  [-1,1].forEach(function(sd){x.fillRect(W/2+R.x*W*.26+sd*carW*.36-3,carY+carW*.18,6,carW*1.4)});x.globalAlpha=1}
-var tilt=Math.max(-.3,Math.min(.3,(R.tx-R.x)*.5))+(R.steerEff||R.steer)*.10+(R.drift?.20:0);
-window.__playerCarDraw=1;drawCar(x,W/2+R.x*W*.26,carY-jumpY,carW,CAR_PAINT[sel%25],tilt,true);window.__playerCarDraw=0;
+if(!_land){var tilt=Math.max(-.3,Math.min(.3,(R.tx-R.x)*.5))+(R.steerEff||R.steer)*.10+(R.drift?.20:0);
+window.__playerCarDraw=1;drawCar(x,W/2+R.x*W*.26,carY-jumpY,carW,CAR_PAINT[sel%25],tilt,true);window.__playerCarDraw=0;}
 /* vignette de vitesse v50 : opacite (sp01-.55)*1.6, max .9 */
 if(sp01c>.55){var vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.max(W,H)*.72);
  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,"+Math.min(.9,(sp01c-.55)*1.6).toFixed(2)+")");
  x.fillStyle=vg;x.fillRect(0,0,W,H)}
 if(R.dmg>55){x.fillStyle="rgba(120,120,120,.5)";for(var i3=0;i3<8;i3++){x.beginPath();x.arc(W/2+R.x*W*.26+Math.sin(R.t*7+i3)*40,carY-60-i3*22,18+i3*5,0,7);x.fill()}}
-x.fillStyle="#fff";x.font="900 20px system-ui";x.textAlign="center";
-x.fillText(extra.custom.plaque,W/2+R.x*W*.26,carY+carW*.34-jumpY);x.restore()};
+if(!_land){x.fillStyle="#fff";x.font="900 20px system-ui";x.textAlign="center";
+x.fillText(extra.custom.plaque,W/2+R.x*W*.26,carY+carW*.34-jumpY)}
+if(_land){/* cockpit : interieur bas seulement, haut de route libre */
+ var db=H*.74;x.fillStyle="#0a0a16";x.beginPath();x.moveTo(0,H);x.lineTo(0,db+H*.06);
+ x.quadraticCurveTo(W*.5,db-H*.07,W,db+H*.06);x.lineTo(W,H);x.closePath();x.fill();
+ x.strokeStyle=circ.edge;x.lineWidth=3;x.shadowColor=circ.edge;x.shadowBlur=14;
+ x.beginPath();x.moveTo(0,db+H*.06);x.quadraticCurveTo(W*.5,db-H*.07,W,db+H*.06);x.stroke();x.shadowBlur=0;
+ x.fillStyle="#05050f";[-1,1].forEach(function(sd){x.beginPath();x.moveTo(sd<0?0:W,0);
+  x.lineTo(sd<0?W*.055:W*.945,0);x.lineTo(sd<0?W*.13:W*.87,H*.78);x.lineTo(sd<0?0:W,H*.78);x.closePath();x.fill()});
+ x.fillStyle="#0d0d1c";x.strokeStyle=circ.edge;x.lineWidth=2;
+ x.beginPath();if(x.roundRect)x.roundRect(W*.44,H*.035,W*.12,H*.075,10);else x.rect(W*.44,H*.035,W*.12,H*.075);x.fill();x.stroke();
+ var wx=W/2,wy=H*1.0,wr=H*.30,wa=(R.steerEff||R.steer)*1.25;
+ x.save();x.translate(wx,wy);x.rotate(wa);
+ x.strokeStyle="#16162a";x.lineWidth=wr*.16;x.beginPath();x.arc(0,0,wr,0,7);x.stroke();
+ x.strokeStyle=circ.edge;x.lineWidth=3;x.beginPath();x.arc(0,0,wr+wr*.08,0,7);x.stroke();
+ x.strokeStyle="#23233d";x.lineWidth=wr*.11;
+ [-.35,Math.PI+.35,Math.PI/2].forEach(function(a){x.beginPath();x.moveTo(0,0);
+  x.lineTo(Math.cos(a)*wr,Math.sin(a)*wr);x.stroke()});
+ x.fillStyle="#101024";x.beginPath();x.arc(0,0,wr*.30,0,7);x.fill();
+ x.strokeStyle="#ffd94d";x.lineWidth=3;x.stroke();
+ x.fillStyle="#ffd94d";x.font="900 "+Math.round(wr*.34)+"px system-ui";x.textAlign="center";
+ x.fillText("👑",0,wr*.13);x.restore();
+ x.fillStyle="#fff";x.font="900 "+Math.round(H*.045)+"px system-ui";x.textAlign="center";
+ x.fillText(Math.round(R.speed)+" km/h",W*.80,db+H*.10)}
+x.restore()};
 /* Tactile comme l'original : maintenir = gaz, la voiture suit le doigt */
 (function(){var cv=$("cv");function setT(e){var t=e.touches?e.touches[0]:e,cx=t.clientX,cy=t.clientY;
 if(R){R.tx=Math.max(-1.1,Math.min(1.1,(cx/innerWidth-.5)*2.4));
@@ -1430,6 +1455,12 @@ window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
 #cQuit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 52px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:8;flex:none!important;width:56px;height:56px;border-radius:50%;padding:0!important;font-size:22px}
 @media (orientation:landscape){
  #hud{font-size:14px;padding:6px 76px 6px 10px}
+ #controls{pointer-events:none}
+ #cLeft,#cRight,#cDrift{display:none!important}
+ #cBrake{display:block!important;position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8;flex:none!important;width:118px;height:92px;border-radius:24px;font-size:20px;font-weight:900;background:rgba(80,0,10,.88);border:3px solid #ff3340;color:#fff;pointer-events:auto;touch-action:none}
+ #cGas{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8;flex:none!important;width:132px;height:104px;border-radius:24px;font-size:22px;font-weight:900;background:rgba(0,70,30,.88);border:3px solid #7cfc00;color:#fff;pointer-events:auto;touch-action:none}
+ #cTilt{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 52px);z-index:8;flex:none!important;width:auto;height:52px;border-radius:999px;padding:10px 16px!important;font-size:15px;pointer-events:auto}
+ #cPower{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
  #controls{padding:6px calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 8px)}
  #controls button{padding:12px 4px;font-size:15px}
  #cPower{width:68px;height:68px;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:calc(env(safe-area-inset-right,0px) + 12px)}
@@ -1440,7 +1471,19 @@ window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
 </style>
 <script>
 /* Bascule paysage/portrait : recalcul immediat, bouton quitter toujours haut-droite */
-(function(){function orient(){var land=innerWidth>innerHeight;
+(function(){var prevLand=null;
+ function setPause(on){var ov=document.getElementById("cockpitPause");
+  if(typeof R!=="undefined"&&R&&!R.over){R.paused=on;if(on){R.gas=false;R.brake=false;R.hold=false;
+   if(window.LFMoteurV8&&LFMoteurV8.stop)LFMoteurV8.stop()}}
+  if(ov){ov.hidden=!on;ov.style.display=on?"flex":"none"}
+  if(on&&typeof say==="function")say("Pause. Tu es repassé en portrait. Repasse en paysage pour le cockpit, ou touche Reprendre pour continuer en portrait basique.")}
+ var rb=document.getElementById("cockpitResume");
+ if(rb)rb.onclick=function(){setPause(false);if(typeof say==="function")say("Course reprise en portrait.")};
+ function orient(){var land=innerWidth>innerHeight;
+  var racing=document.getElementById("race")&&document.getElementById("race").style.display==="block";
+  if(racing&&prevLand===true&&!land)setPause(true);
+  if(racing&&land&&typeof R!=="undefined"&&R&&R.paused)setPause(false);
+  prevLand=land;
  var angle=(screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);
  document.documentElement.dataset.orientation=land?(angle===270||angle===-90?"landscape-left":"landscape-right"):"portrait";
  var q=document.getElementById("cQuit");if(q){q.style.right="calc(env(safe-area-inset-right,0px) + 12px)";q.style.left="auto"}

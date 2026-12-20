@@ -24,12 +24,19 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <p id="status" role="status" aria-live="polite">Chargement des chiffres de l'empire…</p>
 <button id="refresh" aria-label="Actualiser les chiffres du tableau de bord">🔄 Actualiser les chiffres</button>
 
-<h2>Joueurs</h2>
-<div class="card" id="joueurs"></div>
-<h2>Visites des 7 derniers jours</h2>
+<h2>🟢 Vrais joueurs</h2>
+<div class="card" id="vrais"></div>
+<h2>Visites des vrais joueurs, 7 derniers jours</h2>
 <div class="card" id="jours"></div>
-<h2>Jeux préférés (ouvertures)</h2>
+<h2>Jeux préférés des vrais joueurs (ouvertures)</h2>
 <div class="card" id="jeux"></div>
+<h2>🧪 Toi + Muse (tests)</h2>
+<div class="card" id="tests"></div>
+<h2>Ouvertures des jeux, toi + Muse (tests)</h2>
+<div class="card" id="jeuxTests"></div>
+<h2>Historique brut (anciens compteurs, avant séparation)</h2>
+<div class="card" id="historique"></div>
+<p class="small">Les anciens chiffres mélangeaient tes visites, celles de Muse et celles des vrais joueurs : impossible de les démêler après coup. Ils restent affichés ici en historique brut et ne bougent plus. Les compteurs « vrais joueurs » et « toi + Muse » repartent à zéro le 20 décembre 2026. Ton iPhone est marqué durablement dès que tu ouvres ce tableau de bord depuis ton Profil : ensuite, tes visites et ouvertures comptent côté tests, plus côté vrais joueurs.</p>
 <h2>Difficultés choisies</h2>
 <div class="card" id="diff"></div>
 <h2>Niveaux et progression des joueurs</h2>
@@ -38,9 +45,10 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <h2>Protection de cette page, en toute honnêteté</h2>
 <p>Cette page est accessible depuis ton Profil dans le jeu, et elle demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc toute personne qui connaîtrait l'adresse de cette page ou les clés des compteurs pourrait lire les chiffres, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
 <p>Le jour où tu veux un vrai tableau de bord privé : un compte gratuit GoatCounter (sans cookies, sans données personnelles) ou Cloudflare Web Analytics, créé par toi en quelques minutes, puis je branche le script et les chiffres deviennent privés derrière ta connexion. Rien n'a été créé à ton nom.</p>
-<p class="small">Astuce : ouvre ton jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse sur ton iPhone, et tes propres visites ne seront plus comptées dans tes chiffres.</p>
+<p class="small">Astuce : ouvrir ce tableau de bord depuis ton Profil marque ton iPhone durablement. Sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse pour le marquer aussi.</p>
 </main>
 <script>
+try{localStorage.setItem('lf_owner','1')}catch(e){}
 var NS='lf-jdb4b0bdxj-';
 function get(k){return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){return r.ok?r.json():{value:0}}).then(function(d){return d.value||0}).catch(function(){return 0})}
 function rows(el,items){
@@ -58,9 +66,11 @@ function load(){
   document.getElementById('status').textContent='Chargement des chiffres de l\'empire…';
   var jobs=[];
   function P(k){var p=get(k);jobs.push(p);return p}
-  var visites=P('visites');
-  var jours=[];for(var i=0;i<7;i++)jours.push(P('visites-'+dayKey(i)));
-  var jeux=[['🏎️ Street Racing',P('open-street')],['🔥 La Guerre des Flammes',P('open-flammes')],['🎰 FORTUNA casino',P('open-casino')],['⚫ L\'Anneau Noir',P('open-anneau')]];
+  var visites=P('visites-vrais'),visitesTests=P('visites-tests');
+  var histo=[P('visites'),P('open-street'),P('open-flammes'),P('open-casino'),P('open-anneau')];
+  var jours=[];for(var i=0;i<7;i++)jours.push(P('visites-'+dayKey(i)+'-vrais'));
+  var jeux=[['🏎️ Street Racing',P('open-street-vrais')],['🔥 La Guerre des Flammes',P('open-flammes-vrais')],['🎰 FORTUNA casino',P('open-casino-vrais')],['⚫ L\'Anneau Noir',P('open-anneau-vrais')]];
+  var jeuxTests=[['🏎️ Street Racing',P('open-street-tests')],['🔥 La Guerre des Flammes',P('open-flammes-tests')],['🎰 FORTUNA casino',P('open-casino-tests')],['⚫ L\'Anneau Noir',P('open-anneau-tests')]];
   var diff=[['Flammes, Facile',P('flammes-diff-facile')],
             ['Flammes, Normale',P('flammes-diff-normale')],['Flammes, Difficile',P('flammes-diff-difficile')]];
   var niv=[['Casino, niveau 1',P('casino-niveau-0')],['Casino, niveaux 2 à 4',P('casino-niveau-1')],
@@ -74,12 +84,22 @@ function load(){
            ['Street Racing, 40 000 cristaux et plus',P('street-cristaux-4')]];
   Promise.all(jobs).then(function(){
     return Promise.all([visites].concat(jours)).then(function(v){
-      rows(document.getElementById('joueurs'),[['Visites de l\'arcade au total',v[0]],['Visites aujourd\'hui',v[1]]]);
+      rows(document.getElementById('vrais'),[['Visites des vrais joueurs au total',v[0]],['Visites des vrais joueurs aujourd\'hui',v[1]]]);
       rows(document.getElementById('jours'),jours.map(function(_,i){return [dayLabel(i),v[i+1]]}));
     }).then(function(){
       return Promise.all(jeux.map(function(j){return j[1]})).then(function(vals){
         var items=jeux.map(function(j,i){return [j[0],vals[i]]}).sort(function(a,b){return b[1]-a[1]});
         rows(document.getElementById('jeux'),items);
+      });
+    }).then(function(){
+      return Promise.all([visitesTests].concat(jeuxTests.map(function(j){return j[1]}))).then(function(vals){
+        rows(document.getElementById('tests'),[['Visites toi + Muse au total',vals[0]]]);
+        var items=jeuxTests.map(function(j,i){return [j[0],vals[i+1]]}).sort(function(a,b){return b[1]-a[1]});
+        rows(document.getElementById('jeuxTests'),items);
+      });
+    }).then(function(){
+      return Promise.all(histo).then(function(vals){
+        rows(document.getElementById('historique'),[['Visites, historique brut',vals[0]],['🏎️ Street Racing, historique brut',vals[1]],['🔥 La Guerre des Flammes, historique brut',vals[2]],['🎰 FORTUNA casino, historique brut',vals[3]],['⚫ L\'Anneau Noir, historique brut',vals[4]]]);
       });
     }).then(function(){
       return Promise.all(diff.map(function(j){return j[1]})).then(function(vals){
