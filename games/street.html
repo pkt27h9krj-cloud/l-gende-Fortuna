@@ -156,6 +156,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="cDrift" aria-label="Drift">🌀 Drift</button>
 <button id="cGas" aria-label="Accélérer">🚀 Gaz</button>
 <button id="cRight" aria-label="Tourner à droite">➡️</button>
+<button id="cTilt" type="button" aria-label="Activer la direction par inclinaison du téléphone">🧭 Inclinaison</button>
 <button id="cQuit" aria-label="Quitter la course">✖️</button>
 </div>
 <button id="cPower" type="button" class="cool" aria-label="Pouvoir spécial">⚡<br><small id="cPowerTxt">…</small></button>
@@ -679,6 +680,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<div class="row"><button id="setAuto" aria-label="Accélération automatique '+(a11y.auto?"activée":"coupée")+'">🚀 Accélération auto : '+(a11y.auto?"activée":"coupée")+'</button>'+
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
+"<h3>📱 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -686,6 +688,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 "<h3>📱 Installer le jeu</h3><p>Dans Safari : Partager, puis « Sur l'écran d'accueil ». Le jeu s'ouvre alors plein écran depuis ton écran d'accueil.</p>"+
 "<p><small>Reconstruction originale : voitures, dessins et sons inventés pour ce projet. Aucune marque réelle. Radio de l’empire : Empire FM joue tes musiques d’origine sans recompression ; Station Drill de l’Empire joue tes musiques drill générées par IA (Gemini), validées après écoute ; Radio Marcel, annonce voix générée par IA.</small></p></div>");
 $("setAuto").onclick=()=>{a11y.auto=!a11y.auto;persist();showSettings()};
+try{if(window.LFTilt)LFTilt.mount($("streetTiltMount"),say)}catch(e){}
 $("setMusic").onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else if(musicEl)musicEl.pause();showSettings()};
 $("vol").oninput=e=>{vol=e.target.value/100};
 $("exp").onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({save,champ,extra,sel}))));
@@ -786,9 +789,12 @@ if(gasOn){const A=32*Math.pow(st.acc50,.6)*(pw&&pw.speedMul>1?1.35:1);
 else R.speed=Math.max(0,R.speed-st.spd*((5+.03*vWorld)/vmax50)*(.45+.55*grip)*dt);
 R.vWorld=R.speed/st.spd*vmax50;
 const K50=(30+160*st.grip50*(pw?pw.gripMul:1))*grip,D50=1.7*Math.sqrt(K50);
+const tiltSteer=window.LFTilt?LFTilt.get():0;
+R.steerEff=Math.max(-1,Math.min(1,R.steer+tiltSteer));
 for(let sub=0;sub<2;sub++){const h=dt/2,kDrift=(R.drift&&vWorld>14)?.32:1;
- if(R.hold&&R.steer===0){R.vx+=(K50*kDrift*(R.tx-R.x)/5.13-D50*(R.drift?.55:1)*R.vx/5.13)*h}
- R.vx+=R.steer*h*(2.2+st.grip50*2)*grip;
+ if(R.hold&&R.steer===0){const targetX=Math.max(-1.15,Math.min(1.15,R.tx+tiltSteer*.78));
+  R.vx+=(K50*kDrift*(targetX-R.x)/5.13-D50*(R.drift?.55:1)*R.vx/5.13)*h}
+ R.vx+=R.steerEff*h*(2.2+st.grip50*2)*grip*(R.hold?.45:1);
  R.x+=R.vx*h;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x))}
 if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else if(!(pw&&pw.freeze))R.combo=Math.max(1,R.combo-dt*.25);
@@ -906,7 +912,7 @@ x.moveTo(q.x,q.y-s);x.lineTo(q.x+s*.6,q.y);x.lineTo(q.x,q.y+s);x.lineTo(q.x-s*.6
 R.traffic.forEach(tr=>{const q=proj(tr.z,tr.lane);if(!q)return;drawCar(x,q.x,q.y,60+q.s*240,tr.c,0,true)});
 if(extra.weather==="Brouillard"){x.fillStyle="rgba(200,220,235,.35)";x.fillRect(0,horizon-40,W,H*.3)}
 const jumpY=R.jump>0?Math.sin(R.jump*Math.PI)*90:0;
-drawCar(x,W/2+R.x*W*.3,H-150-jumpY,Math.min(360,W*.62),CARS[sel].c,R.steer*.12+(R.drift?.22:0),true);
+drawCar(x,W/2+R.x*W*.3,H-150-jumpY,Math.min(360,W*.62),CARS[sel].c,(R.steerEff||R.steer)*.12+(R.drift?.22:0),true);
 if(R.dmg>55){x.fillStyle="rgba(120,120,120,.55)";for(let i=0;i<8;i++){x.beginPath();
 x.arc(W/2+R.x*W*.3+Math.sin(R.t*7+i)*40,H-230-i*22-Math.sin(R.t*3+i)*10,18+i*5,0,7);x.fill()}}
 x.fillStyle="#fff";x.font="900 20px system-ui";x.textAlign="center";
@@ -918,6 +924,9 @@ hold("cRight",()=>{if(R)R.steer=1},()=>{if(R&&R.steer>0)R.steer=0});
 hold("cGas",()=>{if(R)R.gas=true},()=>{if(R&&!a11y.auto)R.gas=false});
 hold("cDrift",()=>{if(R&&!R.drift){R.drift=true;R.drifts++}},()=>{if(R)R.drift=false});
 $("cQuit").onclick=endRace;
+$("cTilt").onclick=async()=>{if(window.LFTilt){await LFTilt.toggle(say);
+ $("cTilt").textContent=LFTilt.enabled?"🧭 Inclinaison oui":"🧭 Inclinaison";
+ $("cTilt").setAttribute("aria-label",LFTilt.enabled?"Direction par inclinaison activée. Appuyer pour désactiver":"Activer la direction par inclinaison du téléphone")}};
 $("cPower").onclick=activatePower;
 addEventListener("keydown",e=>{if(!R)return;if(e.key==="ArrowLeft")R.steer=-1;if(e.key==="ArrowRight")R.steer=1;
 if(e.key==="ArrowUp"){R.gas=true;R.ty=Math.min(1,(R.ty||0)+.18)}if(e.key==="ArrowDown")R.ty=Math.max(0,(R.ty||0)-.18);if(e.key===" ")R.drift=true;if(e.key==="p"||e.key==="P")activatePower()});
@@ -1011,7 +1020,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script>
+<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="../games/lf-tilt.js"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
@@ -1369,7 +1378,7 @@ if(sp01c>.15){var trG=x.createLinearGradient(0,carY,0,carY+carW*1.5);
  trG.addColorStop(0,circ.edge);trG.addColorStop(1,"rgba(0,0,0,0)");
  x.globalAlpha=Math.min(.5,(sp01c-.15)*.6);x.fillStyle=trG;
  [-1,1].forEach(function(sd){x.fillRect(W/2+R.x*W*.26+sd*carW*.36-3,carY+carW*.18,6,carW*1.4)});x.globalAlpha=1}
-var tilt=Math.max(-.3,Math.min(.3,(R.tx-R.x)*.5))+R.steer*.10+(R.drift?.20:0);
+var tilt=Math.max(-.3,Math.min(.3,(R.tx-R.x)*.5))+(R.steerEff||R.steer)*.10+(R.drift?.20:0);
 window.__playerCarDraw=1;drawCar(x,W/2+R.x*W*.26,carY-jumpY,carW,CAR_PAINT[sel%25],tilt,true);window.__playerCarDraw=0;
 /* vignette de vitesse v50 : opacite (sp01-.55)*1.6, max .9 */
 if(sp01c>.55){var vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.max(W,H)*.72);
