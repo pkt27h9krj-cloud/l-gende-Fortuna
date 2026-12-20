@@ -190,13 +190,9 @@ body:not(.lf-force-motion)::before{animation:none!important}
 /* Hub univers : Ville Neon, telephone, journal. Fond sombre premium,
    vrais boutons uniquement, aucun radio ni bascule. */
 #lfPhoneBtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:30;width:60px;height:60px;border-radius:50%;border:3px solid #00e5ff;background:rgba(10,18,28,.94);color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 0 22px rgba(0,229,255,.45),0 6px 22px #0009;display:flex;align-items:center;justify-content:center}
-#lfPhoneBtn:focus-visible,.lfVilleCard:focus-visible,.lfUniversBtn:focus-visible,#lfPhoneClose:focus-visible,.lfChoiceBtn:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#lfPhoneBtn:focus-visible,.lfUniversBtn:focus-visible,#lfPhoneClose:focus-visible,.lfChoiceBtn:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #lfPhoneBadge{position:absolute;top:-4px;right:-4px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#ff2d55;color:#fff;font-size:15px;font-weight:900;line-height:26px;text-align:center;box-shadow:0 2px 8px #000a}
 #lfPhoneBadge[hidden]{display:none!important}
-.lfVilleCard{display:block;width:100%;margin-top:20px;padding:26px 16px;border-radius:26px;border:3px solid #00e5ff;background:linear-gradient(160deg,#3b0764,#0b1026 55%,#042f3a);color:#fff;cursor:pointer;text-align:center;font-family:inherit;box-shadow:0 0 34px rgba(0,229,255,.55),inset 0 2px 0 #fff7}
-.lfVilleCard .lfVilleIco{display:block;font-size:52px}
-.lfVilleCard .lfVilleName{display:block;font-size:25px;font-weight:900;margin:10px 0 6px;text-shadow:0 0 16px rgba(0,229,255,.8)}
-.lfVilleCard .lfVilleDesc{display:block;font-size:16px;opacity:.92;line-height:1.4}
 #lfUnivers{margin-top:22px;background:rgba(16,12,28,.92);border:1px solid #4a3a6b;border-radius:22px;padding:18px 16px;text-align:left;box-shadow:0 8px 28px #0008}
 #lfUnivers h2{margin:0 0 6px;font-size:22px}
 #lfUnivers .lfUniversNote{margin:0 0 14px;color:#c9c2dd;font-size:15px;line-height:1.45}
@@ -220,8 +216,7 @@ body:not(.lf-force-motion)::before{animation:none!important}
 .lfMsgAnswer{margin:12px 0 0;font-size:15px;color:#ffd94d;line-height:1.45}
 .lfChoiceBtn{display:block;width:100%;margin-top:10px;padding:15px;border-radius:14px;border:2px solid #ff2bd6;background:#2a0a26;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;text-align:left}
 .lfPhoneEmpty{background:#1c1c2e;border:1px solid #38384a;border-radius:18px;padding:18px;font-size:17px;line-height:1.5}
-body.lf-reduce .lfVilleCard,body.lf-reduce #lfPhoneBtn{animation:none!important}
-/* Modules empire (avatar, météo, saisons, radio, spectateur, secrets) :
+body.lf-reduce /* Modules empire (avatar, météo, saisons, radio, spectateur, secrets) :
    fond sombre, vrais boutons des modules, aucun radio ni bascule. */
 .lfEmpireMod{background:#12101f;border:1px solid #38384a;border-radius:18px;padding:14px;margin-top:14px;text-align:left}
 #lfUnivers .lfEmpireMod h3{margin:0 0 10px;color:#fff;font-size:18px;text-transform:none;letter-spacing:0}
@@ -232,7 +227,7 @@ body.lf-reduce .lfVilleCard,body.lf-reduce #lfPhoneBtn{animation:none!important}
 </style>
 </head><body>
 <main id="home"><button id="lfPhoneBtn" aria-label="Téléphone, aucun message non lu"><span aria-hidden="true">📱</span><span id="lfPhoneBadge" aria-hidden="true" hidden>0</span></button><button id="lfProfileBtn" aria-label="Profil">👤</button><h1>👑 LÉGENDES FORTUNA</h1><p class="sub">Quatre mondes. Une seule obsession.</p>
-<div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino Royal fictif, jetons gratuits, aucun gain réel"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino Royal fictif, jetons gratuits, aucun gain réel</span></button><button class="card" style="--c:#c9a227" data-game="anneau" aria-label="Jouer à L’Anneau Noir. Aventure audio, couteau et timing, chapitre 1 : L’appartement"><span class="ico" aria-hidden="true">💍</span><span class="name">L’Anneau Noir</span><span class="desc">Aventure audio, couteau et timing — chapitre 1</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button></div><button class="lfVilleCard" id="lfVilleBtn" aria-label="Jouer à Ville Néon, monde ouvert Street Racing. Explore la ville, croise Marcel, Lina, tes rivaux et le Collectionneur"><span class="lfVilleIco" aria-hidden="true">🌃</span><span class="lfVilleName">Ville Néon</span><span class="lfVilleDesc">Monde ouvert Street Racing — la ville où tes quatre mondes se croisent</span></button>
+<div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino Royal fictif, jetons gratuits, aucun gain réel"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino Royal fictif, jetons gratuits, aucun gain réel</span></button><button class="card" style="--c:#c9a227" data-game="anneau" aria-label="Jouer à L’Anneau Noir. Aventure audio, couteau et timing, chapitre 1 : L’appartement"><span class="ico" aria-hidden="true">💍</span><span class="name">L’Anneau Noir</span><span class="desc">Aventure audio, couteau et timing — chapitre 1</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button></div>
 <section id="lfUnivers" aria-label="Journal de l’univers Légendes Fortuna">
 <h2>🌌 L’univers Légendes Fortuna</h2>
 <p class="lfUniversNote">Marcel, Lina, tes rivaux et le Collectionneur suivent ta progression dans les quatre jeux et t’écrivent sur ton téléphone. Tes choix comptent et changent ta réputation. Aucun événement ne touche tes jetons FORTUNA : la caisse reste juste, toujours.</p>
@@ -245,8 +240,8 @@ body.lf-reduce .lfVilleCard,body.lf-reduce #lfPhoneBtn{animation:none!important}
 <h3>👤 Ton avatar de l’empire</h3>
 <div class="lfModMount" id="lfModAvatar"><p class="lfModWait">Chargement de ton avatar…</p></div>
 </section>
-<section class="lfEmpireMod" aria-label="Heure et météo de Ville Néon">
-<h3>🌦️ Heure et météo de Ville Néon</h3>
+<section class="lfEmpireMod" aria-label="Heure et météo">
+<h3>🌦️ Heure et météo</h3>
 <div class="lfModMount" id="lfModMeteo"><p class="lfModWait">Chargement de l’heure et de la météo…</p></div>
 </section>
 <section class="lfEmpireMod" aria-label="Saisons de l’Empire">
@@ -1194,9 +1189,8 @@ try{
 'use strict';
 var KEY='lf_univers_v1';
 var REP_KEYS=['marcel','lina','collectionneur','police'];
-var REP_NAMES={marcel:'🎰 Marcel, le patron du casino',lina:'💍 Lina',collectionneur:'🖤 Le Collectionneur',police:'🚓 La police de Ville Néon'};
+var REP_NAMES={marcel:'🎰 Marcel, le patron du casino',lina:'💍 Lina',collectionneur:'🖤 Le Collectionneur',police:'🚓 La police'};
 var state=null;
-var wasVille=false;
 
 function isObj(v){return v&&typeof v==='object'&&!Array.isArray(v)}
 function num(v,d){var n=Number(v);return isFinite(n)?n:(d||0)}
@@ -1586,34 +1580,6 @@ function closePhone(){
   if(btn)btn.focus();
 }
 
-/* ---------- Ville Neon via le lecteur iframe existant ---------- */
-function openVille(){
-  load();
-  var first=!state.flags.villeOuverte;
-  state.flags.villeOuverte=1;
-  if(!isObj(state.ville))state.ville={};
-  state.ville.ouvertures=num(state.ville.ouvertures,0)+1;
-  state.ville.derniereOuverture=Date.now();
-  if(first)addEvent('ville_premiere','Première entrée dans Ville Néon, le monde ouvert de Street Racing.');
-  save();renderAll();
-  var home=document.getElementById('home'),player=document.getElementById('player'),
-      frame=document.getElementById('frame'),live=document.getElementById('live'),
-      profil=document.getElementById('profil'),tabBar=document.getElementById('tabBar');
-  if(!player||!frame){window.location.href='games/ville.html';return}
-  wasVille=true;
-  frame.src='games/ville.html';
-  frame.title='Ville Néon, monde ouvert Street Racing';
-  if(home)home.hidden=true;
-  if(profil)profil.hidden=true;
-  if(tabBar)tabBar.hidden=true;
-  document.body.classList.remove('casino-open');
-  player.hidden=false;
-  document.body.style.overflow='hidden';
-  if(live)live.textContent='Ville Néon chargé';
-  var back=document.getElementById('back');
-  if(back)back.focus();
-}
-
 /* ---------- branchements ---------- */
 function refresh(){
   load();
@@ -1631,18 +1597,11 @@ function init(){
   if(openBtn)openBtn.addEventListener('click',openPhone);
   var closeBtn=document.getElementById('lfPhoneClose');
   if(closeBtn)closeBtn.addEventListener('click',closePhone);
-  var villeBtn=document.getElementById('lfVilleBtn');
-  if(villeBtn)villeBtn.addEventListener('click',openVille);
   /* Au retour d’un jeu (bouton Arcade existant, deja branche avant nous) :
      relire la progression reelle, livrer les messages gagnes, annoncer. */
   var back=document.getElementById('back');
   if(back)back.addEventListener('click',function(){
     var added=refresh();
-    if(wasVille){
-      wasVille=false;
-      var vb=document.getElementById('lfVilleBtn');
-      if(vb)vb.focus();
-    }
     if(added>0){
       var live=document.getElementById('live');
       if(live)live.textContent='Retour à l’accueil. '+added+
@@ -1654,7 +1613,7 @@ function init(){
     if(e.key==='Escape'&&panel&&!panel.hidden)closePhone();
   });
 }
-window.lfUnivers={refresh:refresh,openPhone:openPhone,openVille:openVille,
+window.lfUnivers={refresh:refresh,openPhone:openPhone,
   choose:choose,get:function(){load();return JSON.parse(JSON.stringify(state))}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
