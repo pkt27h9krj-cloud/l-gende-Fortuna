@@ -439,6 +439,100 @@
       reward: ev.reward, claimed: true, balance: credit.balance };
   }
 
+
+  /* ---------- événement du jour : rotation entre les 4 jeux ----------
+     Récompense une fois par jour (anti-farm), mesurée en progression
+     réelle depuis la première consultation du jour. Casino : bonus de
+     jetons gratuits SÉPARÉ, aucune probabilité ni mise touchée. */
+  var CIRCUITS=['Tunnel Néon','Route de Glace','Autoroute de Flammes','Neo-Tokyo','Pont du Vide','Désert Stellaire','Forêt Lumineuse'];
+  var DAILY=[
+    {id:'street',emoji:'🏎️',nom:'Cristaux doublés du jour',metric:'crys',goal:100,unite:'cristaux gagnés en course',reward:100,kind:'cristaux'},
+    {id:'fortuna',emoji:'🎰',nom:'Heure dorée FORTUNA',metric:null,goal:0,unite:'',reward:500,kind:'jetons'},
+    {id:'flammes',emoji:'🔥',nom:'Boss du jour des Flammes',metric:'boss',goal:1,unite:'boss neutralisé',reward:50,kind:'xp'},
+    {id:'anneau',emoji:'💍',nom:'Défi de L’Anneau Noir',metric:'anneau',goal:1,unite:'chapitre terminé',reward:250,kind:'cristaux'}];
+  function dayKey(dt){return dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate();}
+  function dailyOf(dt){
+    var start=new Date(dt.getFullYear(),0,0),doy=Math.floor((dt-start)/86400000);
+    var ev=DAILY[doy%4],weekend=(dt.getDay()===0||dt.getDay()===6);
+    var circuit=CIRCUITS[doy%CIRCUITS.length];
+    var defi=ev.id==='street'?'Gagner 100 cristaux en course (circuit du jour : '+circuit+') : ils sont doublés par le bonus.'
+      :ev.id==='fortuna'?'Entre 18 h et 20 h, réclame 500 jetons gratuits bonus, séparés des parties. Les probabilités ne changent jamais.'
+      :ev.id==='flammes'?'Neutraliser 1 boss dans La Guerre des Flammes : +50 XP bonus.'
+      :'Terminer 1 chapitre de L’Anneau Noir : trophée du jour + 250 cristaux.';
+    return {ev:ev,weekend:weekend,reward:ev.reward*(weekend?2:1),defi:defi,circuit:circuit,key:dayKey(dt)};
+  }
+  function readDailyMetric(m){
+    if(m==='anneau'){var r=readJson('anneau_save');if(!r.ok)return{value:null,ok:false};
+      if(r.absent||!isObj(r.value))return{value:0,ok:true};
+      var v=num(r.value.chapitreMax);if(v==null)v=num(r.value.chapitre);
+      return{value:Math.max(0,(v==null?1:v)-1),ok:true};}
+    return readMetric(m);
+  }
+  function dailyState(date){
+    var dt=toDate(date),d=dailyOf(dt),u=loadUnivers();
+    var claimed=!!(u&&isObj(u.flags)&&u.flags['evenement:'+d.key]);
+    var progress=0,ok=!!u;
+    if(d.ev.metric){var m=readDailyMetric(d.ev.metric);ok=ok&&m.ok;
+      if(ok&&!claimed){var base=u.flags?num(u.flags['evenement-depart:'+d.key]):null;
+        if(base==null||m.value<base){base=m.value;
+          var u2=loadUnivers();if(u2){ensureShape(u2);u2.flags['evenement-depart:'+d.key]=base;writeUnivers(u2);}}
+        progress=Math.max(0,Math.floor(m.value-base));}}
+    var hour=dt.getHours(),golden=d.ev.id!=='fortuna'||(hour>=18&&hour<20);
+    var end=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1);
+    var mins=Math.max(0,Math.round((end-dt)/60000));
+    return {d:d,claimed:claimed,progress:Math.min(progress,d.ev.goal||0),goal:d.ev.goal,
+      done:ok&&golden&&(d.ev.goal===0||progress>=d.ev.goal),golden:golden,ok:ok,
+      countdown:Math.floor(mins/60)+' h '+(mins%60<10?'0':'')+(mins%60)+' min'};
+  }
+  function creditKind(kind,amount){
+    if(kind==='cristaux')return creditCrystals(amount);
+    var ls=storage();if(!ls)return{ok:false};
+    if(kind==='jetons'){var r=readJson('he_wallet');if(!r.ok)return{ok:false};
+      var w=r.absent?{chips:6000}:r.value;if(!isObj(w)||typeof w.chips!=='number'||!isFinite(w.chips))return{ok:false};
+      w.chips=Math.min(10000000,Math.max(0,Math.round(w.chips))+amount);
+      try{ls.setItem('he_wallet',JSON.stringify(w));}catch(e){return{ok:false};}
+      var b=readJson('he_wallet');return{ok:b.ok&&isObj(b.value)&&b.value.chips===w.chips,balance:w.chips};}
+    if(kind==='xp'){var r2=readJson('echo_pr');if(!r2.ok)return{ok:false};
+      var pr=r2.absent?{xp:0}:r2.value;if(!isObj(pr))return{ok:false};
+      var xp=num(pr.xp);pr.xp=Math.max(0,xp==null?0:xp)+amount;
+      try{ls.setItem('echo_pr',JSON.stringify(pr));}catch(e){return{ok:false};}
+      return{ok:true,balance:Math.floor(pr.xp)};}
+    return{ok:false};
+  }
+  function claimDaily(date){
+    var st=dailyState(date),d=st.d;
+    if(st.claimed)return{ok:false,message:'Événement du jour déjà réclamé : une seule fois par jour, anti-farm. Le prochain arrive demain.'};
+    if(!st.golden)return{ok:false,message:'Heure dorée FORTUNA : reviens entre 18 h et 20 h pour les 500 jetons gratuits bonus.'};
+    if(!st.done)return{ok:false,message:'Défi du jour en cours : '+fmt(st.progress)+' sur '+fmt(st.goal)+' '+d.ev.unite+'. Encore '+st.countdown+'.'};
+    var u=loadUnivers();if(!u)return{ok:false,message:'État illisible : rien n’a été touché.'};
+    ensureShape(u);u.flags['evenement:'+d.key]=Date.now();
+    if(d.ev.id==='anneau')u.flags['trophee-anneau:'+d.key]=Date.now();
+    if(!writeUnivers(u))return{ok:false,message:'Stockage indisponible : rien n’a été perdu.'};
+    var c=creditKind(d.ev.kind,d.reward);
+    if(!c.ok){var back=loadUnivers();if(back){ensureShape(back);delete back.flags['evenement:'+d.key];writeUnivers(back);}
+      return{ok:false,message:'Crédit impossible pour le moment : la récompense reste réclamable.'};}
+    var label=d.ev.kind==='jetons'?fmt(d.reward)+' jetons gratuits bonus FORTUNA (probabilités inchangées)'
+      :d.ev.kind==='xp'?'+'+fmt(d.reward)+' XP des Flammes':fmt(d.reward)+' cristaux Street Racing';
+    return{ok:true,message:'🎉 '+d.ev.nom+' accompli : '+label+'.'+(d.weekend?' Bonus week-end doublé inclus.':'')};
+  }
+  function dailyHtml(){
+    var st=dailyState(),d=st.d,ev=d.ev;
+    var state=st.claimed?'✅ Récompense du jour déjà réclamée. Prochain événement demain.'
+      :!st.golden?'⏳ Heure dorée de 18 h à 20 h. Fin de l’événement dans '+st.countdown+'.'
+      :st.done?'🎉 Défi terminé : ta récompense t’attend. Plus que '+st.countdown+'.'
+      :'⏳ Progression : '+fmt(st.progress)+' / '+fmt(st.goal)+' '+esc(ev.unite)+'. Plus que '+st.countdown+'.';
+    return '<article aria-label="Événement du jour : '+esc(ev.nom)+'. '+esc(d.defi)+'" '+
+      'style="background:linear-gradient(150deg,rgba(255,217,77,.14),rgba(255,255,255,.04));border:1px solid rgba(255,217,77,.6);border-radius:18px;padding:16px;margin:0 0 16px">'+
+      '<p style="color:#ffd94d;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin:0">Événement du jour'+(d.weekend?' · week-end spécial, récompense doublée':'')+'</p>'+
+      '<h3 style="color:#fff6dd;font-size:21px;margin:6px 0 8px">'+ev.emoji+' '+esc(ev.nom)+'</h3>'+
+      '<p style="line-height:1.55;margin:0 0 8px;font-size:15.5px">'+esc(d.defi)+'</p>'+
+      '<p style="margin:0;font-size:15px;line-height:1.5">'+esc(state)+'</p>'+
+      '<button type="button" data-lfd-claim aria-label="Réclamer la récompense de l’événement du jour, '+esc(ev.nom)+'" '+
+      'style="display:block;width:100%;min-height:54px;margin:14px 0 0;border:0;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;color:#1a1206;background:'+
+      (st.done&&!st.claimed?'linear-gradient(180deg,#ffe9a8,#d8b25c)':'linear-gradient(180deg,#5c5340,#3d372a);color:#e8dfc8')+'">'+
+      (st.claimed?'✅ Récompense du jour réclamée':'🎁 Réclamer la récompense du jour')+'</button></article>';
+  }
+
   /* ---------- interface sombre premium ---------- */
   var mountedEl = null;
   var calendarOpen = false;
@@ -520,6 +614,7 @@
       '<p style="color:#b8ab8d;line-height:1.55;margin:0 0 16px;font-size:15px">' +
       'Un événement par mois, un défi dans tes jeux, des cristaux Street Racing à la clé.</p>' +
 
+      dailyHtml() +
       '<article aria-label="Événement de ' + esc(st.monthName) + ' ' + st.year + ' : ' +
       esc(ev.nom) + '. ' + esc(ev.theme) + ' Défi : ' + esc(ev.defi) +
       '. Récompense : ' + fmt(ev.reward) + ' cristaux Street Racing." ' +
@@ -586,6 +681,10 @@
         render('status');
       });
     }
+    var dailyBtn = mountedEl.querySelector('[data-lfd-claim]');
+    if (dailyBtn) dailyBtn.addEventListener('click', function () {
+      lastStatus = claimDaily().message; render('status');
+    });
     var calBtn = mountedEl.querySelector('[data-lfs-cal]');
     if (calBtn) {
       calBtn.addEventListener('click', function () {
@@ -606,8 +705,11 @@
     if (!el || typeof el !== 'object') return null;
     mountedEl = el;
     lastStatus = '';
+    try{var b=document.getElementById('lfEventBanner');if(b){var st=dailyState();
+      b.textContent=st.d.ev.emoji+' Événement du jour : '+st.d.ev.nom+(st.d.weekend?' — week-end spécial, récompense doublée':'')+' · plus que '+st.countdown;
+      b.setAttribute('aria-label',b.textContent+'. Détail dans les Saisons de l’Empire, plus bas.');}}catch(e){}
     return render();
   }
 
-  root.LFSaisons = { mount: mount, current: current, claim: claim };
+  root.LFSaisons = { mount: mount, current: current, claim: claim, daily: dailyState, claimDaily: claimDaily };
 })();
