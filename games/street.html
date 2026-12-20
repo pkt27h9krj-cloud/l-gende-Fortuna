@@ -682,7 +682,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
 "<h3>🧭 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
-"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison : 20 décembre 2026, v19. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
+"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison réactive : 20 décembre 2026, v20. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -796,9 +796,11 @@ const K50=(30+160*st.grip50*(pw?pw.gripMul:1))*grip,D50=1.7*Math.sqrt(K50);
 const tiltSteer=window.LFTilt?LFTilt.get():0;
 R.steerEff=Math.max(-1,Math.min(1,R.steer+tiltSteer));
 for(let sub=0;sub<2;sub++){const h=dt/2,kDrift=(R.drift&&vWorld>14)?.32:1;
- if((R.hold&&R.steer===0)||(!R.hold&&tiltSteer!==0)){const targetX=Math.max(-1.15,Math.min(1.15,R.hold?R.tx+tiltSteer*.78:tiltSteer*.95));
-  R.vx+=(K50*kDrift*(targetX-R.x)/5.13-D50*(R.drift?.55:1)*R.vx/5.13)*h}
- R.vx+=R.steerEff*h*(2.2+st.grip50*2)*grip*(R.hold?.45:tiltSteer?.2:1);
+ const tiltOnly=!R.hold&&tiltSteer!==0;
+ if((R.hold&&R.steer===0)||tiltOnly){const targetX=Math.max(-1.15,Math.min(1.15,R.hold?R.tx+tiltSteer*.95:tiltSteer*1.05));
+  const kMul=tiltOnly?2.2:(tiltSteer!==0?1.5:1),dMul=tiltOnly?1.35:1;
+  R.vx+=(K50*kDrift*kMul*(targetX-R.x)/5.13-D50*dMul*(R.drift?.55:1)*R.vx/5.13)*h}
+ R.vx+=R.steerEff*h*(2.2+st.grip50*2)*grip*(R.hold?.45:tiltSteer?.9:1);
  R.x+=R.vx*h;if(R.x<-1.15||R.x>1.15)R.vx*=.3;R.x=Math.max(-1.15,Math.min(1.15,R.x))}
 if(!R.hold)R.tx=R.x;
 if(R.drift&&R.speed>90){R.combo=Math.min(9,R.combo+dt*.7)}else if(!(pw&&pw.freeze))R.combo=Math.max(1,R.combo-dt*.25);
@@ -1035,7 +1037,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="../games/lf-tilt.js"></script><script>
+<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="../games/lf-tilt.js?v=20261220v20"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
