@@ -20,6 +20,7 @@ button.sel{background:#7cfc00;color:#062b10}.card{background:#0d2417;border:1px 
 #hud{position:absolute;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-between;gap:6px;padding:10px;font-weight:900;text-shadow:0 2px 6px #000;pointer-events:none}
 #controls{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;gap:8px;padding:10px}
 #controls button{flex:1;min-width:0;padding:20px 4px;background:rgba(6,40,20,.88);font-size:16px;white-space:nowrap;overflow:hidden}
+#forkBanner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:10;width:min(94vw,760px);box-sizing:border-box;text-align:center;background:rgba(5,5,20,.94);border:4px solid #ffd94d;border-radius:18px;padding:12px 14px;font-size:clamp(18px,4.5vw,30px);font-weight:900;color:#fff;box-shadow:0 0 28px rgba(255,217,77,.75);pointer-events:none}
 #hCrys{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9;background:rgba(10,10,40,.85);border:2px solid #ffd94d;border-radius:999px;padding:10px 16px;font-size:20px;font-weight:900;color:#fff}
 #cConcession{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:9;flex:none!important;width:auto;min-height:60px;border-radius:999px;padding:14px 20px!important;font-size:18px;font-weight:900;background:rgba(10,10,40,.92);border:3px solid #ffd94d;color:#fff}
 #cPower{display:none!important}
@@ -155,6 +156,7 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <div id="live" class="sr" aria-live="assertive"></div>
 <section id="race" aria-label="Course en cours">
 <canvas id="cv"></canvas>
+<div id="forkBanner" aria-hidden="true" style="display:none"></div>
 <div id="hud"><span id="hCrys" aria-live="polite" aria-label="Cristaux ramassés dans cette course : 0">💎 0</span></div>
 <div id="controls">
 <button id="cConcession" type="button" aria-label="Quitter la course et retourner à la concession">🏎️ Concession</button>
@@ -682,7 +684,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
 "<h3>🧭 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
-"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison réactive : 20 décembre 2026, v20. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
+"<h3>🏎️ Cockpit paysage</h3><p>Force la caméra intérieur, volant, gaz et frein, même si ton téléphone ne tourne pas en paysage. Touche encore pour revenir au portrait basique.</p><div class=\"row\"><button id=\"setCockpit\">🏎️ Cockpit paysage : désactivé</button></div><p><small>Version cockpit, bifurcations et inclinaison réactive et bifurcations visibles : 20 décembre 2026, v21. Si tu ne vois pas cette ligne, ferme complètement le jeu et rouvre-le.</small></p>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -745,7 +747,7 @@ extra.dmg=Math.min(100,R.dmg);save.r[c.id]=Math.max(save.r[c.id]||0,R.crys);
 if(R.champMode&&!R.tryMode)champ+=Math.round(gained/10);
 if(R.restoreSel!==undefined)sel=R.restoreSel;
 persist();wallet();checkMissions();engineSound("v8",0,false);music(false);
-$("race").style.display="none";
+$("race").style.display="none";{const fb=$("forkBanner");if(fb)fb.style.display="none"}
 const wasChain=R.chain,wasChamp=R.champMode;
 if(toShop){say("Course quittée. "+gained+" cristaux gagnés. Tu es à la concession.");R=null;showShop();return}
 panel('<div class="card" style="text-align:center"><h2>🏁 Course terminée</h2><p>Cristaux ramassés : '+R.crys+" · Gagnés : 💎 "+gained+
@@ -818,7 +820,7 @@ R.effDist=R.dist+R.y*45;
 /* Bifurcations reelles sur tous les circuits : approche annoncee, choix
    gauche/droite au doigt au point de separation, particularite par chemin,
    puis jonction. Types en rotation. */
-if(!R.fork)R.fork={at:R.dist+450,atT:R.t+11,idx:0,state:"approach",side:null,endsAt:0,endsT:0,announced:false};
+if(!R.fork)R.fork={at:R.dist+450,atT:R.t+9,idx:0,state:"approach",side:null,endsAt:0,endsT:0,announced:false};
 {const F=R.fork,types=[
  {lk:"rampes",rk:"plateformes",l:"🚀 Chemin des rampes",r:"🪜 Plateformes à sauter",lc:"#7cfc00",rc:"#ff9f0a"},
  {lk:"or",rk:"vitesse",l:"✨ Voie dorée",r:"⚡ Voie rapide",lc:"#ffcc33",rc:"#33e5ff"},
@@ -826,7 +828,6 @@ if(!R.fork)R.fork={at:R.dist+450,atT:R.t+11,idx:0,state:"approach",side:null,end
  {lk:"piege",rk:"or",l:"💣 Voie piégée ×3",r:"✨ Voie dorée",lc:"#ff3340",rc:"#ffcc33"},
  {lk:"plateformes",rk:"rampes",l:"🪜 Plateformes à sauter",r:"🚀 Chemin des rampes",lc:"#ff9f0a",rc:"#7cfc00"}];
  const ty=types[F.idx%types.length];F.type=ty;
- if(R.speed<25){if(F.state==="approach")F.atT+=dt;else F.endsT+=dt}
  if(F.state==="approach")F.at=R.dist+Math.max(0,F.atT-R.t)*Math.max(R.vWorld||0,20);
  if(F.state==="approach"&&!F.announced&&F.atT-R.t<=5){F.announced=true;
   say("Bifurcation devant, la route se sépare en deux ! À gauche : "+ty.l+". À droite : "+ty.r+". Glisse ton doigt ou penche le téléphone du côté que tu choisis, les panneaux sont au-dessus de chaque chemin.")}
@@ -849,6 +850,7 @@ if(!R.fork)R.fork={at:R.dist+450,atT:R.t+11,idx:0,state:"approach",side:null,end
   say("Chemin de "+F.side+" choisi : "+(left?ty.l:ty.r)+". Jonction dans "+Math.round(F.endsAt-R.dist)+" mètres.");beep(left?760:980,.18)}
  if(F.state==="branch"&&R.t>=F.endsT){say("Jonction : les deux chemins se rejoignent. Prochaine bifurcation dans une quinzaine de secondes.");beep(880,.15);
   R.fork={at:R.dist+450,atT:R.t+9,idx:F.idx+1,state:"approach",side:null,endsAt:0,endsT:0,announced:false}}}
+{const fb=$("forkBanner");if(fb&&R.fork){const ft=R.fork.type||{l:"Gauche",r:"Droite"};const txt=R.fork.state==="branch"?("🔀 CHEMIN DE "+R.fork.side.toUpperCase()+" — jonction dans "+Math.max(0,Math.ceil(R.fork.endsT-R.t))+" s"):("🔀 BIFURCATION DANS "+Math.max(0,Math.ceil(R.fork.atT-R.t))+" s — ◀ "+ft.l+" | "+ft.r+" ▶");if(R._forkBanner!==txt){R._forkBanner=txt;fb.textContent=txt;fb.style.display="block"}}}
 engineSound(car.i,R.speed/st.spd,true);
 R.ramps.forEach(rp=>{if(!rp.said&&R.dist>=rp.z-220){rp.said=true;say("Rampe devant, "+(rp.lane<-.2?"à gauche":rp.lane>.2?"à droite":"au centre")+". Fonce dessus pour sauter et attraper les cristaux en l'air.")}
 if(!rp.done&&R.dist>=rp.z&&R.dist<=rp.z+30){rp.done=true;
@@ -1037,7 +1039,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="../games/lf-tilt.js?v=20261220v20"></script><script>
+<script src="../games/lf-moteur-v8.js"></script><script src="../games/lf-radio.js"></script><script src="../games/lf-tilt.js?v=20261220v21"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
@@ -1302,7 +1304,7 @@ return{x:W/2+(lane*6.2-R.x*4.4)*sc+Math.sin(z*.006+circ.id.length)*sc*.4,y:horiz
    solides et bien visibles, ilot central noir a chevrons, panneaux
    au-dessus de chaque chemin (nom + couleur), fleches animees au sol.
    Le cote choisi est illumine, l'autre reste visible mais attenue. */
-if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<700)){
+if(R.fork){
  var _fd=R.fork.state==="branch"?0:Math.max(0,R.fork.at-R.dist);
  var _fa=R.fork.state==="branch"?1:Math.max(0,1-_fd/700);
  var _q=proj(R.fork.state==="branch"?R.fork.endsAt:R.fork.at,0);
@@ -1315,14 +1317,14 @@ if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<700)){
   var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
   var dim=R.fork.state==="branch"&&!chosen;
   /* chaussee sombre pleine, pas un voile transparent */
-  x.globalAlpha=(dim?.55:1)*(.35+.65*_fa);
+  x.globalAlpha=(dim?.55:1)*(.88+.12*_fa);
   x.fillStyle=dim?"#0a0d18":"#141a2e";x.beginPath();
-  x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2+sd*W*.50,H);
-  x.lineTo(W/2+sd*W*.17,_hor);x.lineTo(W/2,_hor);
+  x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2+sd*W*.62,H);
+  x.lineTo(W/2+sd*W*.21,_hor);x.lineTo(W/2,_hor);
   x.closePath();x.fill();
   /* bord exterieur epais couleur du chemin */
   x.strokeStyle=_cols[i];x.lineWidth=chosen?11:8;x.shadowColor=_cols[i];x.shadowBlur=chosen?26:16;
-  x.beginPath();x.moveTo(W/2+sd*W*.50,H);x.lineTo(W/2+sd*W*.17,_hor);x.stroke();
+  x.beginPath();x.moveTo(W/2+sd*W*.62,H);x.lineTo(W/2+sd*W*.21,_hor);x.stroke();
   /* bord interieur epais couleur du chemin */
   x.beginPath();x.moveTo(W/2+sd*W*.015,H);x.lineTo(W/2,_hor);x.stroke();
   x.shadowBlur=0;
@@ -1330,15 +1332,15 @@ if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<700)){
   x.fillStyle=_cols[i];
   for(var a=0;a<4;a++){var t=((a/4)+(R.t*.55)%0.25);var yy=H-(H-_hor)*t;
    var cx=W/2+sd*(W*.26-W*.17*t);var sz=(1-t)*W*.055+8;
-   x.globalAlpha=(dim?.35:.95)*(.35+.65*_fa);
+   x.globalAlpha=(dim?.35:.95)*(.88+.12*_fa);
    x.beginPath();x.moveTo(cx+sd*sz,yy);x.lineTo(cx-sd*sz*.7,yy-sz*.55);
    x.lineTo(cx-sd*sz*.7,yy+sz*.55);x.closePath();x.fill()}
   x.globalAlpha=1});
  /* ilot central noir a chevrons rouges/blancs entre les deux chemins */
- x.globalAlpha=.35+.65*_fa;x.fillStyle="#05050c";x.beginPath();
- x.moveTo(W/2-W*.015,H);x.lineTo(W/2+W*.015,H);
+ x.globalAlpha=.97;x.fillStyle="#05050c";x.beginPath();
+ x.moveTo(W/2-W*.045,H);x.lineTo(W/2+W*.045,H);
  x.lineTo(W/2,_hor);x.closePath();x.fill();
- for(var c2=0;c2<6;c2++){var t2=c2/6,yy2=H-(H-_hor)*t2,w2=W*(.015+.03*t2);
+ for(var c2=0;c2<6;c2++){var t2=c2/6,yy2=H-(H-_hor)*t2,w2=W*(.045+.04*t2);
   x.fillStyle=c2%2?"#ffffff":"#ff3b30";
   x.beginPath();x.moveTo(W/2-w2,yy2);x.lineTo(W/2,yy2-(H-_hor)*.045);
   x.lineTo(W/2+w2,yy2);x.lineTo(W/2+w2,yy2+(H-_hor)*.03);
@@ -1348,21 +1350,19 @@ if(R.fork&&(R.fork.state==="branch"||R.fork.at-R.dist<700)){
  /* panneaux pleins au-dessus de chaque chemin, comme l'original */
  [-1,1].forEach(function(sd,i){
   var chosen=R.fork.state==="branch"&&((sd<0)===(R.fork.side==="gauche"));
-  var pw2=Math.min(W*.46,340),ph2=54,px=W/2+sd*W*.25-pw2/2,py=Math.max(54,Math.min(H*.40,_hor-H*.17));
-  x.globalAlpha=(R.fork.state==="branch"&&!chosen?.55:1)*(.35+.65*_fa);
+  var pw2=Math.min(W*.46,380),ph2=66,px=W/2+sd*W*.25-pw2/2,py=Math.max(54,Math.min(H*.40,_hor-H*.17));
+  x.globalAlpha=(R.fork.state==="branch"&&!chosen?.55:1)*(.88+.12*_fa);
   x.fillStyle="rgba(5,5,20,.92)";x.strokeStyle=_cols[i];x.lineWidth=chosen?6:4;
   x.shadowColor=_cols[i];x.shadowBlur=chosen?24:12;
   x.beginPath();x.roundRect(px,py,pw2,ph2,12);x.fill();x.stroke();x.shadowBlur=0;
   x.fillStyle="#ffffff";x.textAlign="center";
-  x.font="900 "+Math.max(15,Math.min(21,W*.042))+"px system-ui";
+  x.font="900 "+Math.max(17,Math.min(24,W*.046))+"px system-ui";
   x.fillText((sd<0?"◀ ":"")+(_ty[i===0?"l":"r"])+(sd>0?" ▶":""),W/2+sd*W*.25,py+ph2/2+7);
   /* poteau du panneau */
   x.fillStyle=_cols[i];x.fillRect(W/2+sd*W*.25-3,py+ph2,6,Math.max(10,_hor-py-ph2));
   x.globalAlpha=1});
  /* titre bifurcation pendant l'approche */
- if(R.fork.state!=="branch"){x.font="900 "+Math.max(20,W*.055)+"px system-ui";
-  x.textAlign="center";x.fillStyle="#ffffff";x.shadowColor="#000";x.shadowBlur=10;
-  x.fillText("🔀 BIFURCATION — CHOISIS TON CHEMIN",W/2,Math.max(36,Math.min(H*.34,_hor-H*.24)));x.shadowBlur=0}}
+ if(R.fork.state!=="branch"){var _ty2=Math.max(70,H*.16);x.fillStyle="rgba(5,5,20,.92)";x.fillRect(0,_ty2-44,W,62);x.strokeStyle="#ffd94d";x.lineWidth=4;x.strokeRect(-4,_ty2-44,W+8,62);x.font="900 "+Math.max(22,W*.06)+"px system-ui";x.textAlign="center";x.fillStyle="#ffffff";x.shadowColor="#000";x.shadowBlur=10;x.fillText("🔀 BIFURCATION DANS "+Math.max(0,Math.ceil(R.fork.atT-R.t))+" s — CHOISIS TON CHEMIN",W/2,_ty2);x.shadowBlur=0}}
 /* Plateformes flottantes : dalles neon en perspective, cristaux au-dessus */
 (R.platforms||[]).forEach(function(pf){var q=proj(pf.z,pf.lane);if(!q)return;
  var w3=2.6*q.s,h3=Math.max(5,.5*q.s),lift=2.1*q.s;
