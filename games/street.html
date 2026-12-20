@@ -19,7 +19,10 @@ button.sel{background:#7cfc00;color:#062b10}.card{background:#0d2417;border:1px 
 #race{display:none;position:fixed;inset:0;background:#000;z-index:50}#cv{width:100%;height:100dvh;display:block;touch-action:none}
 #hud{position:absolute;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-between;gap:6px;padding:10px;font-weight:900;text-shadow:0 2px 6px #000;pointer-events:none}
 #controls{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;gap:8px;padding:10px}
-#controls button{flex:1;padding:20px 6px;background:rgba(6,40,20,.88)}
+#controls button{flex:1;min-width:0;padding:20px 4px;background:rgba(6,40,20,.88);font-size:16px;white-space:nowrap;overflow:hidden}
+#hCrys{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9;background:rgba(10,10,40,.85);border:2px solid #ffd94d;border-radius:999px;padding:10px 16px;font-size:20px;font-weight:900;color:#fff}
+#cConcession{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:9;flex:none!important;width:auto;min-height:60px;border-radius:999px;padding:14px 20px!important;font-size:18px;font-weight:900;background:rgba(10,10,40,.92);border:3px solid #ffd94d;color:#fff}
+#cPower{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 input,select{font:inherit;padding:12px;border-radius:12px;width:100%;margin:6px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
@@ -145,21 +148,18 @@ body{background:radial-gradient(circle at 50% -10%,#2a0a3a,#050510 65%)}
 <button id="mChamp" type="button" aria-label="Championnat"><span aria-hidden="true">🏆</span>Championnat</button>
 <button id="mMissions" type="button" aria-label="Missions : défis spéciaux et voiture secrète"><span aria-hidden="true">🏅</span>Missions</button>
 <button id="mSettings" type="button" aria-label="Réglages"><span aria-hidden="true">⚙️</span>Réglages</button>
+<button id="mTilt" type="button" aria-label="Activer la direction par inclinaison du téléphone, désactivée"><span aria-hidden="true">🧭</span>Inclinaison</button>
 </div></div></div>
 <main id="panel"></main>
 <div id="live" class="sr" aria-live="assertive"></div>
 <section id="race" aria-label="Course en cours">
 <canvas id="cv"></canvas>
-<div id="hud"><span id="hCirc"></span><span id="hSpeed"></span><span id="hCrys"></span><span id="hCombo"></span><span id="hDmg"></span></div>
+<div id="hud"><span id="hCrys" aria-live="polite" aria-label="Cristaux ramassés dans cette course : 0">💎 0</span></div>
 <div id="controls">
-<button id="cLeft" aria-label="Tourner à gauche">⬅️</button>
-<button id="cDrift" aria-label="Drift">🌀 Drift</button>
-<button id="cBrake" type="button" aria-label="Freiner, maintenir" style="display:none">🛑 Frein</button><button id="cGas" aria-label="Accélérer">🚀 Gaz</button>
-<button id="cRight" aria-label="Tourner à droite">➡️</button>
-<button id="cTilt" type="button" aria-label="Activer la direction par inclinaison du téléphone">🧭 Inclinaison</button>
-<button id="cQuit" aria-label="Quitter la course">✖️</button>
+<button id="cConcession" type="button" aria-label="Quitter la course et retourner à la concession">🏎️ Concession</button>
+<button id="cBrake" type="button" aria-label="Freiner, maintenir" style="display:none">🛑 Frein</button><button id="cGas" type="button" aria-label="Accélérer, maintenir" style="display:none">🚀 Gaz</button>
 </div>
-<div id="cockpitPause" hidden role="alertdialog" aria-label="Course en pause" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,10,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px"><p style="font-size:22px;font-weight:900;color:#fff;margin:0">⏸️ Pause<br><span style="font-size:16px;font-weight:700">Tu es repassé en portrait. Repasse en paysage pour le cockpit, ou reprends en portrait basique.</span></p><button id="cockpitResume" type="button" style="min-height:60px;padding:14px 28px;border-radius:999px;font-size:19px;font-weight:900;background:linear-gradient(90deg,#ff2bd6,#00e5ff);color:#fff;border:3px solid #fff">▶️ Reprendre en portrait</button></div><button id="cPower" type="button" class="cool" aria-label="Pouvoir spécial">⚡<br><small id="cPowerTxt">…</small></button>
+<div id="cockpitPause" hidden role="alertdialog" aria-label="Course en pause" style="position:absolute;inset:0;z-index:9;background:rgba(0,0,10,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px"><p style="font-size:22px;font-weight:900;color:#fff;margin:0">⏸️ Pause<br><span style="font-size:16px;font-weight:700">Tu es repassé en portrait. Repasse en paysage pour le cockpit, ou reprends en portrait basique.</span></p><button id="cockpitResume" type="button" style="min-height:60px;padding:14px 28px;border-radius:999px;font-size:19px;font-weight:900;background:linear-gradient(90deg,#ff2bd6,#00e5ff);color:#fff;border:3px solid #fff">▶️ Reprendre en portrait</button></div>
 </section>
 <script>
 "use strict";
@@ -680,7 +680,7 @@ function showSettings(){panel('<div class="card"><h2>⚙️ Réglages et sauvega
 '<div class="row"><button id="setAuto" aria-label="Accélération automatique '+(a11y.auto?"activée":"coupée")+'">🚀 Accélération auto : '+(a11y.auto?"activée":"coupée")+'</button>'+
 '<button id="setMusic" aria-label="Musique '+(musicOn?"activée":"coupée")+'">🎵 Musique : '+(musicOn?"activée":"coupée")+'</button></div>'+
 '<label>Volume<input id="vol" type="range" min="0" max="100" value="'+Math.round(vol*100)+'" aria-label="Volume"></label>'+
-"<h3>📱 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
+"<h3>🧭 Direction par inclinaison</h3><p>Penche ton téléphone à gauche ou à droite pour tourner, en plus du doigt. Active-la, calibre le centre et règle la sensibilité.</p><div id=\"streetTiltMount\"></div>"+
 "<h3>💾 Sauvegarde</h3><p>Ton code contient cristaux, voitures, records et championnat.</p>"+
 '<button id="exp">📤 Copier mon code de sauvegarde</button>'+
 '<label>Code à importer<input id="impCode" aria-label="Code de sauvegarde à importer"></label>'+
@@ -734,7 +734,7 @@ if(!extra.stats.circuits.includes(c.id))extra.stats.circuits.push(c.id);
 if(R.chain){chainNext=(circ+1)%CIRCUITS.length}
 $("home").style.display="none";$("panel").innerHTML="";$("race").style.display="block";music(true);if(window.__circBanner)__circBanner(c.id,c.n);say((repaired?"Voiture réparée après la casse. ":"")+(R.chain?"Circuit de départ tiré au hasard : ":"Course sur ")+c.n+(R.chain?". Les circuits s'enchaînent automatiquement.":"")+". Grande rampe jaune de départ devant, elle se termine dans le vide : "+(R.startRamp.arc?("arc de "+R.startRamp.n+" cristaux en l'air à attraper pendant la chute."):"pas d'arc de cristaux cette fois.")+" Bifurcations en route : chemin de gauche et chemin de droite, chacun sa particularité, choisis au doigt. Maintiens ton doigt sur l'écran pour accélérer, glisse pour diriger la voiture. Pouvoir "+R.pw.name+" : "+R.pw.desc+". Prêt dans 3 secondes, bouton Pouvoir à droite de l'écran.");updatePowerBtn(true);
 requestAnimationFrame(raceLoop)}
-function endRace(){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
+function endRace(toShop){if(!R||R.over)return;R.over=true;const c=CIRCUITS[R.circ];
 const gained=R.tryMode?0:Math.round(R.crys*c.bonus);save.c+=gained;extra.stats.crys+=gained;
 extra.stats.bestRun=Math.max(extra.stats.bestRun||0,R.crys);extra.stats.bestCombo=Math.max(extra.stats.bestCombo||0,R.bestCombo);
 extra.stats.drifts+=R.drifts;if(!R.hit)extra.stats.clean=(extra.stats.clean||0)+1;
@@ -744,6 +744,7 @@ if(R.restoreSel!==undefined)sel=R.restoreSel;
 persist();wallet();checkMissions();engineSound("v8",0,false);music(false);
 $("race").style.display="none";
 const wasChain=R.chain,wasChamp=R.champMode;
+if(toShop){say("Course quittée. "+gained+" cristaux gagnés. Tu es à la concession.");R=null;showShop();return}
 panel('<div class="card" style="text-align:center"><h2>🏁 Course terminée</h2><p>Cristaux ramassés : '+R.crys+" · Gagnés : 💎 "+gained+
 "<br>Combo maximum : x"+R.bestCombo+" · Dégâts : "+extra.dmg+" %"+
 (R.champMode?"<br>🏆 Championnat : "+champ+" points"+(champ>=100?" — 👑 Coupe de champion !":""):"")+
@@ -865,9 +866,7 @@ if(R.dist>tr.z+60){tr.z=R.dist+2100+Math.random()*400;tr.passed=false;tr.lane=[-
 if(circ.kind==="fork"){const seg=Math.floor(R.dist/900);if(R.forkSeg===undefined)R.forkSeg=seg;
 if(seg!==R.forkSeg){R.forkSeg=seg;if(R.dist>850){const side=R.x<0?"gauche":"droite";R.crys+=5;say("Bifurcation à "+side+" ! Bonus 5 cristaux");beep(990,.18)}}}
 if(R.jump>0){const was=R.jump;R.jump=Math.max(0,R.jump-(dt/(R.slow>0?.35:1))*.92/(R.jumpPower||1));if(was>0&&R.jump===0){if(window.__vib)__vib([25,30,45]);R.jumpPower=1;if(R.airGot>0)say("Atterrissage ! "+R.airGot+" cristaux en l'air, total "+R.crys+" cristaux.")}}
-drawRace();$("hCirc").textContent=CIRCUITS[R.circ].n;$("hSpeed").textContent=Math.round(R.speed)+" km/h";
-$("hCrys").textContent="💎 "+R.crys;$("hCombo").textContent="Combo x"+Math.floor(R.combo);
-$("hDmg").textContent="Dégâts "+R.dmg+" %";
+drawRace();if(R._crysShown!==R.crys){R._crysShown=R.crys;const hc=$("hCrys");hc.textContent="💎 "+R.crys;hc.setAttribute("aria-label","Cristaux ramassés dans cette course : "+R.crys)}
 if((R.tryMode&&R.t>=20)||(!R.chain&&!R.tryMode&&R.t>=75)||R.dmg>=100)endRace()}
 function drawRace(){const cv=$("cv"),x=cv.getContext("2d");if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
 const W=cv.width,H=cv.height,circ=CIRCUITS[R.circ];
@@ -919,16 +918,16 @@ x.fillStyle="#fff";x.font="900 20px system-ui";x.textAlign="center";
 x.fillText(extra.custom.plaque,W/2+R.x*W*.3,H-92-jumpY)}
 function hold(id,on,off){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();on()});
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,off))}
-hold("cLeft",()=>{if(R)R.steer=-1},()=>{if(R&&R.steer<0)R.steer=0});
-hold("cRight",()=>{if(R)R.steer=1},()=>{if(R&&R.steer>0)R.steer=0});
 hold("cGas",()=>{if(R)R.gas=true},()=>{if(R&&!a11y.auto)R.gas=false});
 hold("cBrake",()=>{if(R)R.brake=true},()=>{if(R)R.brake=false});
-hold("cDrift",()=>{if(R&&!R.drift){R.drift=true;R.drifts++}},()=>{if(R)R.drift=false});
-$("cQuit").onclick=endRace;
-$("cTilt").onclick=async()=>{if(window.LFTilt){await LFTilt.toggle(say);
- $("cTilt").textContent=LFTilt.enabled?"🧭 Inclinaison oui":"🧭 Inclinaison";
- $("cTilt").setAttribute("aria-label",LFTilt.enabled?"Direction par inclinaison activée. Appuyer pour désactiver":"Activer la direction par inclinaison du téléphone")}};
-$("cPower").onclick=activatePower;
+$("cConcession").onclick=()=>endRace(true);
+function refreshTilt(){const on=window.LFTilt&&LFTilt.enabled;
+ [["mTilt","🧭 Inclinaison"]].forEach(([id,txt])=>{const b=$(id);if(!b)return;
+  b.innerHTML=txt+(on?" : activée":" : désactivée");
+  b.setAttribute("aria-label",on?"Direction par inclinaison activée. Appuyer pour désactiver":"Activer la direction par inclinaison du téléphone, désactivée")})}
+async function toggleTilt(){if(window.LFTilt){await LFTilt.toggle(say);refreshTilt()}
+ else say("Inclinaison pas encore chargée, réessaie dans une seconde.")}
+if($("mTilt"))$("mTilt").onclick=toggleTilt;refreshTilt();
 addEventListener("keydown",e=>{if(!R)return;if(e.key==="ArrowLeft")R.steer=-1;if(e.key==="ArrowRight")R.steer=1;
 if(e.key==="ArrowUp"){R.gas=true;R.ty=Math.min(1,(R.ty||0)+.18)}if(e.key==="ArrowDown")R.ty=Math.max(0,(R.ty||0)-.18);if(e.key===" ")R.drift=true;if(e.key==="p"||e.key==="P")activatePower()});
 addEventListener("keyup",e=>{if(!R)return;if(e.key.startsWith("Arrow"))R.steer=0;if(e.key===" ")R.drift=false});
@@ -1445,7 +1444,7 @@ addEventListener("pagehide",pauseAll);
 addEventListener("blur",function(){if(document.hidden||!document.hasFocus())pauseAll()});
 addEventListener("focus",function(){if(!document.hidden)resumeAll()});
 addEventListener("pageshow",function(){if(!document.hidden)resumeAll()});
-addEventListener("message",function(e){if(e.data==="lf-hide"||(e.data&&e.data.type==="lf-hide"))pauseAll();
+addEventListener("message",function(e){if(e.origin!==location.origin)return;if(e.data==="lf-hide"||(e.data&&e.data.type==="lf-hide"))pauseAll();
  if(e.data==="lf-show"||(e.data&&e.data.type==="lf-show"))resumeAll()});
 window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
 </script>
@@ -1456,16 +1455,17 @@ window.__pauseAudioBg=pauseAll;window.__resumeAudioBg=resumeAll})();
 @media (orientation:landscape){
  #hud{font-size:14px;padding:6px 76px 6px 10px}
  #controls{pointer-events:none}
- #cLeft,#cRight,#cDrift{display:none!important}
+
  #cBrake{display:block!important;position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8;flex:none!important;width:118px;height:92px;border-radius:24px;font-size:20px;font-weight:900;background:rgba(80,0,10,.88);border:3px solid #ff3340;color:#fff;pointer-events:auto;touch-action:none}
  #cGas{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8;flex:none!important;width:132px;height:104px;border-radius:24px;font-size:22px;font-weight:900;background:rgba(0,70,30,.88);border:3px solid #7cfc00;color:#fff;pointer-events:auto;touch-action:none}
- #cTilt{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 52px);z-index:8;flex:none!important;width:auto;height:52px;border-radius:999px;padding:10px 16px!important;font-size:15px;pointer-events:auto}
+ #cGas{display:block!important} #cConcession{bottom:calc(env(safe-area-inset-bottom,0px) + 118px);pointer-events:auto}
  #cPower{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
  #controls{padding:6px calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 8px)}
  #controls button{padding:12px 4px;font-size:15px}
  #cPower{width:68px;height:68px;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:calc(env(safe-area-inset-right,0px) + 12px)}
  #cQuit{top:calc(env(safe-area-inset-top,0px) + 10px)}
  .hmTitle{font-size:34px}.hmHero{min-height:120px}#homeCar{max-height:38dvh;width:auto}
+ #home{overflow-y:auto!important} #panel{overflow-y:auto;max-height:100dvh} .hmRow{flex-wrap:wrap;justify-content:center}
  .hmBottomBar{padding-top:6px}.hmPlay{height:52px}.hmRow button{height:46px}
 }
 </style>
@@ -1511,7 +1511,7 @@ function load(src,fb){var s=document.createElement("script");s.src=src;s.async=t
  s.onload=function(){if(window.THREE&&THREE.WebGLRenderer){ready=true;onReady()}else if(fb)load(fb)};
  s.onerror=function(){if(fb)load(fb);else failed=true};
  document.head.appendChild(s)}
-load("three.min.js","https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js");
+load("three.min.js"); /* local uniquement, aucun repli CDN : repli 2D propre si absent */
 function mat(color,rough,metal,emissive,ei){var k=color+"|"+rough+"|"+metal+"|"+(emissive||"")+"|"+(ei||0);
  if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(color),
   roughness:rough,metalness:metal,emissive:new THREE.Color(emissive||"#000000"),
