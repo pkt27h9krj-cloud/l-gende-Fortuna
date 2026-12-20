@@ -685,7 +685,7 @@ window.__lfPerso={load:load,apply:function(){apply(cur)},
  effectiveReduce:effectiveReduce};
 })();
 </script>
-<div id="tabBar" hidden aria-label="Familles FORTUNA"><button data-tab="all" aria-label="Tous"><span class="ti" aria-hidden="true">🎰</span><span class="tl" aria-hidden="true">Tous</span></button><button data-tab="new" aria-label="Nouveautés"><span class="ti" aria-hidden="true">✨</span><span class="tl" aria-hidden="true">Nouveautés</span></button><button data-tab="cartes" aria-label="Jeux de cartes"><span class="ti" aria-hidden="true">🃏</span><span class="tl" aria-hidden="true">Cartes</span></button><button data-tab="roues" aria-label="Roues et dés"><span class="ti" aria-hidden="true">🎡</span><span class="tl" aria-hidden="true">Roues</span></button><button data-tab="machines" aria-label="Machines et numéros"><span class="ti" aria-hidden="true">🎰</span><span class="tl" aria-hidden="true">Machines</span></button><button data-tab="paris" aria-label="Paris et tension"><span class="ti" aria-hidden="true">🏆</span><span class="tl" aria-hidden="true">Paris</span></button><button data-tab="favoris" aria-label="Favoris"><span class="ti" aria-hidden="true" style="color:#ff2b2b">★</span><span class="tl" aria-hidden="true">Favoris</span></button><button data-tab="profil" aria-label="Profil"><span class="ti" aria-hidden="true">👤</span><span class="tl" aria-hidden="true">Profil</span></button></div><div id="player" hidden><button id="back" aria-label="Retour à l'accueil Légendes Fortuna">← Arcade</button><iframe id="frame" title="Jeu Légendes Fortuna"></iframe></div>
+<div id="tabBar" hidden aria-label="Familles FORTUNA"><button data-tab="all" aria-label="Tous"><span class="ti" aria-hidden="true">🎰</span><span class="tl" aria-hidden="true">Tous</span></button><button data-tab="new" aria-label="Nouveautés"><span class="ti" aria-hidden="true">✨</span><span class="tl" aria-hidden="true">Nouveautés</span></button><button data-tab="cartes" aria-label="Jeux de cartes"><span class="ti" aria-hidden="true">🃏</span><span class="tl" aria-hidden="true">Cartes</span></button><button data-tab="roues" aria-label="Roues et dés"><span class="ti" aria-hidden="true">🎡</span><span class="tl" aria-hidden="true">Roues</span></button><button data-tab="machines" aria-label="Machines et numéros"><span class="ti" aria-hidden="true">🎰</span><span class="tl" aria-hidden="true">Machines</span></button><button data-tab="paris" aria-label="Paris et tension"><span class="ti" aria-hidden="true">🏆</span><span class="tl" aria-hidden="true">Paris</span></button><button data-tab="favoris" aria-label="Favoris"><span class="ti" aria-hidden="true" style="color:#ff2b2b">★</span><span class="tl" aria-hidden="true">Favoris</span></button><button data-tab="profil" aria-label="Profil"><span class="ti" aria-hidden="true">👤</span><span class="tl" aria-hidden="true">Profil</span></button></div><div id="player" hidden><button id="back" aria-label="Retour à l'accueil Légendes Fortuna">← Arcade</button><iframe id="frame" title="Jeu Légendes Fortuna" allow="gyroscope; accelerometer; autoplay; fullscreen"></iframe></div>
 <p class="sr" aria-live="assertive" id="live"></p>
 <script>
 const GAMES={"flammes":"../games/flammes.html","casino":"../games/casino.html","street":"../games/street.html","anneau":"../games/anneau.html"};
@@ -1073,26 +1073,52 @@ btnOff.addEventListener('click',function(){
 label();schedule();
 })();
 </script>
-<script>/* Sauvegarde unifiée 4 jeux par code (pas un compte en ligne) */
+<script>/* Sauvegarde unifiée 4 jeux par code (pas un compte en ligne).
+   Durcie 2026-12-20 : liste blanche de clés, taille max, bornes
+   numériques, confirmation avant écrasement. La somme de contrôle
+   détecte un code abîmé, ce n'est pas une signature : les bornes
+   empêchent les valeurs absurdes, les jetons restent fictifs/locaux. */
 (function(){
-var SKIP={'lf_notif_serie':1,'lf_notif_last':1,'lf_owner_skip':1,'lf_owner':1,'apaise_galaxy_v1':1,'ga_v3':1,'ga_music_on':1,'lf_profile_galaxie':1,'lf_desamorcage_v1':1,'lf_profile_desamorcage':1,'lf_poursuite_v1':1,'lf_profile_poursuite':1};
-function skipKey(k){return SKIP[k]||/^ga_/i.test(k)||/galaxie|galaxy|desamorcage|poursuite/i.test(k)}
+var OK=/^(he_[a-z0-9_]+|echo_[a-z0-9_]+|sr_[a-z0-9_]+|f1save|f1a11y|f1mode|anneau_save|lf_home_perso_v1|lf_game_opens_v1|lf_univers_v1|lf_profile_custom|lf_profile_(street|casino|flammes|anneau)|lf_tilt_sens)$/;
+var MAXCODE=200000,MAXVAL=100000,MAXENT=200;
 function chk(t){var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
 function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
 function status(m){document.getElementById('lfSaveStatus').textContent=m}
+function clampNum(n,lo,hi){n=Number(n);if(n===Infinity)return hi;if(n===-Infinity)return lo;if(!isFinite(n))return Math.max(lo,0);return Math.max(lo,Math.min(hi,n))}
+function sanitize(k,v){
+ if(k==='he_wallet')return String(Math.round(clampNum(v,0,10000000)));
+ var o;try{o=JSON.parse(v)}catch(e){return v}
+ (function walk(x){
+  if(Array.isArray(x)){for(var i=0;i<x.length;i++){if(typeof x[i]==='number')x[i]=clampNum(x[i],-1e9,1e9);else walk(x[i])}}
+  else if(x&&typeof x==='object'){Object.keys(x).forEach(function(j){
+   if(typeof x[j]==='number')x[j]=clampNum(x[j],-1e9,1e9);else walk(x[j])})}
+ })(o);
+ if(k==='f1save'&&o&&typeof o==='object')o.c=Math.round(clampNum(o.c,0,10000000));
+ return JSON.stringify(o);
+}
 window.__lfSaveMake=function(){
- var data={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!skipKey(k))data[k]=localStorage.getItem(k)}
+ var data={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&OK.test(k))data[k]=localStorage.getItem(k)}
  var payload=JSON.stringify({v:1,app:'legendes-fortuna',ts:Date.now(),data:data});
  var body=b64e(payload);return 'LF-SAVE-1.'+body+'.'+chk(body)};
-window.__lfSaveRestore=function(code){
- code=String(code||'').trim();var parts=code.split('.');
+function parseSave(code){
+ code=String(code||'').trim();
+ if(code.length>MAXCODE)throw new Error('trop gros');
+ var parts=code.split('.');
  if(parts.length!==3||parts[0]!=='LF-SAVE-1')throw new Error('format');
  if(chk(parts[1])!==parts[2])throw new Error('checksum');
  var obj=JSON.parse(b64d(parts[1]));
- if(!obj||obj.v!==1||obj.app!=='legendes-fortuna'||!obj.data||typeof obj.data!=='object')throw new Error('contenu');
- var entries=Object.keys(obj.data).filter(function(k){return !skipKey(k)}).map(function(k){return [k,obj.data[k]]});
- for(var i=0;i<entries.length;i++){if(typeof entries[i][1]!=='string')throw new Error('contenu')}
+ if(!obj||obj.v!==1||obj.app!=='legendes-fortuna'||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data))throw new Error('contenu');
+ var entries=Object.keys(obj.data).filter(function(k){return OK.test(k)})
+  .map(function(k){return [k,obj.data[k]]});
+ if(!entries.length||entries.length>MAXENT)throw new Error('contenu');
+ entries.forEach(function(e){
+  if(typeof e[1]!=='string'||e[1].length>MAXVAL)throw new Error('contenu');
+  e[1]=sanitize(e[0],e[1])});
+ return entries;
+}
+window.__lfSaveRestore=function(code){
+ var entries=parseSave(code);
  entries.forEach(function(e){localStorage.setItem(e[0],e[1])});
  return entries.length};
 document.getElementById('lfSaveMake').addEventListener('click',function(){
@@ -1103,11 +1129,26 @@ document.getElementById('lfSaveCopy').addEventListener('click',function(){
  function done(){status('Code copié. Colle-le dans tes notes pour le garder.')}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();status('Code sélectionné : copie-le avec le menu de ton téléphone.')})}
  else{ta.select();status('Code sélectionné : copie-le avec le menu de ton téléphone.')}});
+var pendingCode=null;
 document.getElementById('lfSaveRestore').addEventListener('click',function(){
- try{var n=window.__lfSaveRestore(document.getElementById('lfSaveCode').value);
-  status('Sauvegarde restaurée : '+n+' éléments retrouvés pour tes 4 jeux. Rouvre un jeu pour voir ta progression.');
+ var btn=this,code=document.getElementById('lfSaveCode').value;
+ try{
+  if(pendingCode!==code){
+   var n=parseSave(code).length;pendingCode=code;
+   btn.textContent='⚠️ Confirmer : écraser ma progression actuelle';
+   btn.setAttribute('aria-label','Confirmer la restauration : écraser ma progression actuelle par les '+n+' éléments du code');
+   status('Attention : restaurer va écraser ta progression actuelle par les '+n+' éléments de ce code. Touche encore le bouton pour confirmer, ou modifie le code pour annuler.');
+   return;
+  }
+  pendingCode=null;
+  btn.textContent='♻️ Restaurer depuis ce code';
+  btn.setAttribute('aria-label','Restaurer la sauvegarde depuis le code collé ci-dessus');
+  var done=window.__lfSaveRestore(code);
+  status('Sauvegarde restaurée : '+done+' éléments retrouvés pour tes 4 jeux. Rouvre un jeu pour voir ta progression.');
   if(window.lfRenderProfil)try{lfRenderProfil()}catch(e){}
- }catch(e){status('Ce code est abîmé ou incomplet : rien n\'a été changé, ta progression actuelle est intacte.')}});
+ }catch(e){pendingCode=null;
+  btn.textContent='♻️ Restaurer depuis ce code';
+  status('Ce code est invalide, abîmé ou trop gros : rien n\'a été changé, ta progression actuelle est intacte.')}});
 })();
 </script>
 <script>/* Statistiques anonymes agrégées, deux compteurs séparés :
