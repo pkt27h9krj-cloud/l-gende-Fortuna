@@ -831,7 +831,7 @@ function lfTab(name){
 document.querySelectorAll('#tabBar button').forEach(function(b){b.addEventListener('click',function(){lfTab(b.dataset.tab)})});
 document.getElementById('lfProfileBtn').addEventListener('click',function(){lfTab('profil');document.getElementById('lfProfileBack').focus()});
 document.getElementById('lfProfileBack').addEventListener('click',function(){lfShowHome();window.scrollTo(0,0);document.getElementById('lfProfileBtn').focus()});
-document.getElementById('lfDashboardBtn').addEventListener('click',function(){var base=location.pathname.indexOf('/test/')>-1?'../empire/':'empire/';window.open(base,'_blank')});
+document.getElementById('lfDashboardBtn').addEventListener('click',function(){try{localStorage.setItem('lf_owner','1')}catch(e){}var base=location.pathname.indexOf('/test/')>-1?'../empire/':'empire/';window.open(base,'_blank')});
 document.querySelectorAll('[data-casino]').forEach(function(b){b.addEventListener('click',function(){lfMarkTab('profil');lfOpenCasino(b.dataset.casino)})});
 
 /* Beau profil personnalisable */
@@ -1075,7 +1075,7 @@ label();schedule();
 </script>
 <script>/* Sauvegarde unifiée 4 jeux par code (pas un compte en ligne) */
 (function(){
-var SKIP={'lf_notif_serie':1,'lf_notif_last':1,'lf_owner_skip':1,'apaise_galaxy_v1':1,'ga_v3':1,'ga_music_on':1,'lf_profile_galaxie':1,'lf_desamorcage_v1':1,'lf_profile_desamorcage':1,'lf_poursuite_v1':1,'lf_profile_poursuite':1};
+var SKIP={'lf_notif_serie':1,'lf_notif_last':1,'lf_owner_skip':1,'lf_owner':1,'apaise_galaxy_v1':1,'ga_v3':1,'ga_music_on':1,'lf_profile_galaxie':1,'lf_desamorcage_v1':1,'lf_profile_desamorcage':1,'lf_poursuite_v1':1,'lf_profile_poursuite':1};
 function skipKey(k){return SKIP[k]||/^ga_/i.test(k)||/galaxie|galaxy|desamorcage|poursuite/i.test(k)}
 function chk(t){var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
 function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -1110,15 +1110,28 @@ document.getElementById('lfSaveRestore').addEventListener('click',function(){
  }catch(e){status('Ce code est abîmé ou incomplet : rien n\'a été changé, ta progression actuelle est intacte.')}});
 })();
 </script>
-<script>/* Statistiques anonymes agrégées pour le tableau de bord du souverain.
-   Aucune donnée personnelle, aucun cookie, aucun identifiant : seulement des compteurs.
-   Service gratuit sans compte : countapi.mileshilliard.com (compteurs publics pour qui connaît la clé). */
+<script>/* Statistiques anonymes agrégées, deux compteurs séparés :
+   « vrais » joueurs vs « tests » (toi + Muse). Marquage durable de
+   l'appareil du souverain : ouverture du tableau de bord depuis le
+   Profil, ?me=1, zone /test/ ou navigateur automatisé -> lf_owner=1,
+   ensuite ses visites/ouvertures comptent côté tests. Aucune donnée
+   personnelle, aucun cookie. Anciens compteurs sans suffixe = historique
+   brut pollué, plus jamais incrémentés. */
 (function(){
 var NS='lf-jdb4b0bdxj-';
-if(location.pathname.indexOf('/test/')>-1)return;
-try{if(/[?&]me=1/.test(location.search))localStorage.setItem('lf_owner_skip','1')}catch(e){}
-try{if(localStorage.getItem('lf_owner_skip')==='1')return}catch(e){}
-function hit(k){try{fetch('https://countapi.mileshilliard.com/api/v1/hit/'+NS+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}}
+var owner=false;
+try{
+ if(/[?&]me=1/.test(location.search))localStorage.setItem('lf_owner','1');
+ owner=localStorage.getItem('lf_owner')==='1'||localStorage.getItem('lf_owner_skip')==='1';
+ if(owner)localStorage.setItem('lf_owner','1');
+}catch(e){}
+if(location.pathname.indexOf('/test/')>-1||navigator.webdriver)owner=true;
+var suf=owner?'-tests':'-vrais';
+function hit(k){
+ if(/^(visites|open-)/.test(k))k+=suf;
+ else if(owner)return; /* difficultés/niveaux : vrais joueurs seulement */
+ try{fetch('https://countapi.mileshilliard.com/api/v1/hit/'+NS+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}
+}
 window.__lfHit=hit;
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 try{
@@ -1127,7 +1140,7 @@ try{
 function bucket(v,cuts){for(var i=0;i<cuts.length;i++)if(v<cuts[i])return i;return cuts.length}
 try{
  var day=today();
- if(localStorage.getItem('lf_stats_day')!==day){
+ if(!owner&&localStorage.getItem('lf_stats_day')!==day){
   localStorage.setItem('lf_stats_day',day);
   var prog=JSON.parse(localStorage.getItem('he_prog')||'{}');
   var xp=prog.xp||0,lvl=1,need=80;while(xp>=need){xp-=need;lvl++;need=80*lvl}
