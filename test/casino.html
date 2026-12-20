@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="robots" content="noindex,nofollow"><title>TEST — FORTUNA Casino</title>
+<title>FORTUNA Casino</title>
 <meta name="claude:search" content="Jeu de poker Texas Hold'em en solo contre des adversaires IA, avec jetons virtuels fictifs. Table de casino verte, cartes et jetons animés, sons, historique et statistiques. Optimisé pour iPhone.">
 <style>
 :root{color-scheme:dark;--gold:#e8c66a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -284,6 +284,23 @@ button:focus-visible{outline:3px solid #ffd94d;outline-offset:2px}
 .coinrain{position:fixed;top:-40px;font-size:30px;z-index:999;pointer-events:none;animation:coinFall 1.8s ease-in forwards}
 @keyframes coinFall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.coinrain{display:none}.lane .lfill,.lane .lhorse{transition:none}}
+
+/* FORTUNA premium cartes 2026-12-20 : distribution, retournement, gains */
+.cw{perspective:900px;animation:lfDeal .48s cubic-bezier(.18,.89,.28,1.18) both;will-change:transform,opacity}
+@keyframes lfDeal{0%{transform:translate3d(34px,-72px,0) rotate(9deg) scale(.62);opacity:0}55%{opacity:1}78%{transform:translate3d(0,3px,0) rotate(-1.2deg) scale(1.035)}100%{transform:translate3d(0,0,0) rotate(0) scale(1);opacity:1}}
+.card{transition:transform .62s cubic-bezier(.2,.75,.25,1.12);transform-origin:50% 58%}
+.card .b,.card .f{overflow:hidden;box-shadow:0 5px 12px #000a,0 1px 2px #000,inset 0 0 0 1px #ffffff55}
+.card .b{background:radial-gradient(circle at 50% 42%,#a51f2d 0 18%,transparent 19%),repeating-linear-gradient(45deg,#7c1a24 0 3px,#520b14 3px 6px);border:2px solid #f3e9c9}
+.card .b:after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;color:#f3e9c9;font-size:calc(var(--w)*.48);text-shadow:0 2px 5px #000}
+.card .f{background:linear-gradient(145deg,#ffffff,#fff8e7 58%,#efe4c8);border:1px solid #d8c9a3;text-shadow:0 1px 0 #fff}
+.card .f:after,.card .b:before{content:"";position:absolute;inset:-45% -70%;background:linear-gradient(105deg,transparent 42%,#ffffff70 50%,transparent 58%);transform:translateX(-55%) rotate(8deg);pointer-events:none}
+.card.up .f:after{animation:lfSheen .72s ease-out .18s both}
+@keyframes lfSheen{to{transform:translateX(55%) rotate(8deg)}}
+.win .cw,.winner .cw{animation:lfWinCard 1.05s ease-in-out 2}
+.win .card .f,.winner .card .f{box-shadow:0 0 0 2px #ffd94d,0 0 24px #ffd94dcc,0 8px 16px #000a}
+@keyframes lfWinCard{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-10px) scale(1.07) rotate(-1deg)}}
+.chip.fl{transition:transform .68s cubic-bezier(.18,.72,.24,1.15);filter:drop-shadow(0 5px 5px #0009)}
+@media (prefers-reduced-motion:reduce){.cw,.win .cw,.winner .cw,.card.up .f:after{animation:none!important}.card,.chip.fl{transition:none!important}}
 </style></head><body>
 <script>/* Pont Légendes Fortuna (2026-12-18) : restauration de l'original premium FORTUNA v32
    dans games/casino.html. Convertit sans perte les sauvegardes du casino reconstruit
@@ -3793,4 +3810,17 @@ if(favG)favG.addEventListener('click',function(e){
   if(typeof favToggle=='function')favToggle(st.closest('[data-v]').dataset.v)}},true);
 })();
 </script>
-<div role="status" aria-label="Zone de test casino" style="position:fixed;left:10px;top:10px;z-index:9999;background:#ffd94d;color:#111;font-weight:900;padding:10px 14px;border-radius:999px;font-size:15px">🧪 ZONE DE TEST</div></body></html>
+
+<script>/* Sons premium cartes/jetons : vrais échantillons existants, anti-répétition, couches variées. Équité inchangée. */
+(function(){try{if(typeof SFX==='undefined'||typeof play==='undefined')return;var last={};
+function pickNR(k,a){var x=a[Math.floor(Math.random()*a.length)];if(a.length>1&&x===last[k])x=a[(a.indexOf(x)+1)%a.length];last[k]=x;return x}
+function pan(v){return Math.max(-.85,Math.min(.85,v||0))}
+SFX.deal=function(p){p=pan(p);play(pickNR('deal',SLIDES),{vol:.82,rate:1.12+Math.random()*.14,pan:p});play(pickNR('place',PLACES),{vol:.34,rate:.94+Math.random()*.1,pan:p,delay:.075})};
+SFX.flip=function(p){p=pan(p);play(pickNR('slide',SLIDES),{vol:.48,rate:1.28,pan:p});play(pickNR('flip',PLACES),{vol:.92,rate:.96+Math.random()*.1,pan:p,delay:.085})};
+SFX.slide=function(p){play(pickNR('slide2',SLIDES),{vol:.72,rate:1.02+Math.random()*.16,pan:pan(p)})};
+SFX.chip=function(p,n){n=n||2;for(var i=0;i<n;i++)play(pickNR('chip',CLACKS),{vol:.66+Math.random()*.18,rate:.94+Math.random()*.16,pan:pan((p||0)+(Math.random()-.5)*.16),delay:i*(.045+Math.random()*.045)})};
+var oldWin=SFX.win;SFX.win=function(big){if(oldWin)oldWin(big);var n=big?7:4;for(var i=0;i<n;i++)play(pickNR('win',CLACKS.concat(STACKS)),{vol:.55,rate:.96+Math.random()*.14,pan:(Math.random()-.5)*.9,delay:.34+i*.085})};
+var oldShuffle=SFX.shuffle;SFX.shuffle=function(){if(oldShuffle)oldShuffle();play('fan1',{vol:.34,rate:.92,delay:.55});play(pickNR('shuf',SLIDES),{vol:.4,rate:1.2,delay:.92})};
+}catch(e){}})();
+</script>
+</body></html>
