@@ -1,10 +1,16 @@
-/* Légendes Fortuna — service worker.
-   Sans serveur VAPID, aucun push ne peut réveiller un site fermé :
-   ce SW gère le cache, les notifications locales quand l'app vit,
-   et il est prêt à recevoir un vrai push le jour où un serveur existera. */
-const CACHE='lf-v31-20261221-patron-coller';
+/* Légendes Fortuna — service worker v32 (21 décembre 2026).
+   Cache progressif : accueil + modules dès l'installation ; chaque jeu
+   (page, voix, musiques) entre en cache quand il est ouvert une fois
+   avec connexion, puis reste disponible hors-ligne. Un jeu jamais
+   ouvert demande une première connexion (dit honnêtement dans l'app).
+   Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
+   non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
+const CACHE='lf-v32-20261221-accueil';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
-const SHELL=['./','index.html','manifest.json','games/three.min.js','games/lf-casino3d.js']; /* three local : accueil 3D + jeux, hors-ligne dès l'install */
+const SHELL=['./','index.html','manifest.json','icon-512.png','games/three.min.js','games/lf-casino3d.js',
+  'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',
+  'games/lf-spectateur.js','games/lf-secrets.js'];
+const RETIRED=/\/(ville|galaxie|desamorcage)\.html$/; /* jeux retirés : accès bloqué, sauvegardes intactes */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await Promise.all(SHELL.map(async u=>{
@@ -19,20 +25,57 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   cs.forEach(c=>c.postMessage({type:'lf-sw-updated',cache:CACHE}));
 })())});
+function retiredPage(){
+  return new Response('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>Légendes Fortuna</title></head><body style="background:#12081f;color:#fff;'+
+    'font-family:-apple-system,system-ui,sans-serif;padding:24px;line-height:1.5">'+
+    '<h1>👑 Légendes Fortuna</h1><p>Ce jeu a été retiré de l’arcade. '+
+    'Tes sauvegardes ne sont pas effacées.</p>'+
+    '<p><a href="./" style="color:#ffd94d;font-weight:900">Retour à l’accueil</a></p>'+
+    '</body></html>',{status:410,headers:{'Content-Type':'text/html; charset=utf-8'}});
+}
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(RETIRED.test(u.pathname)){e.respondWith(retiredPage());return}
   const isMusic=/\/games\/(music[12]|drill[123])(-\d)?\.(txt|mp3|m4a)$/.test(u.pathname);
   if(isMusic){ /* musiques : cache d'abord (fichiers immuables, identiques bit à bit) */
     e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{
       if(r.ok){const cp=r.clone();caches.open(MUSIC_CACHE).then(c=>c.put(e.request,cp))}return r})));
     return;
   }
-  /* code et pages : réseau d'abord, cache seulement en secours hors-ligne */
+  const isGame=/\/games\/[a-z-]+\.html$/.test(u.pathname);
+  const isAsset=/\.(txt|mp3|m4a|png|js|json)$/.test(u.pathname);
+  if(isGame||isAsset){
+    /* Jeux visités et leurs voix/ressources : cache d'abord (hors-ligne
+       réel, pas de re-téléchargement de 3,4 Mo), revalidation en arrière-plan. */
+    e.respondWith((async()=>{
+      const c=await caches.open(CACHE);
+      const hit=await c.match(e.request,{ignoreSearch:true});
+      const net=fetch(e.request,{cache:'no-store'}).then(r=>{
+        if(r.ok)c.put(e.request,r.clone());
+        return r;
+      }).catch(()=>null);
+      if(hit){e.waitUntil(net);return hit}
+      const r=await net;
+      if(r)return r;
+      return new Response('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'+
+        '<title>Hors-ligne — Légendes Fortuna</title></head><body style="background:#12081f;'+
+        'color:#fff;font-family:-apple-system,system-ui,sans-serif;padding:24px;line-height:1.5">'+
+        '<h1>Hors-ligne</h1><p>Ce jeu n’a jamais été ouvert avec connexion sur cet appareil, '+
+        'il n’est donc pas en cache. Reconnecte-toi une première fois pour l’ouvrir ; '+
+        'ensuite il restera disponible hors-ligne.</p>'+
+        '<p><a href="./" style="color:#ffd94d;font-weight:900">Retour à l’accueil</a></p>'+
+        '</body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+    })());
+    return;
+  }
+  /* accueil et pages : réseau d'abord, cache seulement en secours hors-ligne */
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{
-    if(r.ok&&/\.(html|json|js)$/.test(u.pathname)){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}
+    if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}
     return r;
-  }).catch(async()=>await caches.match(e.request)||await caches.match('index.html')||Response.error()));
+  }).catch(async()=>await caches.match(e.request,{ignoreSearch:true})||await caches.match('index.html')||Response.error()));
 });
 function showSerie(){
   return self.registration.showNotification('🔥 Légendes Fortuna',{
@@ -47,7 +90,20 @@ self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){}
   e.waitUntil(self.registration.showNotification(d.title||'🔥 Légendes Fortuna',{
     body:d.body||'Viens compléter ta série, chef !',icon:'icon-512.png',badge:'icon-512.png',
-    tag:'lf-serie',data:{url:d.url||'./'}}));
+    tag:d.tag||'lf-serie',data:{url:d.url||'./'}}));
+});
+/* Abonnement renouvelé par le navigateur : ré-abonner et prévenir la page,
+   qui le met en file locale vers le serveur (configurable, non déployé). */
+self.addEventListener('pushsubscriptionchange',e=>{
+  e.waitUntil((async()=>{
+    try{
+      const sub=await self.registration.pushManager.subscribe(
+        e.oldSubscription?{userVisibleOnly:true,applicationServerKey:e.oldSubscription.options.applicationServerKey}
+                         :{userVisibleOnly:true});
+      const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+      cs.forEach(c=>c.postMessage({type:'lf-push-resubscribe',subscription:sub.toJSON?sub.toJSON():null}));
+    }catch(_){}
+  })());
 });
 function safeUrl(u){
   try{const x=new URL(u||'./',self.registration.scope);

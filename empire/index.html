@@ -20,15 +20,15 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <body>
 <main>
 <h1>👑 Tableau de bord de l'empire</h1>
-<p>Bonjour, souverain. Voici tes joueurs, en chiffres anonymes : aucun nom, aucun cookie, aucun traçage personnel, seulement des compteurs.</p>
+<p>Bonjour, souverain. Voici tes chiffres anonymes : aucun nom, aucun cookie, aucun traçage personnel, seulement des compteurs. Honnêteté des libellés : une « visite » est une session, pas un joueur unique ; « hors tests » veut dire ni ton appareil marqué patron, ni la zone de test, ni un navigateur automatisé.</p>
 <p id="status" role="status" aria-live="polite">Chargement des chiffres de l'empire…</p>
 <button id="refresh" aria-label="Actualiser les chiffres du tableau de bord">🔄 Actualiser les chiffres</button>
 
-<h2>🟢 Vrais joueurs</h2>
+<h2>🟢 Sessions hors tests (pas des joueurs uniques)</h2>
 <div class="card" id="vrais"></div>
-<h2>Visites des vrais joueurs, 7 derniers jours</h2>
+<h2>Sessions hors tests, 7 derniers jours</h2>
 <div class="card" id="jours"></div>
-<h2>Jeux préférés des vrais joueurs (ouvertures)</h2>
+<h2>Jeux ouverts hors tests (ouvertures, pas des joueurs)</h2>
 <div class="card" id="jeux"></div>
 <h2>🧪 Toi + Muse (tests)</h2>
 <div class="card" id="tests"></div>
@@ -36,16 +36,17 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <div class="card" id="jeuxTests"></div>
 <h2>Historique brut (anciens compteurs, avant séparation)</h2>
 <div class="card" id="historique"></div>
-<p class="small">Les anciens chiffres mélangeaient tes visites, celles de Muse et celles des vrais joueurs : impossible de les démêler après coup. Ils restent affichés ici en historique brut et ne bougent plus. Les compteurs « vrais joueurs » et « toi + Muse » repartent à zéro le 20 décembre 2026. Ton iPhone marqué patron voit ce tableau de bord dans son Profil ; un joueur normal n'y voit aucune trace, et cette page ne lui montre aucun chiffre. Tes visites et ouvertures comptent côté tests, plus côté vrais joueurs.</p>
-<h2>Difficultés choisies</h2>
+<p class="small">Les anciens chiffres mélangeaient tes visites, celles de Muse et celles des vrais joueurs : impossible de les démêler après coup. Ils restent affichés ici en historique brut et ne bougent plus. Les compteurs « hors tests » et « toi + Muse » repartent à zéro le 20 décembre 2026. Ton iPhone marqué patron voit ce tableau de bord dans son Profil ; un joueur normal n'y voit aucune trace ni aucun formulaire de code, et cette page ne lui montre aucun chiffre. Tes sessions et ouvertures comptent côté tests. Limite : un appareil à toi non marqué patron compterait côté hors tests.</p>
+<h2>Difficulté des Flammes lue une fois par jour (sessions hors tests)</h2>
 <div class="card" id="diff"></div>
-<h2>Niveaux et progression des joueurs</h2>
+<h2>Tranches de progression lues une fois par jour (sessions hors tests)</h2>
 <div class="card" id="niveaux"></div>
 
 <h2>Protection de cette page, en toute honnêteté</h2>
 <p>Cette page n'apparaît que sur ton appareil marqué patron, elle ne montre aucun chiffre aux autres et demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc une personne technique qui lirait le code source du jeu pourrait interroger les compteurs directement, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
-<p>Le jour où tu veux un vrai tableau de bord privé : un compte gratuit GoatCounter (sans cookies, sans données personnelles) ou Cloudflare Web Analytics, créé par toi en quelques minutes, puis je branche le script et les chiffres deviennent privés derrière ta connexion. Rien n'a été créé à ton nom.</p>
-<p class="small">Astuce : sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=couronne21</strong> à la fin de l'adresse pour le marquer patron aussi. Ne partage jamais cette adresse marquée : elle donne le tableau de bord à l'appareil qui l'ouvre.</p>
+<p>Le vrai tableau privé est préparé côté serveur Cloudflare (compteurs privés + notifications), mais pas déployé : compte non connecté, et la boucle de connexion précédente n'est pas résolue. Rien ne sera promis avant un test réel sur ton iPhone. En attendant, ces compteurs publics restent gonflables par une personne technique.</p>
+<p class="small">Sur un autre appareil à toi, ouvre une fois l'adresse marquée privée envoyée séparément pour le marquer patron aussi. Ne la partage jamais : elle donne le tableau de bord à l'appareil qui l'ouvre. Le code n'est plus affiché ici ni dans un formulaire du jeu.</p>
+<p class="small">Confidentialité joueurs : sessions et ouvertures anonymes chez countapi.mileshilliard.com, sans identité ; chaque joueur peut couper ces compteurs dans Profil, Réglages, Confidentialité. Version : accueil v32 du 21 décembre 2026.</p>
 </main>
 <script>
 /* Porte patron : sans marqueur lf_patron_v2=1 (posé par ?me=couronne21 sur un appareil
@@ -62,13 +63,28 @@ if(!LF_PATRON){
  document.body.innerHTML='<main><h1>👑 Légendes Fortuna</h1><p>Cette page est réservée au souverain du jeu. Retourne jouer, chef : <a href="../" style="color:#ffd94d;font-weight:900">ouvrir Légendes Fortuna</a>.</p></main>';
 }
 var NS='lf-jdb4b0bdxj-',echecs=0,loadSeq=0;
-function get(k){return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var v=Math.floor(Number(d&&d.value));return isFinite(v)&&v>0?v:0}).catch(function(){echecs++;return 0})}
+/* Compteurs privés serveur : préparé, NON déployé. Le jour du déploiement
+   Cloudflare, mettre l'URL ici (ou localStorage 'lf_stats_endpoint') :
+   GET renvoie {cle: valeur} et remplace countapi, sans autre changement. */
+var LF_STATS_ENDPOINT='';
+try{LF_STATS_ENDPOINT=localStorage.getItem('lf_stats_endpoint')||LF_STATS_ENDPOINT}catch(e){}
+var serverStats=null;
+function loadServerStats(){
+  if(!LF_STATS_ENDPOINT)return Promise.resolve(false);
+  return fetch(LF_STATS_ENDPOINT,{headers:{'Accept':'application/json'}})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){serverStats=(d&&typeof d==='object')?d:null;return !!serverStats})
+    .catch(function(){serverStats=null;return false});
+}
+function get(k){
+  if(serverStats){var sv=Math.floor(Number(serverStats[k]));return Promise.resolve(isFinite(sv)&&sv>0?sv:0)}
+  return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var v=Math.floor(Number(d&&d.value));return isFinite(v)&&v>0?v:0}).catch(function(){echecs++;return 0})}
 function rows(el,items,avecPct){
   var total=items.reduce(function(a,i){return a+i[1]},0);
-  el.innerHTML=items.map(function(i){
+  el.innerHTML=items.length?'<ul style="list-style:none;margin:0;padding:0">'+items.map(function(i){
     var pct=(avecPct&&total>0)?' ('+Math.round(i[1]*100/total)+' %)':'';
-    return '<div class="row" role="text" aria-label="'+i[0]+' : '+i[1]+pct+'"><span aria-hidden="true">'+i[0]+'</span><span class="n" aria-hidden="true">'+i[1].toLocaleString('fr-FR')+pct+'</span></div>';
-  }).join('')||'<p>Aucun chiffre pour le moment.</p>';
+    return '<li class="row" aria-label="'+i[0]+' : '+i[1].toLocaleString('fr-FR')+pct+'"><span aria-hidden="true">'+i[0]+'</span><span class="n" aria-hidden="true">'+i[1].toLocaleString('fr-FR')+pct+'</span></li>';
+  }).join('')+'</ul>':'<p>Aucun chiffre pour le moment.</p>';
 }
 function dayKey(offset){var d=new Date();d.setDate(d.getDate()-offset);
   return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -76,6 +92,9 @@ function dayLabel(offset){var d=new Date();d.setDate(d.getDate()-offset);
   return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
 function load(){
   var seq=++loadSeq;echecs=0;
+  loadServerStats().then(function(){if(seq===loadSeq)load2(seq)});
+}
+function load2(seq){
   document.getElementById('status').textContent='Chargement des chiffres de l\'empire…';
   var jobs=[];
   function P(k){var p=get(k);jobs.push(p);return p}
@@ -97,7 +116,7 @@ function load(){
            ['Street Racing, 40 000 cristaux et plus',P('street-cristaux-4')]];
   Promise.all(jobs).then(function(){
     return Promise.all([visites].concat(jours)).then(function(v){
-      rows(document.getElementById('vrais'),[['Visites des vrais joueurs au total',v[0]],['Visites des vrais joueurs aujourd\'hui',v[1]]]);
+      rows(document.getElementById('vrais'),[['Sessions hors tests au total',v[0]],['Sessions hors tests aujourd\'hui',v[1]]]);
       rows(document.getElementById('jours'),jours.map(function(_,i){return [dayLabel(i),v[i+1]]}),true);
     }).then(function(){
       return Promise.all(jeux.map(function(j){return j[1]})).then(function(vals){
@@ -106,13 +125,13 @@ function load(){
       });
     }).then(function(){
       return Promise.all([visitesTests].concat(jeuxTests.map(function(j){return j[1]}))).then(function(vals){
-        rows(document.getElementById('tests'),[['Visites toi + Muse au total',vals[0]]]);
+        rows(document.getElementById('tests'),[['Sessions toi + Muse au total (tests)',vals[0]]]);
         var items=jeuxTests.map(function(j,i){return [j[0],vals[i+1]]}).sort(function(a,b){return b[1]-a[1]});
         rows(document.getElementById('jeuxTests'),items,true);
       });
     }).then(function(){
       return Promise.all(histo).then(function(vals){
-        rows(document.getElementById('historique'),[['Visites, historique brut',vals[0]],['🏎️ Street Racing, historique brut',vals[1]],['🔥 La Guerre des Flammes, historique brut',vals[2]],['🎰 FORTUNA casino, historique brut',vals[3]],['⚫ L\'Anneau Noir, historique brut',vals[4]]]);
+        rows(document.getElementById('historique'),[['Sessions, historique brut',vals[0]],['🏎️ Street Racing, historique brut',vals[1]],['🔥 La Guerre des Flammes, historique brut',vals[2]],['🎰 FORTUNA casino, historique brut',vals[3]],['⚫ L\'Anneau Noir, historique brut',vals[4]]]);
       });
     }).then(function(){
       return Promise.all(diff.map(function(j){return j[1]})).then(function(vals){
@@ -127,7 +146,8 @@ function load(){
     if(seq!==loadSeq)return;
     document.getElementById('status').textContent=echecs
       ?'Compteur injoignable pour '+echecs+' chiffre(s) : les zéros affichés peuvent être faux. Réessaie dans un instant.'
-      :'Chiffres de l\'empire à jour, souverain.';
+      :(serverStats?'Chiffres privés du serveur à jour, souverain.'
+                   :'Chiffres de l\'empire à jour, souverain (compteurs publics, serveur privé pas encore déployé).');
   }).catch(function(){
     document.getElementById('status').textContent='Impossible de joindre le compteur pour le moment. Réessaie dans un instant.';
   });

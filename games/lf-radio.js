@@ -42,7 +42,7 @@
     {
       id: 'musiques', name: 'Empire FM — Tes musiques', short: 'Empire FM',
       desc: 'Tes deux musiques d’origine, enchaînées, jamais recompressées.',
-      note: 'Tes musiques d’origine, sans recompression. Aucune connexion requise.',
+      note: 'Tes musiques d’origine, sans recompression. Première écoute : connexion requise pour télécharger ; ensuite, les morceaux déjà écoutés restent en cache hors-ligne.',
       tracks: [
         { title: 'Ta musique 1', file: 'music1.mp3', chunkPrefix: 'music1-', chunks: 5, mime: 'audio/mpeg' },
         { title: 'Ta musique 2', file: 'music2.mp3', chunkPrefix: 'music2-', chunks: 5, mime: 'audio/mpeg' }
@@ -160,8 +160,8 @@
       'les pilotes roulent, le casino scintille, Marcel veille.',
     'Ici Marcel. Si tu entends un moteur au loin près de {quartier}, ' +
       'c’est peut-être ton prochain rival qui s’échauffe.',
-    'Info pratique : la radio de l’empire ne demande aucune connexion, ' +
-      'aucun compte, aucun code. Tu tournes le bouton, la ville parle.',
+    'Info pratique : la radio de l’empire ne demande aucun compte, ' +
+      'aucun code. La première écoute télécharge les morceaux, ensuite ils restent en cache.',
     'Radio Marcel. Les tunnels de {circuit} sont en pleine forme : ' +
       'anneaux de lumière, écho de moteur, frissons garantis.',
     'Chronique de Marcel : un souverain ne freine pas par peur, ' +
@@ -738,7 +738,7 @@
 
     var sub = document.createElement('p');
     sub.className = 'lf-radio-sub';
-    sub.textContent = 'Façon GTA : change de station en roulant, sans compte ni connexion.';
+    sub.textContent = 'Façon GTA : change de station en roulant, sans compte. Première écoute : connexion requise pour télécharger ; ensuite, cache hors-ligne pour les morceaux déjà écoutés.';
     root.appendChild(sub);
 
     var status = document.createElement('p');
