@@ -187,7 +187,7 @@
     message: '',
     ambiance: lireAmbiance()
   };
-  var racine = null, minuteur = null, enCours = false;
+  var racine = null, minuteur = null, enCours = false, generation = 0;
 
   /* ---------- Préférence ambiance dans lf_univers_v1 (fusion défensive) ---------- */
 
@@ -202,7 +202,9 @@
   }
   function ecrireAmbiance(valeur) {
     try {
-      var raw = JSON.parse(global.localStorage.getItem(KEY) || 'null');
+      var brut = global.localStorage.getItem(KEY);
+      var raw = JSON.parse(brut || 'null');
+      if (brut && !isObj(raw)) return; /* illisible : préserver */
       if (!isObj(raw)) raw = { v: 1 };
       if (!isObj(raw.flags)) raw.flags = {};
       raw.flags.meteo_ambiance = valeur ? 1 : 0;
@@ -338,6 +340,7 @@
       return Promise.resolve(get());
     }
     enCours = true;
+    var gen = ++generation;
     etat.statut = 'demande';
     etat.message = 'Demande de position en cours…';
     rendre();
@@ -347,6 +350,7 @@
           var lat = round2(pos.coords.latitude);
           var lon = round2(pos.coords.longitude);
           recupererMeteo(lat, lon).then(function (meteo) {
+            if (gen !== generation) return; /* arrêtée entre-temps */
             etat.coordsSession = { lat: lat, lon: lon }; /* session seulement */
             etat.meteo = meteo;
             etat.statut = 'active';
@@ -354,6 +358,7 @@
             etat.message = 'Météo réelle activée : ' + info.label.toLowerCase() +
               (meteo.temperature !== null ? ', ' + Math.round(meteo.temperature) + ' degrés.' : '.');
           }).catch(function () {
+            if (gen !== generation) return;
             etat.meteo = null;
             etat.coordsSession = null;
             etat.statut = 'erreur';
@@ -384,6 +389,7 @@
   }
 
   function arreterMeteoReelle() {
+    generation++; enCours = false;
     etat.meteo = null;
     etat.coordsSession = null; /* la position de session est oubliée */
     etat.statut = 'heure-seule';
@@ -398,12 +404,15 @@
     if (etat.statut === 'active' && etat.coordsSession && !enCours &&
         typeof global.fetch === 'function') {
       enCours = true;
+      var gen = generation;
       return recupererMeteo(etat.coordsSession.lat, etat.coordsSession.lon)
         .then(function (meteo) {
+          if (gen !== generation) return;
           etat.meteo = meteo;
           etat.message = 'Météo réelle mise à jour à ' + meteo.majA + '.';
         })
         .catch(function () {
+          if (gen !== generation) return;
           etat.message = 'Mise à jour météo impossible : dernier relevé conservé.';
         })
         .then(function () { enCours = false; rendre(); return get(); });
@@ -530,7 +539,8 @@
     /* Sans montage, get()/refresh() restent de simples données :
        aucun voile n'apparaît dans un jeu qui ne l'a pas demandé. */
     if (!racine) return snap;
-    appliquerVoile(snap.ambiance.effet);
+    var homeEl = (typeof document !== 'undefined') && document.getElementById('home');
+    appliquerVoile(homeEl && homeEl.hidden ? 'aucun' : snap.ambiance.effet);
     var heureEl = racine.querySelector('.lf-meteo-heure');
     var resumeEl = racine.querySelector('.lf-meteo-resume');
     var conseilEl = racine.querySelector('.lf-meteo-conseil');

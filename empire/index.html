@@ -49,12 +49,12 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 </main>
 <script>
 try{localStorage.setItem('lf_owner','1')}catch(e){}
-var NS='lf-jdb4b0bdxj-';
-function get(k){return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){return r.ok?r.json():{value:0}}).then(function(d){return d.value||0}).catch(function(){return 0})}
-function rows(el,items){
+var NS='lf-jdb4b0bdxj-',echecs=0,loadSeq=0;
+function get(k){return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var v=Math.floor(Number(d&&d.value));return isFinite(v)&&v>0?v:0}).catch(function(){echecs++;return 0})}
+function rows(el,items,avecPct){
   var total=items.reduce(function(a,i){return a+i[1]},0);
   el.innerHTML=items.map(function(i){
-    var pct=total>0?' ('+Math.round(i[1]*100/total)+' %)':'';
+    var pct=(avecPct&&total>0)?' ('+Math.round(i[1]*100/total)+' %)':'';
     return '<div class="row" role="text" aria-label="'+i[0]+' : '+i[1]+pct+'"><span aria-hidden="true">'+i[0]+'</span><span class="n" aria-hidden="true">'+i[1].toLocaleString('fr-FR')+pct+'</span></div>';
   }).join('')||'<p>Aucun chiffre pour le moment.</p>';
 }
@@ -63,6 +63,7 @@ function dayKey(offset){var d=new Date();d.setDate(d.getDate()-offset);
 function dayLabel(offset){var d=new Date();d.setDate(d.getDate()-offset);
   return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
 function load(){
+  var seq=++loadSeq;echecs=0;
   document.getElementById('status').textContent='Chargement des chiffres de l\'empire…';
   var jobs=[];
   function P(k){var p=get(k);jobs.push(p);return p}
@@ -85,17 +86,17 @@ function load(){
   Promise.all(jobs).then(function(){
     return Promise.all([visites].concat(jours)).then(function(v){
       rows(document.getElementById('vrais'),[['Visites des vrais joueurs au total',v[0]],['Visites des vrais joueurs aujourd\'hui',v[1]]]);
-      rows(document.getElementById('jours'),jours.map(function(_,i){return [dayLabel(i),v[i+1]]}));
+      rows(document.getElementById('jours'),jours.map(function(_,i){return [dayLabel(i),v[i+1]]}),true);
     }).then(function(){
       return Promise.all(jeux.map(function(j){return j[1]})).then(function(vals){
         var items=jeux.map(function(j,i){return [j[0],vals[i]]}).sort(function(a,b){return b[1]-a[1]});
-        rows(document.getElementById('jeux'),items);
+        rows(document.getElementById('jeux'),items,true);
       });
     }).then(function(){
       return Promise.all([visitesTests].concat(jeuxTests.map(function(j){return j[1]}))).then(function(vals){
         rows(document.getElementById('tests'),[['Visites toi + Muse au total',vals[0]]]);
         var items=jeuxTests.map(function(j,i){return [j[0],vals[i+1]]}).sort(function(a,b){return b[1]-a[1]});
-        rows(document.getElementById('jeuxTests'),items);
+        rows(document.getElementById('jeuxTests'),items,true);
       });
     }).then(function(){
       return Promise.all(histo).then(function(vals){
@@ -103,7 +104,7 @@ function load(){
       });
     }).then(function(){
       return Promise.all(diff.map(function(j){return j[1]})).then(function(vals){
-        rows(document.getElementById('diff'),diff.map(function(j,i){return [j[0],vals[i]]}));
+        rows(document.getElementById('diff'),diff.map(function(j,i){return [j[0],vals[i]]}),true);
       });
     }).then(function(){
       return Promise.all(niv.map(function(j){return j[1]})).then(function(vals){
@@ -111,7 +112,10 @@ function load(){
       });
     });
   }).then(function(){
-    document.getElementById('status').textContent='Chiffres de l\'empire à jour, souverain.';
+    if(seq!==loadSeq)return;
+    document.getElementById('status').textContent=echecs
+      ?'Compteur injoignable pour '+echecs+' chiffre(s) : les zéros affichés peuvent être faux. Réessaie dans un instant.'
+      :'Chiffres de l\'empire à jour, souverain.';
   }).catch(function(){
     document.getElementById('status').textContent='Impossible de joindre le compteur pour le moment. Réessaie dans un instant.';
   });

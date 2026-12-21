@@ -2,19 +2,19 @@
    Sans serveur VAPID, aucun push ne peut réveiller un site fermé :
    ce SW gère le cache, les notifications locales quand l'app vit,
    et il est prêt à recevoir un vrai push le jour où un serveur existera. */
-const CACHE='lf-v24-20261220-bifurcations-profondes';
+const CACHE='lf-v25-20261221-audit-accueil';
+const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 const SHELL=['./','index.html','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await Promise.all(SHELL.map(async u=>{
-    const r=await fetch(u,{cache:'no-store'});
-    if(r.ok)await c.put(u,r);
+    try{const r=await fetch(u,{cache:'no-store'});if(r.ok)await c.put(u,r)}catch(_){}
   }));
   await self.skipWaiting();
 })())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const ks=await caches.keys();
-  await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+  await Promise.all(ks.filter(k=>k!==CACHE&&k!==MUSIC_CACHE).map(k=>caches.delete(k)));
   await self.clients.claim();
   const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   cs.forEach(c=>c.postMessage({type:'lf-sw-updated',cache:CACHE}));
@@ -25,14 +25,14 @@ self.addEventListener('fetch',e=>{
   const isMusic=/\/games\/(music[12]|drill[123])(-\d)?\.(txt|mp3|m4a)$/.test(u.pathname);
   if(isMusic){ /* musiques : cache d'abord (fichiers immuables, identiques bit à bit) */
     e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{
-      if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r})));
+      if(r.ok){const cp=r.clone();caches.open(MUSIC_CACHE).then(c=>c.put(e.request,cp))}return r})));
     return;
   }
   /* code et pages : réseau d'abord, cache seulement en secours hors-ligne */
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{
     if(r.ok&&/\.(html|json|js)$/.test(u.pathname)){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}
     return r;
-  }).catch(()=>caches.match(e.request)));
+  }).catch(async()=>await caches.match(e.request)||await caches.match('index.html')||Response.error()));
 });
 function showSerie(){
   return self.registration.showNotification('🔥 Légendes Fortuna',{
@@ -57,8 +57,8 @@ function safeUrl(u){
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const url=safeUrl(e.notification.data&&e.notification.data.url);
-  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
-    for(const c of cs){if('focus'in c)return c.focus()}
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(async cs=>{
+    for(const c of cs){if('focus'in c){try{if(c.url!==url&&c.navigate)await c.navigate(url)}catch(_){}return c.focus()}}
     return clients.openWindow(url);
   }));
 });

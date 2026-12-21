@@ -47,7 +47,7 @@
       defi: 'Neutraliser 3 boss dans La Guerre des Flammes', metric: 'boss', goal: 3,
       unite: 'boss neutralisés', reward: 350, accent: '#f0a6c0' },
     { mois: 3, id: 'reveil-des-circuits', emoji: '🌱', nom: 'Le Réveil des Circuits',
-      theme: 'La ville se réveille, les néons refleurissent. Les circuits de l’Empire rapportent à nouveau.',
+      theme: 'L’Empire se réveille, les néons refleurissent. Les circuits de l’Empire rapportent à nouveau.',
       defi: 'Gagner 250 cristaux en course dans Street Racing', metric: 'crys', goal: 250,
       unite: 'cristaux gagnés en course', reward: 300, accent: '#8fe388' },
     { mois: 4, id: 'pluie-de-neon', emoji: '🌧️', nom: 'La Pluie de Néon',
@@ -59,7 +59,7 @@
       defi: 'Gagner 30 points de championnat dans Street Racing', metric: 'champ', goal: 30,
       unite: 'points de championnat', reward: 400, accent: '#f4dc9a' },
     { mois: 6, id: 'flammes-dete', emoji: '🔥', nom: 'Les Flammes d’Été',
-      theme: 'La chaleur monte sur Ville Néon et La Guerre des Flammes fait rage. L’Empire tient ses positions.',
+      theme: 'La chaleur monte sur l’Empire et La Guerre des Flammes fait rage. L’Empire tient ses positions.',
       defi: 'Neutraliser 60 ennemis dans La Guerre des Flammes', metric: 'kills', goal: 60,
       unite: 'ennemis neutralisés', reward: 400, accent: '#ff9a5c' },
     { mois: 7, id: 'soleil-de-lempire', emoji: '☀️', nom: 'Le Soleil de l’Empire',
@@ -452,11 +452,11 @@
     {id:'anneau',emoji:'💍',nom:'Défi de L’Anneau Noir',metric:'anneau',goal:1,unite:'chapitre terminé',reward:250,kind:'cristaux'}];
   function dayKey(dt){return dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate();}
   function dailyOf(dt){
-    var start=new Date(dt.getFullYear(),0,0),doy=Math.floor((dt-start)/86400000);
+    var doy=Math.round((Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())-Date.UTC(dt.getFullYear(),0,0))/86400000); /* UTC : insensible au changement d'heure */
     var ev=DAILY[doy%4],weekend=(dt.getDay()===0||dt.getDay()===6);
     var circuit=CIRCUITS[doy%CIRCUITS.length];
     var defi=ev.id==='street'?'Gagner 100 cristaux en course (circuit du jour : '+circuit+') : ils sont doublés par le bonus.'
-      :ev.id==='fortuna'?'Entre 18 h et 20 h, réclame 500 jetons gratuits bonus, séparés des parties. Les probabilités ne changent jamais.'
+      :ev.id==='fortuna'?'Entre 18 h et 20 h, réclame '+(weekend?1000:500)+' jetons gratuits bonus, séparés des parties. Les probabilités ne changent jamais.'
       :ev.id==='flammes'?'Neutraliser 1 boss dans La Guerre des Flammes : +50 XP bonus.'
       :'Terminer 1 chapitre de L’Anneau Noir : trophée du jour + 250 cristaux.';
     return {ev:ev,weekend:weekend,reward:ev.reward*(weekend?2:1),defi:defi,circuit:circuit,key:dayKey(dt)};
@@ -496,20 +496,20 @@
       var pr=r2.absent?{xp:0}:r2.value;if(!isObj(pr))return{ok:false};
       var xp=num(pr.xp);pr.xp=Math.max(0,xp==null?0:xp)+amount;
       try{ls.setItem('echo_pr',JSON.stringify(pr));}catch(e){return{ok:false};}
-      return{ok:true,balance:Math.floor(pr.xp)};}
+      var b2=readJson('echo_pr');return{ok:b2.ok&&isObj(b2.value)&&num(b2.value.xp)===pr.xp,balance:Math.floor(pr.xp)};}
     return{ok:false};
   }
   function claimDaily(date){
     var st=dailyState(date),d=st.d;
     if(st.claimed)return{ok:false,message:'Événement du jour déjà réclamé : une seule fois par jour, anti-farm. Le prochain arrive demain.'};
-    if(!st.golden)return{ok:false,message:'Heure dorée FORTUNA : reviens entre 18 h et 20 h pour les 500 jetons gratuits bonus.'};
+    if(!st.golden)return{ok:false,message:'Heure dorée FORTUNA : reviens entre 18 h et 20 h pour les '+fmt(d.reward)+' jetons gratuits bonus.'};
     if(!st.done)return{ok:false,message:'Défi du jour en cours : '+fmt(st.progress)+' sur '+fmt(st.goal)+' '+d.ev.unite+'. Encore '+st.countdown+'.'};
     var u=loadUnivers();if(!u)return{ok:false,message:'État illisible : rien n’a été touché.'};
     ensureShape(u);u.flags['evenement:'+d.key]=Date.now();
     if(d.ev.id==='anneau')u.flags['trophee-anneau:'+d.key]=Date.now();
     if(!writeUnivers(u))return{ok:false,message:'Stockage indisponible : rien n’a été perdu.'};
     var c=creditKind(d.ev.kind,d.reward);
-    if(!c.ok){var back=loadUnivers();if(back){ensureShape(back);delete back.flags['evenement:'+d.key];writeUnivers(back);}
+    if(!c.ok){var back=loadUnivers();if(back){ensureShape(back);delete back.flags['evenement:'+d.key];delete back.flags['trophee-anneau:'+d.key];writeUnivers(back);}
       return{ok:false,message:'Crédit impossible pour le moment : la récompense reste réclamable.'};}
     var label=d.ev.kind==='jetons'?fmt(d.reward)+' jetons gratuits bonus FORTUNA (probabilités inchangées)'
       :d.ev.kind==='xp'?'+'+fmt(d.reward)+' XP des Flammes':fmt(d.reward)+' cristaux Street Racing';
@@ -583,8 +583,12 @@
       'en cristaux Street Racing uniquement.</p>';
   }
 
+  function updateBanner(){try{var b=document.getElementById('lfEventBanner');if(b){var st=dailyState();
+      b.textContent=st.d.ev.emoji+' Événement du jour : '+st.d.ev.nom+(st.d.weekend?' — week-end spécial, récompense doublée':'')+(st.claimed?' · récompense réclamée':' · plus que '+st.countdown);
+      b.setAttribute('aria-label',b.textContent+'. Détail dans les Saisons de l’Empire, plus bas.');}}catch(e){}}
   function render(focus) {
     if (!mountedEl) return;
+    updateBanner();
     var st = current();
     var ev = st.event;
     var pct = st.goal > 0 ? Math.round(100 * st.progress / st.goal) : 0;
@@ -705,9 +709,9 @@
     if (!el || typeof el !== 'object') return null;
     mountedEl = el;
     lastStatus = '';
-    try{var b=document.getElementById('lfEventBanner');if(b){var st=dailyState();
-      b.textContent=st.d.ev.emoji+' Événement du jour : '+st.d.ev.nom+(st.d.weekend?' — week-end spécial, récompense doublée':'')+' · plus que '+st.countdown;
-      b.setAttribute('aria-label',b.textContent+'. Détail dans les Saisons de l’Empire, plus bas.');}}catch(e){}
+    updateBanner();
+    if (mount._bannerTimer) clearInterval(mount._bannerTimer);
+    mount._bannerTimer = setInterval(updateBanner, 60000); /* compte à rebours + bascule de jour */
     return render();
   }
 

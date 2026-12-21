@@ -1,6 +1,6 @@
 /* ============================================================
    LÉGENDES FORTUNA — Avatar transversal (lf-avatar.js)
-   Personnage unique qui traverse les 4 jeux + la ville :
+   Personnage unique qui traverse les 4 jeux :
    Street Racing, FORTUNA (casino), La Guerre des Flammes,
    L'Anneau Noir et l'univers partagé (réputations, missions).
    - API : window.LFAvatar { mount(el), get(), refresh() }
@@ -67,7 +67,7 @@
     'Maître des flammes',
     'Gardien de l’anneau noir',
     'Pilote fantôme',
-    'Terreur de la ville'
+    'Terreur des quatre mondes'
   ];
   var RANGS = [
     [25, 'Légende absolue de Fortuna'],
@@ -148,7 +148,8 @@
     var emoji = pick(EMOJIS, function (e) { return e.v === a.emoji; }, EMOJIS[0]);
     var tenue = pick(TENUES, function (t) { return t.id === a.tenue; }, TENUES[0]);
     var couleur = pick(COULEURS, function (c) { return c.id === a.couleur; }, COULEURS[0]);
-    var titre = (TITRES.indexOf(a.titre) >= 0) ? a.titre : TITRES[0];
+    var titre = (TITRES.indexOf(a.titre) >= 0) ? a.titre
+      : (a.titre === 'Terreur de la ville' ? 'Terreur des quatre mondes' : TITRES[0]);
     return {
       emoji: emoji.v, emojiNom: emoji.n,
       tenue: tenue.id, tenueNom: tenue.n, tenueEmoji: tenue.e,
@@ -168,7 +169,10 @@
     var s = storage();
     if (!s) return false;
     try {
-      var u = readJSON(UNIVERS_KEY) || { v: 1 };
+      var brut = s.getItem(UNIVERS_KEY);
+      var u = readJSON(UNIVERS_KEY);
+      if (brut && !u) return false; /* illisible : préserver, ne pas écraser */
+      u = u || { v: 1 };
       var old = isObj(u.avatar) ? u.avatar : {};
       var merged = {};
       Object.keys(old).forEach(function (k) { merged[k] = old[k]; });
@@ -341,12 +345,12 @@
       t('confiance', '🤝', 'Homme de confiance',
         'Atteindre 10 points de réputation positive dans l’univers',
         p.univers.repPositive >= 10, p.univers.repPositive + ' points sur 10'),
-      t('pilote-ville', '🏙️', 'Pilote de la ville',
-        'Terminer 10 missions dans la Ville Néon',
-        p.univers.missions >= 10, p.univers.missions + ' ' + pluriel(p.univers.missions, 'mission', 'missions') + ' sur 10'),
-      t('legende-ville', '🌆', 'Légende de la ville',
-        'Terminer 25 missions dans la Ville Néon',
-        p.univers.missions >= 25, p.univers.missions + ' ' + pluriel(p.univers.missions, 'mission', 'missions') + ' sur 25'),
+      t('anneau-5', '💍', 'Moitié de la nuit',
+        'Terminer 5 chapitres de L’Anneau Noir',
+        p.anneau.chapitresTermines >= 5, p.anneau.chapitresTermines + ' ' + pluriel(p.anneau.chapitresTermines, 'chapitre terminé', 'chapitres terminés') + ' sur 5'),
+      t('anneau-10', '🖤', 'L’anneau retrouvé',
+        'Terminer les 10 chapitres de L’Anneau Noir',
+        p.anneau.chapitresTermines >= 10, p.anneau.chapitresTermines + ' ' + pluriel(p.anneau.chapitresTermines, 'chapitre terminé', 'chapitres terminés') + ' sur 10'),
       t('empire-5', '⭐', 'Empire niveau 5',
         'Atteindre le niveau d’empire 5',
         p.niveau >= 5, 'niveau d’empire ' + p.niveau + ' sur 5'),
@@ -531,7 +535,7 @@
     niv.setAttribute('aria-label',
       'Niveau d’empire ' + state.niveau + ', rang ' + state.rang + ', ' +
       fmt(state.score) + ' points d’empire, calculés sur ta progression réelle ' +
-      'dans les 4 jeux et la ville.');
+      'dans les 4 jeux.');
     headTxt.appendChild(niv);
     head.appendChild(headTxt);
     box.appendChild(head);
@@ -568,8 +572,8 @@
       '🖤 L’Anneau Noir : ' + j.anneau.chapitresTermines + ' ' +
         pluriel(j.anneau.chapitresTermines, 'chapitre terminé', 'chapitres terminés') +
         ' — ' + fmt(j.anneau.points) + ' points d’empire.',
-      '🏙️ Ville et univers : ' + j.univers.missions + ' ' +
-        pluriel(j.univers.missions, 'mission terminée', 'missions terminées') +
+      '🌌 Univers partagé : ' + j.univers.choix + ' ' +
+        pluriel(j.univers.choix, 'choix enregistré', 'choix enregistrés') +
         ' — ' + fmt(j.univers.points) + ' points d’empire.',
       '🤝 Réputations : ' + repLine(j.univers.rep) + '.'
     ].forEach(function (line) { box.appendChild(el('p', 'lfa-line', line)); });

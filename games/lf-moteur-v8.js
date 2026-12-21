@@ -1,4 +1,4 @@
-/* Moteur V8 reel partage Street Racing + Ville Neon.
+/* Moteur V8 reel Street Racing.
    Vrai Dodge Challenger SRT HEMI, jorisdjn, Freesound 760645, CC0.
    7 boucles de regime extraites du meme enregistrement reel, fondues
    en boucle sans joint, melangees selon regime/rapports/charge.
@@ -8,7 +8,7 @@ var LOOPS=["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMgAAAAAAAAAAAAAA//twAAAA
 var RPM=[750,1500,2500,3500,4500,5500,6500];
 var ctx=null,master=null,layers=[],buffers=null,loading=null,curRpm=750;
 function ensure(ac){
- if(ac&&ac!==ctx){ctx=ac;master=null;layers=[];buffers=null;loading=null}
+ if(ac&&ac!==ctx){layers.forEach(function(l){try{l.src.stop()}catch(e){}});ctx=ac;master=null;layers=[];buffers=null;loading=null}
  if(!ctx)return false;
  if(!master){master=ctx.createGain();master.gain.value=0;
   var comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;
@@ -25,7 +25,7 @@ function decode(){
    var out=ctx.createBuffer(buf.numberOfChannels,L,sr);
    for(var ch=0;ch<buf.numberOfChannels;ch++){var d=buf.getChannelData(ch),o=out.getChannelData(ch);
     for(var j=0;j<L;j++){if(j<X){var k=j/X;o[j]=d[j]*Math.sin(k*Math.PI/2)+d[j+L]*Math.cos(k*Math.PI/2)}else o[j]=d[j]}}
-   return out})})).then(function(b){buffers=b;return b});
+   return out})})).then(function(b){buffers=b;return b},function(e){loading=null;throw e});
  return loading}
 function startLayers(){
  if(layers.length||!buffers)return;
@@ -36,7 +36,7 @@ function startLayers(){
   return{src:s,gain:g}})}
 function update(rpm,load,vol){
  if(!ctx||!master)return;
- curRpm=Math.max(650,Math.min(7000,rpm||750));
+ curRpm=Math.max(650,Math.min(7000,isFinite(rpm)?rpm:750));
  var t=ctx.currentTime;
  if(!layers.length){decode().then(function(){if(master)startLayers()}).catch(function(){});return}
  for(var i=0;i<RPM.length;i++){
@@ -45,8 +45,8 @@ function update(rpm,load,vol){
   layers[i].gain.gain.setTargetAtTime(w,t,.045);
   var rate=Math.max(.72,Math.min(1.42,curRpm/RPM[i]));
   layers[i].src.playbackRate.setTargetAtTime(rate,t,.045)}
- var v=Math.max(0,Math.min(1,vol==null?.55:vol));
- master.gain.setTargetAtTime(v*(.34+.66*Math.max(0,Math.min(1,load==null?.5:load))),t,.06)}
+ var v=Math.max(0,Math.min(1,isFinite(vol)?vol:.55));
+ master.gain.setTargetAtTime(v*(.34+.66*Math.max(0,Math.min(1,isFinite(load)?load:.5))),t,.06)}
 window.LFMoteurV8={
  init:function(ac){if(ensure(ac))decode().catch(function(){})},
  /* speed01 0..1.15, gaz 0..1, on bool, vol 0..1. 7 rapports : regime
@@ -55,11 +55,12 @@ window.LFMoteurV8={
   if(!ensure(ac))return;
   if(ctx.state==="suspended")ctx.resume().catch(function(){});
   if(!on){master.gain.setTargetAtTime(0,ctx.currentTime,.08);return}
-  var sp=Math.max(0,Math.min(1.15,speed01||0));
+  var sp=Math.max(0,Math.min(1.15,isFinite(speed01)?speed01:0));
   var g=Math.min(6,Math.floor(sp*7)),fr=sp*7-g;
   var rpm=750+(6500-750)*(.18+.82*Math.min(1,fr))*(sp<.015?0:1);
-  if(sp<.015)rpm=750+(gaz||0)*900;
-  update(rpm,.25+.75*(gaz||0),vol);
+  var gz=isFinite(gaz)?gaz:0;
+  if(sp<.015)rpm=750+gz*900;
+  update(rpm,.25+.75*gz,vol);
   return{rpm:Math.round(rpm),gear:g+1}},
  stop:function(){if(master&&ctx)master.gain.setTargetAtTime(0,ctx.currentTime,.08)},
  debug:function(){return{rpm:Math.round(curRpm),layers:layers.length,buffers:buffers?buffers.length:0}}

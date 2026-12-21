@@ -1,7 +1,7 @@
 /* ============================================================
    LÉGENDES FORTUNA — Cristaux secrets + fin secrète (lf-secrets.js)
    Quinze cristaux cachés traversent Street Racing, le casino
-   FORTUNA, La Guerre des Flammes, L'Anneau Noir et la ville.
+   FORTUNA, La Guerre des Flammes, L'Anneau Noir et l’univers partagé.
    - Indices en énigmes : jamais d'emplacement exact révélé.
    - Conditions vérifiées sur la progression réelle, lue de façon
      défensive dans les sauvegardes existantes (aucune n'est
@@ -31,13 +31,13 @@
      dit ni où cliquer, ni dans quel écran le cristal se cache. */
   var SECRETS = [
     { id: 'street-cristaux', zone: 'Street Racing', nom: 'Le cœur qui ne dort jamais',
-      indice: 'Quand ta bourse de lumière pèse plus lourd que le néon des avenues, un cœur secret se met à battre quelque part sous la ville.',
+      indice: 'Quand ta bourse de lumière pèse plus lourd que le néon des avenues, un cœur secret se met à battre quelque part sous l’empire.',
       metric: 'cristaux', cible: 1500, recompense: 150 },
     { id: 'street-garage', zone: 'Street Racing', nom: 'Les trois silhouettes',
       indice: 'Une silhouette dort, deux se regardent, trois forment une cour. Le cristal n’apparaît qu’à celui qui collectionne les montures de métal.',
       metric: 'voitures', cible: 3, recompense: 200 },
     { id: 'street-championnat', zone: 'Street Racing', nom: 'La couronne de points',
-      indice: 'La couronne ne se gagne pas en une nuit : elle se compte point par point, course après course, jusqu’à ce que la ville murmure ton nom.',
+      indice: 'La couronne ne se gagne pas en une nuit : elle se compte point par point, course après course, jusqu’à ce que l’empire murmure ton nom.',
       metric: 'championnat', cible: 50, recompense: 250 },
 
     { id: 'casino-niveau', zone: 'Casino FORTUNA', nom: 'Le troisième palier',
@@ -70,23 +70,23 @@
       indice: 'Quand l’anneau reviendra au doigt qu’il n’aurait jamais dû quitter, le dernier cristal de cette histoire se révélera.',
       metric: 'anneauChapitre', cible: 10, recompense: 300 },
 
-    { id: 'ville-missions', zone: 'La ville', nom: 'Le messager de l’ombre',
-      indice: 'La ville confie ses secrets à celui qui livre, conduit et disparaît sans poser de questions. Cinq missions, et un cristal change de main.',
-      metric: 'villeMissions', cible: 5, recompense: 150 },
-    { id: 'ville-confiance', zone: 'La ville', nom: 'Le visage qui te doit tout',
+    { id: 'ville-missions', zone: 'L’univers', nom: 'Le messager de l’ombre',
+      indice: 'L’empire confie ses secrets à celui qui traverse ses mondes sans poser de questions. Dix ouvertures de jeux, et un cristal change de main.',
+      metric: 'ouvertures', cible: 10, recompense: 150 },
+    { id: 'ville-confiance', zone: 'L’univers', nom: 'Le visage qui te doit tout',
       indice: 'Marcel ou Lina : quand l’un des deux te devra assez de services, sa gratitude prendra la forme d’un cristal.',
       metric: 'villeConfiance', cible: 4, recompense: 200 },
-    { id: 'ville-collectionneur', zone: 'La ville', nom: 'L’ombre qui collectionne',
+    { id: 'ville-collectionneur', zone: 'L’univers', nom: 'L’ombre qui collectionne',
       indice: 'Le Collectionneur ne donne rien, mais il remarque tout. Quand son estime pour toi sera assez grande, un cristal quittera sa collection.',
       metric: 'villeCollectionneur', cible: 4, recompense: 300 }
   ];
 
   var FIN_TEXTE = [
-    'La nuit où le quinzième cristal s’est allumé, la ville entière a retenu son souffle.',
+    'La nuit où le quinzième cristal s’est allumé, l’empire entier a retenu son souffle.',
     'Le Collectionneur, depuis sa galerie, a regardé sa collection pâlir d’un éclat. « Quinze cristaux… Je collectionnais des objets, Karim, et toi, tu as collectionné un empire. Garde-les. Un homme qui a traversé mes ombres, les flammes, les tables de Marcel et les avenues de néon ne se collectionne pas : il règne. »',
     'Marcel a fermé le casino FORTUNA une heure plus tôt, ce qui ne lui était jamais arrivé. Il a levé son verre vers les tables vides : « À l’Empereur des quinze cristaux ! Que tes jetons restent fictifs, champion, mais que ton nom, lui, soit bien réel dans cette ville. »',
-    'Lina a pris la main de Karim, celle où l’anneau était revenu. « Tu as couru, tu t’es battu, tu as joué, tu as livré des colis pour des gens louches… et tu es revenu entier, comme promis. L’empire, c’est nous, Karim. Le reste, ce n’est que du néon. »',
-    'Alors les quinze cristaux se sont élevés au-dessus de la ville, un pour chaque secret arraché à la nuit, et leur lumière a dessiné une couronne que seuls les joueurs patients pouvaient voir.',
+    'Lina a pris la main de Karim, celle où l’anneau était revenu. « Tu as couru, tu t’es battu, tu as joué… et tu es revenu entier, comme promis. L’empire, c’est nous, Karim. Le reste, ce n’est que du néon. »',
+    'Alors les quinze cristaux se sont élevés au-dessus de l’empire, un pour chaque secret arraché à la nuit, et leur lumière a dessiné une couronne que seuls les joueurs patients pouvaient voir.',
     'Fin secrète de Légendes Fortuna. Titre débloqué : Empereur des quinze cristaux.'
   ];
 
@@ -158,7 +158,10 @@
     var rep = isObj(univers && univers.rep) ? univers.rep : {};
     var ville = isObj(univers && univers.ville) ? univers.ville : {};
     var missions = Array.isArray(ville.missionsDone) ? ville.missionsDone.length
-      : countOf(ville.missionsDone);
+      : countOf(ville.missionsDone); /* historique ville, préservé */
+    var opens = readSave('lf_game_opens_v1').valeur;
+    var ouvertures = isObj(opens) ? Object.keys(opens).reduce(function (a, k) {
+      return a + Math.max(0, Math.floor(num(opens[k]))); }, 0) : 0;
 
     var anneauChapitre = 0;
     if (isObj(anneau)) {
@@ -181,7 +184,7 @@
       anneauChapitre: Math.floor(anneauChapitre),
       anneauParfaits: (isObj(anneau) && isObj(anneau.stats))
         ? Math.max(0, Math.floor(num(anneau.stats.parfaits))) : 0,
-      villeMissions: missions,
+      ouvertures: ouvertures + missions * 2,
       villeConfiance: Math.max(num(rep.marcel), num(rep.lina)),
       villeCollectionneur: num(rep.collectionneur)
     };
@@ -373,6 +376,13 @@
       return pas;
     }
 
+    var universSave = readSave(UNIVERS_KEY);
+    if (universSave.present && !universSave.lisible) {
+      var bloque = { ok: false, id: id, raison: 'univers-non-ecrivable', recompense: 0,
+        message: 'La mémoire de l’univers est illisible : rien n’a été touché, aucun cristal crédité. Restaure une sauvegarde pour réparer.' };
+      announce(bloque.message);
+      return bloque;
+    }
     /* Récompense d'abord : si les cristaux ne peuvent pas être
        crédités sans risque, le secret n'est pas marqué collecté
        et pourra être retenté plus tard. Aucun jeton de casino
@@ -497,7 +507,7 @@
 
     target.root.appendChild(el('h2', null, '💎 Cristaux secrets'));
     target.root.appendChild(el('p', 'lfs-intro',
-      'Quinze cristaux sont cachés dans les quatre jeux et dans la ville. ' +
+      'Quinze cristaux sont cachés dans les quatre jeux et dans l’univers partagé. ' +
       'Chaque énigme avance avec ta vraie progression. Récompense : des cristaux ' +
       'Street Racing, jamais de jetons de casino. Les quinze réunis débloquent ' +
       'une fin secrète et un titre de profil.'));
@@ -513,6 +523,7 @@
     status.setAttribute('tabindex', '-1');
     target.status = status;
     target.root.appendChild(status);
+    if (statusMessage && status.focus) { try { status.focus(); } catch (e) {} }
 
     var finBox = el('div', null);
     target.finBox = finBox;

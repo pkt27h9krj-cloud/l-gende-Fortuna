@@ -95,7 +95,7 @@
     mission: [
       'Nouvelle mission sur la table : {mission}. Et vu ton regard, ça ne va pas traîner !',
       'C’est parti pour {mission} ! Plan simple : avancer, viser juste, ne rien lâcher !',
-      'On entre dans le vif du sujet : {detail}. Toute la ville regarde !',
+      'On entre dans le vif du sujet : {detail}. Tout l’empire regarde !',
       'Mission acceptée, sans trembler ! {mission}, et le chrono tourne déjà !',
       'Quel cran ! Tu fonces sur {mission} pendant que les autres hésitent encore !',
       'Le terrain est miné, les enjeux sont énormes : {detail}. On y croit !',
@@ -128,7 +128,7 @@
       'Et le choix tombe : {choix} ! Tout l’univers vient de retenir son souffle !',
       'Décision énorme, mesdames et messieurs : {detail}. Les conséquences arrivent !',
       'Tu as tranché : {choix}. C’est courageux, c’est net, et ça va compter partout !',
-      'Le moment que tout le monde attendait : {choix} ! La ville entière va en parler !',
+      'Le moment que tout le monde attendait : {choix} ! Tout l’empire va en parler !',
       'Quel cran dans ce choix ! {detail}. On assume, on avance, on ne regarde pas en arrière !',
       'Et voilà, {choix} ! Un seul geste, et l’histoire change de direction !',
       'Les tribunes murmurent : {choix}. Était-ce le bon choix ? L’avenir le dira, en direct !',
@@ -136,10 +136,10 @@
     ],
     univers: [
       'Pendant ce temps, dans l’univers Fortuna : {detail}. Ça bouge, ça vit, ça prépare quelque chose !',
-      'Flash spécial de la ville : {detail}. Restez avec nous, la suite arrive !',
+      'Flash spécial de l’empire : {detail}. Restez avec nous, la suite arrive !',
       'On nous signale ceci : {detail}. L’univers Fortuna ne dort jamais !',
       'Et ça bouge encore dans les coulisses : {detail}. Le public veut la suite !',
-      'Direct de la ville : {detail}. Quelle ambiance, mesdames et messieurs !',
+      'Direct de l’empire : {detail}. Quelle ambiance, mesdames et messieurs !',
       'Petit séisme dans l’univers : {detail}. On suit ça de très près !'
     ],
     spectateur: [
@@ -185,7 +185,11 @@
     var ls = stockage();
     if (!ls) return false;
     try {
+      var brut = ls.getItem(KEY);
       var univers = lireUnivers();
+      if (brut && !Object.keys(univers).length) {
+        try { if (!isObj(JSON.parse(brut))) return false; } catch (e) { return false; }
+      }
       if (!isObj(univers.flags)) univers.flags = {};
       mutation(univers.flags, univers);
       ls.setItem(KEY, JSON.stringify(univers));
@@ -496,7 +500,7 @@
     if (dernierId) {
       var idx = -1;
       events.forEach(function (e, i) { if (e.id === dernierId) idx = i; });
-      candidats = idx >= 0 ? events.slice(idx + 1) : events.slice(-3);
+      candidats = idx >= 0 ? events.slice(idx + 1) : []; /* filigrane perdu : ne pas recommenter l'ancien */
     } else {
       candidats = events.slice(-3);
     }
@@ -694,7 +698,7 @@
     });
 
     btnEffacer.addEventListener('click', function () {
-      historique = [];
+      historique = []; dernierItem = null;
       while (liste.firstChild) liste.removeChild(liste.firstChild);
       live.textContent = 'Historique des commentaires effacé.';
     });
@@ -730,12 +734,7 @@
     majFileInfo();
     installerEcoute();
 
-    if (actif && !accueilFait && !historique.length && !file.length) {
-      accueilFait = true;
-      commenter('spectateur', {});
-    } else {
-      accueilFait = true;
-    }
+    accueilFait = true; /* pas d'annonce au chargement : le panneau dit l'état */
     scannerEvenements();
     traiterFile();
     return ui.panel;

@@ -61,9 +61,9 @@
     },
     {
       id: 'marcel', name: 'Radio Marcel', short: 'Radio Marcel',
-      desc: 'Jingle et annonce de Marcel, puis infos de la ville en texte lu par VoiceOver.',
+      desc: 'Jingle et annonce de Marcel, puis infos de l’empire en texte lu par VoiceOver.',
       note: 'Crédits : annonce de Marcel, voix générée par IA. ' +
-            'Infos fictives de la ville du jeu, en texte lu par VoiceOver.'
+            'Infos fictives de l’empire, en texte lu par VoiceOver.'
     }
   ];
 
@@ -141,7 +141,7 @@
     'Circulation : ralentissement léger sur {circuit}. ' +
       'Un convoi de voitures de collection traverse {quartier}. Klaxon interdit, classe exigée.',
     'Ici Marcel, en direct de {quartier}. ' +
-      'Les enseignes néon viennent de changer de couleur. La ville entière clignote pour toi, chef.',
+      'Les enseignes néon viennent de changer de couleur. L’empire entier clignote pour toi, chef.',
     'Sport mécanique : {rival} prétend détenir le record de {circuit}. ' +
       'Record non homologué par l’empire, évidemment.',
     'Radio Marcel. Pense à jeter un œil à ta concession : ' +
@@ -263,6 +263,17 @@
     if (ui && ui.status) ui.status.textContent = text;
   }
 
+  var globalLive = null;
+  function ensureGlobalLive() {
+    if (globalLive || typeof document === 'undefined' || !document.body) return globalLive;
+    globalLive = document.createElement('div');
+    globalLive.setAttribute('role', 'status');
+    globalLive.setAttribute('aria-live', 'polite');
+    globalLive.setAttribute('aria-atomic', 'true');
+    globalLive.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
+    document.body.appendChild(globalLive);
+    return globalLive;
+  }
   function setAnnouncement(text) {
     if (!ui || !ui.announcement) return;
     /* Vider puis réécrire : VoiceOver relit même un texte proche du précédent.
@@ -271,8 +282,14 @@
     var gen = state.generation;
     ui.announcement.textContent = '';
     var el = ui.announcement;
+    /* Panneau radio ferme (course, accueil) : le root est detache du DOM,
+       VoiceOver n'entendrait rien. Relais par une zone live permanente. */
+    var relay = (ui.root && ui.root.isConnected === false) ? ensureGlobalLive() : null;
+    if (relay) relay.textContent = '';
     setTimeout(function () {
-      if (gen === state.generation) el.textContent = text;
+      if (gen !== state.generation) return;
+      el.textContent = text;
+      if (relay) relay.textContent = text;
     }, 60);
   }
 
@@ -282,8 +299,14 @@
   /* Musiques d'origine : MP3 direct, sinon morceaux base64              */
   /* ------------------------------------------------------------------ */
 
+  function fetchT(url,opts){ /* jamais d'attente infinie sur un chargement */
+    if(typeof AbortController==='undefined')return fetch(url,opts);
+    var c=new AbortController(),tm=setTimeout(function(){try{c.abort()}catch(e){}},20000);
+    opts=opts||{};opts.signal=c.signal;
+    return fetch(url,opts).then(function(r){clearTimeout(tm);return r},function(e){clearTimeout(tm);throw e});
+  }
   function headOk(url) {
-    return fetch(url, { method: 'HEAD' }).then(function (r) {
+    return fetchT(url, { method: 'HEAD' }).then(function (r) {
       /* Certains hébergeurs refusent HEAD : on tente alors le direct,
          l'élément audio tranchera, avec repli base64 si ça échoue. */
       return r.ok || r.status === 405 || r.status === 501;
@@ -323,13 +346,13 @@
       if (i >= bases.length) return Promise.reject(new Error('morceaux introuvables'));
       var base = bases[i++];
       var first = base + def.chunkPrefix + '0.txt';
-      return fetch(first).then(function (r) {
+      return fetchT(first).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
       }).then(function (firstText) {
         var rest = [];
         for (var c = 1; c < def.chunks; c++) {
-          rest.push(fetch(base + def.chunkPrefix + c + '.txt')
+          rest.push(fetchT(base + def.chunkPrefix + c + '.txt')
             .then(function (r) {
               if (!r.ok) throw new Error('HTTP ' + r.status);
               return r.text();
@@ -443,7 +466,7 @@
     var i = 0;
     function attempt() {
       if (i >= bases.length) return Promise.reject(new Error('annonce introuvable'));
-      return fetch(bases[i++] + MARCEL_CLIP).then(function (r) {
+      return fetchT(bases[i++] + MARCEL_CLIP).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
       }).then(function (b64) {
@@ -495,7 +518,7 @@
 
   function startMarcel(gen) {
     setStatus(STATIONS[marcelIndex()].name + ' : jingle et annonce de Marcel, ' +
-              'puis infos de la ville en texte lu par VoiceOver.');
+              'puis infos de l’empire en texte lu par VoiceOver.');
     var started = false;
     function announce() {
       if (gen !== state.generation || !state.playing || state.station !== marcelIndex()) return;
@@ -555,6 +578,7 @@
     state.generation++;
     var gen = state.generation;
     silenceSources();
+    state.suspended = false;
     state.station = idx;
     state.playing = true;
     if (ui && ui.announcement && idx !== marcelIndex()) ui.announcement.textContent = '';
@@ -568,8 +592,26 @@
     return play(nextStationIndex(state.station));
   }
 
+  function pause() {
+    if (!state.playing || state.suspended) return false;
+    state.suspended = true;
+    state.generation++;
+    silenceSources();
+    return true;
+  }
+  function resume() {
+    if (!state.suspended) return false;
+    state.suspended = false;
+    if (!state.playing) return false;
+    state.generation++;
+    var gen = state.generation;
+    if (stationTracks(state.station)) playMusic(gen, false);
+    else startMarcel(gen);
+    return true;
+  }
   function stop() {
     state.generation++;
+    state.suspended = false;
     state.playing = false;
     silenceSources();
     setStatus('Radio éteinte. ' + STATIONS[state.station].name + ' reste la station choisie.');
@@ -578,7 +620,7 @@
   }
 
   function setVolume(v) {
-    state.volume = clamp01(typeof v === 'number' ? v : state.volume);
+    state.volume = clamp01((typeof v === 'number'&&isFinite(v)) ? v : state.volume);
     if (audioEl) audioEl.volume = state.volume;
     if (marcelAudioEl) marcelAudioEl.volume = state.volume;
     updateUI();
@@ -790,6 +832,8 @@
   var api = {
     mount: mount,
     play: play,
+    pause: pause,
+    resume: resume,
     stop: stop,
     next: next,
     setVolume: setVolume,
@@ -802,6 +846,7 @@
         station: STATIONS[state.station].id,
         stationIndex: state.station,
         playing: state.playing,
+        suspended: !!state.suspended,
         track: state.trackByStation[state.station] || 0,
         volume: state.volume
       };
