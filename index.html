@@ -320,7 +320,7 @@ modules.forEach(function(pair){
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Réglages</h3>
 <p class="pIntro">Active ou désactive le livre des règles pour chaque jeu</p>
 <h4 style="color:#fff;margin:18px 4px 8px">🔔 Notifications de série</h4><p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px">Rappels chaque jour à 12 h 30 et 19 h 50.</p><div style="text-align:center;margin:0 auto 14px"><button id="lfNotifEnable" type="button" aria-label="Activer les notifications de série" style="min-height:52px;padding:14px 26px;border-radius:999px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:0 4px 8px">Activer</button><button id="lfNotifDisable" type="button" aria-label="Désactiver les notifications de série" style="min-height:52px;padding:14px 26px;border-radius:999px;border:2px solid #555;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:0 4px 8px">Désactiver</button><div id="lfNotifStatus" role="status" aria-live="polite" style="margin-top:8px;font-weight:700;color:#ffe9a8"></div></div>
-<div id="pRules"></div></section>
+<div id="pRules"></div><div id="lfPatronMount"></div></section>
 <script>/* Personnalisation de l'accueil — profil principal (Bloc A) */
 (function(){
 var KEY='lf_home_perso_v1';
@@ -851,10 +851,31 @@ document.getElementById('lfProfileBack').addEventListener('click',function(){lfS
    le DOM : ni titre, ni bouton, rien pour VoiceOver. */
 (function(){try{
  if(/[?&]me=couronne21/.test(location.search))localStorage.setItem('lf_patron_v2','1');
- if(localStorage.getItem('lf_patron_v2')!=='1')return;
- var m=document.getElementById('lfDashboardMount');if(!m)return;
- m.innerHTML='<h3 class="pfSectionTitle">Tableau de bord du souverain</h3><div class="pGroup"><button class="profRow" id="lfDashboardBtn" aria-label="Ouvrir le tableau de bord du souverain, visites et ouvertures des jeux"><span class="pi" aria-hidden="true">👑</span><span class="pn" aria-hidden="true">Tableau de bord du souverain</span><span class="chev" aria-hidden="true">›</span></button></div>';
- document.getElementById('lfDashboardBtn').addEventListener('click',function(){var base=location.pathname.indexOf('/test/')>-1?'../empire/':'empire/';window.open(base,'_blank')});
+ function patron(){try{return localStorage.getItem('lf_patron_v2')==='1'}catch(e){return false}}
+ function renderDashboard(){
+  var m=document.getElementById('lfDashboardMount');if(!m)return;
+  if(!patron()){m.innerHTML='';return}
+  m.innerHTML='<h3 class="pfSectionTitle">Tableau de bord du souverain</h3><div class="pGroup"><button class="profRow" id="lfDashboardBtn" aria-label="Ouvrir le tableau de bord du souverain, visites et ouvertures des jeux"><span class="pi" aria-hidden="true">👑</span><span class="pn" aria-hidden="true">Tableau de bord du souverain</span><span class="chev" aria-hidden="true">›</span></button></div>';
+  document.getElementById('lfDashboardBtn').addEventListener('click',function(){var base=location.pathname.indexOf('/test/')>-1?'../empire/':'empire/';window.open(base,'_blank')});
+ }
+ function renderCodeEntry(){
+  var mount=document.getElementById('lfPatronMount');if(!mount)return;
+  if(patron()){mount.innerHTML='';return}
+  mount.innerHTML='<h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Accès</h3><div class="pGroup"><button class="profRow" id="lfPatronOpen" aria-label="Entrer un code d\'accès" aria-expanded="false"><span class="pi" aria-hidden="true">🔑</span><span class="pn" aria-hidden="true">Code d\'accès</span><span class="chev" aria-hidden="true">›</span></button></div><div id="lfPatronForm" hidden style="margin:12px 4px"><label for="lfPatronCode" style="display:block;color:#fff;font-weight:700;margin:0 0 6px">Code d\'accès</label><input id="lfPatronCode" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code d\'accès" style="width:100%;box-sizing:border-box;padding:14px;font-size:17px;border-radius:14px;border:2px solid #ffd94d;background:#111;color:#fff"><button id="lfPatronValidate" aria-label="Valider le code d\'accès" style="width:100%;padding:16px;border-radius:14px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:10px 0 6px">Valider</button><p id="lfPatronStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;min-height:1.4em"></p></div>';
+  var open=document.getElementById('lfPatronOpen'),form=document.getElementById('lfPatronForm'),input=document.getElementById('lfPatronCode'),status=document.getElementById('lfPatronStatus');
+  open.addEventListener('click',function(){form.hidden=!form.hidden;open.setAttribute('aria-expanded',form.hidden?'false':'true');if(!form.hidden)input.focus()});
+  function validate(){
+   var code=(input.value||'').trim().toLowerCase();
+   if(code==='couronne21'){
+    try{localStorage.setItem('lf_patron_v2','1')}catch(e){}
+    input.value='';renderDashboard();renderCodeEntry();
+    var btn=document.getElementById('lfDashboardBtn');if(btn)btn.focus();
+   }else{status.textContent='Code incorrect.';input.value='';input.focus()}
+  }
+  document.getElementById('lfPatronValidate').addEventListener('click',validate);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();validate()}});
+ }
+ renderDashboard();renderCodeEntry();
 }catch(e){}})();
 document.querySelectorAll('[data-casino]').forEach(function(b){b.addEventListener('click',function(){lfMarkTab('profil');lfOpenCasino(b.dataset.casino)})});
 
