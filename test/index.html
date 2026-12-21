@@ -325,7 +325,7 @@ modules.forEach(function(pair){
 <div class="pGroup"><button class="pRow" id="lfStatsToggle" role="switch" aria-checked="true" aria-label="Compteurs anonymes de sessions et d’ouvertures"><span class="pIco" aria-hidden="true">📊</span><span aria-hidden="true" style="flex:1">Compteurs anonymes</span><span class="iosSwitchVisual" aria-hidden="true"></span></button></div>
 <p id="lfStatsStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;margin:0 4px 10px"></p>
 <h4 style="color:#fff;margin:18px 4px 8px">ℹ️ Version</h4>
-<p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px" id="lfVersion">Légendes Fortuna, accueil v32 du 21 décembre 2026. Hors-ligne : l’accueil et les jeux déjà ouverts une fois avec connexion sont gardés en cache ; un jeu jamais ouvert demande une première connexion.</p>
+<p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px" id="lfVersion">Légendes Fortuna, système v33 du 21 décembre 2026. Hors-ligne : l’accueil et les jeux déjà ouverts une fois avec connexion sont gardés en cache ; un jeu jamais ouvert demande une première connexion.</p>
 <div id="pRules"></div><div id="lfPatronMount"></div></section>
 <script>/* Personnalisation de l'accueil — profil principal (Bloc A) */
 (function(){
@@ -1758,4 +1758,5 @@ if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1200});
 else setTimeout(boot,500);
 })();
 </script>
+<script src="../games/lf-os.js"></script>
 <div role="status" aria-label="Zone de test Légendes Fortuna, version en essai avant publication" style="position:fixed;left:10px;bottom:10px;z-index:99;background:#ffd94d;color:#111;font-weight:900;padding:10px 14px;border-radius:999px;font-size:15px">🧪 ZONE DE TEST</div></body></html>
