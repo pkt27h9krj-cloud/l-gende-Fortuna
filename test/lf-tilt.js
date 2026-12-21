@@ -1,5 +1,5 @@
 /* Direction par inclinaison du telephone (gyroscope DeviceOrientation).
-   Partage Street Racing + Ville Neon. Permission iOS uniquement sur geste
+   Street Racing. Permission iOS uniquement sur geste
    utilisateur (bouton), calibration du centre, zone morte, sensibilite
    reglable et memorisee. Aucun son, aucune voix du telephone ici. */
 (function(){
@@ -30,7 +30,7 @@ function onOrient(e){var r=rawRoll(e);if(r==null||!isFinite(r))return;
  if(Math.abs(T.value)<.01)T.value=0}
 T.get=function(){if(!T.enabled||performance.now()-T.last>1200)return 0;return T.value};
 T.calibrate=function(){if(T.raw!=null){T.base=T.raw;T.value=0;return true}T.base=null;return false};
-T.setSens=function(v){T.sens=clamp(Math.round(v*10)/10,.5,2);
+T.setSens=function(v){if(!isFinite(v))return T.sens;T.sens=clamp(Math.round(v*10)/10,.5,2);
  try{localStorage.setItem("lf_tilt_sens",String(T.sens))}catch(e){}return T.sens};
 T.disable=function(){T.enabled=false;T.state="off";T.value=0};
 T.enable=async function(){
@@ -72,7 +72,7 @@ T.mount=function(el,say){if(!el)return;el.innerHTML="";
   if(announce&&say)say("Sensibilité de l'inclinaison : "+Math.round(T.sens*100)+" pour cent.")}
  var live=document.createElement("div");live.setAttribute("aria-hidden","true");
  live.style.cssText="flex:1 1 100%;font-weight:900;font-size:18px";wrap.appendChild(live);
- setInterval(function(){if(!document.body.contains(live))return;
+ if(T._mountTimer)clearInterval(T._mountTimer);T._mountTimer=setInterval(function(){if(!document.body.contains(live))return;
   if(!T.enabled){live.textContent="🧭 Test inclinaison : active-la, puis penche le téléphone, la valeur bougera ici.";return}
   var fresh=performance.now()-T.last<1200;
   live.textContent=fresh?("🧭 Test : "+Math.round(T.deg)+"° "+(T.value<-.08?"⬅️ gauche":T.value>.08?"➡️ droite":"⏺️ centre")+" · direction "+Math.round(T.value*100)+" %")

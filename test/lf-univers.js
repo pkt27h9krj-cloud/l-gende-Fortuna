@@ -52,8 +52,8 @@
     });
     ['rivals', 'choices', 'flags', 'ville', 'seen'].forEach(function (k) {
       out[k] = {};
-      if (isObj(src[k])) Object.keys(src[k]).forEach(function (i) { out[k][i] = src[k][i]; });
-      if (isObj(keep[k])) Object.keys(keep[k]).forEach(function (i) { out[k][i] = keep[k][i]; });
+      if (isObj(src[k])) Object.keys(src[k]).forEach(function (i) { setOwn(out[k], i, src[k][i]); });
+      if (isObj(keep[k])) Object.keys(keep[k]).forEach(function (i) { setOwn(out[k], i, keep[k][i]); });
     });
     out.rep = { marcel: 0, lina: 0, collectionneur: 0, police: 0 };
     [src.rep, keep.rep].forEach(function (r) {
@@ -72,14 +72,17 @@
 
   var state = defaults();
 
+  var illisible = false;
   function load() {
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
+    var raw = null, brut = null;
+    try { brut = localStorage.getItem(KEY); raw = JSON.parse(brut || 'null'); } catch (e) { raw = null; }
+    illisible = !!(brut && !isObj(raw));
     state = merge(raw, null);
     return state;
   }
 
   function save(next) {
+    if (illisible) return state; /* illisible : préserver, ne pas écraser */
     try {
       if (isObj(next)) state = merge(next, state);
       state.phone = state.phone.slice(-100);
@@ -108,7 +111,8 @@
       Object.keys(repDelta).forEach(function (k) {
         var d = repDelta[k];
         if (typeof d === 'number' && isFinite(d)) {
-          state.rep[k] = (typeof state.rep[k] === 'number' ? state.rep[k] : 0) + d;
+          var nv = (typeof state.rep[k] === 'number' ? state.rep[k] : 0) + d;
+          state.rep[k] = Math.max(-10, Math.min(10, nv));
         }
       });
     }
@@ -121,7 +125,7 @@
     load();
     var id = opts.id ? String(opts.id) : uid('evt');
     if (state.events.some(function (e) { return e && e.id === id; })) return null;
-    var ev = { id: id, text: String(text || ''), ts: Date.now() };
+    var ev = { id: id, text: String(text || '').slice(0, 300), ts: Date.now() };
     state.events.push(ev);
     save();
     return ev;

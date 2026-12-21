@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>👑 Tableau de bord de l'empire — Légendes Fortuna</title>
+<style>
+body{background:#000;color:#fff;font-family:-apple-system,system-ui,sans-serif;margin:0;padding:20px 16px 60px}
+main{max-width:760px;margin:auto}
+h1{font-size:32px}h2{font-size:22px;margin:28px 0 10px;color:#ffd94d}
+.card{background:#1c1c1e;border:1px solid #38383a;border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #2c2c2e;font-size:18px}
+.row:last-child{border-bottom:none}.n{font-weight:900;color:#ffd94d;white-space:nowrap}
+button{width:100%;padding:16px;border-radius:14px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>👑 Tableau de bord de l'empire</h1>
+<p>Bonjour, souverain. Voici tes joueurs, en chiffres anonymes : aucun nom, aucun cookie, aucun traçage personnel, seulement des compteurs.</p>
+<p id="status" role="status" aria-live="polite">Chargement des chiffres de l'empire…</p>
+<button id="refresh" aria-label="Actualiser les chiffres du tableau de bord">🔄 Actualiser les chiffres</button>
+
+<h2>🟢 Vrais joueurs</h2>
+<div class="card" id="vrais"></div>
+<h2>Visites des vrais joueurs, 7 derniers jours</h2>
+<div class="card" id="jours"></div>
+<h2>Jeux préférés des vrais joueurs (ouvertures)</h2>
+<div class="card" id="jeux"></div>
+<h2>🧪 Toi + Muse (tests)</h2>
+<div class="card" id="tests"></div>
+<h2>Ouvertures des jeux, toi + Muse (tests)</h2>
+<div class="card" id="jeuxTests"></div>
+<h2>Historique brut (anciens compteurs, avant séparation)</h2>
+<div class="card" id="historique"></div>
+<p class="small">Les anciens chiffres mélangeaient tes visites, celles de Muse et celles des vrais joueurs : impossible de les démêler après coup. Ils restent affichés ici en historique brut et ne bougent plus. Les compteurs « vrais joueurs » et « toi + Muse » repartent à zéro le 20 décembre 2026. Ton iPhone est marqué durablement dès que tu ouvres ce tableau de bord depuis ton Profil : ensuite, tes visites et ouvertures comptent côté tests, plus côté vrais joueurs.</p>
+<h2>Difficultés choisies</h2>
+<div class="card" id="diff"></div>
+<h2>Niveaux et progression des joueurs</h2>
+<div class="card" id="niveaux"></div>
+
+<h2>Protection de cette page, en toute honnêteté</h2>
+<p>Cette page est accessible depuis ton Profil dans le jeu, et elle demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc toute personne qui connaîtrait l'adresse de cette page ou les clés des compteurs pourrait lire les chiffres, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
+<p>Le jour où tu veux un vrai tableau de bord privé : un compte gratuit GoatCounter (sans cookies, sans données personnelles) ou Cloudflare Web Analytics, créé par toi en quelques minutes, puis je branche le script et les chiffres deviennent privés derrière ta connexion. Rien n'a été créé à ton nom.</p>
+<p class="small">Astuce : ouvrir ce tableau de bord depuis ton Profil marque ton iPhone durablement. Sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse pour le marquer aussi.</p>
+</main>
+<script>
+try{localStorage.setItem('lf_owner','1')}catch(e){}
+var NS='lf-jdb4b0bdxj-',echecs=0,loadSeq=0;
+function get(k){return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var v=Math.floor(Number(d&&d.value));return isFinite(v)&&v>0?v:0}).catch(function(){echecs++;return 0})}
+function rows(el,items,avecPct){
+  var total=items.reduce(function(a,i){return a+i[1]},0);
+  el.innerHTML=items.map(function(i){
+    var pct=(avecPct&&total>0)?' ('+Math.round(i[1]*100/total)+' %)':'';
+    return '<div class="row" role="text" aria-label="'+i[0]+' : '+i[1]+pct+'"><span aria-hidden="true">'+i[0]+'</span><span class="n" aria-hidden="true">'+i[1].toLocaleString('fr-FR')+pct+'</span></div>';
+  }).join('')||'<p>Aucun chiffre pour le moment.</p>';
+}
+function dayKey(offset){var d=new Date();d.setDate(d.getDate()-offset);
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dayLabel(offset){var d=new Date();d.setDate(d.getDate()-offset);
+  return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function load(){
+  var seq=++loadSeq;echecs=0;
+  document.getElementById('status').textContent='Chargement des chiffres de l\'empire…';
+  var jobs=[];
+  function P(k){var p=get(k);jobs.push(p);return p}
+  var visites=P('visites-vrais'),visitesTests=P('visites-tests');
+  var histo=[P('visites'),P('open-street'),P('open-flammes'),P('open-casino'),P('open-anneau')];
+  var jours=[];for(var i=0;i<7;i++)jours.push(P('visites-'+dayKey(i)+'-vrais'));
+  var jeux=[['🏎️ Street Racing',P('open-street-vrais')],['🔥 La Guerre des Flammes',P('open-flammes-vrais')],['🎰 FORTUNA casino',P('open-casino-vrais')],['⚫ L\'Anneau Noir',P('open-anneau-vrais')]];
+  var jeuxTests=[['🏎️ Street Racing',P('open-street-tests')],['🔥 La Guerre des Flammes',P('open-flammes-tests')],['🎰 FORTUNA casino',P('open-casino-tests')],['⚫ L\'Anneau Noir',P('open-anneau-tests')]];
+  var diff=[['Flammes, Facile',P('flammes-diff-facile')],
+            ['Flammes, Normale',P('flammes-diff-normale')],['Flammes, Difficile',P('flammes-diff-difficile')]];
+  var niv=[['Casino, niveau 1',P('casino-niveau-0')],['Casino, niveaux 2 à 4',P('casino-niveau-1')],
+           ['Casino, niveaux 5 à 9',P('casino-niveau-2')],['Casino, niveaux 10 à 19',P('casino-niveau-3')],
+           ['Casino, niveau 20 et plus',P('casino-niveau-4')],
+           ['Flammes, recrue sans XP',P('flammes-xp-0')],['Flammes, moins de 300 XP',P('flammes-xp-1')],
+           ['Flammes, 300 à 1 299 XP',P('flammes-xp-2')],['Flammes, 1 300 à 3 499 XP',P('flammes-xp-3')],
+           ['Flammes, 3 500 XP et plus, commandant',P('flammes-xp-4')],
+           ['Street Racing, aucun cristal',P('street-cristaux-0')],['Street Racing, moins de 1 000 cristaux',P('street-cristaux-1')],
+           ['Street Racing, 1 000 à 9 999 cristaux',P('street-cristaux-2')],['Street Racing, 10 000 à 39 999 cristaux',P('street-cristaux-3')],
+           ['Street Racing, 40 000 cristaux et plus',P('street-cristaux-4')]];
+  Promise.all(jobs).then(function(){
+    return Promise.all([visites].concat(jours)).then(function(v){
+      rows(document.getElementById('vrais'),[['Visites des vrais joueurs au total',v[0]],['Visites des vrais joueurs aujourd\'hui',v[1]]]);
+      rows(document.getElementById('jours'),jours.map(function(_,i){return [dayLabel(i),v[i+1]]}),true);
+    }).then(function(){
+      return Promise.all(jeux.map(function(j){return j[1]})).then(function(vals){
+        var items=jeux.map(function(j,i){return [j[0],vals[i]]}).sort(function(a,b){return b[1]-a[1]});
+        rows(document.getElementById('jeux'),items,true);
+      });
+    }).then(function(){
+      return Promise.all([visitesTests].concat(jeuxTests.map(function(j){return j[1]}))).then(function(vals){
+        rows(document.getElementById('tests'),[['Visites toi + Muse au total',vals[0]]]);
+        var items=jeuxTests.map(function(j,i){return [j[0],vals[i+1]]}).sort(function(a,b){return b[1]-a[1]});
+        rows(document.getElementById('jeuxTests'),items,true);
+      });
+    }).then(function(){
+      return Promise.all(histo).then(function(vals){
+        rows(document.getElementById('historique'),[['Visites, historique brut',vals[0]],['🏎️ Street Racing, historique brut',vals[1]],['🔥 La Guerre des Flammes, historique brut',vals[2]],['🎰 FORTUNA casino, historique brut',vals[3]],['⚫ L\'Anneau Noir, historique brut',vals[4]]]);
+      });
+    }).then(function(){
+      return Promise.all(diff.map(function(j){return j[1]})).then(function(vals){
+        rows(document.getElementById('diff'),diff.map(function(j,i){return [j[0],vals[i]]}),true);
+      });
+    }).then(function(){
+      return Promise.all(niv.map(function(j){return j[1]})).then(function(vals){
+        rows(document.getElementById('niveaux'),niv.map(function(j,i){return [j[0],vals[i]]}));
+      });
+    });
+  }).then(function(){
+    if(seq!==loadSeq)return;
+    document.getElementById('status').textContent=echecs
+      ?'Compteur injoignable pour '+echecs+' chiffre(s) : les zéros affichés peuvent être faux. Réessaie dans un instant.'
+      :'Chiffres de l\'empire à jour, souverain.';
+  }).catch(function(){
+    document.getElementById('status').textContent='Impossible de joindre le compteur pour le moment. Réessaie dans un instant.';
+  });
+}
+document.getElementById('refresh').addEventListener('click',load);
+load();
+</script>
+</body>
+</html>
