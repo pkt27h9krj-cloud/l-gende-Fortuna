@@ -205,8 +205,21 @@ body:not(.lf-force-motion)::before{animation:none!important}
 .lfModMount button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .lfModWait,.lfModFail{color:#c9c2dd;font-size:15px;line-height:1.45;margin:0}
 </style>
+<style id="lfHome3dCss">
+/* Accueil 3D Three.js : scène en flux dans #home (aucune superposition),
+   décorative (aria-hidden), les vraies cartes boutons restent le parcours
+   VoiceOver et le tri intelligent. Repli : dégradé + emojis si WebGL absent,
+   animations réduites ou three.min.js local introuvable. */
+#lfStage3d{position:relative;height:196px;margin:2px 0 18px;border-radius:26px;overflow:hidden;border:2px solid #ffffff33;background:radial-gradient(70% 90% at 18% 0%,rgba(255,43,214,.4),transparent 62%),radial-gradient(70% 90% at 85% 8%,rgba(0,229,255,.34),transparent 62%),linear-gradient(160deg,#1b0f33,#07030f);box-shadow:0 0 34px rgba(255,43,214,.35),inset 0 2px 0 #fff6;touch-action:pan-y}
+#lfStage3dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s}
+#lfStage3d.lf3d-on #lfStage3dCanvas{opacity:1}
+.lfStageFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px;font-size:62px;filter:drop-shadow(0 0 18px #ffd94d)}
+#lfStage3d.lf3d-on .lfStageFallback{display:none}
+@media (max-width:420px){#lfStage3d{height:168px}.lfStageFallback{font-size:48px;gap:16px}}
+</style>
 </head><body>
 <main id="home"><button id="lfProfileBtn" aria-label="Profil">👤</button><h1>👑 LÉGENDES FORTUNA</h1><p class="sub">Quatre mondes. Une seule obsession.</p>
+<div id="lfStage3d" aria-hidden="true"><canvas id="lfStage3dCanvas"></canvas><div class="lfStageFallback"><span>👑</span><span>🏆</span><span>💎</span></div></div>
 <div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino Royal fictif, jetons gratuits, aucun gain réel"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino Royal fictif, jetons gratuits, aucun gain réel</span></button><button class="card" style="--c:#c9a227" data-game="anneau" aria-label="Jouer à L’Anneau Noir. Aventure audio, couteau et timing, chapitre 1 : L’appartement"><span class="ico" aria-hidden="true">💍</span><span class="name">L’Anneau Noir</span><span class="desc">Aventure audio, couteau et timing — chapitre 1</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button></div>
 <p id="lfEventBanner" role="status" style="margin:14px auto 0;max-width:640px;background:rgba(255,217,77,.12);border:1px solid rgba(255,217,77,.45);border-radius:14px;padding:10px 14px;color:#ffe9a8;font-size:15px;text-align:center"></p>
 <section id="lfUnivers" aria-label="Journal de l’univers Légendes Fortuna">
@@ -1363,4 +1376,185 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else init();
 })();
 </script>
-<div role="status" aria-label="Zone de test Légendes Fortuna, version en essai avant publication" style="position:fixed;left:10px;bottom:10px;z-index:99;background:#ffd94d;color:#111;font-weight:900;padding:10px 14px;border-radius:999px;font-size:15px">🧪 ZONE DE TEST</div></body></html>
+<div role="status" aria-label="Zone de test Légendes Fortuna, version en essai avant publication" style="position:fixed;left:10px;bottom:10px;z-index:99;background:#ffd94d;color:#111;font-weight:900;padding:10px 14px;border-radius:999px;font-size:15px">🧪 ZONE DE TEST</div><script>/* Accueil 3D premium (Three.js local, aucun CDN) : 4 dalles 3D aux couleurs
+   des jeux, dans l'ordre du tri intelligent (plus joué à gauche), trophée doré,
+   avatar du profil, particules et anneaux néon. Décor seul : aria-hidden,
+   pointer-events libres pour le scroll, pause dès que l'accueil se cache
+   (jeu ouvert, profil, onglet), repli propre sans WebGL. */
+(function(){
+var stage=document.getElementById('lfStage3d'),canvas=document.getElementById('lfStage3dCanvas');
+var grid=document.querySelector('#home .grid');
+if(!stage||!canvas||!grid)return;
+var reduce=false;
+try{reduce=document.body.classList.contains('lf-reduce')||(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.body.classList.contains('lf-force-motion'))}catch(e){}
+if(reduce){window.__lfHome3d={ready:false,reason:'reduce'};return}
+try{if(navigator.connection&&navigator.connection.saveData){window.__lfHome3d={ready:false,reason:'saveData'};return}}catch(e){}
+function prefix(){var s=document.querySelector('script[src*="lf-avatar.js"]');return s?s.getAttribute('src').replace('lf-avatar.js',''):'games/'}
+function loadThree(cb){
+  if(window.THREE)return cb(true);
+  var sc=document.createElement('script');sc.src=prefix()+'three.min.js';sc.async=true;
+  sc.onload=function(){cb(!!window.THREE)};sc.onerror=function(){cb(false)};
+  document.head.appendChild(sc);
+}
+function cardInfo(){
+  return [].slice.call(grid.querySelectorAll('.card[data-game]')).map(function(c){
+    var ico=c.querySelector('.ico'),nm=c.querySelector('.name');
+    return {id:c.dataset.game,color:(c.style.getPropertyValue('--c')||'#ffd94d').trim(),
+      icon:ico?ico.textContent.trim():'👑',name:nm?nm.textContent.trim():c.dataset.game};
+  });
+}
+function faceTexture(info){
+  var cv=document.createElement('canvas');cv.width=256;cv.height=356;var x=cv.getContext('2d');
+  var g=x.createLinearGradient(0,0,256,356);g.addColorStop(0,info.color);g.addColorStop(.55,'#1a1030');g.addColorStop(1,'#07030f');
+  x.fillStyle=g;x.fillRect(0,0,256,356);
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=10;x.strokeRect(8,8,240,340);
+  x.textAlign='center';x.font='118px -apple-system,system-ui,sans-serif';
+  x.shadowColor='#fff';x.shadowBlur=26;x.fillText(info.icon,128,168);x.shadowBlur=0;
+  x.fillStyle='#fff';x.font='900 31px -apple-system,system-ui,sans-serif';
+  var words=info.name.split(' '),lines=[],line='';
+  words.forEach(function(w){if((line+' '+w).trim().length>13){lines.push(line.trim());line=w}else line+=' '+w});
+  if(line.trim())lines.push(line.trim());
+  lines.slice(0,3).forEach(function(l,i){x.fillText(l,128,238+i*38)});
+  var t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;
+}
+function avatarEmoji(){
+  try{var p=JSON.parse(localStorage.getItem('lf_profile_custom')||'{}');return p.avatar||'👑'}catch(e){return '👑'}
+}
+function avatarTexture(){
+  var cv=document.createElement('canvas');cv.width=cv.height=192;var x=cv.getContext('2d');
+  x.beginPath();x.arc(96,96,88,0,7);x.fillStyle='rgba(20,14,36,.92)';x.fill();
+  x.lineWidth=10;x.strokeStyle='#ffd94d';x.shadowColor='#ffd94d';x.shadowBlur=22;x.stroke();x.shadowBlur=0;
+  x.textAlign='center';x.textBaseline='middle';x.font='96px -apple-system,system-ui,sans-serif';
+  x.fillText(avatarEmoji(),96,102);
+  return new THREE.CanvasTexture(cv);
+}
+function start(){
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'low-power'})}
+  catch(e){window.__lfHome3d={ready:false,reason:'webgl'};return}
+  if(!renderer){window.__lfHome3d={ready:false,reason:'webgl'};return}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07030f,8,16);
+  var camera=new THREE.PerspectiveCamera(42,2,0.1,60);camera.position.set(0,0.25,5.0);
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  [[0xff2bd6,-6,3,4],[0x00e5ff,6,3,4],[0xffd94d,0,4,5]].forEach(function(L){
+    var p=new THREE.PointLight(L[0],1.5,26);p.position.set(L[1],L[2],L[3]);scene.add(p);
+  });
+  var world=new THREE.Group();scene.add(world);
+  /* particules néon */
+  var N=240,pos=new Float32Array(N*3),col=new Float32Array(N*3),
+      palette=[new THREE.Color(0xff2bd6),new THREE.Color(0x00e5ff),new THREE.Color(0xffd94d),new THREE.Color(0x7cfc00)];
+  for(var i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*15;pos[i*3+1]=(Math.random()-0.5)*6.4;pos[i*3+2]=-3.5+Math.random()*4;
+    var c=palette[i%4];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+  var pg=new THREE.BufferGeometry();
+  pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  pg.setAttribute('color',new THREE.BufferAttribute(col,3));
+  var particles=new THREE.Points(pg,new THREE.PointsMaterial({size:0.075,vertexColors:true,transparent:true,opacity:0.95}));
+  world.add(particles);
+  /* anneaux néon derrière */
+  var rings=[];
+  [[2.5,0xff2bd6,-0.4],[3.3,0x00e5ff,0.5]].forEach(function(r,i){
+    var m=new THREE.Mesh(new THREE.TorusGeometry(r[0],0.035,10,90),
+      new THREE.MeshBasicMaterial({color:r[1],transparent:true,opacity:0.75}));
+    m.position.set(0,0.25,-2.6-i*0.7);m.rotation.x=1.15+r[2]*0.3;world.add(m);rings.push(m);
+  });
+  /* trophée doré au centre, derrière les dalles */
+  var gold=new THREE.MeshStandardMaterial({color:0xffc933,metalness:0.9,roughness:0.28,emissive:0x664d00});
+  var trophy=new THREE.Group();
+  var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.34,0.85,28,1,true),gold);cup.position.y=0.55;trophy.add(cup);
+  var cupBase=new THREE.Mesh(new THREE.SphereGeometry(0.36,24,16),gold);cupBase.position.y=0.14;cupBase.scale.y=0.7;trophy.add(cupBase);
+  [-1,1].forEach(function(s){
+    var h=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.07,10,28,Math.PI),gold);
+    h.position.set(s*0.62,0.62,0);h.rotation.z=s>0?-Math.PI/2:Math.PI/2;trophy.add(h);
+  });
+  var stem=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.16,0.5,18),gold);stem.position.y=-0.32;trophy.add(stem);
+  var foot=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.55,0.2,24),gold);foot.position.y=-0.66;trophy.add(foot);
+  var gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
+    new THREE.MeshStandardMaterial({color:0x00e5ff,metalness:0.2,roughness:0.1,emissive:0x006b7a}));
+  gem.position.y=1.28;trophy.add(gem);
+  trophy.position.set(0,0.62,-1.9);world.add(trophy);
+  /* dalles 3D des jeux, ordre = tri intelligent */
+  var slabs={},order=[];
+  cardInfo().forEach(function(info){
+    var edge=new THREE.MeshStandardMaterial({color:new THREE.Color(info.color),metalness:0.55,roughness:0.3,emissive:new THREE.Color(info.color).multiplyScalar(0.22)});
+    var front=new THREE.MeshStandardMaterial({map:faceTexture(info),metalness:0.25,roughness:0.42});
+    var mesh=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.08,0.16),[edge,edge,edge,edge,front,edge]);
+    mesh.userData={targetX:0,phase:Math.random()*6.28};
+    world.add(mesh);slabs[info.id]=mesh;
+  });
+  function layout(){
+    order=cardInfo().map(function(c){return c.id});
+    order.forEach(function(id,i){var m=slabs[id];if(!m)return;m.userData.targetX=(i-(order.length-1)/2)*1.8;if(!m.userData.placed){m.position.x=m.userData.targetX;m.userData.placed=true}});
+    if(window.__lfHome3d)window.__lfHome3d.order=order.slice();
+  }
+  layout();
+  new MutationObserver(layout).observe(grid,{childList:true});
+  /* médaillon avatar du profil principal */
+  var avatarMat=new THREE.SpriteMaterial({map:avatarTexture(),transparent:true});
+  var avatar=new THREE.Sprite(avatarMat);avatar.scale.set(0.85,0.85,1);avatar.position.set(0,-0.9,1.2);world.add(avatar);
+  var lastAvatar=avatarEmoji();
+  function refreshAvatar(){
+    var a=avatarEmoji();if(a===lastAvatar)return;lastAvatar=a;
+    var old=avatarMat.map;avatarMat.map=avatarTexture();avatarMat.needsUpdate=true;if(old)old.dispose();
+  }
+  /* parallaxe douce au doigt / souris, sans bloquer le scroll */
+  var px=0,py=0,tx=0,ty=0;
+  stage.addEventListener('pointermove',function(e){
+    var r=stage.getBoundingClientRect();
+    tx=((e.clientX-r.left)/r.width-0.5)*0.34;ty=((e.clientY-r.top)/r.height-0.5)*0.2;
+  },{passive:true});
+  function resize(){
+    var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+    renderer.setSize(w,h,false);camera.aspect=w/h;
+    world.scale.setScalar(Math.min(1.05,Math.max(0.82,w/560)));
+    camera.updateProjectionMatrix();
+  }
+  resize();window.addEventListener('resize',resize);
+  canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();stop();stage.classList.remove('lf3d-on')});
+  var raf=0,visible=true,t0=performance.now();
+  function frame(now){
+    raf=0;
+    var home=document.getElementById('home');
+    if(!visible||document.hidden||(home&&home.hidden))return;
+    var t=(now-t0)/1000;
+    px+=(tx-px)*0.06;py+=(ty-py)*0.06;
+    world.rotation.y=px;world.rotation.x=py;
+    particles.rotation.y=t*0.03;particles.position.y=Math.sin(t*0.5)*0.12;
+    rings[0].rotation.z=t*0.25;rings[1].rotation.z=-t*0.18;
+    trophy.rotation.y=Math.sin(t*0.7)*0.55;trophy.position.y=0.62+Math.sin(t*1.1)*0.08;
+    gem.rotation.y=t*1.6;gem.position.y=1.28+Math.sin(t*1.8)*0.07;
+    avatar.position.y=-0.9+Math.sin(t*1.4)*0.05;
+    order.forEach(function(id,i){
+      var m=slabs[id];if(!m)return;
+      m.position.x+=(m.userData.targetX-m.position.x)*0.12;
+      m.position.y=Math.sin(t*1.25+m.userData.phase)*0.14;
+      m.position.z=(i===0?0.55:0)+Math.sin(t*0.9+m.userData.phase)*0.08;
+      m.rotation.y=Math.sin(t*0.8+m.userData.phase)*0.24+(i-(order.length-1)/2)*-0.1;
+      m.rotation.x=Math.cos(t*0.7+m.userData.phase)*0.07;
+      var s=i===0?1.1:0.96;m.scale.setScalar(s);
+    });
+    renderer.render(scene,camera);
+    raf=requestAnimationFrame(frame);
+  }
+  function play(){if(!raf){refreshAvatar();resize();raf=requestAnimationFrame(frame)}}
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)play();else stop()}).observe(stage);
+  }
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else play()});
+  /* home caché (jeu/profil) : la boucle se coupe d'elle-même, reprise au retour */
+  new MutationObserver(function(){var home=document.getElementById('home');if(home&&!home.hidden)play()})
+    .observe(document.getElementById('home'),{attributes:true,attributeFilter:['hidden']});
+  stage.classList.add('lf3d-on');
+  window.__lfHome3d={ready:true,order:order.slice(),slabs:Object.keys(slabs).length};
+  play();
+}
+function boot(){loadThree(function(ok){
+  if(!ok){window.__lfHome3d={ready:false,reason:'three-load'};return}
+  try{start()}catch(e){window.__lfHome3d={ready:false,reason:'start'};stage.classList.remove('lf3d-on')}
+})}
+if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1200});
+else setTimeout(boot,500);
+})();
+</script>
+</body></html>
