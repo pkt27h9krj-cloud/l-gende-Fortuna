@@ -2,9 +2,9 @@
    Sans serveur VAPID, aucun push ne peut réveiller un site fermé :
    ce SW gère le cache, les notifications locales quand l'app vit,
    et il est prêt à recevoir un vrai push le jour où un serveur existera. */
-const CACHE='lf-v25-20261221-audit-accueil';
+const CACHE='lf-v27-20261221-three-partout';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
-const SHELL=['./','index.html','manifest.json'];
+const SHELL=['./','index.html','manifest.json','games/three.min.js','games/lf-casino3d.js']; /* three local : accueil 3D + jeux, hors-ligne dès l'install */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await Promise.all(SHELL.map(async u=>{
