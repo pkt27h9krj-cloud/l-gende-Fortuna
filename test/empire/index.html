@@ -45,17 +45,17 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <h2>Protection de cette page, en toute honnêteté</h2>
 <p>Cette page n'apparaît que sur ton appareil marqué patron, elle ne montre aucun chiffre aux autres et demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc une personne technique qui lirait le code source du jeu pourrait interroger les compteurs directement, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
 <p>Le jour où tu veux un vrai tableau de bord privé : un compte gratuit GoatCounter (sans cookies, sans données personnelles) ou Cloudflare Web Analytics, créé par toi en quelques minutes, puis je branche le script et les chiffres deviennent privés derrière ta connexion. Rien n'a été créé à ton nom.</p>
-<p class="small">Astuce : sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse pour le marquer patron aussi. Ne partage jamais cette adresse marquée : elle donne le tableau de bord à l'appareil qui l'ouvre.</p>
+<p class="small">Astuce : sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=couronne21</strong> à la fin de l'adresse pour le marquer patron aussi. Ne partage jamais cette adresse marquée : elle donne le tableau de bord à l'appareil qui l'ouvre.</p>
 </main>
 <script>
-/* Porte patron : sans marqueur lf_owner=1 (posé par ?me=1 sur un appareil
+/* Porte patron : sans marqueur lf_patron_v2=1 (posé par ?me=couronne21 sur un appareil
    du souverain), aucun chiffre n'est demandé ni affiché. Limite honnête :
    site statique, les compteurs restent lisibles par qui lit le code source
    et interroge le service de compteurs directement ; vrai privé = serveur. */
 var LF_PATRON=false;
 try{
- if(/[?&]me=1/.test(location.search))localStorage.setItem('lf_owner','1');
- LF_PATRON=localStorage.getItem('lf_owner')==='1';
+ if(/[?&]me=couronne21/.test(location.search))localStorage.setItem('lf_patron_v2','1');
+ LF_PATRON=localStorage.getItem('lf_patron_v2')==='1';
 }catch(err){}
 if(!LF_PATRON){
  document.title='Légendes Fortuna';

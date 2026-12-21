@@ -1770,7 +1770,7 @@ drawCar=function(ctx2,x,y,w,color,angle,rear){
   ctx.r.render(ctx.scene,ctx.cam);
   window.__race3dDebug={three:true,player:sel,traffic:!isPlayer,w:w}
  }catch(e){return origDrawCar(ctx2,x,y,w,color,angle,rear)}};
-/* --- Course : vraie scene Three.js (2026-12-21, v26) ---
+/* --- Course : vraie scene Three.js (2026-12-21, v27 anti-clignotement) ---
    Route, bifurcations, decors des 17 circuits, cristaux, rampes, trafic
    et voiture joueur en geometrie 3D, comme l'original v50. Physique,
    sensation, bifurcations ~15 s, sons, musiques, VoiceOver, sauvegardes
@@ -1793,13 +1793,14 @@ function curveXR(z,circ){return Math.sin(z*.006+circ.id.length)*7+Math.sin(z*.00
 function hillYR(z,circ){return Math.sin(z*.004+circ.id.length)*2.2}
 function basicR(c,extra){var o={color:new THREE.Color(c)};if(extra)for(var k in extra)o[k]=extra[k];
  return new THREE.MeshBasicMaterial(o)}
-function stripR(n){var g=new THREE.BufferGeometry();
+function stripR(n,off){var g=new THREE.BufferGeometry();
  var pos=new Float32Array((n+1)*6),col=new Float32Array((n+1)*6),idx=[];
  for(var i=0;i<n;i++){var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
  g.setAttribute("position",new THREE.BufferAttribute(pos,3));
  g.setAttribute("color",new THREE.BufferAttribute(col,3));
  g.setIndex(idx);
- var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+ var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,
+  polygonOffset:!!off,polygonOffsetFactor:off||0,polygonOffsetUnits:off||0}));
  m.frustumCulled=false;
  return{mesh:m,pos:pos,col:col,n:n,
   row:function(i,x0,y0,x1,y1,z,c0,c1){var o=i*6;
@@ -1846,7 +1847,8 @@ function mergedCar(c){var key=c.i+"|"+extra.custom.jantes+"|"+extra.custom.neon;
   g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(b.pos),3));
   g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(b.nor),3));
   g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(b.uv),2));
-  g.computeBoundingSphere();group.add(new THREE.Mesh(g,b.mat))});
+  g.computeBoundingSphere();var mm=new THREE.Mesh(g,b.mat);
+  mm.frustumCulled=false;group.add(mm)});
  mergedCars[key]=group;return group}
 function cityTexR(){var cv=document.createElement("canvas");cv.width=128;cv.height=256;
  var x=cv.getContext("2d");x.fillStyle="#0d0d24";x.fillRect(0,0,128,256);
@@ -1867,11 +1869,13 @@ function buildRace3D(ctx){
  sc.add(new THREE.HemisphereLight(0xbfe6ff,0x1a0a2e,.75));
  var dir=new THREE.DirectionalLight(0xffffff,1.1);dir.position.set(6,12,4);sc.add(dir);
  var neon=new THREE.PointLight(0x00e5ff,1.1,60);neon.position.set(0,5,2);sc.add(neon);
- var cam=new THREE.PerspectiveCamera(62,1,.1,700);
+ var cam=new THREE.PerspectiveCamera(62,1,.5,460);
  var N=95,SEG=4;
- var strips={};["ground","road","island","brL","brR","edgeL","edgeR","dash","bdL","bdR",
+ var strips={},stripOff={ground:0,road:-1,brL:-2,brR:-2,island:-3,dash:-4,
+  edgeL:-5,edgeR:-5,bdL:-6,bdR:-6,railLi:-2,railLo:-2,railRi:-2,railRo:-2};
+ ["ground","road","island","brL","brR","edgeL","edgeR","dash","bdL","bdR",
   "wallLi","wallLo","wallRi","wallRo","railLi","railLo","railRi","railRo"].forEach(function(k){
-  strips[k]=stripR(N);sc.add(strips[k].mesh)});
+  strips[k]=stripR(N,stripOff[k]||0);sc.add(strips[k].mesh)});
  /* etoiles */
  var starPos=new Float32Array(350*3);
  for(var i=0;i<350;i++){var a=hashR(i*3)*Math.PI*2,e=hashR(i*7)*.9+.08,r=420;
@@ -1946,7 +1950,7 @@ function buildRace3D(ctx){
  var playerHolder=new THREE.Group();sc.add(playerHolder);
  var trafficHolders=[];
  for(var ti=0;ti<8;ti++){var th=new THREE.Group();
-  th.add(mergedCar(CARS[(ti*3+5)%25]));sc.add(th);trafficHolders.push(th)}
+  th.add(mergedCar(CARS[(ti*3+5)%25]).clone());sc.add(th);trafficHolders.push(th)}
  /* calque 2D au-dessus : cockpit, pastilles bifurcation, vignette */
  var fx=document.createElement("canvas");fx.id="raceFx";fx.setAttribute("aria-hidden","true");
  fx.style.cssText="position:absolute;inset:0;width:100%;height:100dvh;pointer-events:none;z-index:3";
@@ -2139,12 +2143,19 @@ function drawRace3D(){
  if(R3.lastT){var dtms=now-R3.lastT;
   if(dtms>0&&dtms<250)R3.ema=R3.ema*.92+dtms*.08}
  R3.lastT=now;
- if(++R3.frames%45===0){
-  if(R3.ema>30&&R3.pr>1)R3.pr=Math.max(1,R3.pr-.5);
-  else if(R3.ema>21&&R3.pr>1)R3.pr=Math.max(1,R3.pr-.25);
-  else if(R3.ema<12.5&&R3.pr<R3.prCap)R3.pr=Math.min(R3.prCap,R3.pr+.25)}
- if(ctx.r.getPixelRatio()!==R3.pr)ctx.r.setPixelRatio(R3.pr);
- ctx.r.setSize(W,H,false);ctx.r.setScissorTest(false);
+ /* Anti-clignotement iPhone (21/12, v27) : ne JAMAIS redimensionner le
+    canvas WebGL a chaque image. Assigner canvas.width/height efface le
+    buffer ; a 60 images/s Safari presente des images vides et la voiture
+    / la route clignotent ou disparaissent. Resize seulement si la taille
+    ou le pixel ratio changent vraiment, et pixel ratio qui ne fait que
+    baisser en course, par paliers espaces (chaque changement = un flash). */
+ if(++R3.frames%90===0&&R3.ema>24&&R3.pr>1)
+  R3.pr=Math.max(1,R3.pr-(R3.ema>34?.5:.25));
+ var sizeKey=W+"x"+H+"@"+R3.pr;
+ if(R3.sizeKey!==sizeKey){R3.sizeKey=sizeKey;R3.resizes=(R3.resizes||0)+1;
+  if(ctx.r.getPixelRatio()!==R3.pr)ctx.r.setPixelRatio(R3.pr);
+  ctx.r.setSize(W,H,false)}
+ ctx.r.setScissorTest(false);
  var cam=R3.cam;cam.aspect=W/H;cam.fov=R.fov;
  var jumpH=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI):0;
  var jumpY=jumpH*3.2*(R.jumpPower||1);
@@ -2173,10 +2184,10 @@ function drawRace3D(){
       cy=hillYR(wz,circ)-hillYR(dist,circ);
   var u=F?window.__FORK50.U(F,wz):0,f=F?window.__FORK50.Of(F,wz):null;
   var alt=Math.floor(wz/4)%2===0;
-  S.ground.row(i,cx-95,cy-.14,cx+95,cy-.14,z,alt?cGround:cGround2,alt?cGround:cGround2);
+  S.ground.row(i,cx-95,cy-.3,cx+95,cy-.3,z,alt?cGround:cGround2,alt?cGround:cGround2);
   S.road.row(i,cx-7,cy,cx+7,cy,z,alt?cRoad:cRoad2,alt?cRoad:cRoad2);
   var inn=3.2*u,out=7+2.2*u;
-  S.island.row(i,cx-inn,cy+.055,cx+inn,cy+.055,z,cIsland,cIsland);
+  S.island.row(i,cx-inn,cy+.11,cx+inn,cy+.11,z,cIsland,cIsland);
   [-1,1].forEach(function(sd){
    var dx=f?window.__FORK50.slalom(f,sd,wz,u)*.45:0;
    var btype=f?f.types[sd<0?0:1]:null;
@@ -2185,12 +2196,12 @@ function drawRace3D(){
    var tint=btype?(R3.colCache[circ.id+"t"+btype]||
     (R3.colCache[circ.id+"t"+btype]=cRoad.clone().lerp(col,.16))):cRoad;
    var br=sd<0?S.brL:S.brR,bd=sd<0?S.bdL:S.bdR,eg=sd<0?S.edgeL:S.edgeR;
-   br.row(i,cx+sd*inn+dx,cy+.03,cx+sd*out+dx,cy+.03,z,
+   br.row(i,cx+sd*inn+dx,cy+.06,cx+sd*out+dx,cy+.06,z,
     u>.01?tint:cRoad,u>.01?tint:cRoad);
    var cen=sd*(inn+out)/2+dx,dashOn=(Math.floor(wz/2)&3)<2&&u>.25;
-   bd.row(i,cx+cen-.14,cy+.07,cx+cen+.14,cy+.07,z,
+   bd.row(i,cx+cen-.14,cy+.16,cx+cen+.14,cy+.16,z,
     dashOn?cWhite:tint,dashOn?cWhite:tint);
-   eg.row(i,cx+sd*(out-.16)+dx,cy+.06,cx+sd*(out+.16)+dx,cy+.06,z,
+   eg.row(i,cx+sd*(out-.16)+dx,cy+.13,cx+sd*(out+.16)+dx,cy+.13,z,
     u>.01?col:cEdge,u>.01?col:cEdge);
    var wi=sd<0?S.wallLi:S.wallRi,wo=sd<0?S.wallLo:S.wallRo,
        rli=sd<0?S.railLi:S.railRi,rlo=sd<0?S.railLo:S.railRo;
@@ -2200,7 +2211,7 @@ function drawRace3D(){
    rli.row(i,cx+sd*inn+dx,cy+wh,cx+sd*inn+dx,cy+wh+(u>.12?.42:0),z,col,col);
    rlo.row(i,cx+sd*out+dx,cy+wh,cx+sd*out+dx,cy+wh+(u>.12?.42:0),z,col,col)});
   var dashC=(Math.floor(wz/2)&3)<2&&u<.25?cWhite:cRoad;
-  S.dash.row(i,cx-.15,cy+.045,cx+.15,cy+.045,z,dashC,dashC)}
+  S.dash.row(i,cx-.15,cy+.09,cx+.15,cy+.09,z,dashC,dashC)}
  for(var sk in S)S[sk].done();
  decorStream3D(circ);
  /* cristaux + mines */
@@ -2223,7 +2234,7 @@ function drawRace3D(){
   if(pd2<-10||pd2>370)return;
   var d3=R3.dummy;d3.position.set(
    curveXR(pd.z,circ)-curveXR(dist,circ)+pd.lane*6.2,
-   hillYR(pd.z,circ)-hillYR(dist,circ)+.09,-pd2);
+   hillYR(pd.z,circ)-hillYR(dist,circ)+.2,-pd2);
   d3.rotation.set(-Math.PI/2,0,0);d3.scale.set(1,1,1);d3.updateMatrix();
   R3.pools.pad.setMatrixAt(pai++,d3.matrix)});
  for(;pai<16;pai++)hideInst(R3.pools.pad,pai);
@@ -2232,7 +2243,7 @@ function drawRace3D(){
  for(var chz=cheBase;chz<dist+370&&chi<28;chz+=18){
   var chu=F?window.__FORK50.U(F,chz):0;if(chu<.15)continue;
   var d4=R3.dummy;d4.position.set(curveXR(chz,circ)-curveXR(dist,circ),
-   hillYR(chz,circ)-hillYR(dist,circ)+.1,-(chz-dist));
+   hillYR(chz,circ)-hillYR(dist,circ)+.22,-(chz-dist));
   d4.rotation.set(-Math.PI/2,0,Math.PI/2);d4.scale.set(1,1.35,1);d4.updateMatrix();
   R3.pools.chevron.setMatrixAt(chi,d4.matrix);
   R3.pools.chevron.setColorAt(chi,R3.col.set(
@@ -2281,7 +2292,7 @@ function drawRace3D(){
  if(R3.playerKey!==pkey){R3.playerKey=pkey;
   while(R3.playerHolder.children.length)
    R3.playerHolder.remove(R3.playerHolder.children[0]);
-  R3.playerHolder.add(mergedCar(CARS[sel]))}
+  R3.playerHolder.add(mergedCar(CARS[sel]).clone())}
  R3.playerHolder.visible=!land;
  var steerTilt=Math.max(-.3,Math.min(.3,((R.tx-R.x)*.5)))+(R.steerEff||0)*.35;
  R3.playerHolder.position.set(px,.68+jumpY,-(R.y||0)*14);
@@ -2295,8 +2306,8 @@ function drawRace3D(){
  window.__decorV50={id:circ.id,kind:circ.kind,dist:dist,speed:R.speed,photo:false};
  window.__camV50={fov:Math.round(R.fov*10)/10,camH:land?1.28:3.45,
   camBack:land?-.7:8.8,sp01:sp01};
- window.__race3dDebug={three:true,scene:true,player:sel,circ:circ.id,kind:circ.kind,
-  dist:Math.round(dist),land:land,pr:R3.pr,emaMs:Math.round(R3.ema*10)/10,
+ window.__race3dDebug={three:true,scene:true,ver:"v27",player:sel,circ:circ.id,kind:circ.kind,
+  dist:Math.round(dist),land:land,pr:R3.pr,resizes:R3.resizes||0,emaMs:Math.round(R3.ema*10)/10,
   calls:ctx.r.info.render.calls,triangles:ctx.r.info.render.triangles};
 }
 drawRace=function(){
@@ -2306,8 +2317,11 @@ drawRace=function(){
   return origDrawRace()}
  try{raceCv&& (raceCv.style.display="");
   if(R3&&R3.fx)R3.fx.style.display="";
+  if(R3&&!R3.cvBlack){R3.cvBlack=true;var cvb=$("cv");
+   if(cvb){var xb=cvb.getContext("2d");xb.fillStyle="#000";
+    xb.fillRect(0,0,cvb.width,cvb.height)}}
   drawRace3D()}
- catch(e){R3fail=true;
+ catch(e){R3fail=true;if(R3)R3.cvBlack=false;
   if(raceCv)raceCv.style.display="none";
   if(R3&&R3.fx)R3.fx.style.display="none";
   window.__race3dDebug={three:false,scene:false,err:String(e&&e.stack||e)};
