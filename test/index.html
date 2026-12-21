@@ -861,18 +861,43 @@ document.getElementById('lfProfileBack').addEventListener('click',function(){lfS
  function renderCodeEntry(){
   var mount=document.getElementById('lfPatronMount');if(!mount)return;
   if(patron()){mount.innerHTML='';return}
-  mount.innerHTML='<h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Accès</h3><div class="pGroup"><button class="profRow" id="lfPatronOpen" aria-label="Entrer un code d\'accès" aria-expanded="false"><span class="pi" aria-hidden="true">🔑</span><span class="pn" aria-hidden="true">Code d\'accès</span><span class="chev" aria-hidden="true">›</span></button></div><div id="lfPatronForm" hidden style="margin:12px 4px"><label for="lfPatronCode" style="display:block;color:#fff;font-weight:700;margin:0 0 6px">Code d\'accès</label><input id="lfPatronCode" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code d\'accès" style="width:100%;box-sizing:border-box;padding:14px;font-size:17px;border-radius:14px;border:2px solid #ffd94d;background:#111;color:#fff"><button id="lfPatronValidate" aria-label="Valider le code d\'accès" style="width:100%;padding:16px;border-radius:14px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:10px 0 6px">Valider</button><p id="lfPatronStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;min-height:1.4em"></p></div>';
+  /* Champ texte visible (pas password) : sur iPhone PWA + VoiceOver, le champ
+     masqué empêchait le menu Coller et l'ouverture fiable du clavier.
+     Bouton Coller explicite + saisie/dictée manuelle en secours. */
+  mount.innerHTML='<h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Accès</h3><div class="pGroup"><button class="profRow" id="lfPatronOpen" aria-label="Entrer un code d\'accès" aria-expanded="false" aria-controls="lfPatronForm"><span class="pi" aria-hidden="true">🔑</span><span class="pn" aria-hidden="true">Code d\'accès</span><span class="chev" aria-hidden="true">›</span></button></div>'
+  +'<div id="lfPatronForm" hidden style="margin:12px 4px">'
+  +'<label for="lfPatronCode" style="display:block;color:#fff;font-weight:700;margin:0 0 6px">Code d\'accès</label>'
+  +'<p id="lfPatronHelp" style="color:#d6d6dc;line-height:1.45;margin:0 0 8px">Touche le bouton Coller le code, ou touche le champ et écris ou dicte le code avec le micro du clavier.</p>'
+  +'<input id="lfPatronCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code d\'accès, champ de texte" aria-describedby="lfPatronHelp lfPatronStatus" placeholder="Écris ou dicte le code ici" style="width:100%;box-sizing:border-box;min-height:56px;padding:14px;font-size:17px;border-radius:14px;border:2px solid #ffd94d;background:#111;color:#fff;-webkit-user-select:text;user-select:text;touch-action:manipulation">'
+  +'<button type="button" id="lfPatronPaste" aria-label="Coller le code depuis le presse-papiers" style="width:100%;min-height:56px;padding:16px;border-radius:14px;border:2px solid #ffd94d;background:#2a2100;color:#ffd94d;font-size:17px;font-weight:900;cursor:pointer;margin:10px 0 6px">📋 Coller le code</button>'
+  +'<button type="button" id="lfPatronValidate" aria-label="Valider le code d\'accès" style="width:100%;min-height:56px;padding:16px;border-radius:14px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:4px 0 6px">Valider</button>'
+  +'<p id="lfPatronStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;min-height:1.4em"></p></div>';
   var open=document.getElementById('lfPatronOpen'),form=document.getElementById('lfPatronForm'),input=document.getElementById('lfPatronCode'),status=document.getElementById('lfPatronStatus');
-  open.addEventListener('click',function(){form.hidden=!form.hidden;open.setAttribute('aria-expanded',form.hidden?'false':'true');if(!form.hidden)input.focus()});
+  function clean(v){return String(v||'').toLowerCase().replace(/vingt[\s-]*et[\s-]*un/g,'21').replace(/[^a-z0-9]/g,'')}
   function validate(){
-   var code=(input.value||'').trim().toLowerCase();
-   if(code==='couronne21'){
+   if(clean(input.value)==='couronne21'){
     try{localStorage.setItem('lf_patron_v2','1')}catch(e){}
     input.value='';renderDashboard();renderCodeEntry();
     var btn=document.getElementById('lfDashboardBtn');if(btn)btn.focus();
-   }else{status.textContent='Code incorrect.';input.value='';input.focus()}
+    return true;
+   }
+   status.textContent='Code incorrect. Vérifie le code, puis touche Valider.';return false;
   }
+  open.addEventListener('click',function(){
+   form.hidden=!form.hidden;open.setAttribute('aria-expanded',form.hidden?'false':'true');
+   if(!form.hidden){status.textContent='Code d\'accès ouvert. Touche Coller le code, ou touche le champ pour écrire ou dicter.';document.getElementById('lfPatronPaste').focus()}
+  });
+  document.getElementById('lfPatronPaste').addEventListener('click',function(){
+   function manual(){status.textContent='Le collage automatique est bloqué par l\'iPhone. Touche le champ Code d\'accès, puis écris ou dicte le code avec le micro du clavier.';input.focus()}
+   if(!navigator.clipboard||!navigator.clipboard.readText){manual();return}
+   navigator.clipboard.readText().then(function(t){
+    if(!String(t||'').trim()){status.textContent='Le presse-papiers est vide. Copie d\'abord le code, ou écris-le ou dicte-le dans le champ.';input.focus();return}
+    input.value=String(t).trim();status.textContent='Code collé. Validation en cours.';
+    if(!validate())input.focus();
+   }).catch(manual);
+  });
   document.getElementById('lfPatronValidate').addEventListener('click',validate);
+  input.addEventListener('paste',function(){setTimeout(function(){if(clean(input.value)==='couronne21')validate()},0)});
   input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();validate()}});
  }
  renderDashboard();renderCodeEntry();
