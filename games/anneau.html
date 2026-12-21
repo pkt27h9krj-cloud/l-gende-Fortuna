@@ -14,9 +14,9 @@ html,body{height:100%;margin:0;background:#050505;color:var(--txt);font-family:s
 #hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none;z-index:5}
 #vie{font-size:15px;letter-spacing:.18em;color:var(--or2);text-shadow:0 0 12px rgba(216,178,92,.55);min-height:20px}
 #pauseBtn{pointer-events:auto;background:rgba(20,18,12,.72);border:1px solid rgba(216,178,92,.5);color:var(--or2);border-radius:999px;width:46px;height:46px;font-size:17px}
-#sous{position:fixed;left:18px;right:18px;bottom:calc(30px + env(safe-area-inset-bottom,0px));text-align:center;font-size:19px;line-height:1.45;color:#fff;text-shadow:0 2px 14px #000,0 0 3px #000;z-index:4;pointer-events:none;min-height:56px}
+#sous{position:fixed;left:18px;right:18px;bottom:calc(122px + env(safe-area-inset-bottom,0px));text-align:center;font-size:19px;line-height:1.45;color:#fff;text-shadow:0 2px 14px #000,0 0 3px #000;z-index:4;pointer-events:none;min-height:56px}
 #sous .qui{color:var(--or2);font-size:13px;letter-spacing:.28em;text-transform:uppercase;display:block;margin-bottom:4px}
-#indice{position:fixed;left:18px;right:18px;bottom:calc(112px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;color:var(--mut);letter-spacing:.06em;z-index:4;pointer-events:none}
+#indice{position:fixed;left:18px;right:18px;bottom:calc(196px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;color:var(--mut);letter-spacing:.06em;z-index:4;pointer-events:none}
 .ecran{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:center;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 26%,#171207 0%,#070605 58%,#030303 100%);overflow-y:auto}
 .ecran[hidden]{display:none}
 .anneau-visuel{width:118px;height:118px;border-radius:50%;border:3px solid var(--or);box-shadow:0 0 34px rgba(216,178,92,.5),inset 0 0 24px rgba(216,178,92,.35);margin-bottom:22px;animation:pulse 2.6s ease-in-out infinite;position:relative}
@@ -35,19 +35,50 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
 .petit{color:var(--mut);font-size:13px;line-height:1.55;max-width:340px;margin-top:18px}
 #flash{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(160,10,10,.75));opacity:0;pointer-events:none;z-index:6;transition:opacity .12s}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#commandes{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;flex-direction:column;gap:8px}
+#commandes[hidden]{display:none}
+#commandes .rangee{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#commandes .rangee2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+#commandes button{background:rgba(20,18,12,.82);border:1px solid rgba(216,178,92,.65);color:var(--or2);border-radius:12px;padding:13px 2px;font-size:14px;font-weight:700;min-height:50px}
+#commandes button:active,#commandes button:focus-visible{background:rgba(216,178,92,.38);outline:2px solid var(--or2);outline-offset:1px}
+#commandes button:disabled{opacity:.38}
+#chargement{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(3,3,3,.88);text-align:center;padding:28px}
+#chargement[hidden]{display:none}
+#chargement p{font-size:19px;line-height:1.5;color:var(--or2);max-width:340px;margin:0}
+#chargement button{background:linear-gradient(180deg,#e9c876,#b98f35);color:#171106;border:1px solid #f4dc9a;border-radius:14px;padding:16px 22px;font-size:17px;font-weight:750}
 </style></head><body>
 <canvas id="fond3d" aria-hidden="true"></canvas>
 <canvas id="fond" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div id="flash" aria-hidden="true"></div>
-<div id="zone" tabindex="-1" role="application" aria-label="Zone de jeu. Balayez vers un bruit pour frapper ou examiner. Touchez pour frapper devant vous ou continuer. Balayez vers le bas pour esquiver."></div>
+<div id="zone" aria-hidden="true"></div>
 <div id="hud" hidden>
   <div id="vie" aria-hidden="true"></div>
   <button id="pauseBtn" aria-label="Pause">❚❚</button>
 </div>
 <div id="indice" aria-hidden="true"></div>
 <div id="sous" aria-hidden="true"></div>
-<div id="live" class="sr" aria-live="polite"></div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<nav id="commandes" aria-label="Commandes du jeu" hidden>
+  <div class="rangee">
+    <button type="button" class="btn-secteur" data-secteur="0">◀ Gauche</button>
+    <button type="button" class="btn-secteur" data-secteur="1">↖ Avant gauche</button>
+    <button type="button" class="btn-secteur" data-secteur="2">▲ Devant</button>
+    <button type="button" class="btn-secteur" data-secteur="3">↗ Avant droite</button>
+    <button type="button" class="btn-secteur" data-secteur="4">Droite ▶</button>
+  </div>
+  <div class="rangee2">
+    <button type="button" id="btn-esquive">⬇ Esquiver</button>
+    <button type="button" id="btn-continuer">Continuer</button>
+    <button type="button" id="btn-direction">Où est-il ?</button>
+    <button type="button" id="btn-pause-commandes">❚❚ Pause</button>
+  </div>
+</nav>
+<div id="chargement" hidden role="alertdialog" aria-labelledby="chargement-texte">
+  <p id="chargement-texte">Chargement des voix…</p>
+  <button type="button" id="btn-chargement-reessayer" hidden>Réessayer le chargement</button>
+  <button type="button" id="btn-chargement-menu" hidden>Retour au menu</button>
+</div>
 
 <section class="ecran" id="ecran-menu" aria-label="Menu principal">
   <div class="anneau-visuel" aria-hidden="true"></div>
@@ -79,13 +110,14 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
   <h1 style="font-size:28px">Comment jouer</h1>
   <div class="texte-aide">
     <p><b>Vous ne bougez pas.</b> Les ennemis viennent à vous, toujours devant : à gauche, en avant à gauche, devant, en avant à droite, à droite. Jamais derrière.</p>
-    <p><b>Frapper au couteau :</b> balayez l'écran vers le bruit de l'ennemi. Touchez l'écran pour frapper devant vous.</p>
-    <p><b>Le timing est tout.</b> Trop tôt, votre lame fend le vide et l'ennemi en profite pour bondir. Trop tard, c'est lui qui vous touche. Attendez ses pas, son souffle, le vent de son arme : quand il est tout près et qu'il s'apprête à frapper, c'est le moment.</p>
-    <p><b>Esquiver :</b> balayez vers le bas pour reculer d'un pas. S'il frappe dans le vide, il est à découvert : frappez-le pendant qu'il se relève.</p>
-    <p><b>Hors combat :</b> balayez vers un bruit pour l'examiner, touchez pour continuer la conversation.</p>
+    <p><b>Frapper au couteau :</b> balayez l'écran vers le bruit de l'ennemi, ou utilisez les boutons Frapper à gauche, en avant à gauche, devant, en avant à droite et à droite, en bas de l'écran. Avec VoiceOver, placez le curseur sur le bouton du bon côté, écoutez l'ennemi approcher, puis touchez deux fois au bon moment. Le balayage n'est jamais le seul moyen de jouer.</p>
+    <p><b>Le timing est tout.</b> Trop tôt, votre lame fend le vide et l'ennemi avance : esquivez ou contre-attaquez. Trop tard, il est déjà dans votre garde et vous touchez en étant touché. Attendez ses pas, son souffle, le vent de son arme : quand il est tout près et qu'il s'apprête à frapper, c'est le moment.</p>
+    <p><b>Esquiver :</b> balayez vers le bas ou touchez le bouton Esquiver pour reculer d'un pas. L'esquive coûte du souffle : enchaîner les esquives sans frapper vous épuise et elle devient indisponible un moment. S'il frappe dans le vide, il est à découvert : frappez-le pendant qu'il se relève.</p>
+    <p><b>Hors combat :</b> balayez vers un bruit pour l'examiner, ou touchez les boutons Examiner à gauche, devant ou à droite. Le bouton Continuer passe la réplique en cours. Le bouton « Où est-il ? » redit la direction de l'ennemi et vos cœurs, sans parler par-dessus les voix.</p>
+    <p><b>Retours VoiceOver :</b> trop tôt, trop tard, à côté, touché, coup parfait, direction et cœurs sont annoncés brièvement, jamais par-dessus une voix du jeu. Les répliques elles-mêmes ne sont pas relues par VoiceOver : ce sont les voix générées que vous entendez.</p>
     <p><b>Votre vie s'entend :</b> plus votre cœur cogne vite, plus vous êtes blessé. Lina se cache pendant les combats et ressort après pour vous soigner.</p>
     <p><b>Pause :</b> bouton en haut à droite, ou touchez l'écran avec deux doigts.</p>
-    <p class="petit">Transparence : les voix de Karim, Lina et des autres personnages sont des voix générées par intelligence artificielle. La plupart des effets sont synthétisés en direct par le jeu ; l'ambiance du bar est un enregistrement réel de restaurant, domaine public (stephan, via Wikimedia). Aucune voix du téléphone n'est utilisée. Les décors, Lina et les ennemis sont affichés en 3D (Three.js) dans la direction de leurs bruits ; si la 3D ne peut pas démarrer, l'ancien fond dessiné reprend la main, sans rien changer au jeu.</p>
+    <p class="petit">Transparence : les voix de Karim, Lina et des autres personnages sont des voix générées par intelligence artificielle. La plupart des effets sont synthétisés en direct par le jeu, y compris la chaîne et la visée du sniper ; l'ambiance du bar est un enregistrement réel de restaurant, domaine public (stephan, via Wikimedia). Aucune voix du téléphone n'est utilisée. Les décors, Lina et les ennemis sont affichés en 3D (Three.js) dans la direction de leurs bruits ; si la 3D ne peut pas démarrer, l'ancien fond dessiné reprend la main, sans rien changer au jeu.</p>
   </div>
   <nav class="menu" style="margin-top:20px"><button id="btn-aide-retour" class="principal">Retour</button></nav>
 </section>
@@ -150,7 +182,7 @@ function jugerCoup(dist,fenetre){
   if(dist>fenetre[1])return 'tot';
   if(dist<fenetre[0])return 'tard';
   var c=(fenetre[0]+fenetre[1])/2, demi=(fenetre[1]-fenetre[0])/2;
-  return Math.abs(dist-c)<=demi*0.45?'parfait':'touche';
+  return Math.abs(dist-c)<=demi*0.55?'parfait':'touche'; /* fenêtre parfaite large en temps, atteignable en écoutant */
 }
 var COMBATS={
   combat1:{pv:2,distDepart:5.2,fenetre:[0.95,2.3],pas:0.62,intervallePas:980,armement:1250,degats:1,feinte:0,changeCote:0,secteur:0},
@@ -167,25 +199,43 @@ function creerEnnemi(cfg,rng){
   return {cfg:cfg,pv:cfg.pv,dist:cfg.distDepart,
     secteur:(cfg.secteur==null?Math.floor(rng()*5):cfg.secteur),
     etat:'approche', /* approche | armement | decouvert | recule | fini */
-    tEtat:0,tPas:350,feintes:0,pasDepuisCote:99};
+    tEtat:0,tPas:1400,feintes:0,pasDepuisCote:99,pauseApproche:0,distArmement:1.55};
+  /* tPas initial long : le temps d'entendre la direction annoncée et de
+     placer le curseur VoiceOver sur le bon bouton avant le premier pas. */
 }
 function creerCombat(cfg,vie,rng){
   return {vie:vie,ennemi:creerEnnemi(cfg,rng),temps:0,reposJusqua:0,esquiveJusqua:0,
+    prochaineEsquive:0,endurance:3,regenEndurance:0,esquivesSansCoup:0,ratesConsec:0,
     fini:false,victoire:false,stats:{coups:0,parfaits:0,rates:0,blessures:0,esquives:0}};
 }
-/* Avance le combat de dt ms. Retourne les événements à sonoriser. */
+/* Avance le combat de dt ms. Retourne les événements à sonoriser.
+   Approche CONTINUE : la distance baisse entre les pas (les pas sont les
+   repères sonores, pas des téléportations). Le coup parfait est donc
+   atteignable à tout instant de la fenêtre, et « trop tard » existe :
+   pendant l'armement, l'ennemi continue de se rapprocher jusqu'à 0,9 m,
+   sous le bas de la fenêtre. */
 function avancerCombat(c,dt,rng){
   rng=rng||Math.random;
   var ev=[],e=c.ennemi;
   if(c.fini)return ev;
   c.temps+=dt;e.tEtat+=dt;
+  if(c.endurance<3){c.regenEndurance+=dt;
+    if(c.regenEndurance>=4200){c.endurance++;c.regenEndurance=0;}}
   if(e.etat==='approche'){
+    if(e.pauseApproche>0)e.pauseApproche-=dt;
+    else e.dist-=(e.cfg.pas/e.cfg.intervallePas)*dt;
     e.tPas-=dt;
+    if(e.dist<=1.55){
+      e.dist=Math.max(e.dist,1.3);e.distArmement=e.dist;e.etat='armement';e.tEtat=0;
+      ev.push({type:'armement',secteur:e.secteur,dist:e.dist,duree:e.cfg.armement});
+      return ev;
+    }
     if(e.tPas<=0){
       e.tPas=e.cfg.intervallePas*(0.82+rng()*0.36);
       /* feinte : il s'arrête, recule d'un pas, retient son souffle */
       if(e.cfg.feinte&&e.dist<3.4&&e.dist>2.2&&rng()<e.cfg.feinte){
-        e.dist+=0.55;e.feintes++;ev.push({type:'feinte',secteur:e.secteur,dist:e.dist});return ev;
+        e.dist+=0.55;e.pauseApproche=520;e.feintes++;
+        ev.push({type:'feinte',secteur:e.secteur,dist:e.dist});return ev;
       }
       /* changement de côté LISIBLE : jamais deux fois de suite, jamais tard
          (dist>2.6), et tick dédié au déplacement — aucun pas simultané,
@@ -197,12 +247,11 @@ function avancerCombat(c,dt,rng){
           e.tPas=e.cfg.intervallePas*0.62;
           ev.push({type:'cote',secteur:e.secteur,depuis:depuis,dist:e.dist});return ev;}
       }
-      e.dist-=e.cfg.pas;
       ev.push({type:'pas',secteur:e.secteur,dist:Math.max(e.dist,0.8)});
-      if(e.dist<=1.55){e.dist=Math.max(e.dist,1.25);e.etat='armement';e.tEtat=0;
-        ev.push({type:'armement',secteur:e.secteur,dist:e.dist,duree:e.cfg.armement});}
     }
   }else if(e.etat==='armement'){
+    var prog=Math.min(1,e.tEtat/Math.max(1,e.cfg.armement));
+    e.dist=e.distArmement-(e.distArmement-0.9)*prog; /* il entre dans la garde : trop tard devient possible */
     if(e.tEtat>=e.cfg.armement){
       /* il frappe : esquive active = il fend le vide, à découvert */
       if(c.temps<c.esquiveJusqua){
@@ -223,50 +272,62 @@ function avancerCombat(c,dt,rng){
   }
   return ev;
 }
-/* Coup de couteau du joueur vers un secteur. Retourne le résultat. */
+/* Coup de couteau du joueur vers un secteur. Retourne le résultat.
+   Un coup raté près de la fenêtre n'est plus un dégât garanti : l'ennemi
+   avance un peu et arme à durée pleine, l'esquive reste possible après
+   une courte récupération, et un contre dans la fenêtre reste jouable. */
 function frapper(c,secteur){
-  var e=c.ennemi;
+  var e=c.ennemi,distAvant=e.dist;
   if(c.fini)return {resultat:'fini'};
   if(c.temps<c.reposJusqua)return {resultat:'repos'};
   c.stats.coups++;
-  if(secteur!==e.secteur){
-    c.stats.rates++;c.reposJusqua=c.temps+1250;
-    e.dist=Math.max(1.3,e.dist-0.9); /* puni : il bondit dans l'ouverture, déjà en plein élan */
-    if(e.dist<=1.6&&e.etat==='approche'){e.etat='armement';e.tEtat=e.cfg.armement*0.45;}
-    else if(e.etat==='approche')e.tPas=Math.min(e.tPas,260);
-    return {resultat:'cote',secteurEnnemi:e.secteur,dist:e.dist};
+  function rate(resultat){
+    c.stats.rates++;c.ratesConsec++;
+    /* ratés enchaînés (spam sans écouter) : récupération de plus en plus
+       longue. Un raté isolé d'un joueur qui écoute reste à 620 ms. */
+    c.reposJusqua=c.temps+620+380*Math.min(3,c.ratesConsec-1);
+    if(e.etat==='approche'){
+      e.dist=Math.max(1.45,e.dist-0.45); /* il profite de l'ouverture, sans bondir dans la garde */
+      if(e.dist<=1.55){e.distArmement=e.dist;e.etat='armement';e.tEtat=0;}
+      else e.tPas=Math.min(e.tPas,300);
+    }
+    return {resultat:resultat,secteurEnnemi:e.secteur,dist:e.dist,distImpact:distAvant};
   }
-  var j=jugerCoup(e.dist,e.cfg.fenetre);
+  if(secteur!==e.secteur)return rate('cote');
+  var j=(e.etat==='decouvert')?'parfait':jugerCoup(e.dist,e.cfg.fenetre); /* à découvert après une esquive : le contre est parfait, jamais « trop tard » */
   /* Gilet : le parfait se joue aussi au timing du vent de l'arme (armement
      bien engagé ou ennemi à découvert), pas seulement sur un pas de chance. */
   if(j==='touche'&&e.cfg.armure&&(e.etat==='decouvert'||(e.etat==='armement'&&e.tEtat>=e.cfg.armement*0.4)))j='parfait';
-  if(j==='tot'){
-    c.stats.rates++;c.reposJusqua=c.temps+1250;
-    e.dist=Math.max(1.3,e.dist-0.9);
-    if(e.dist<=1.6&&e.etat==='approche'){e.etat='armement';e.tEtat=e.cfg.armement*0.45;}
-    else if(e.etat==='approche')e.tPas=Math.min(e.tPas,260);
-    return {resultat:'tot',dist:e.dist};
-  }
+  if(j==='tot')return rate('tot');
   if(j==='tard'){ /* il est déjà dans votre garde : vous touchez, il vous touche aussi */
-    e.pv-=1;c.vie-=1;c.stats.blessures++;c.reposJusqua=c.temps+700;
+    e.pv-=1;c.stats.blessures++;c.reposJusqua=c.temps+700;c.esquivesSansCoup=0;c.ratesConsec=0;
     if(e.pv<=0){c.fini=true;c.victoire=true;e.etat='fini';}
-    else{e.etat='recule';e.tEtat=0;e.dist=2.8;e.tPas=700;}
+    else{c.vie-=1;e.etat='recule';e.tEtat=0;e.dist=2.8;e.tPas=700;}
     if(c.vie<=0&&!c.victoire){c.fini=true;c.victoire=false;}
-    return {resultat:'tard',pvEnnemi:e.pv,vie:c.vie,victoire:c.victoire};
+    return {resultat:'tard',pvEnnemi:e.pv,vie:c.vie,victoire:c.victoire,distImpact:distAvant};
   }
-  if(e.cfg.armure&&j!=='parfait'){c.stats.rates++;c.reposJusqua=c.temps+620;
+  if(e.cfg.armure&&j!=='parfait'){c.stats.rates++;c.ratesConsec++;c.reposJusqua=c.temps+620+380*Math.min(3,c.ratesConsec-1);
     e.etat='recule';e.tEtat=0;e.dist=2.9;e.tPas=700;
-    return {resultat:'armure',pvEnnemi:e.pv,dist:e.dist};}
+    return {resultat:'armure',pvEnnemi:e.pv,dist:e.dist,distImpact:distAvant};}
   var deg=(j==='parfait')?2:1;
   if(j==='parfait')c.stats.parfaits++;
-  e.pv-=deg;c.reposJusqua=c.temps+520;
+  e.pv-=deg;c.reposJusqua=c.temps+480;c.esquivesSansCoup=0;c.ratesConsec=0;
   if(e.pv<=0){c.fini=true;c.victoire=true;e.etat='fini';}
   else{e.etat='recule';e.tEtat=0;e.dist=3.0;e.tPas=750;}
-  return {resultat:j,pvEnnemi:e.pv,victoire:c.victoire,dist:e.dist};
+  return {resultat:j,pvEnnemi:e.pv,victoire:c.victoire,dist:e.dist,distImpact:distAvant};
 }
+/* Esquive : possible même pendant la récupération d'un coup raté (c'est
+   la sortie de secours), mais elle coûte du souffle — 3 charges, une
+   régénérée toutes les 4,2 s, et un délai qui grandit si on esquive en
+   boucle sans jamais frapper. Spammer l'esquive ne rend plus invulnérable
+   et ne gagne jamais le combat. */
 function esquiver(c){
-  if(c.fini||c.temps<c.reposJusqua)return false;
-  c.esquiveJusqua=c.temps+620;c.reposJusqua=c.temps+260; /* contre possible dès qu'il fend le vide */
+  if(c.fini)return false;
+  if(c.temps<c.prochaineEsquive||c.endurance<=0)return false;
+  c.endurance--;c.regenEndurance=0;c.esquivesSansCoup++;
+  c.esquiveJusqua=c.temps+520;
+  c.prochaineEsquive=c.temps+1700+650*Math.min(3,c.esquivesSansCoup-1);
+  c.reposJusqua=Math.max(c.reposJusqua,c.temps+520); /* contre possible dès qu'il fend le vide */
   return true;
 }
 if(typeof module!=='undefined'&&module.exports){
@@ -281,7 +342,8 @@ var $=function(id){return document.getElementById(id);};
 var NS_EMP='lf-jdb4b0bdxj-'; /* même namespace countapi que l'accueil (empire) */
 function hitEmpire(k){try{fetch('https://countapi.mileshilliard.com/api/v1/hit/'+NS_EMP+k,{mode:'cors',keepalive:true}).catch(function(){});}catch(e){}}
 var SAVE_KEY='anneau_save';
-var save={chapitre:1,chapitreMax:1,checkpoint:'intro',vie:6,termine:false,termine1:false,sousTitres:true,
+var save={chapitre:1,chapitreMax:1,chapitreDebloque:1,chapitreTermine:0,checkpoint:'intro',vie:6,termine:false,termine1:false,sousTitres:true,
+  choixYanis:null,choixCollectionneur:null,
   stats:{coups:0,parfaits:0,rates:0,blessures:0,esquives:0,morts:0}};
 try{var s0=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
   if(s0&&typeof s0==='object'){var stats0=s0.stats;Object.assign(save,s0);
@@ -290,14 +352,38 @@ try{var s0=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
     Object.keys(save.stats).forEach(function(k){if(!isFinite(save.stats[k]))save.stats[k]=0;});
     if(!isFinite(save.chapitre)||save.chapitre<1)save.chapitre=1;
     if(!isFinite(save.chapitreMax)||save.chapitreMax<1)save.chapitreMax=save.chapitre;
+    /* Migration anciennes sauvegardes : on ne re-verrouille jamais un
+       chapitre déjà terminé ni la progression déjà acquise (chapitreMax
+       d'avant valait déblocage). Une sauvegarde vierge n'a que le 1. */
+    if(s0.chapitreTermine==null||!isFinite(save.chapitreTermine)||save.chapitreTermine<0)
+      save.chapitreTermine=0;
+    if(save.termine1)save.chapitreTermine=Math.max(save.chapitreTermine,1);
+    if(save.checkpoint==='fin-jeu')save.chapitreTermine=10;
+    if(s0.chapitreDebloque==null||!isFinite(save.chapitreDebloque)||save.chapitreDebloque<1)
+      save.chapitreDebloque=Math.max(1,Math.min(10,save.chapitreTermine+1),
+        Math.min(10,save.chapitreMax||1));
+    save.chapitreDebloque=Math.max(1,Math.min(10,Math.max(save.chapitreDebloque,
+      save.chapitreTermine+1)));
+    save.chapitreMax=save.chapitreDebloque;
     if(!isFinite(save.vie))save.vie=6;
     if(typeof save.sousTitres!=='boolean')save.sousTitres=true;
   }}catch(e){}
 function sauver(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+/* Déblocage SEQUENTIEL : seul un chapitre terminé ouvre le suivant.
+   Entrer dans un chapitre ne débloque plus rien. */
+function terminerChapitre(n){
+  if(!isFinite(n)||n<1||n>10)return;
+  save.chapitreTermine=Math.max(save.chapitreTermine||0,n);
+  if(n===1)save.termine1=true;
+  save.chapitreDebloque=Math.max(save.chapitreDebloque||1,Math.min(10,n+1));
+  save.chapitreMax=save.chapitreDebloque;sauver();
+}
 var mode='menu'; /* menu | dialogue | examen | combat | fin */
 var enPause=false, generation=0; /* génération : invalide les scènes abandonnées */
 var vie=6, combat=null, combatCfg=null, checkpointActuel='intro', chapitreActuel=1, animCouteau=null, ambianceLieu='appartement';
 var voixOccupee=false, passerVoix=null, examen=null;
+var etatLina='pres'; /* pres | cache | capturee | vitre | absente : cohérence histoire/visuel/son */
+var mortEnAttente=false;
 
 /* ---------- Moteur audio spatial (HRTF) ---------- */
 var AC=null,master=null,bruitBlanc=null,bruitBrun=null,ambiance=null;
@@ -342,7 +428,7 @@ function enveloppe(g,t0,attaque,crete,duree){
 /* Bruit filtré spatialisé — brique de base de tous les effets synthétisés.
    Chaque occurrence varie (fréquence, durée, gain) : zéro boucle perceptible. */
 function souffle(o){
-  if(!AC)return;
+  if(!AC||enPause)return; /* pause : rien ne s'accumule, pas de rafale à la reprise */
   var t0=AC.currentTime+(o.retard||0);
   var src=AC.createBufferSource();src.buffer=o.brun?bruitBrun:bruitBlanc;
   src.loop=true;src.playbackRate.value=o.vitesse||1;
@@ -355,7 +441,7 @@ function souffle(o){
   src.start(t0,Math.random()*3);src.stop(t0+o.duree+0.1);
 }
 function ton(o){
-  if(!AC)return;
+  if(!AC||enPause)return;
   var t0=AC.currentTime+(o.retard||0);
   var osc=AC.createOscillator();osc.type=o.forme||'sine';
   osc.frequency.setValueAtTime(o.f0,t0);
@@ -437,6 +523,22 @@ function sonTelephone(angle,dist){
     ton({angle:angle,dist:dist,f0:1560,gain:0.06,duree:0.16,forme:'triangle',retard:i*0.42});}
   souffle({angle:angle,dist:dist,f0:240,q:4,gain:0.12,duree:0.8,brun:true}); /* vibration sur la table */
 }
+function sonChaine(angle,dist,fort){
+  /* maillons métalliques synthétisés : tintements aigus irréguliers,
+     spatialisés sur l'ennemi — la chaîne promise par le dialogue. */
+  var n=fort?7:4;
+  for(var i=0;i<n;i++)ton({angle:angle+rnd(-4,4),dist:dist,f0:rnd(2400,5200),
+    gain:(fort?0.075:0.04)*rnd(0.6,1.2),duree:rnd(0.05,0.12),forme:'square',attaque:0.001,retard:i*rnd(0.045,0.085)});
+  souffle({angle:angle,dist:dist,f0:rnd(3200,4600),q:2.2,gain:fort?0.07:0.035,duree:0.22});
+}
+function sonViseeSniper(angle,dist,duree){
+  /* visée synthétisée : sifflement qui monte + cliquetis de culasse au
+     départ — le signal d'esquive promis par le dialogue. */
+  var d=Math.max(0.35,(duree||900)/1000*0.9);
+  souffle({angle:angle,dist:dist,f0:1500,f1:3400,q:5,gain:0.075,duree:d,attaque:d*0.75});
+  ton({angle:angle,dist:dist,f0:2600,f1:1900,gain:0.05,duree:0.07,forme:'square',attaque:0.001});
+  ton({angle:angle,dist:dist,f0:1900,f1:1500,gain:0.045,duree:0.07,forme:'square',attaque:0.001,retard:0.11});
+}
 function sonFuite(angle,dist){
   for(var i=0;i<5;i++)setTimeout(function(k){return function(){sonPas(angle,dist+k*1.1,true);};}(i),i*210);
   souffle({angle:angle,dist:dist+2,f0:600,f1:1600,q:1,gain:0.14,duree:0.7,attaque:0.2}); /* fenêtre, pluie */
@@ -451,24 +553,26 @@ function demarrerAmbiance(){
   var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;
   var pg=AC.createGain();pg.gain.value=0.11;
   src.connect(f);f.connect(pg);pg.connect(noeudSpatial(58,4.5,ambiance));src.start(0,1.7);
+  window._ambAppPluie=pg;
   /* respiration de la pluie : gain qui erre au hasard */
-  (function errer(){if(!AC)return;pg.gain.linearRampToValueAtTime(rnd(0.07,0.17),AC.currentTime+rnd(2.5,6));
+  (function errer(){if(!AC)return;
+    if(ambianceLieu==='appartement'&&!enPause)pg.gain.linearRampToValueAtTime(rnd(0.07,0.17),AC.currentTime+rnd(2.5,6));
     setTimeout(errer,rnd(2600,6200));})();
   /* gouttes irrégulières sur la vitre */
   (function goutte(){if(!AC)return;
-    if(mode!=='combat')ton({angle:rnd(42,72),dist:rnd(3.4,5),f0:rnd(1400,2600),f1:rnd(700,1100),gain:rnd(0.015,0.05),duree:0.09});
+    if(ambianceLieu==='appartement'&&mode!=='combat'&&!enPause)ton({angle:rnd(42,72),dist:rnd(3.4,5),f0:rnd(1400,2600),f1:rnd(700,1100),gain:rnd(0.015,0.05),duree:0.09});
     setTimeout(goutte,rnd(180,1900));})();
   /* horloge murale devant, tic-tac légèrement irrégulier */
   var tic=true;
   (function horloge(){if(!AC)return;
-    if(mode!=='combat')ton({angle:6,dist:3.6,f0:tic?2100:1750,gain:0.035,duree:0.03,forme:'square'});
+    if(ambianceLieu==='appartement'&&mode!=='combat'&&!enPause)ton({angle:6,dist:3.6,f0:tic?2100:1750,gain:0.035,duree:0.03,forme:'square'});
     tic=!tic;setTimeout(horloge,1000+rnd(-28,28));})();
   /* frigo à gauche : ronronnement très bas */
   var osc=AC.createOscillator();osc.type='sine';osc.frequency.value=104;
   var og=AC.createGain();og.gain.value=0.032;
-  osc.connect(og);og.connect(noeudSpatial(-62,4,ambiance));osc.start();
+  osc.connect(og);og.connect(noeudSpatial(-62,4,ambiance));osc.start();window._ambAppFrigo=og;
   /* voiture lointaine de temps en temps, traverse de gauche à droite */
-  (function voiture(){setTimeout(function(){if(!AC||mode==='combat'){voiture();return;}
+  (function voiture(){setTimeout(function(){if(!AC||mode==='combat'||enPause||ambianceLieu!=='appartement'){voiture();return;}
     var t0=AC.currentTime,src2=AC.createBufferSource();src2.buffer=bruitBrun;src2.loop=true;
     var f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=420;
     var g2=AC.createGain();g2.gain.setValueAtTime(0.0001,t0);
@@ -483,39 +587,171 @@ function baisserAmbiance(niveau){
   if(ambiance&&AC)ambiance.gain.linearRampToValueAtTime(niveau,AC.currentTime+0.8);
 }
 
-/* ---------- Voix générées par IA (pattern flammes-voix) ---------- */
-var VOIX={},voixPretes=false,buffersVoix={};
-function chargerVoix(){
-  var bases=['','../games/','games/'];
-  (function essayer(i){
-    if(i>=bases.length)return;
-    /* Tout ou rien, dans l'ordre des fichiers : aucune course entre bases,
-       aucun doublon de réplique tranché au hasard de l'arrivée réseau. */
-    Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61].map(function(k){
-      return fetch(bases[i]+'anneau-voix-'+k+'.txt').then(function(r){
-        if(!r.ok)throw 0;return r.json();});
-    })).then(function(parts){
-      VOIX={};parts.forEach(function(j){Object.assign(VOIX,j);});voixPretes=true;
-    }).catch(function(){essayer(i+1);});
-  })(0);
-}
+/* ---------- Voix générées par IA : chargement PROGRESSIF par chapitre ----------
+   Avant : les 62 fichiers (24 Mo) en bloc, aucune voix avant la fin, et un
+   échec relançait tout sur 3 bases (jusqu'à ~73 Mo). Maintenant : seuls les
+   fichiers du chapitre joué (+ les 2 fichiers partagés soin/directions),
+   message de chargement visuel et VoiceOver, cache navigateur, reprise
+   fichier par fichier sans retélécharger ce qui est déjà là, préchargement
+   silencieux du chapitre suivant. */
+var VOIX={},buffersVoix={},fichiersVoix={},promessesVoix={},baseVoix=null;
+var FICHIERS_CHAPITRE={1:[0,1],2:[0,1,2,3,4,5],3:[0,1,6,7,8,9,10,11,12,13],
+  4:[0,1,13,14,15,16,17,18,19],5:[0,1,19,20,21,22,23,24,25,26,27],
+  6:[0,1,27,28,29,30,31,32,33],7:[0,1,33,34,35,36,37,38,39],
+  8:[0,1,39,40,41,42,43,44,45],9:[0,1,45,46,47,48,49,50,51,52,53,54],
+  10:[0,1,24,54,55,56,57,58,59,60,61]}; /* 24 = suite du choix Yanis à l'épilogue */
 function b64VersBuffer(b64){
   var bin=atob(b64),u=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return u.buffer;
 }
-/* Décodage À LA DEMANDE dans dire() : pré-décoder les 781 clips retenait
-   des centaines de Mo de PCM et risquait le rechargement d'onglet iPhone. */
 function predecoderVoix(){}
+function chargerFichierVoix(k){
+  if(fichiersVoix[k])return Promise.resolve(true);
+  if(promessesVoix[k])return promessesVoix[k];
+  var bases=baseVoix!=null?[baseVoix]:['','../games/','games/'];
+  function essayerBase(i,essai){
+    if(i>=bases.length)return Promise.reject(new Error('voix '+k));
+    var url=bases[i]+'anneau-voix-'+k+'.txt';
+    var viaCache=(window.caches?caches.open('anneau-voix-v1').then(function(cache){
+      return cache.match(url).then(function(hit){
+        if(hit)return hit;
+        return fetch(url).then(function(r){
+          if(!r.ok)throw 0;
+          try{cache.put(url,r.clone());}catch(e){}
+          return r;});
+      });
+    }):fetch(url).then(function(r){if(!r.ok)throw 0;return r;}));
+    return viaCache.then(function(r){return r.json();}).then(function(j){
+      baseVoix=bases[i];
+      fichiersVoix[k]=Object.keys(j);
+      Object.assign(VOIX,j);
+      return true;
+    }).catch(function(){
+      if(essai<2)return new Promise(function(res){setTimeout(res,700*(essai+1));})
+        .then(function(){return essayerBase(i,essai+1);});
+      return essayerBase(i+1,0);
+    });
+  }
+  promessesVoix[k]=essayerBase(0,0).then(function(v){delete promessesVoix[k];return v;},
+    function(e){delete promessesVoix[k];throw e;});
+  return promessesVoix[k];
+}
+function purgerVoix(chapitre){
+  /* borne la mémoire : garde chapitre courant + suivant + partagés */
+  var garder={};
+  (FICHIERS_CHAPITRE[chapitre]||[]).concat(FICHIERS_CHAPITRE[chapitre+1]||[],
+    FICHIERS_CHAPITRE[chapitreActuel]||[],FICHIERS_CHAPITRE[chapitreActuel+1]||[])
+    .forEach(function(k){garder[k]=1;});
+  Object.keys(fichiersVoix).forEach(function(k){
+    if(!garder[k]){fichiersVoix[k].forEach(function(cle){delete VOIX[cle];});
+      delete fichiersVoix[k];}
+  });
+}
+var chargementEnCours=false;
+function chargerVoixChapitre(chapitre,gen,silencieux){
+  var fichiers=FICHIERS_CHAPITRE[chapitre]||FICHIERS_CHAPITRE[1];
+  var manquants=fichiers.filter(function(k){return !fichiersVoix[k];});
+  if(!manquants.length){purgerVoix(chapitre);return Promise.resolve(true);}
+  var fait=0,total=manquants.length;
+  function montrer(texte,echec){
+    if(silencieux)return;
+    $('chargement').hidden=false;
+    $('chargement-texte').textContent=texte;
+    $('btn-chargement-reessayer').hidden=!echec;
+    $('btn-chargement-menu').hidden=!echec;
+    if(echec)$('btn-chargement-reessayer').focus();
+  }
+  function cacher(){if(!silencieux)$('chargement').hidden=true;}
+  if(!silencieux){
+    chargementEnCours=true;
+    montrer('Chargement des voix du chapitre '+chapitre+'… 0 sur '+total+'.');
+    annoncer('Chargement des voix du chapitre '+chapitre+'. Un instant.',true);
+  }
+  function tentative(){
+    fait=0;
+    return Promise.all(manquants.map(function(k){
+      return chargerFichierVoix(k).then(function(){
+        fait++;
+        if(!silencieux)montrer('Chargement des voix du chapitre '+chapitre+'… '+fait+' sur '+total+'.');
+      });
+    })).then(function(){
+      cacher();chargementEnCours=false;purgerVoix(chapitre);
+      if(!silencieux)annoncer('Voix chargées. Le chapitre '+chapitre+' commence.',true);
+      return true;
+    }).catch(function(){
+      if(silencieux)return false; /* préchargement : on réessaiera au besoin, fichiers déjà là conservés */
+      montrer('Le chargement des voix a échoué. Vérifiez la connexion, puis réessayez : ce qui est déjà chargé ne sera pas retéléchargé.',true);
+      annoncer('Chargement des voix échoué. Bouton Réessayer le chargement, ou Retour au menu.',true);
+      return new Promise(function(resoudre){
+        var fini=false;
+        function nettoyer(){
+          $('btn-chargement-reessayer').removeEventListener('click',reessayer);
+          $('btn-chargement-menu').removeEventListener('click',menu);
+        }
+        function reessayer(){if(fini)return;fini=true;nettoyer();
+          manquants=fichiers.filter(function(k){return !fichiersVoix[k];});
+          total=manquants.length;
+          montrer('Nouvel essai de chargement…');
+          tentative().then(resoudre);}
+        function menu(){if(fini)return;fini=true;nettoyer();cacher();
+          chargementEnCours=false;retourMenu();resoudre(false);}
+        $('btn-chargement-reessayer').addEventListener('click',reessayer);
+        $('btn-chargement-menu').addEventListener('click',menu);
+        (function surveiller(){
+          if(fini)return;
+          if(gen!=null&&gen!==generation){fini=true;nettoyer();cacher();
+            chargementEnCours=false;resoudre(false);return;}
+          setTimeout(surveiller,300);
+        })();
+      });
+    });
+  }
+  return tentative();
+}
+function prechargerChapitreSuivant(chapitre){
+  if(chapitre<10)setTimeout(function(){
+    if(chapitreActuel===chapitre)chargerVoixChapitre(chapitre+1,null,true);},20000);
+}
 var QUI={K:'Karim',L:'Lina',V:"L'homme",C:'Le Collectionneur'};
+/* Sous-titre VISUEL uniquement (aria-hidden) : VoiceOver ne relit plus les
+   répliques par-dessus les voix générées. */
 function sousTitre(qui,texte){
-  $('live').textContent=(qui?QUI[qui]+' : ':'')+texte;
-  if(save.sousTitres)$('sous').innerHTML=(qui?'<span class="qui">'+QUI[qui]+'</span>':'')+texte;
+  if(save.sousTitres&&texte)$('sous').innerHTML=(qui?'<span class="qui">'+QUI[qui]+'</span>':'')+texte;
   else $('sous').innerHTML='';
 }
-function indice(t){$('indice').textContent=t||'';}
-/* Dit une réplique spatialisée. Résolue à la fin du clip, ou au toucher (passer).
-   Sans clip (réseau coupé) : durée estimée, sous-titre + VoiceOver prennent le relais. */
+var dernierIndice='';
+function indice(t){
+  $('indice').textContent=t||'';
+  if(t&&t!==dernierIndice&&mode==='examen')annoncer(t);
+  dernierIndice=t||'';
+}
+/* Annonces VoiceOver utiles (trop tôt/tard, direction, cœurs, chargement) :
+   en file, jamais par-dessus une voix IA, jamais pendant la pause. Les
+   annonces de combat périmées sont remplacées par la plus récente. */
+var fileAnnonces=[],annonceTimer=null,derniereAnnonce='';
+function annoncer(texte,prioritaire){
+  if(!texte)return;
+  if(prioritaire)fileAnnonces=[texte];
+  else{
+    fileAnnonces=fileAnnonces.filter(function(t){return t!==texte;});
+    fileAnnonces.push(texte);
+    if(fileAnnonces.length>3)fileAnnonces=fileAnnonces.slice(-3);
+  }
+  if(!annonceTimer)annonceTimer=setInterval(viderAnnonces,180);
+}
+function viderAnnonces(){
+  if(voixOccupee||enPause||!fileAnnonces.length)return;
+  var texte=fileAnnonces.shift();
+  var live=$('live');
+  live.textContent='';
+  /* réécriture différée : force VoiceOver à annoncer même un texte répété */
+  setTimeout(function(){live.textContent=texte;derniereAnnonce=texte;},40);
+  if(!fileAnnonces.length&&annonceTimer){clearInterval(annonceTimer);annonceTimer=null;}
+}
+/* Dit une réplique spatialisée. Résolue à la fin du clip, ou au bouton
+   Continuer / toucher. Sans clip (réseau coupé malgré les reprises) :
+   sous-titre + annonce VoiceOver de la réplique en secours, durée lue. */
 var voixSeq=0,voixSource=null;
 function arreterVoix(){ /* coupe la voix en cours sans réveiller la scène abandonnée */
   voixSeq++;
@@ -532,7 +768,7 @@ function dire(qui,texte,opts){
     function fin(){if(fini||seq!==voixSeq)return;fini=true;voixOccupee=false;passerVoix=null;voixSource=null;resoudre();}
     voixOccupee=true;passerVoix=fin;
     function jouer(buf){
-      if(fini||seq!==voixSeq)return; /* passé au toucher pendant le décodage */
+      if(fini||seq!==voixSeq)return; /* passé pendant le décodage */
       var src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=opts.vitesse||1;
       var g=AC.createGain();g.gain.value=opts.gain||1;
       var entree=g;
@@ -543,16 +779,18 @@ function dire(qui,texte,opts){
       voixSource=src;src.onended=fin;src.start();
       passerVoix=function(){try{src.stop();}catch(e){}fin();};
     }
-    function repli(){ /* sans clip : durée estimée, sous-titre + VoiceOver, pause respectée */
-      attendre(opts.duree||Math.min(6500,850+texte.length*52)).then(fin);
+    function repli(){
+      voixOccupee=false; /* secours : VoiceOver lit la réplique, rien ne la chevauche */
+      annoncer((qui?QUI[qui]+' : ':'')+texte,true);
+      attendre(opts.duree||Math.min(9000,1100+texte.length*62)).then(function(){
+        voixOccupee=true;fin();});
     }
-    if(!AC){repli();return;}
+    if(!AC||!VOIX[texte]){repli();return;}
     if(buffersVoix[texte]){jouer(buffersVoix[texte]);return;}
-    if(!VOIX[texte]){repli();return;}
     AC.decodeAudioData(b64VersBuffer(VOIX[texte])).then(function(b){
       buffersVoix[texte]=b;
       var cles=Object.keys(buffersVoix);
-      while(cles.length>70)delete buffersVoix[cles.shift()]; /* cache borné */
+      while(cles.length>24)delete buffersVoix[cles.shift()]; /* cache PCM borné */
       jouer(b);
     }).catch(repli);
   });
@@ -599,7 +837,7 @@ function souffleKarimTick(now){
 /* Lina cachée pendant le combat : souffle retenu, à droite, très faible */
 var prochainSouffleLina=0;
 function souffleLinaTick(now){
-  if(mode!=='combat'||enPause||!AC)return;
+  if(mode!=='combat'||enPause||!AC||etatLina!=='cache')return;
   if(combat&&combat.ennemi.dist<3.4)return; /* ne pas masquer l'ennemi proche */
   if(now<prochainSouffleLina)return;
   sonSouffle(52,2.6,0.028,Math.random()<0.5);
@@ -612,6 +850,7 @@ function boucle(now){
   rafId=requestAnimationFrame(boucle);
   var dt=Math.min(50,now-(dernierTick||now));dernierTick=now;
   dessiner(now);
+  majCommandes();
   if(enPause||!AC)return;
   coeurTick(now);souffleKarimTick(now);souffleLinaTick(now);
   if(mode!=='combat'||!combat)return;
@@ -621,36 +860,41 @@ function boucle(now){
 }
 function sonoriser(ev){
   var ang=SECTEURS[ev.secteur!=null?ev.secteur:2];
+  var cfg=combat?combat.ennemi.cfg:{};
   if(ev.type==='pas'){
-    if(combat&&combat.ennemi.cfg.chien){souffle({angle:ang,dist:ev.dist,f0:rnd(3000,4400),q:2.6,gain:0.12,duree:0.07});sonSouffle(ang,ev.dist,0.16,false);}
-    else if(combat&&combat.ennemi.cfg.silencieuse){if(ev.dist<2.6)sonSouffle(ang,ev.dist,0.3,ev.dist<1.9);}
+    if(cfg.chien){souffle({angle:ang,dist:ev.dist,f0:rnd(3000,4400),q:2.6,gain:0.12,duree:0.07});sonSouffle(ang,ev.dist,0.16,false);}
+    else if(cfg.silencieuse){if(ev.dist<2.6)sonSouffle(ang,ev.dist,0.3,ev.dist<1.9);}
     else sonPas(ang,ev.dist,true);
-    if(combat&&combat.ennemi.cfg.eau)souffle({angle:ang,dist:ev.dist,f0:520,f1:170,q:0.7,gain:0.28,duree:0.38,brun:true}); /* bottes dans l'eau, même direction */
-    /* souffle de l'ennemi de plus en plus présent : le vrai repère de timing */
+    if(cfg.eau)souffle({angle:ang,dist:ev.dist,f0:520,f1:170,q:0.7,gain:0.28,duree:0.38,brun:true});
+    if(cfg.chaine)sonChaine(ang,ev.dist,false); /* la chaîne trahit chaque pas */
     if(ev.dist<3.2)sonSouffle(ang,ev.dist,Math.min(0.34,0.1+(3.2-ev.dist)*0.13),ev.dist<2);
   }
-  else if(ev.type==='feinte'){sonPas(ang,ev.dist,true);sonSouffle(ang,ev.dist,0.12,true);}
+  else if(ev.type==='feinte'){sonPas(ang,ev.dist,true);sonSouffle(ang,ev.dist,0.12,true);
+    if(cfg.chaine)sonChaine(ang,ev.dist,false);}
   else if(ev.type==='cote'){var angDep=SECTEURS[ev.depuis!=null?ev.depuis:ev.secteur];
-    souffle({angle:(angDep+ang)/2,dist:ev.dist,f0:rnd(1700,2400),f1:rnd(900,1300),q:2.2,gain:0.16,duree:0.28,attaque:0.08});}
+    souffle({angle:(angDep+ang)/2,dist:ev.dist,f0:rnd(1700,2400),f1:rnd(900,1300),q:2.2,gain:0.16,duree:0.28,attaque:0.08});
+    if(cfg.chaine)sonChaine(ang,ev.dist,false);
+    annoncer('Il passe '+NOMS_SECTEURS[ev.secteur]+'.');}
   else if(ev.type==='armement'){
-    /* vent de l'arme qui se lève + inspiration : la fenêtre s'ouvre */
+    /* vent de l'arme qui se lève + inspiration : la fenêtre s'ouvre.
+       Aucune voix de feedback ne vient masquer ce signal. */
     souffle({angle:ang,dist:ev.dist,f0:700,f1:2300,q:2.4,gain:0.3,duree:ev.duree/1000*0.92,attaque:ev.duree/1000*0.7});
-    if(combat&&combat.ennemi.cfg.bouteille)sonBouteille(ang,ev.dist);
+    if(cfg.bouteille)sonBouteille(ang,ev.dist);
+    if(cfg.chaine)sonChaine(ang,ev.dist,true); /* chaîne qui tinte fort = il frappe */
+    if(cfg.sniper)sonViseeSniper(ang,ev.dist,ev.duree); /* sifflement de visée = esquiver */
     sonSouffle(ang,ev.dist,0.3,true);
   }
   else if(ev.type==='esquiveReussie'){
     sonVentLame(ang,ev.dist,0.2,0.55);
-    souffle({angle:ang,dist:ev.dist,f0:500,f1:160,q:0.7,gain:0.4,duree:0.3,brun:true}); /* il trébuche */
-    if(!voixOccupee)dire('K','Raté.',{angle:0,dist:0.6,gain:0.8});
+    souffle({angle:ang,dist:ev.dist,f0:500,f1:160,q:0.7,gain:0.4,duree:0.3,brun:true});
     indice('Il est à découvert — frappez vers lui !');
+    annoncer('Esquive réussie. Il est à découvert, '+NOMS_SECTEURS[ev.secteur]+'. Frappez.');
   }
   else if(ev.type==='seReleve'){sonPas(ang,ev.dist,true);indice('');}
   else if(ev.type==='joueurTouche'){
     sonJoueurTouche(ang,ev.dist);flashRouge();
-    var nowT=performance.now();
-    if(nowT-dernierFeedback>5000&&!voixOccupee){dernierFeedback=nowT;
-      dire('K',"Il m'a touché...",{angle:0,dist:0.6,gain:0.85});}
     indice(vie<=2?'Votre cœur cogne très fort…':'Touché ! Écoutez-le revenir.');
+    annoncer('Touché. Cœurs : '+Math.max(0,ev.vie)+' sur 6.');
   }
   else if(ev.type==='defaite'){/* géré par la scène */}
 }
@@ -658,52 +902,54 @@ function flashRouge(){
   var f=$('flash');f.style.opacity='1';
   setTimeout(function(){f.style.opacity='0';},160);
 }
-/* Geste de combat : coup vers un secteur, ou esquive */
+/* Geste de combat : coup vers un secteur, ou esquive.
+   Feedbacks courts annoncés à VoiceOver (jamais de voix IA en combat :
+   elle masquait l'armement), distance d'impact réelle du coup. */
 var dernierFeedback=0;
 function gesteCombat(secteur){
-  if(!combat||combat.fini)return;
+  if(!combat||combat.fini||enPause)return;
   if(secteur===-1){
     if(esquiver(combat)){
-      souffle({angle:0,dist:0.6,f0:900,f1:420,q:1,gain:0.22,duree:0.3,attaque:0.06}); /* recul, tissu */
+      souffle({angle:0,dist:0.6,f0:900,f1:420,q:1,gain:0.22,duree:0.3,attaque:0.06});
       sonPas(0,0.7,true);
+      if(combat.endurance===0)annoncer('Esquive. Souffle épuisé : la prochaine esquive attendra.');
+    }else{
+      var nowE=performance.now();
+      if(nowE-dernierFeedback>2500){dernierFeedback=nowE;
+        annoncer(combat.endurance<=0?'Pas de souffle pour esquiver. Frappez ou attendez.':'Esquive pas encore prête.');}
     }
     return;
   }
   var ang=SECTEURS[secteur];
   var r=frapper(combat,secteur);
-  if(r.resultat!=='repos')sonVentLame(ang,1.3,0.18,0.42); /* lame immédiate, sauf en repos */
-  if(r.resultat==='touche'||r.resultat==='parfait'||r.resultat==='tard')
-    animCouteau={secteur:secteur,debut:performance.now(),parfait:r.resultat==='parfait'};
-  var now=performance.now();
+  if(r.resultat==='repos')return;
+  sonVentLame(ang,Math.max(0.8,Math.min(2.2,r.distImpact||1.3)),0.18,0.42);
+  if(r.resultat==='touche'||r.resultat==='parfait'||r.resultat==='tard'||r.resultat==='armure')
+    animCouteau={secteur:secteur,debut:performance.now(),parfait:r.resultat==='parfait',
+      dist:Math.max(0.9,r.distImpact||1.4)};
   if(r.resultat==='touche'||r.resultat==='parfait'){
-    sonImpact(ang,Math.max(r.dist||1.4,1),r.resultat==='parfait');
+    sonImpact(ang,Math.max(r.distImpact||1.4,0.9),r.resultat==='parfait');
     indice(r.resultat==='parfait'?'Coup parfait.':'Touché. Il recule… écoutez-le revenir.');
-    if(r.resultat==='parfait'&&now-dernierFeedback>4000&&!voixOccupee){
-      dernierFeedback=now;dire('K','Là. Exactement là.',{angle:0,dist:0.6,gain:0.85});
-    }
-    combat._ratesConsec=0;
+    annoncer(r.resultat==='parfait'?'Coup parfait.':'Touché.');
     if(navigator.vibrate)navigator.vibrate(r.resultat==='parfait'?[30,40,30]:40);
   }else if(r.resultat==='tot'||r.resultat==='cote'){
-    combat._ratesConsec=(combat._ratesConsec||0)+1;
-    indice(r.resultat==='tot'?'Trop tôt ! Le vide — il bondit sur vous.':'À côté ! Il était '+NOMS_SECTEURS[r.secteurEnnemi]+'.');
-    if(now-dernierFeedback>3500&&!voixOccupee){dernierFeedback=now;
-      if(combat._ratesConsec>=2){combat._ratesConsec=0;
-        dire('K','Son souffle. Écoute son souffle.',{angle:0,dist:0.6,gain:0.85});}
-      else dire('K',r.resultat==='tot'?'Trop tôt. Le vide.':'À côté !',{angle:0,dist:0.6,gain:0.85});}
+    indice(r.resultat==='tot'?'Trop tôt ! Le vide — il avance, esquivez ou contre-attaquez.':'À côté ! Il était '+NOMS_SECTEURS[r.secteurEnnemi]+'.');
+    annoncer(r.resultat==='tot'?'Trop tôt.':'À côté. Il est '+NOMS_SECTEURS[r.secteurEnnemi]+'.');
   }else if(r.resultat==='armure'){
-    sonArmure(ang,1.3);indice('La lame glisse sur son gilet ! Il faut le coup parfait, au centre de la fenêtre.');
-    if(now-dernierFeedback>4000&&!voixOccupee){dernierFeedback=now;
-      dire('L','Le centre, Karim. Le coup parfait.',LINA_CACHE);}
+    sonArmure(ang,Math.max(r.distImpact||1.3,0.9));
+    indice('La lame glisse sur son gilet ! Il faut le coup parfait, au centre de la fenêtre.');
+    annoncer('Gilet. Il faut le coup parfait.');
   }else if(r.resultat==='tard'){
-    sonImpact(ang,1,true);sonJoueurTouche(ang,1);flashRouge();
+    sonImpact(ang,Math.max(r.distImpact||1,0.85),true);sonJoueurTouche(ang,1);flashRouge();
     indice('Trop tard : il était déjà dans votre garde.');
+    annoncer('Trop tard. Cœurs : '+Math.max(0,combat.vie)+' sur 6.');
   }
   vie=combat.vie;majVie();
 }
 
 /* ---------- Scènes du chapitre 1 ---------- */
 function pointDeControle(nom){
-  checkpointActuel=nom;save.checkpoint=nom;save.vie=vie;save.chapitre=chapitreActuel;save.chapitreMax=Math.max(save.chapitreMax||1,chapitreActuel);sauver();
+  checkpointActuel=nom;save.checkpoint=nom;save.vie=vie;save.chapitre=chapitreActuel;sauver(); /* entrer ne débloque rien */
 }
 function fusionnerStats(c){
   ['coups','parfaits','rates','blessures','esquives'].forEach(function(k){save.stats[k]+=c.stats[k];});
@@ -711,29 +957,47 @@ function fusionnerStats(c){
 }
 /* Joue un combat jusqu'à victoire ; mort = reprise au point de contrôle */
 async function jouerCombat(nom,gen){
-  while(gen===generation){
-    vie=Math.max(vie,4);majVie();
-    combat=creerCombat(COMBATS[nom],vie);combatCfg=nom;
-    mode='combat';baisserAmbiance(0.10);indice('');
-    var issue=await new Promise(function(resoudre){
-      (function attendreFin(){
-        if(gen!==generation)return resoudre('abandon');
-        if(combat.fini)return resoudre(combat.victoire?'victoire':'defaite');
-        setTimeout(attendreFin,90);
-      })();
-    });
-    if(issue==='abandon')return false;
-    fusionnerStats(combat);vie=combat.vie;majVie();
-    if(issue==='victoire'){mode='dialogue';baisserAmbiance(0.5);indice('');return true;}
-    /* mort : Lina le relève, reprise immédiate au même combat */
-    save.stats.morts++;sauver();mode='dialogue';baisserAmbiance(0.5);
-    await dire('K','Lina... je tombe.',{angle:0,dist:0.6});
-    souffle({angle:0,dist:0.7,f0:260,f1:70,q:0.6,gain:0.8,duree:0.7,brun:true});
-    await attendre(900);
-    await dire('L','Karim ! Relève-toi. Je suis là. On recommence.',{angle:34,dist:1.3,chuchote:true});
-    vie=Math.max(save.vie||6,5);majVie();
-    await attendre(500);
+  vie=Math.max(vie,4);majVie();
+  combat=creerCombat(COMBATS[nom],vie);combatCfg=nom;
+  if(etatLina==='pres')etatLina='cache'; /* Lina se planque, sauf capturée/derrière la vitre */
+  var consigne=$('indice').textContent;
+  mode='combat';baisserAmbiance(0.10);indice('');
+  annoncer('Combat. Ennemi '+NOMS_SECTEURS[combat.ennemi.secteur]+
+    '. Cœurs : '+vie+' sur 6. Écoutez ses pas et son souffle.');
+  if(consigne)annoncer(consigne);
+  var issue=await new Promise(function(resoudre){
+    (function attendreFin(){
+      if(gen!==generation)return resoudre('abandon');
+      if(combat.fini)return resoudre(combat.victoire?'victoire':'defaite');
+      setTimeout(attendreFin,90);
+    })();
+  });
+  if(issue==='abandon')return false;
+  fusionnerStats(combat);vie=combat.vie;majVie();
+  if(issue==='victoire'){
+    mode='dialogue';baisserAmbiance(0.5);indice('');
+    if(etatLina==='cache')etatLina='pres';
+    annoncer('Combat gagné. Cœurs : '+vie+' sur 6.');
+    return true;
   }
+  /* Mort : elle coûte. Retour à la scène du point de contrôle (dialogue
+     rejoué), ennemi entier, cœurs plafonnés à 5 jusqu'au prochain soin,
+     compteur de morts et fin parfaite perdue. */
+  save.stats.morts++;sauver();mode='dialogue';baisserAmbiance(0.5);
+  if(typeof perfFinale!=='undefined')perfFinale.rates++;
+  await dire('K','Lina... je tombe.',{angle:0,dist:0.6});
+  if(gen!==generation)return false;
+  souffle({angle:0,dist:0.7,f0:260,f1:70,q:0.6,gain:0.8,duree:0.7,brun:true});
+  await attendre(900);
+  if(etatLina!=='capturee'&&etatLina!=='vitre'){
+    etatLina='pres';
+    await dire('L','Karim ! Relève-toi. Je suis là. On recommence.',{angle:34,dist:1.3,chuchote:true});
+    if(gen!==generation)return false;
+  }
+  vie=Math.max(4,Math.min(5,save.vie||5));save.vie=vie;sauver();majVie();
+  annoncer('Vous tombez. Reprise au point de contrôle. Cœurs : '+vie+' sur 6.',true);
+  await attendre(600);
+  mortEnAttente=true; /* lancerChapitre relance la scène du checkpoint */
   return false;
 }
 var LINA_PRES={angle:-24,dist:1.5,chuchote:true};
@@ -887,48 +1151,70 @@ async function sceneCombat3(gen){
   ton({angle:24,dist:1.6,f0:440,gain:0.07,duree:0.35,forme:'triangle'});await attendre(900);
   await dire('L','On n\'ira pas seul. On y va ensemble. Comme toujours.',LINA_PRES);if(gen!==generation)return false;
   await dire('K','Chapitre un terminé. La nuit ne fait que commencer.',KARIM);if(gen!==generation)return false;
-  save.termine1=true;save.chapitreMax=Math.max(save.chapitreMax||1,2);sauver();
+  terminerChapitre(1);
   await attendre(1400);
   return true; /* enchaînement automatique vers le chapitre 2 */
 }
 
 /* ---------- Scènes du chapitre 2 ---------- */
 function ambianceLieuSon(lieu){
-  if(lieu==='egouts'||lieu==='immeuble')lieu='entrepot';
   ambianceLieu=lieu;
   if(!AC)return;
+  /* L'appartement (pluie, horloge, frigo) ne suit plus partout. */
+  var app=(lieu==='appartement');
+  if(window._ambAppPluie)window._ambAppPluie.gain.linearRampToValueAtTime(app?0.11:0.0001,AC.currentTime+1);
+  if(window._ambAppFrigo)window._ambAppFrigo.gain.linearRampToValueAtTime(app?0.032:0.0001,AC.currentTime+1);
   if(lieu!=='bar'&&window._ambBarGain)window._ambBarGain.gain.linearRampToValueAtTime(0.0001,AC.currentTime+1);
   if(lieu==='bar'){ /* ambiance réelle domaine public (restaurant, stephan/Wikimedia) + verres */
     if(!window._ambBarCharge){window._ambBarCharge=true;
-      fetch('anneau-amb-bar.txt').then(function(r){return r.text();}).then(function(b){
-        return AC.decodeAudioData(b64VersBuffer(b.trim()));}).then(function(buf){
-        var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
-        var g=AC.createGain();g.gain.value=(ambianceLieu==='bar'?0.34:0.0001);src.connect(g);g.connect(noeudSpatial(0,5,ambiance));src.start();
-        window._ambBarGain=g;}).catch(function(){});}
+      (function essayerBar(bases){
+        if(!bases.length)return;
+        fetch(bases[0]+'anneau-amb-bar.txt').then(function(r){
+          if(!r.ok)throw 0;return r.text();}).then(function(b){
+          return AC.decodeAudioData(b64VersBuffer(b.trim()));}).then(function(buf){
+          var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+          var g=AC.createGain();g.gain.value=(ambianceLieu==='bar'?0.34:0.0001);src.connect(g);g.connect(noeudSpatial(0,5,ambiance));src.start();
+          window._ambBarGain=g;}).catch(function(){essayerBar(bases.slice(1));});
+      })(['','../games/','games/']);}
     else if(window._ambBarGain)window._ambBarGain.gain.linearRampToValueAtTime(0.34,AC.currentTime+1);
     if(!window._ambBarLoops){window._ambBarLoops=true;
     (function verre(){if(!AC)return;
-      if(ambianceLieu==='bar'&&mode!=='combat')ton({angle:rnd(-60,60),dist:rnd(2.5,5),f0:rnd(2800,5200),gain:rnd(0.012,0.04),duree:0.1});
+      if(ambianceLieu==='bar'&&mode!=='combat'&&!enPause)ton({angle:rnd(-60,60),dist:rnd(2.5,5),f0:rnd(2800,5200),gain:rnd(0.012,0.04),duree:0.1});
       setTimeout(verre,rnd(900,4200));})();
     (function murmure(){if(!AC)return;
-      if(ambianceLieu==='bar'&&mode!=='combat')souffle({angle:rnd(-55,55),dist:rnd(3,5.5),f0:rnd(300,520),q:0.8,gain:0.035,duree:rnd(0.7,1.6),attaque:0.3,brun:true});
+      if(ambianceLieu==='bar'&&mode!=='combat'&&!enPause)souffle({angle:rnd(-55,55),dist:rnd(3,5.5),f0:rnd(300,520),q:0.8,gain:0.035,duree:rnd(0.7,1.6),attaque:0.3,brun:true});
       setTimeout(murmure,rnd(700,2600));})();}
-  }else if(lieu==='entrepot'){if(window._ambBarGain&&AC)window._ambBarGain.gain.linearRampToValueAtTime(0.0001,AC.currentTime+1); /* gouttes avec écho, métal qui grince */
+  }else if(lieu==='entrepot'||lieu==='egouts'||lieu==='immeuble'){
     if(!window._ambEntLoops){window._ambEntLoops=true;
     (function goutte2(){if(!AC)return;
-      if(ambianceLieu==='entrepot'&&mode!=='combat'){var a=rnd(-60,60);ton({angle:a,dist:rnd(3,6),f0:rnd(1200,2000),f1:700,gain:0.05,duree:0.12});
-      ton({angle:a,dist:rnd(3,6),f0:900,f1:600,gain:0.025,duree:0.12,retard:0.32});}
+      var L=ambianceLieu;
+      if((L==='entrepot'||L==='egouts'||L==='immeuble')&&mode!=='combat'&&!enPause){
+        var a=rnd(-60,60),echo=(L==='egouts'?0.5:0.32);
+        ton({angle:a,dist:rnd(3,6),f0:rnd(1200,2000),f1:700,gain:L==='egouts'?0.065:0.05,duree:0.12});
+        ton({angle:a,dist:rnd(3,6),f0:900,f1:600,gain:0.025,duree:0.12,retard:echo});}
       setTimeout(goutte2,rnd(1400,4600));})();
     (function metal(){if(!AC)return;
-      if(ambianceLieu==='entrepot'&&mode!=='combat')ton({angle:rnd(-65,65),dist:rnd(4,7),f0:rnd(180,320),f1:rnd(120,200),gain:0.03,duree:rnd(0.8,1.8),forme:'triangle',attaque:0.4});
-      setTimeout(metal,rnd(6000,15000));})();}
+      var L=ambianceLieu;
+      if((L==='entrepot'||L==='egouts')&&mode!=='combat'&&!enPause)ton({angle:rnd(-65,65),dist:rnd(4,7),f0:rnd(180,320),f1:rnd(120,200),gain:0.03,duree:rnd(0.8,1.8),forme:'triangle',attaque:0.4});
+      setTimeout(metal,rnd(6000,15000));})();
+    (function canal(){if(!AC)return; /* égouts : eau lointaine grave */
+      if(ambianceLieu==='egouts'&&mode!=='combat'&&!enPause)
+        souffle({angle:rnd(-30,30),dist:rnd(5,8),f0:rnd(180,300),f1:120,q:0.6,gain:0.055,duree:rnd(1.8,3.2),attaque:0.8,brun:true});
+      setTimeout(canal,rnd(2200,5200));})();
+    (function ventImmeuble(){if(!AC)return; /* immeuble : vent fenêtres cassées + plancher */
+      if(ambianceLieu==='immeuble'&&mode!=='combat'&&!enPause){
+        souffle({angle:rnd(-65,65),dist:rnd(3,6),f0:rnd(420,700),f1:rnd(240,420),q:1.1,gain:0.045,duree:rnd(1.4,2.8),attaque:0.6});
+        if(Math.random()<0.4)ton({angle:rnd(-55,55),dist:rnd(2.5,5),f0:rnd(140,220),f1:90,gain:0.035,duree:0.5,forme:'triangle',attaque:0.18});}
+      setTimeout(ventImmeuble,rnd(3200,8000));})();}
   }
 }
 async function soinLina(gen){
+  etatLina='pres';
   sonPas(48,2.4,true);await attendre(550);
   await dire('L','Karim ! Tu es blessé ?',LINA_PRES);if(gen!==generation)return false;
   if(vie<6){await dire('L',"Assieds-toi. Respire. Je m'occupe de toi.",LINA_PRES);
-    vie=Math.min(6,vie+2);majVie();await attendre(600);}
+    vie=Math.min(6,vie+2);majVie();await attendre(600);
+    annoncer('Lina vous soigne. Cœurs : '+vie+' sur 6.');}
   return gen===generation;
 }
 async function sceneCh2Bar(gen){
@@ -1015,6 +1301,7 @@ async function sceneCh2Registre(gen){
   await dire('K','Je ne suis jamais seul.',KARIM);if(gen!==generation)return false;
   await dire('L','On y va ensemble. Comme toujours.',LINA_PRES);if(gen!==generation)return false;
   await dire('K','Chapitre deux terminé. La nuit descend sous la ville.',KARIM);if(gen!==generation)return false;
+  terminerChapitre(2);
   return true;
 }
 
@@ -1159,7 +1446,7 @@ Object.assign(COMBATS,{
   /* Le gardien à la chaîne : la chaîne tinte quand il arme
      son bras (bouteille:true réutilisé pour le métal), donc
      l'armement s'entend très bien, mais il frappe fort. */
-  combat10:{pv:4,distDepart:6.0,fenetre:[1.12,1.88],pas:0.78,intervallePas:720,armement:860,degats:2,feinte:0.4,changeCote:0.45,secteur:null,bouteille:true,chaine:true},
+  combat10:{pv:4,distDepart:6.0,fenetre:[1.12,1.88],pas:0.78,intervallePas:720,armement:860,degats:2,feinte:0.4,changeCote:0.45,secteur:null,chaine:true},
   /* Le sniper descendu du toit d'en face : il avance lentement
      et vise longtemps (armement de 1400 ms). Le sifflement de
      la visée appelle l'esquive vers le bas, puis la frappe
@@ -1388,6 +1675,7 @@ async function sceneCh3Rat(gen){
   await dire('C',"Bravo, Karim. Tu cherches une bague. Moi, je cherche ce que ton père a caché. Monte. Je t'attends en haut.",{angle:0,dist:4.2,telephone:true});if(gen!==generation)return false;
   await dire('L',"Sa voix, encore. Des haut-parleurs, même ici. Karim, l'eau est à nos genoux !",LINA_PRES);if(gen!==generation)return false;
   await dire('K',"Alors on monte. Chapitre trois terminé. La nuit remonte sous la ville.",KARIM);if(gen!==generation)return false;
+  terminerChapitre(3);
   await attendre(1200);
   return true; /* enchaînement automatique vers le chapitre 4 */
 }
@@ -1601,6 +1889,7 @@ async function sceneCh4Jumelles(gen){
   await dire('K',"Je la reconnaîtrai au toucher, Lina. L'inscription, le poids, l'usure. Mon père l'a portée vingt ans.",KARIM);if(gen!==generation)return false;
   await dire('L',"On y va ensemble. Comme toujours. Mais d'abord, on redescend, et on dort une heure. Même les héros dorment, Karim.",LINA_PRES);if(gen!==generation)return false;
   await dire('K',"Chapitre quatre terminé. À l'aube, je choisirai. Et je ne me tromperai pas.",KARIM);if(gen!==generation)return false;
+  terminerChapitre(4);
   await attendre(1400);
   return true;
 }
@@ -1623,7 +1912,7 @@ async function sceneCh4Jumelles(gen){
    ================================================================ */
 
 /* ---------- Configs de combat (difficulté progressive) ---------- */
-COMBATS.combatCh5Chaine  ={pv:3,distDepart:5.8,fenetre:[1.08,1.95],pas:0.78,intervallePas:720,armement:780,degats:1,feinte:0.42,changeCote:0.45,secteur:null,bouteille:true};
+COMBATS.combatCh5Chaine  ={pv:3,distDepart:5.8,fenetre:[1.08,1.95],pas:0.78,intervallePas:720,armement:780,degats:1,feinte:0.42,changeCote:0.45,secteur:null,chaine:true};
 COMBATS.combatCh5Silence ={pv:3,distDepart:6.0,fenetre:[1.12,1.9], pas:0.8, intervallePas:700,armement:720,degats:2,feinte:0.5, changeCote:0.55,secteur:null,silencieuse:true};
 COMBATS.combatCh5Gilet   ={pv:4,distDepart:6.0,fenetre:[1.12,1.9], pas:0.7, intervallePas:800,armement:880,degats:2,feinte:0.35,changeCote:0.4, secteur:null,armure:true};
 COMBATS.combatCh5Boss    ={pv:5,distDepart:6.2,fenetre:[1.15,1.85],pas:0.72,intervallePas:760,armement:700,degats:2,feinte:0.5, changeCote:0.55,secteur:null,armure:true,bouteille:true};
@@ -1637,28 +1926,28 @@ function demarrerSonsMarche(){
   baisserBar();
   if(!AC||window._ambMarcheLoops)return;window._ambMarcheLoops=true;
   (function murmure(){if(!AC)return;
-    if(ambianceLieu==='marche'&&mode!=='combat')souffle({angle:rnd(-60,60),dist:rnd(4,7),f0:rnd(280,480),q:0.8,gain:0.03,duree:rnd(0.8,1.8),attaque:0.35,brun:true});
+    if(ambianceLieu==='marche'&&mode!=='combat'&&!enPause)souffle({angle:rnd(-60,60),dist:rnd(4,7),f0:rnd(280,480),q:0.8,gain:0.03,duree:rnd(0.8,1.8),attaque:0.35,brun:true});
     setTimeout(murmure,rnd(900,3200));})();
   (function chariot(){if(!AC)return;
-    if(ambianceLieu==='marche'&&mode!=='combat'){var a=rnd(-55,55);
+    if(ambianceLieu==='marche'&&mode!=='combat'&&!enPause){var a=rnd(-55,55);
       ton({angle:a,dist:rnd(4,6.5),f0:rnd(900,1500),gain:0.02,duree:0.1});
       souffle({angle:a,dist:rnd(4,6.5),f0:500,f1:900,q:1.2,gain:0.025,duree:0.7,attaque:0.25});}
     setTimeout(chariot,rnd(7000,16000));})();
   (function goutte(){if(!AC)return;
-    if(ambianceLieu==='marche'&&mode!=='combat')ton({angle:rnd(-60,60),dist:rnd(3,6),f0:rnd(1100,1900),f1:650,gain:0.04,duree:0.12});
+    if(ambianceLieu==='marche'&&mode!=='combat'&&!enPause)ton({angle:rnd(-60,60),dist:rnd(3,6),f0:rnd(1100,1900),f1:650,gain:0.04,duree:0.12});
     setTimeout(goutte,rnd(1600,5200));})();
 }
 function demarrerSonsFonderie(){
   baisserBar();
   if(!AC||window._ambFonderieLoops)return;window._ambFonderieLoops=true;
   (function four(){if(!AC)return;
-    if(ambianceLieu==='fonderie'&&mode!=='combat')souffle({angle:rnd(-18,18),dist:rnd(4,6),f0:rnd(160,240),f1:rnd(90,140),q:0.6,gain:0.09,duree:rnd(1.6,2.8),attaque:0.7,brun:true});
+    if(ambianceLieu==='fonderie'&&mode!=='combat'&&!enPause)souffle({angle:rnd(-18,18),dist:rnd(4,6),f0:rnd(160,240),f1:rnd(90,140),q:0.6,gain:0.09,duree:rnd(1.6,2.8),attaque:0.7,brun:true});
     setTimeout(four,rnd(1400,3000));})();
   (function metal(){if(!AC)return;
-    if(ambianceLieu==='fonderie'&&mode!=='combat')ton({angle:rnd(-65,65),dist:rnd(3,6),f0:rnd(1700,3400),gain:rnd(0.015,0.045),duree:rnd(0.2,0.6),attaque:0.004});
+    if(ambianceLieu==='fonderie'&&mode!=='combat'&&!enPause)ton({angle:rnd(-65,65),dist:rnd(3,6),f0:rnd(1700,3400),gain:rnd(0.015,0.045),duree:rnd(0.2,0.6),attaque:0.004});
     setTimeout(metal,rnd(2400,7000));})();
   (function sifflement(){if(!AC)return;
-    if(ambianceLieu==='fonderie'&&mode!=='combat')souffle({angle:rnd(-50,50),dist:rnd(3,5.5),f0:rnd(2600,3800),f1:1400,q:2.4,gain:0.035,duree:rnd(0.5,1),attaque:0.15});
+    if(ambianceLieu==='fonderie'&&mode!=='combat'&&!enPause)souffle({angle:rnd(-50,50),dist:rnd(3,5.5),f0:rnd(2600,3800),f1:1400,q:2.4,gain:0.035,duree:rnd(0.5,1),attaque:0.15});
     setTimeout(sifflement,rnd(5000,12000));})();
 }
 
@@ -1818,18 +2107,23 @@ async function sceneCh5Liste(gen){
   await dire('K',"Moi non plus. Mais c'est toi qui vois la serrure, Lina. Dis-moi ce que ton cœur te dit.",KARIM);if(gen!==generation)return false;
   /* Choix moral bref, sans branchement : les deux voies donnent la même
      information et mènent au Régisseur, seul le prix humain diffère. */
-  mode='examen';examen={};
-  indice('Choisissez : balayez à gauche pour libérer Yanis, à droite pour partir sans lui.');
+  mode='examen';
+  examen={etiquettes:{0:'Libérer Yanis',1:'Libérer Yanis',2:'Écouter encore',3:'Partir sans Yanis',4:'Partir sans Yanis'}};
+  indice('Choisissez : à gauche pour libérer Yanis, à droite pour partir sans lui.');
+  annoncer('Choix. Bouton Libérer Yanis à gauche, ou Partir sans Yanis à droite.',true);
   var choix=null;
   while(gen===generation&&choix===null){
     var s=await new Promise(function(r){examen.resoudre=r;});
     if(gen!==generation)break;
     if(s<=1)choix='libere';
     else if(s>=3)choix='part';
-    else indice('À gauche pour libérer Yanis, à droite pour partir sans lui.');
+    else{indice('À gauche pour libérer Yanis, à droite pour partir sans lui.');
+      annoncer('Libérer Yanis à gauche, partir sans lui à droite.',true);}
   }
   if(gen===generation){examen=null;indice('');mode='dialogue';}
   if(gen!==generation||choix===null)return false;
+  save.choixYanis=choix;sauver(); /* choix mémorisé, suite à l'épilogue */
+  annoncer(choix==='libere'?'Vous libérez Yanis.':'Vous partez sans Yanis, avec un serment.',true);
   if(choix==='libere'){
     sonCles(52,1.8);await attendre(750);sonPorte(52,2.2,false);await attendre(800);
     await dire('L',"C'est ouvert. Doucement, Yanis. Appuie-toi sur moi.",LINA_PRES);if(gen!==generation)return false;
@@ -1912,6 +2206,7 @@ async function sceneCh5Cliffhanger(gen){
   ton({angle:24,dist:1.8,f0:440,gain:0.07,duree:0.35,forme:'triangle'});await attendre(950);
   await dire('L',"On y va ensemble. Comme toujours. Et cette fois, c'est lui qui devrait avoir peur.",LINA_PRES);if(gen!==generation)return false;
   await dire('K',"Chapitre cinq terminé. Le four nous attend.",KARIM);if(gen!==generation)return false;
+  terminerChapitre(5);
   await attendre(1400);
   return true; /* enchaînement automatique vers le chapitre 6 */
 }
@@ -2107,6 +2402,7 @@ async function sceneCh6Cliffhanger(gen){
   await dire('C',"Choisis, Karim. La bague de ton père, ou la femme de ta vie. Tu as jusqu'à la troisième sirène.",{angle:0,dist:4.4,telephone:true});if(gen!==generation)return false;
   ton({angle:0,dist:6,f0:660,gain:0.08,duree:1.1,forme:'triangle',attaque:0.25});await attendre(1400);
   await dire('K',"Chapitre six terminé. Et je n'ai jamais su choisir entre ce que j'aime.",KARIM);if(gen!==generation)return false;
+  terminerChapitre(6);
   await attendre(1500);
   return true; /* cliffhanger : Lina visée, troisième sirène */
 }
@@ -2161,7 +2457,7 @@ COMBATS.combat7a={pv:4,distDepart:5.8,fenetre:[1.12,1.88],pas:0.8,intervallePas:
 COMBATS.combat7b={pv:4,distDepart:4.4,fenetre:[1.1,1.85],pas:0.64,intervallePas:640,armement:660,degats:2,feinte:0.55,changeCote:0.4,secteur:null,silencieuse:true};
 COMBATS.combat7c={pv:5,distDepart:6.0,fenetre:[1.15,1.83],pas:0.74,intervallePas:660,armement:680,degats:2,feinte:0.5,changeCote:0.55,secteur:null,armure:true};
 COMBATS.combat8a={pv:4,distDepart:5.8,fenetre:[1.12,1.86],pas:0.82,intervallePas:660,armement:680,degats:1,feinte:0.5,changeCote:0.6,secteur:null,bouteille:true};
-COMBATS.combat8b={pv:4,distDepart:6.8,fenetre:[1.14,1.84],pas:0.92,intervallePas:700,armement:1050,degats:2,feinte:0.4,changeCote:0.65,secteur:null};
+COMBATS.combat8b={pv:4,distDepart:6.8,fenetre:[1.14,1.84],pas:0.92,intervallePas:700,armement:1050,degats:2,feinte:0.4,changeCote:0.65,secteur:null,sniper:true};
 COMBATS.combat8c={pv:5,distDepart:6.0,fenetre:[1.16,1.82],pas:0.76,intervallePas:640,armement:640,degats:2,feinte:0.55,changeCote:0.6,secteur:null,armure:true};
 
 /* ---------- Ambiances hôpital / toit (même principe qu'ambianceLieuSon) ----------
@@ -2451,7 +2747,7 @@ async function sceneCh7Chirurgien(gen){
   ton({angle:24,dist:1.8,f0:440,gain:0.07,duree:0.35,forme:'triangle'});await attendre(1000);
   await dire('L',"Une fenêtre vient de s'allumer dans la tour d'en face. Il nous regarde, Karim.",LINA_PRES);if(gen!==generation)return false;
   await dire('K',"Alors on monte. Chapitre sept terminé. Le toit nous attend.",KARIM);if(gen!==generation)return false;
-  save.chapitreMax=Math.max(save.chapitreMax||1,8);sauver();
+  terminerChapitre(7);
   await attendre(1400);
   return true; /* enchaînement automatique vers le chapitre 8 */
 }
@@ -2701,7 +2997,7 @@ async function sceneCh8Repaire(gen){
   souffle({angle:0,dist:1.8,f0:440,f1:200,q:0.7,gain:0.32,duree:1,attaque:0.18,brun:true});
   await attendre(1100);
   await dire('K',"Chapitre huit terminé. Le dernier round commence.",KARIM);if(gen!==generation)return false;
-  save.chapitreMax=Math.max(save.chapitreMax||1,8);sauver();
+  terminerChapitre(8);
   await attendre(1500);
   return true; /* enchaînement automatique vers le chapitre 9 */
 }
@@ -2790,15 +3086,15 @@ function demarrerAmbianceGalerie(){
   if(!AC||window._ambGalerieLoops)return;
   window._ambGalerieLoops=true;
   (function horloges(){if(!AC)return;
-    if(ambianceLieu==='galerie'&&mode!=='combat')
+    if(ambianceLieu==='galerie'&&mode!=='combat'&&!enPause)
       ton({angle:rnd(-64,64),dist:rnd(3,6),f0:rnd(1650,2300),gain:rnd(0.012,0.03),duree:0.03,forme:'square'});
     setTimeout(horloges,rnd(420,1400));})();
   (function vitrine(){if(!AC)return;
-    if(ambianceLieu==='galerie'&&mode!=='combat')
+    if(ambianceLieu==='galerie'&&mode!=='combat'&&!enPause)
       ton({angle:rnd(-58,58),dist:rnd(2.4,4.6),f0:rnd(2600,4800),gain:rnd(0.008,0.022),duree:rnd(0.25,0.6),forme:'triangle',attaque:0.12});
     setTimeout(vitrine,rnd(2600,7000));})();
   (function goutteLoin(){if(!AC)return;
-    if(ambianceLieu==='galerie'&&mode!=='combat'){
+    if(ambianceLieu==='galerie'&&mode!=='combat'&&!enPause){
       var a=rnd(-60,60);
       ton({angle:a,dist:rnd(4,7),f0:rnd(1100,1700),f1:650,gain:0.035,duree:0.12});
       ton({angle:a,dist:rnd(4,7),f0:820,f1:560,gain:0.018,duree:0.12,retard:0.38});}
@@ -2986,6 +3282,7 @@ async function sceneCh9Verite(gen){
   await dire('L','Karim, respire. Il veut que tu frappes dans le vide, de rage. Ne lui donne pas ça.',LINA_PRES);if(gen!==generation)return false;
   await dire('L','Karim, derrière toi... Karim !',LINA_PRES);if(gen!==generation)return false;
   /* Capture de Lina */
+  etatLina='capturee';
   souffle({angle:-30,dist:1.6,f0:900,f1:300,q:1,gain:0.4,duree:0.4});await attendre(420);
   sonPas(-24,1.8,true);await attendre(380);sonPas(20,2.2,true);await attendre(420);
   await dire('L','Lâchez-moi ! Karim !',LINA_CACHE);if(gen!==generation)return false;
@@ -2999,7 +3296,7 @@ async function sceneCh9Verite(gen){
 }
 
 async function sceneCh9Capture(gen){
-  mode='dialogue';pointDeControle('ch9capture');
+  mode='dialogue';pointDeControle('ch9capture');etatLina='capturee';
   await dire('K','Respire, Karim. Elle est quelque part. Elle va me faire signe. Elle sait que j\'écoute.',KARIM);if(gen!==generation)return false;
   await dire('C',"Trois bruits, Karim. L'eau, les horloges, et elle. Choisis bien. Les horloges, ici, ne pardonnent pas.",COLLECTEUR_HP);if(gen!==generation)return false;
   await dire('K',"Tais-toi. J'écoute ma femme, pas tes meubles.",KARIM);if(gen!==generation)return false;
@@ -3065,7 +3362,7 @@ async function sceneCh9Capture(gen){
 }
 
 async function sceneCh9Liberation(gen){
-  mode='dialogue';pointDeControle('ch9liberation');
+  mode='dialogue';pointDeControle('ch9liberation');etatLina='pres';
   sonPas(48,2.3,true);await attendre(520);sonPas(30,1.8,true);await attendre(600);
   await dire('L','Karim ! Tu m\'as trouvée. Je savais que tu m\'entendrais.',LINA_PRES);if(gen!==generation)return false;
   await dire('K','Trois coups sur le tuyau. Deux courts, un long. Tu es brillante.',KARIM);if(gen!==generation)return false;
@@ -3086,10 +3383,12 @@ async function sceneCh9Liberation(gen){
   sonPas(0,1.4,true);await attendre(520);sonPas(0,1.3,true);await attendre(650);
   souffle({angle:44,dist:2.6,f0:500,f1:140,q:0.7,gain:0.65,duree:0.45,brun:true});await attendre(500);
   sonPorte(44,2.8,true);await attendre(850); /* la porte blindée se referme entre eux */
+  etatLina='vitre';
   await dire('L','Karim ! La porte ! Je suis de l\'autre côté de la vitre !',LINA_VITRE);if(gen!==generation)return false;
   await dire('K','Je t\'entends, Lina. Reste avec moi. Ta voix traverse tout.',KARIM);if(gen!==generation)return false;
   await attendre(1000);
   await dire('C','Chapitre neuf terminé, Karim. Maintenant, c\'est entre ton père et moi. Et toi au milieu.',COLLECTEUR);if(gen!==generation)return false;
+  terminerChapitre(9);
   await attendre(1500);
   return true; /* enchaînement automatique vers le chapitre 10, la finale */
 }
@@ -3111,7 +3410,7 @@ function capturerPerfFinale(){
 }
 
 async function sceneCh10Anneau(gen){
-  chapitreActuel=10;pointDeControle('ch10anneau');mode='dialogue';
+  chapitreActuel=10;pointDeControle('ch10anneau');mode='dialogue';etatLina='vitre';
   ambianceLieuSon('galerie');demarrerAmbianceGalerie();
   perfFinale={coups:0,parfaits:0,rates:0,blessures:0};
   await dire('K','Chapitre dix. L\'Anneau Noir.',KARIM);if(gen!==generation)return false;
@@ -3221,6 +3520,7 @@ async function sceneCh10Bague(gen){
   await dire('K',"Parce qu'on ne garde pas l'amour sous verre. On le porte, ou on le perd.",KARIM);if(gen!==generation)return false;
   sonCles(44,3.1);await attendre(650);sonPorte(44,2.9,false);await attendre(950);
   sonPas(44,2.4,true);await attendre(520);sonPas(26,1.8,true);await attendre(600);
+  etatLina='pres';
   await dire('L','La porte s\'est ouverte. Karim !',LINA_PRES);if(gen!==generation)return false;
   await dire('K','Lina. Viens là. Écoute mon cœur, il va exploser.',KARIM);if(gen!==generation)return false;
   await attendre(1200);
@@ -3246,8 +3546,10 @@ async function sceneCh10Choix(gen){
   /* Choix par balayage, même geste que l'examen : gauche = épargner,
      droite = punir, devant = hésiter (on réécoute, sans punition). */
   mode='examen';
-  examen={restants:{0:'epargner',2:'hesiter',4:'punir'}};
-  indice('Balayez à gauche pour l\'épargner, à droite pour le punir.');
+  examen={restants:{0:'epargner',2:'hesiter',4:'punir'},
+    etiquettes:{0:'Épargner le Collectionneur',1:'Épargner le Collectionneur',2:'Hésiter, écouter encore',3:'Punir le Collectionneur',4:'Punir le Collectionneur'}};
+  indice('À gauche pour l\'épargner, à droite pour le punir.');
+  annoncer('Choix final. Épargner le Collectionneur à gauche, le punir à droite.',true);
   var tourCue=0;
   var cues=setInterval(function(){
     if(mode!=='examen'||enPause||!AC)return;
@@ -3270,6 +3572,7 @@ async function sceneCh10Choix(gen){
   }
   clearInterval(cues);if(gen===generation){examen=null;indice('');}
   if(gen!==generation)return false;
+  save.choixCollectionneur=choix;sauver();
   mode='dialogue';
   if(choix==='epargner'){
     await dire('K','Lève-toi. Pars. Et emporte les lettres de mon père. Lis-les, cette fois. Toutes.',KARIM);if(gen!==generation)return false;
@@ -3299,7 +3602,7 @@ async function sceneCh10Choix(gen){
 }
 
 async function sceneCh10Epilogue(gen){
-  mode='dialogue';pointDeControle('ch10epilogue');
+  mode='dialogue';pointDeControle('ch10epilogue');etatLina='pres';
   ambianceLieuSon('appartement');
   await attendre(1200);
   sonPorte(0,1.5,false);await attendre(900);
@@ -3317,6 +3620,19 @@ async function sceneCh10Epilogue(gen){
   await attendre(1300);
   await dire('L','Je l\'entends. Et je te vois, moi. Fatigué, blessé, et plus vivant que jamais.',LINA_PRES);if(gen!==generation)return false;
   await dire('K','La ville se réveille. Les horloges donnent enfin la même heure. Et moi, j\'écoute.',KARIM);if(gen!==generation)return false;
+  /* Suite du choix Yanis (chapitre 5), avec ses voix d'origine. */
+  if(save.choixYanis==='libere'){
+    sonTelephone(24,2.2);await attendre(1100);
+    await dire('V',"Je file par les voies. Si je m'en sors, je dirai à tout le monde ce que vous avez fait.",{angle:24,dist:1.5,telephone:true});if(gen!==generation)return false;
+    annoncer('Yanis, libéré au marché noir, a tenu parole : il témoigne pour vous.',true);
+    await attendre(700);
+  }else if(save.choixYanis==='part'){
+    await dire('K',"Yanis. Écoute ma voix. Je reviendrai pour toi. Avant l'aube, je te le jure sur la bague de mon père.",KARIM);if(gen!==generation)return false;
+    await dire('L',"On reviendra, Yanis. Tiens bon. Karim, ce serment, on le tient. Tous les deux.",LINA_PRES);if(gen!==generation)return false;
+    sonCles(52,1.8);await attendre(750);sonPorte(52,2.2,false);await attendre(900);
+    annoncer('Avant l\'aube, Karim et Lina retournent ouvrir la cage de Yanis. Le serment est tenu.',true);
+    await attendre(700);
+  }
   await dire('L',"Demain, on commencera la tournée des vitrines. La montre, l'alliance, le violon. On rendra tout.",LINA_PRES);if(gen!==generation)return false;
   await dire('K',"Demain. Ce soir, écoute. La pluie s'est arrêtée. La ville respire. Et nous aussi.",KARIM);if(gen!==generation)return false;
   await dire('L','Pour toujours, Karim ?',LINA_PRES);if(gen!==generation)return false;
@@ -3326,6 +3642,7 @@ async function sceneCh10Epilogue(gen){
   await dire('K','L\'Anneau Noir. Une histoire qui s\'écoute, du premier pas au dernier souffle.',KARIM);if(gen!==generation)return false;
   await dire('L','Les voix de Karim, de Lina et du Collectionneur sont des voix générées par intelligence artificielle.',LINA_PRES);if(gen!==generation)return false;
   await dire('K','Merci d\'avoir écouté jusqu\'au bout. Chapitre dix terminé.',KARIM);if(gen!==generation)return false;
+  terminerChapitre(10);
   await attendre(1200);
   await dire('L','Fin du jeu, Karim. On rentre à la maison.',LINA_PRES);if(gen!==generation)return false;
   await attendre(1600);
@@ -3353,12 +3670,24 @@ async function lancerChapitre(depuis,direct){
   arreterVoix(); /* aucune voix de la scène abandonnée sur la nouvelle */
   if(examen&&examen.resoudre){var rEx=examen.resoudre;examen.resoudre=null;rEx(-1);}
   animCouteau=null;combat=null;mode='dialogue';indice('');sousTitre('','');
-  initAudio();predecoderVoix();
-  cacherEcrans();$('hud').hidden=false;majVie();
-  try{$('zone').focus({preventScroll:true});}catch(e){$('zone').focus();}
-  var debut=REPRISE[depuis]||0;
+  mortEnAttente=false;
+  initAudio();
+  cacherEcrans();$('hud').hidden=false;majVie();majCommandes();
+  /* Checkpoint inconnu : retour au début du chapitre sauvegardé,
+     jamais au début du jeu. */
+  var debut=REPRISE[depuis];
+  if(debut==null){
+    var departChapitre={1:'intro',2:'ch2bar',3:'ch3descente',4:'ch4cave',5:'ch5arrivee',
+      6:'ch6arrivee',7:'ch7hopital',8:'ch8toit',9:'ch9galerie',10:'ch10anneau'};
+    debut=REPRISE[departChapitre[Math.max(1,Math.min(10,save.chapitre||1))]]||0;
+  }
+  checkpointActuel=depuis&&REPRISE[depuis]!=null?depuis:ORDRE[debut][0];
   var nomDebut=ORDRE[debut][0],mDebut=nomDebut.match(/^ch(\d+)/);
   chapitreActuel=mDebut?parseInt(mDebut[1]):1;
+  /* État de Lina cohérent à la reprise */
+  if(nomDebut==='ch9capture')etatLina='capturee';
+  else if(chapitreActuel===10&&nomDebut!=='ch10epilogue'&&nomDebut!=='ch10bague'&&nomDebut!=='ch10choix')etatLina='vitre';
+  else if(etatLina==='capturee'||etatLina==='vitre')etatLina='pres';
   var lieuDebut={1:'appartement',3:'egouts',4:'immeuble',5:'marche',6:'fonderie',
     7:'hopital',8:'toit',9:'galerie'}[chapitreActuel]||
     (chapitreActuel===2?((nomDebut==='ch2chien'||nomDebut==='ch2quais'||nomDebut==='ch2registre')?'entrepot':'bar')
@@ -3368,35 +3697,108 @@ async function lancerChapitre(depuis,direct){
     if(lieuDebut==='marche')demarrerSonsMarche();
     if(lieuDebut==='fonderie')demarrerSonsFonderie();
     if(lieuDebut==='galerie')demarrerAmbianceGalerie();}
-  if(debut>58&&perfFinale.coups===0)perfFinale.rates=1; /* reprise après la phase 1 : pas de fin parfaite offerte */
+  if(debut>58&&perfFinale.coups===0)perfFinale.rates=1;
+  /* Voix du chapitre AVANT la première réplique, avec message. */
+  var charge=await chargerVoixChapitre(chapitreActuel,gen,false);
+  if(!charge||gen!==generation)return;
+  prechargerChapitreSuivant(chapitreActuel);
   if(debut>0&&!direct){vie=Math.max(save.vie||6,4);majVie();
-    dire('K',"On reprend où on s'était arrêtés.",KARIM);await attendre(1600);}
+    await dire('K',"On reprend où on s'était arrêtés.",KARIM);
+    if(gen!==generation)return;}
   for(var i=debut;i<ORDRE.length;i++){
     if(gen!==generation)return;
-    var mChap=ORDRE[i][0].match(/^ch(\d+)/);var nouveauChap=mChap?parseInt(mChap[1]):1;if(nouveauChap>chapitreActuel&&i>debut){save.chapitreTermine=Math.max(save.chapitreTermine||0,nouveauChap-1);}chapitreActuel=nouveauChap;save.chapitre=chapitreActuel;save.chapitreMax=Math.max(save.chapitreMax||1,chapitreActuel);sauver();
+    var mChap=ORDRE[i][0].match(/^ch(\d+)/);
+    var nouveauChap=mChap?parseInt(mChap[1]):1;
+    if(nouveauChap>chapitreActuel&&i>debut){
+      terminerChapitre(nouveauChap-1); /* chapitre précédent terminé : suivant débloqué */
+      chapitreActuel=nouveauChap;
+      var okCharge=await chargerVoixChapitre(chapitreActuel,gen,false);
+      if(!okCharge||gen!==generation)return;
+      prechargerChapitreSuivant(chapitreActuel);
+    }else chapitreActuel=nouveauChap;
+    save.chapitre=chapitreActuel;sauver();
     var ok=await ORDRE[i][1](gen);
-    if(!ok||gen!==generation)return;
+    if(gen!==generation)return;
+    if(!ok){
+      if(mortEnAttente){ /* mort : reprise à la scène du point de contrôle */
+        mortEnAttente=false;
+        lancerChapitre(checkpointActuel,true);
+      }
+      return;
+    }
   }
-  /* fin du chapitre */
-  mode='fin';save.termine=true;save.termine1=true;save.chapitreMax=10;save.checkpoint='fin-jeu';save.vie=vie;sauver();
+  mode='fin';save.termine=true;terminerChapitre(10);
+  save.checkpoint='fin-jeu';save.vie=vie;sauver();
   hitEmpire('anneau-jeu-termine');
   var st=save.stats;
   $('fin-titre').innerHTML='L\'Anneau Noir<br>terminé';
   $('fin-texte').textContent='La bague est revenue. Karim et Lina rentrent à la maison. Coups portés : '+st.coups+' · coups parfaits : '+st.parfaits+' · blessures : '+st.blessures+(st.morts?' · Karim est tombé '+st.morts+' fois, Lina l\'a relevé.':'.');
-  $('hud').hidden=true;indice('');sousTitre('','');
+  $('hud').hidden=true;indice('');sousTitre('','');majCommandes();
   montrerEcran('ecran-fin');
 }
 </script>
 <script>
 'use strict';
 /* ---------- Écrans, menus, pause ---------- */
+var dernierModeCommandes='';
+function majCommandes(){
+  var nav=$('commandes');if(!nav)return;
+  var visible=(mode==='combat'||mode==='examen'||mode==='dialogue')&&!enPause&&!chargementEnCours;
+  nav.hidden=!visible;
+  if(!visible){dernierModeCommandes='';return;}
+  var signature=mode+'|'+(examen&&examen.etiquettes?JSON.stringify(examen.etiquettes):'')+
+    '|'+(examen&&examen.restants?Object.keys(examen.restants).join(','):'');
+  if(signature===dernierModeCommandes)return;
+  dernierModeCommandes=signature;
+  var verbes={combat:'Frapper ',examen:'Examiner ',dialogue:'Frapper '};
+  document.querySelectorAll('.btn-secteur').forEach(function(b){
+    var sec=parseInt(b.getAttribute('data-secteur'),10);
+    var etiquette=(examen&&examen.etiquettes&&examen.etiquettes[sec])||
+      (verbes[mode]+NOMS_SECTEURS[sec]);
+    b.setAttribute('aria-label',etiquette);
+    b.disabled=(mode==='dialogue')||
+      (mode==='examen'&&examen&&examen.restants&&!examen.restants[sec]);
+  });
+  $('btn-esquive').disabled=(mode!=='combat');
+  $('btn-esquive').setAttribute('aria-label','Esquiver, reculer d\'un pas. Coûte du souffle.');
+  $('btn-continuer').disabled=(mode==='combat');
+  $('btn-continuer').setAttribute('aria-label',mode==='examen'?'Répéter l\'indication':'Continuer, passer la réplique en cours');
+  $('btn-direction').setAttribute('aria-label','Où est l\'ennemi, et combien de cœurs');
+  $('btn-pause-commandes').setAttribute('aria-label','Pause');
+}
+function actionSecteur(secteur){
+  if(enPause||chargementEnCours)return;
+  initAudio();
+  if(mode==='combat'){gesteCombat(secteur);return;}
+  if(mode==='examen'&&examen&&examen.resoudre){
+    var r=examen.resoudre;examen.resoudre=null;r(secteur);}
+}
+function actionContinuer(){
+  if(enPause||chargementEnCours)return;
+  initAudio();
+  if(mode==='dialogue'&&voixOccupee&&passerVoix)passerVoix();
+  else if(mode==='examen')annoncer($('indice').textContent||'Écoutez les bruits, puis choisissez un côté.',true);
+}
+function actionDirection(){
+  if(mode==='combat'&&combat&&!combat.fini){
+    var e=combat.ennemi;
+    var etat=e.etat==='armement'?'Il arme son coup, tout près.':
+      e.etat==='decouvert'?'Il est à découvert. Frappez.':
+      e.dist>3.4?'Il approche, encore loin.':e.dist>2.2?'Il approche.':'Il est proche, écoutez son souffle.';
+    annoncer('Ennemi '+NOMS_SECTEURS[e.secteur]+'. '+etat+' Cœurs : '+vie+' sur 6. Souffle d\'esquive : '+combat.endurance+' sur 3.',true);
+  }else annoncer('Chapitre '+chapitreActuel+'. Cœurs : '+vie+' sur 6.',true);
+}
 function cacherEcrans(){
   ['ecran-menu','ecran-aide','ecran-pause','ecran-fin'].forEach(function(id){$(id).hidden=true;});
-  $('zone').setAttribute('aria-hidden','false');$('hud').setAttribute('aria-hidden','false');
+  $('hud').setAttribute('aria-hidden','false');
+  $('commandes').removeAttribute('aria-hidden');
+  majCommandes();
 }
 function montrerEcran(id){
   cacherEcrans();$(id).hidden=false;
-  $('zone').setAttribute('aria-hidden','true');$('hud').setAttribute('aria-hidden','true');
+  $('hud').setAttribute('aria-hidden','true');
+  $('commandes').hidden=true;$('commandes').setAttribute('aria-hidden','true');
+  dernierModeCommandes='';
   var b=$(id).querySelector('button:not([hidden])');
   if(b)setTimeout(function(){b.focus();},60);
 }
@@ -3404,11 +3806,11 @@ var aideRetour='ecran-menu';
 
 var TITRES_CHAPITRES={1:"L'appartement",2:'Le bar Le Phare',3:'Les égouts',4:"L'immeuble abandonné",5:'Le marché noir',6:'La fonderie',7:"L'hôpital abandonné",8:'Le toit',9:'La galerie du Collectionneur',10:"L'Anneau Noir"};
 function chapitreDebloqueMax(){
-  var m=save.chapitreTermine||0;
-  if(save.termine1)m=Math.max(m,1);
-  if(save.termine&&save.checkpoint==='fin')m=Math.max(m,2);
+  /* Vierge : chapitre 1 seul. Ensuite : chapitre terminé + 1, jamais
+     l'entrée dans un chapitre. Migration anciennes saves dans le chargement. */
+  var m=Math.max(1,save.chapitreDebloque||1,(save.chapitreTermine||0)+1);
   if(save.checkpoint==='fin-jeu')m=10;
-  return Math.min(10,Math.max(3,m+1,save.chapitreMax||1)); /* 1-3 d'office, puis progression (anciennes saves incluses) */
+  return Math.min(10,m);
 }
 function majVerrousChapitres(){
   var max=chapitreDebloqueMax();
@@ -3438,13 +3840,15 @@ function ouvrirPause(){
   if(mode==='menu'||mode==='fin'||enPause)return;
   enPause=true;
   if(AC)AC.suspend(); /* arrière-plan : audio coupé net */
-  $('pause-info').textContent='Chapitre '+chapitreActuel+' · vie '+vie+' sur 6';
+  $('pause-info').textContent='Chapitre '+chapitreActuel+' · cœurs '+vie+' sur 6';
+  annoncer('Pause. Chapitre '+chapitreActuel+'. Cœurs : '+vie+' sur 6.',true);
   majVerrousChapitres();montrerEcran('ecran-pause');
 }
 function fermerPause(){
   enPause=false;cacherEcrans();
   if(AC)AC.resume();
-  try{$('zone').focus({preventScroll:true});}catch(e){$('zone').focus();}
+  majCommandes();
+  annoncer('Reprise du jeu.',true);
 }
 function retourMenu(){
   generation++;enPause=false;mode='menu';combat=null;animCouteau=null;
@@ -3452,13 +3856,12 @@ function retourMenu(){
   if(examen&&examen.resoudre){var rEx=examen.resoudre;examen.resoudre=null;rEx(-1);}
   if(AC)AC.resume();
   baisserAmbiance(0.4);
-  $('hud').hidden=true;indice('');sousTitre('','');
+  $('hud').hidden=true;indice('');sousTitre('','');mode='menu';majCommandes();
   majMenu();montrerEcran('ecran-menu');
 }
 function jouerChapitreDirect(n){
   if(n>chapitreDebloqueMax())return;
   initAudio();vie=6;majVie();
-  save.chapitreMax=Math.max(save.chapitreMax||1,n);sauver();
   lancerChapitre({"1": "intro", "2": "ch2bar", "3": "ch3descente", "4": "ch4cave", "5": "ch5arrivee", "6": "ch6arrivee", "7": "ch7hopital", "8": "ch8toit", "9": "ch9galerie", "10": "ch10anneau"}[n]||'intro',true);
 }
 $('btn-nouveau').addEventListener('click',function(){jouerChapitreDirect(1);});
@@ -3493,6 +3896,13 @@ $('btn-sous').addEventListener('click',function(){
   if(!save.sousTitres)$('sous').innerHTML='';
 });
 $('pauseBtn').addEventListener('click',function(e){e.stopPropagation();ouvrirPause();});
+document.querySelectorAll('.btn-secteur').forEach(function(b){
+  b.addEventListener('click',function(){actionSecteur(parseInt(b.getAttribute('data-secteur'),10));});
+});
+$('btn-esquive').addEventListener('click',function(){if(mode==='combat')gesteCombat(-1);});
+$('btn-continuer').addEventListener('click',actionContinuer);
+$('btn-direction').addEventListener('click',actionDirection);
+$('btn-pause-commandes').addEventListener('click',ouvrirPause);
 $('btn-pause-reprendre').addEventListener('click',fermerPause);
 $('btn-pause-checkpoint').addEventListener('click',function(){
   enPause=false;if(AC)AC.resume();
@@ -3549,8 +3959,9 @@ function geste(dx,dy){
     if(examen&&examen.resoudre){var r=examen.resoudre;examen.resoudre=null;r(secteur);}
     return;
   }
-  /* dialogue : toucher = passer la réplique */
-  if(voixOccupee&&passerVoix)passerVoix();
+  /* dialogue : seul un toucher franc passe la réplique ; un balayage
+     ne coupe plus une voix par accident. Bouton Continuer équivalent. */
+  if(Math.hypot(dx,dy)<14&&voixOccupee&&passerVoix)passerVoix();
 }
 document.addEventListener('keydown',function(e){
   var map={ArrowLeft:0,ArrowUp:2,ArrowRight:4,' ':2,a:0,q:1,z:2,e:3,d:4};
@@ -3631,8 +4042,8 @@ function dessiner(now){
     }
   }
   /* Lina : petite lueur chaude à droite quand elle est cachée, près de Karim sinon */
-  if(mode==='combat'||mode==='dialogue'){
-    var la=(mode==='combat'?52:-24)*Math.PI/180;
+  if((mode==='combat'||mode==='dialogue')&&etatLina!=='capturee'&&etatLina!=='absente'){
+    var la=(etatLina==='vitre'||mode==='combat'?52:-24)*Math.PI/180;
     var lx=cx+Math.sin(la)*R*1.5,ly=cy-Math.cos(la)*R*1.5+Math.sin(now/1400)*3*devicePixelRatio;
     var g3=ctx2d.createRadialGradient(lx,ly,1,lx,ly,R*0.42);
     g3.addColorStop(0,'rgba(244,220,154,.5)');g3.addColorStop(1,'rgba(244,220,154,0)');
@@ -3641,8 +4052,7 @@ function dessiner(now){
 }
 
 /* ---------- Démarrage ---------- */
-chargerVoix();
-majMenu();majVie();
+majMenu(); /* voix chargées par chapitre au lancement, pas en bloc */majVie();
 hitEmpire('anneau-ouvertures');
 rafId=requestAnimationFrame(boucle);
 </script>
@@ -4140,20 +4550,22 @@ function dessiner(now){
   /* Lina : près en dialogue (-24°), cachée en combat (+52°),
      derrière la vitre aux chapitres 9-10 — mêmes angles que sa voix */
   var enCombat=etat.mode==='combat';
-  var angleLina=enCombat?52:-24, distLina=enCombat?(etat.chapitre>=9?3.4:3.0):2.6;
+  var etatL=(typeof etatLina!=='undefined')?etatLina:'pres';
+  var angleLina=(enCombat||etatL==='vitre')?52:-24,
+      distLina=etatL==='vitre'?3.1:(enCombat?3.0:2.6);
   var aL=angleLina*Math.PI/180;
   var kL=1-Math.exp(-dt/420);
   posLina.x+=(Math.sin(aL)*distLina-posLina.x)*kL;
   posLina.z+=(-Math.cos(aL)*distLina-posLina.z)*kL;
-  lina.visible=true;
+  lina.visible=(etatL!=='capturee'&&etatL!=='absente');
   lina.position.set(posLina.x,0,posLina.z);
   lina.rotation.y=Math.atan2(-posLina.x,-posLina.z);
-  lina.scale.y+=(((enCombat&&etat.chapitre<9)?0.76:0.96)-lina.scale.y)*0.08;
+  lina.scale.y+=(((enCombat&&etatL==='cache')?0.76:0.96)-lina.scale.y)*0.08;
   lina.userData.torse.rotation.x=enCombat?0.34:0.05+Math.sin(now*0.0016)*0.03;
   lina.userData.bg.rotation.x=Math.sin(now*0.0016)*0.1;
   lina.userData.bd.rotation.x=-Math.sin(now*0.0016)*0.1;
   lina.userData.tete.rotation.y=Math.sin(now*0.0007)*0.22;
-  vitre.visible=enCombat&&etat.chapitre>=9;
+  vitre.visible=(etatL==='vitre');
   if(vitre.visible){vitre.position.set(posLina.x*0.82,0,posLina.z*0.82+0.35);
     vitre.rotation.y=lina.rotation.y;}
   /* couteau 3D : UNIQUEMENT si animCouteau est posé (ennemi touché),
@@ -4165,7 +4577,7 @@ function dessiner(now){
     else{
       var progC=Math.sin(Math.min(age,1)*Math.PI);
       var cibleC=positionSecteur(anim.secteur,
-        c?Math.max(c.ennemi.dist,1.05):1.6);
+        Math.max(anim.dist||(c?c.ennemi.dist:1.6),0.9)); /* distance réelle d'impact */
       couteau.visible=true;
       couteau.position.set(0.28+(cibleC.x-0.28)*progC,
         1.02+(1.38-1.02)*progC,cibleC.z*progC-0.55*(1-progC)+progC*0.32);
