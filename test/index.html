@@ -290,7 +290,7 @@ modules.forEach(function(pair){
 </script>
 </section>
 </main>
-<section id="profil" hidden aria-label="Profil"><button id="lfProfileBack" aria-label="Retour à l’accueil">← Accueil</button><h2>👤 Profil</h2><h3 class="pfSectionTitle">Tableau de bord du souverain</h3><div class="pGroup"><button class="profRow" id="lfDashboardBtn" aria-label="Ouvrir le tableau de bord du souverain, visites et ouvertures des jeux"><span class="pi" aria-hidden="true">👑</span><span class="pn" aria-hidden="true">Tableau de bord du souverain</span><span class="chev" aria-hidden="true">›</span></button></div><h3 class="pfSectionTitle">Informations des 4 jeux</h3><div id="lfGamesInfo"></div><h3 class="pfSectionTitle">Profil principal</h3>
+<section id="profil" hidden aria-label="Profil"><button id="lfProfileBack" aria-label="Retour à l’accueil">← Accueil</button><h2>👤 Profil</h2><div id="lfDashboardMount"></div><h3 class="pfSectionTitle">Informations des 4 jeux</h3><div id="lfGamesInfo"></div><h3 class="pfSectionTitle">Profil principal</h3>
 
 <div id="lfProfileCustom"></div><h3 class="pfSectionTitle">Personnalisation de l’accueil</h3><div id="lfPerso"></div><h3 class="pfSectionTitle">Profils des 4 jeux</h3><div id="lfGameProfiles"></div>
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Vitrine des trophées</h3>
@@ -846,7 +846,16 @@ function lfTab(name){
 document.querySelectorAll('#tabBar button').forEach(function(b){b.addEventListener('click',function(){lfTab(b.dataset.tab)})});
 document.getElementById('lfProfileBtn').addEventListener('click',function(){lfTab('profil');document.getElementById('lfProfileBack').focus()});
 document.getElementById('lfProfileBack').addEventListener('click',function(){lfShowHome();window.scrollTo(0,0);document.getElementById('lfProfileBtn').focus()});
-document.getElementById('lfDashboardBtn').addEventListener('click',function(){try{localStorage.setItem('lf_owner','1')}catch(e){}var base=location.pathname.indexOf('/test/')>-1?'../empire/':'empire/';window.open(base,'_blank')});
+/* Tableau de bord du souverain : construit UNIQUEMENT si l'appareil est
+   marqué patron (lf_owner=1, posé par ?me=1). Sinon rien n'entre dans
+   le DOM : ni titre, ni bouton, rien pour VoiceOver. */
+(function(){try{
+ if(/[?&]me=1/.test(location.search))localStorage.setItem('lf_owner','1');
+ if(localStorage.getItem('lf_owner')!=='1')return;
+ var m=document.getElementById('lfDashboardMount');if(!m)return;
+ m.innerHTML='<h3 class="pfSectionTitle">Tableau de bord du souverain</h3><div class="pGroup"><button class="profRow" id="lfDashboardBtn" aria-label="Ouvrir le tableau de bord du souverain, visites et ouvertures des jeux"><span class="pi" aria-hidden="true">👑</span><span class="pn" aria-hidden="true">Tableau de bord du souverain</span><span class="chev" aria-hidden="true">›</span></button></div>';
+ document.getElementById('lfDashboardBtn').addEventListener('click',function(){var base=location.pathname.indexOf('/test/')>-1?'../empire/':'empire/';window.open(base,'_blank')});
+}catch(e){}})();
 document.querySelectorAll('[data-casino]').forEach(function(b){b.addEventListener('click',function(){lfMarkTab('profil');lfOpenCasino(b.dataset.casino)})});
 
 /* Beau profil personnalisable */
@@ -1187,8 +1196,8 @@ document.getElementById('lfSaveRestore').addEventListener('click',function(){
 </script>
 <script>/* Statistiques anonymes agrégées, deux compteurs séparés :
    « vrais » joueurs vs « tests » (toi + Muse). Marquage durable de
-   l'appareil du souverain : ouverture du tableau de bord depuis le
-   Profil, ?me=1, zone /test/ ou navigateur automatisé -> lf_owner=1,
+   l'appareil du souverain : ?me=1 -> lf_owner=1 (zone /test/ et
+   navigateur automatisé comptent côté tests sans marquer l'appareil),
    ensuite ses visites/ouvertures comptent côté tests. Aucune donnée
    personnelle, aucun cookie. Anciens compteurs sans suffixe = historique
    brut pollué, plus jamais incrémentés. */
@@ -1376,7 +1385,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else init();
 })();
 </script>
-<div role="status" aria-label="Zone de test Légendes Fortuna, version en essai avant publication" style="position:fixed;left:10px;bottom:10px;z-index:99;background:#ffd94d;color:#111;font-weight:900;padding:10px 14px;border-radius:999px;font-size:15px">🧪 ZONE DE TEST</div><script>/* Accueil 3D premium (Three.js local, aucun CDN) : 4 dalles 3D aux couleurs
+<script>/* Accueil 3D premium (Three.js local, aucun CDN) : 4 dalles 3D aux couleurs
    des jeux, dans l'ordre du tri intelligent (plus joué à gauche), trophée doré,
    avatar du profil, particules et anneaux néon. Décor seul : aria-hidden,
    pointer-events libres pour le scroll, pause dès que l'accueil se cache
@@ -1557,4 +1566,4 @@ if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1200});
 else setTimeout(boot,500);
 })();
 </script>
-</body></html>
+<div role="status" aria-label="Zone de test Légendes Fortuna, version en essai avant publication" style="position:fixed;left:10px;bottom:10px;z-index:99;background:#ffd94d;color:#111;font-weight:900;padding:10px 14px;border-radius:999px;font-size:15px">🧪 ZONE DE TEST</div></body></html>

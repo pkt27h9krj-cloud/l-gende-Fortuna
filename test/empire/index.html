@@ -36,19 +36,31 @@ p{color:#d6d6dc;line-height:1.5}.small{font-size:15px;color:#98989f}
 <div class="card" id="jeuxTests"></div>
 <h2>Historique brut (anciens compteurs, avant séparation)</h2>
 <div class="card" id="historique"></div>
-<p class="small">Les anciens chiffres mélangeaient tes visites, celles de Muse et celles des vrais joueurs : impossible de les démêler après coup. Ils restent affichés ici en historique brut et ne bougent plus. Les compteurs « vrais joueurs » et « toi + Muse » repartent à zéro le 20 décembre 2026. Ton iPhone est marqué durablement dès que tu ouvres ce tableau de bord depuis ton Profil : ensuite, tes visites et ouvertures comptent côté tests, plus côté vrais joueurs.</p>
+<p class="small">Les anciens chiffres mélangeaient tes visites, celles de Muse et celles des vrais joueurs : impossible de les démêler après coup. Ils restent affichés ici en historique brut et ne bougent plus. Les compteurs « vrais joueurs » et « toi + Muse » repartent à zéro le 20 décembre 2026. Ton iPhone marqué patron voit ce tableau de bord dans son Profil ; un joueur normal n'y voit aucune trace, et cette page ne lui montre aucun chiffre. Tes visites et ouvertures comptent côté tests, plus côté vrais joueurs.</p>
 <h2>Difficultés choisies</h2>
 <div class="card" id="diff"></div>
 <h2>Niveaux et progression des joueurs</h2>
 <div class="card" id="niveaux"></div>
 
 <h2>Protection de cette page, en toute honnêteté</h2>
-<p>Cette page est accessible depuis ton Profil dans le jeu, et elle demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc toute personne qui connaîtrait l'adresse de cette page ou les clés des compteurs pourrait lire les chiffres, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
+<p>Cette page n'apparaît que sur ton appareil marqué patron, elle ne montre aucun chiffre aux autres et demande aux moteurs de recherche de ne pas l'indexer. Mais ce n'est pas un coffre-fort : les compteurs vivent sur un service gratuit sans compte, donc une personne technique qui lirait le code source du jeu pourrait interroger les compteurs directement, et même les gonfler. Aucun mot de passe ne peut être vérifié sans serveur, et un faux mot de passe dans la page ne protégerait rien, je refuse de te vendre ça comme une protection.</p>
 <p>Le jour où tu veux un vrai tableau de bord privé : un compte gratuit GoatCounter (sans cookies, sans données personnelles) ou Cloudflare Web Analytics, créé par toi en quelques minutes, puis je branche le script et les chiffres deviennent privés derrière ta connexion. Rien n'a été créé à ton nom.</p>
-<p class="small">Astuce : ouvrir ce tableau de bord depuis ton Profil marque ton iPhone durablement. Sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse pour le marquer aussi.</p>
+<p class="small">Astuce : sur un autre appareil à toi, ouvre le jeu une fois avec <strong>?me=1</strong> à la fin de l'adresse pour le marquer patron aussi. Ne partage jamais cette adresse marquée : elle donne le tableau de bord à l'appareil qui l'ouvre.</p>
 </main>
 <script>
-try{localStorage.setItem('lf_owner','1')}catch(e){}
+/* Porte patron : sans marqueur lf_owner=1 (posé par ?me=1 sur un appareil
+   du souverain), aucun chiffre n'est demandé ni affiché. Limite honnête :
+   site statique, les compteurs restent lisibles par qui lit le code source
+   et interroge le service de compteurs directement ; vrai privé = serveur. */
+var LF_PATRON=false;
+try{
+ if(/[?&]me=1/.test(location.search))localStorage.setItem('lf_owner','1');
+ LF_PATRON=localStorage.getItem('lf_owner')==='1';
+}catch(err){}
+if(!LF_PATRON){
+ document.title='Légendes Fortuna';
+ document.body.innerHTML='<main><h1>👑 Légendes Fortuna</h1><p>Cette page est réservée au souverain du jeu. Retourne jouer, chef : <a href="../" style="color:#ffd94d;font-weight:900">ouvrir Légendes Fortuna</a>.</p></main>';
+}
 var NS='lf-jdb4b0bdxj-',echecs=0,loadSeq=0;
 function get(k){return fetch('https://countapi.mileshilliard.com/api/v1/get/'+NS+k).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var v=Math.floor(Number(d&&d.value));return isFinite(v)&&v>0?v:0}).catch(function(){echecs++;return 0})}
 function rows(el,items,avecPct){
@@ -120,8 +132,7 @@ function load(){
     document.getElementById('status').textContent='Impossible de joindre le compteur pour le moment. Réessaie dans un instant.';
   });
 }
-document.getElementById('refresh').addEventListener('click',load);
-load();
+if(LF_PATRON){document.getElementById('refresh').addEventListener('click',load);load();}
 </script>
 </body>
 </html>
