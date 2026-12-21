@@ -444,7 +444,7 @@
     '.lf-meteo-sr{position:absolute;width:1px;height:1px;overflow:hidden;',
     'clip:rect(0 0 0 0);white-space:nowrap}',
     /* Voile d'ambiance : décoratif, ne capte jamais le toucher. */
-    '#' + OVERLAY_ID + '{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}',
+    '#' + OVERLAY_ID + '{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}',
     '#' + OVERLAY_ID + '.lf-effet-pluie{background:repeating-linear-gradient(105deg,',
     'transparent 0 26px,rgba(150,190,255,.13) 26px 27px,transparent 27px 52px);',
     'animation:lf-pluie .55s linear infinite}',
@@ -539,8 +539,13 @@
     /* Sans montage, get()/refresh() restent de simples données :
        aucun voile n'apparaît dans un jeu qui ne l'a pas demandé. */
     if (!racine) return snap;
+    /* Voile uniquement sur l'accueil visible : jamais superposé au profil,
+       à un jeu ouvert ni aux onglets (z-index 0, derrière le contenu). */
     var homeEl = (typeof document !== 'undefined') && document.getElementById('home');
-    appliquerVoile(homeEl && homeEl.hidden ? 'aucun' : snap.ambiance.effet);
+    var profilEl = (typeof document !== 'undefined') && document.getElementById('profil');
+    var playerEl = (typeof document !== 'undefined') && document.getElementById('player');
+    var surAccueil = homeEl && !homeEl.hidden && !(profilEl && !profilEl.hidden) && !(playerEl && !playerEl.hidden);
+    appliquerVoile(surAccueil ? snap.ambiance.effet : 'aucun');
     var heureEl = racine.querySelector('.lf-meteo-heure');
     var resumeEl = racine.querySelector('.lf-meteo-resume');
     var conseilEl = racine.querySelector('.lf-meteo-conseil');
@@ -606,6 +611,15 @@
       etat.message = etat.ambiance ? "Effet d'ambiance activé." : "Effet d'ambiance désactivé.";
       rendre();
     });
+    /* Réagir tout de suite à l'ouverture d'un jeu / du profil, sans
+       attendre le minuteur : le voile ne doit jamais rester superposé. */
+    if (typeof MutationObserver !== 'undefined' && !mount._obs) {
+      mount._obs = new MutationObserver(function () { rendre(); });
+      ['home', 'profil', 'player'].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e) mount._obs.observe(e, { attributes: true, attributeFilter: ['hidden'] });
+      });
+    }
     if (minuteur) clearInterval(minuteur);
     /* Horloge à jour sans réseau : un rendu par 20 secondes suffit,
        et rien n'est annoncé vocalement à chaque minute. */
@@ -615,6 +629,7 @@
   }
 
   function destroy() {
+    if (mount._obs) { mount._obs.disconnect(); mount._obs = null; }
     if (minuteur) { clearInterval(minuteur); minuteur = null; }
     appliquerVoile('aucun');
     if (racine && racine.parentNode) racine.parentNode.removeChild(racine);

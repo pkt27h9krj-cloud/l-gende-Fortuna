@@ -465,22 +465,26 @@
     if(m==='anneau'){var r=readJson('anneau_save');if(!r.ok)return{value:null,ok:false};
       if(r.absent||!isObj(r.value))return{value:0,ok:true};
       var v=num(r.value.chapitreMax);if(v==null)v=num(r.value.chapitre);
-      return{value:Math.max(0,(v==null?1:v)-1),ok:true};}
+      /* Vétéran : histoire terminée (10 chapitres), le compteur ne peut
+         plus monter — le défi du jour est accompli d'office, pas impossible. */
+      var veteran=r.value.termine===true||(v!=null&&v>10)||num(r.value.chapitresTermines)>=10;
+      return{value:Math.max(0,(v==null?1:v)-1),ok:true,veteran:!!veteran};}
     return readMetric(m);
   }
   function dailyState(date){
     var dt=toDate(date),d=dailyOf(dt),u=loadUnivers();
     var claimed=!!(u&&isObj(u.flags)&&u.flags['evenement:'+d.key]);
-    var progress=0,ok=!!u;
-    if(d.ev.metric){var m=readDailyMetric(d.ev.metric);ok=ok&&m.ok;
-      if(ok&&!claimed){var base=u.flags?num(u.flags['evenement-depart:'+d.key]):null;
+    var progress=0,ok=!!u,veteran=false;
+    if(d.ev.metric){var m=readDailyMetric(d.ev.metric);ok=ok&&m.ok;veteran=!!m.veteran;
+      if(veteran)progress=d.ev.goal;
+      if(ok&&!claimed&&!veteran){var base=u.flags?num(u.flags['evenement-depart:'+d.key]):null;
         if(base==null||m.value<base){base=m.value;
           var u2=loadUnivers();if(u2){ensureShape(u2);u2.flags['evenement-depart:'+d.key]=base;writeUnivers(u2);}}
         progress=Math.max(0,Math.floor(m.value-base));}}
     var hour=dt.getHours(),golden=d.ev.id!=='fortuna'||(hour>=18&&hour<20);
     var end=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1);
     var mins=Math.max(0,Math.round((end-dt)/60000));
-    return {d:d,claimed:claimed,progress:Math.min(progress,d.ev.goal||0),goal:d.ev.goal,
+    return {d:d,claimed:claimed,veteran:veteran,progress:Math.min(progress,d.ev.goal||0),goal:d.ev.goal,
       done:ok&&golden&&(d.ev.goal===0||progress>=d.ev.goal),golden:golden,ok:ok,
       countdown:Math.floor(mins/60)+' h '+(mins%60<10?'0':'')+(mins%60)+' min'};
   }
@@ -517,7 +521,8 @@
   }
   function dailyHtml(){
     var st=dailyState(),d=st.d,ev=d.ev;
-    var state=st.claimed?'✅ Récompense du jour déjà réclamée. Prochain événement demain.'
+    var state=st.veteran&&!st.claimed?'🖤 Histoire de L’Anneau Noir déjà terminée : défi vétéran accompli d’office, réclame ta récompense.'
+      :st.claimed?'✅ Récompense du jour déjà réclamée. Prochain événement demain.'
       :!st.golden?'⏳ Heure dorée de 18 h à 20 h. Fin de l’événement dans '+st.countdown+'.'
       :st.done?'🎉 Défi terminé : ta récompense t’attend. Plus que '+st.countdown+'.'
       :'⏳ Progression : '+fmt(st.progress)+' / '+fmt(st.goal)+' '+esc(ev.unite)+'. Plus que '+st.countdown+'.';
@@ -583,9 +588,14 @@
       'en cristaux Street Racing uniquement.</p>';
   }
 
-  function updateBanner(){try{var b=document.getElementById('lfEventBanner');if(b){var st=dailyState();
-      b.textContent=st.d.ev.emoji+' Événement du jour : '+st.d.ev.nom+(st.d.weekend?' — week-end spécial, récompense doublée':'')+(st.claimed?' · récompense réclamée':' · plus que '+st.countdown);
-      b.setAttribute('aria-label',b.textContent+'. Détail dans les Saisons de l’Empire, plus bas.');}}catch(e){}}
+  var lastBanner='';
+  function updateBanner(){try{var b=document.getElementById('lfEventBanner');if(!b)return;var st=dailyState();
+      /* Texte stable (pas de compte à rebours) et DOM touché seulement si
+         le texte change : VoiceOver ne ré-annonce pas chaque minute. */
+      var txt=st.d.ev.emoji+' Événement du jour : '+st.d.ev.nom+(st.d.weekend?' — week-end spécial, récompense doublée':'')+(st.claimed?' · récompense réclamée':'');
+      if(txt===lastBanner)return;lastBanner=txt;
+      b.textContent=txt;
+      b.setAttribute('aria-label',txt+'. Détail et compte à rebours dans les Saisons de l’Empire, plus bas.');}catch(e){}}
   function render(focus) {
     if (!mountedEl) return;
     updateBanner();

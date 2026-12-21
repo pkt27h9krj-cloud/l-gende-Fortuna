@@ -159,7 +159,16 @@
   }
   function loadAvatar() {
     var u = readJSON(UNIVERS_KEY);
-    return validAvatar(u && u.avatar);
+    var a = validAvatar(u && u.avatar);
+    /* Source unique de l'emoji : le profil principal (lf_profile_custom)
+       gagne s'il désigne un emoji du catalogue ; sinon celui de l'empire.
+       Les deux écrans affichent donc le même avatar. */
+    var p = readJSON(PROFILE_KEY);
+    if (p && p.avatar) {
+      var e = pick(EMOJIS, function (x) { return x.v === p.avatar; }, null);
+      if (e) { a.emoji = e.v; a.emojiNom = e.n; }
+    }
+    return a;
   }
   /* Écriture en fusion défensive : on relit l'univers entier, on
      préserve toutes ses clés (réputations, téléphone, ville…) et
@@ -182,6 +191,13 @@
       merged.titre = next.titre;
       u.avatar = merged;
       s.setItem(UNIVERS_KEY, JSON.stringify(u));
+      /* Synchronisation retour : l'emoji choisi ici devient aussi celui
+         du profil principal (même source, affichée des deux côtés). */
+      try {
+        var prof = readJSON(PROFILE_KEY) || {};
+        prof.avatar = next.emoji;
+        s.setItem(PROFILE_KEY, JSON.stringify(prof));
+      } catch (e2) { /* best effort */ }
       return true;
     } catch (e) { return false; }
   }
@@ -565,7 +581,7 @@
         j.street.voitures + ' ' + pluriel(j.street.voitures, 'voiture', 'voitures') +
         ' — ' + fmt(j.street.points) + ' points d’empire.',
       '🎰 FORTUNA : niveau ' + j.casino.niveau + ', ' + j.casino.trophees + ' ' +
-        pluriel(j.casino.trophees, 'trophée', 'trophées') +
+        pluriel(j.casino.trophees, 'trophée casino', 'trophées casino') +
         ' — ' + fmt(j.casino.points) + ' points d’empire.',
       '🔥 La Guerre des Flammes : ' + fmt(j.flammes.xp) + ' XP, grade ' +
         j.flammes.grade + ' — ' + fmt(j.flammes.points) + ' points d’empire.',
@@ -603,7 +619,11 @@
 
     /* Trophées transversaux */
     box.appendChild(el('h3', null,
-      'Trophées transversaux : ' + state.tropheesDebloques + ' sur ' + state.trophees.length));
+      'Trophées transversaux de l’empire : ' + state.tropheesDebloques + ' sur ' + state.trophees.length));
+    box.appendChild(el('p', 'lfa-line',
+      'Trois vitrines distinctes, aucune ne remplace l’autre : ces trophées ' +
+      'transversaux de l’empire, la vitrine du profil principal dans ton Profil, ' +
+      'et les trophées casino gagnés dans FORTUNA.'));
     var ul = el('ul', 'lfa-troph');
     state.trophees.forEach(function (t) {
       var li = el('li', t.debloque ? null : 'lfa-lock');
@@ -614,7 +634,7 @@
       li.appendChild(el('span', null,
         '. ' + t.desc + '. Progression : ' + t.progression + '.'));
       li.setAttribute('aria-label',
-        'Trophée ' + t.nom + ', ' + (t.debloque ? 'débloqué' : 'à débloquer') +
+        'Trophée transversal ' + t.nom + ', ' + (t.debloque ? 'débloqué' : 'à débloquer') +
         '. ' + t.desc + '. Progression : ' + t.progression + '.');
       ul.appendChild(li);
     });
