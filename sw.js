@@ -5,11 +5,11 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v34-20261222-os-anim';
+const CACHE='lf-v38-20261222-trois-applis-course';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 const SHELL=['./','index.html','manifest.json','icon-512.png','games/three.min.js','games/lf-casino3d.js',
   'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',
-  'games/lf-spectateur.js','games/lf-secrets.js','games/lf-os.js'];
+  'games/lf-spectateur.js','games/lf-secrets.js','games/lf-os.js','games/mort.html'];
 const RETIRED=/\/(ville|galaxie|desamorcage)\.html$/; /* jeux retirés : accès bloqué, sauvegardes intactes */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);

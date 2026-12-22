@@ -7,6 +7,9 @@
 if(/[?&]os=ancien/.test(location.search))return;
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
+ ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
+ ['championnat','🏆','Championnat','Rivaux, classement, saison, trophées','#ffd94d'],
+ ['mort','☠️','Course de la Mort','Sans freins, trafic de face, mise et frôlements','#ff2244'],
  ['flammes','🔥','La Guerre des Flammes','Audio spatial, 26 armes','#ff7a1a'],
  ['casino','🎰','FORTUNA','Casino, 38 jeux, caisse commune','#ffd94d'],
  ['anneau','💍','L’Anneau Noir','Aventure audio, 10 chapitres','#8b5cf6'],
@@ -16,13 +19,10 @@ var APPS=[
  ['evenement','🎁','Événement du jour','Récompense du jour à réclamer','#34d399'],
  ['trophees','🏆','Trophées','Vitrine de l’empire, gagnés et verrouillés','#ffd94d'],
  ['inventaire','🎒','Inventaire','Cristaux, jetons, voitures, armes, chapitres','#f59e0b'],
- ['stats','📊','Statistiques','Tes chiffres de joueur, quatre jeux','#38bdf8'],
+ ['stats','📊','Statistiques','Tes chiffres de joueur, cinq jeux','#38bdf8'],
  ['circuits','🗺️','Circuits','Les 17 circuits Street Racing','#22c55e'],
  ['calendrier','📅','Calendrier','Événements de l’empire, prochains jours','#fb7185'],
- ['journal','📖','Journal','Tes exploits récents dans l’empire','#a78bfa'],
- ['torche','🔦','Lampe torche','Écran blanc plein phare','#e5e7eb'],
- ['calculatrice','🧮','Calculatrice','Calculatrice du souverain, gros boutons','#94a3b8'],
- ['reveils','⏰','Réveils','Rappels 12 h 30 et 19 h 50','#facc15']];
+ ['journal','📖','Journal','Tes exploits récents dans l’empire','#a78bfa']];
 var css=document.createElement('style');css.textContent=
 '#lfos{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 90% at 50% 0%,#2a1150 0%,#12081f 55%,#07030f 100%);color:#fff;font-family:-apple-system,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}'+
 '#lfos[hidden]{display:none}'+
@@ -67,12 +67,6 @@ var css=document.createElement('style');css.textContent=
 '#lfos button:focus-visible{outline:4px solid #fff;outline-offset:3px}'+
 '.lfos-card{background:rgba(255,255,255,.08);border:1px solid #ffffff2a;border-radius:20px;padding:15px 16px;margin:0 0 10px;font-size:16px;line-height:1.55}'+
 '.lfos-card b{color:#ffe9a8}.lfos-locked{opacity:.55;filter:grayscale(.7)}'+
-'.lfos-torch{position:fixed;inset:0;z-index:8;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:24px;box-sizing:border-box}'+
-'.lfos-torch button{min-height:72px;padding:18px 34px;border-radius:999px;border:3px solid #111;background:#111;color:#fff;font-size:20px;font-weight:900;cursor:pointer}'+
-'.lfos-calc-out{background:#0a0618;border:1px solid #ffffff33;border-radius:20px;padding:20px 16px;font-size:40px;font-weight:800;text-align:right;min-height:88px;box-sizing:border-box;word-break:break-all}'+
-'.lfos-calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}'+
-'.lfos-calc button{min-height:68px;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-size:26px;font-weight:800;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.8,.64,1)}'+
-'.lfos-calc button:active{transform:scale(.92)}.lfos-calc .op{background:#3b1d6e;color:#ffe9a8}.lfos-calc .eq{background:linear-gradient(180deg,#ffe9a8,#d8b25c);color:#1a1206}'+
 '.lfos-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}';
 document.head.appendChild(css);
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -92,9 +86,9 @@ bar.appendChild(barTime);bar.appendChild(barBal);root.appendChild(bar);
 var live=el('p','lfos-sr');live.setAttribute('aria-live','polite');root.appendChild(live);
 var screen=el('div');root.appendChild(screen);
 var dock=el('nav','lfos-dock');dock.setAttribute('aria-label','Dock');
-[['🏠 Accueil','Accueil, retour au bureau',function(){showDesk()}],
+[['🏠 Accueil','Accueil',function(){showDesk()}],
  ['🎛️ Contrôle','Centre de contrôle',function(){showControl()}],
- ['🔒 Verrouiller','Verrouiller le système',function(){showLock()}]
+ ['🔒 Verrouiller','Verrouiller',function(){showLock()}]
 ].forEach(function(d){var b=el('button','',d[0]);b.setAttribute('aria-label',d[1]);
  b.addEventListener('click',d[2]);dock.appendChild(b)});
 root.appendChild(dock);document.body.appendChild(root);
@@ -156,7 +150,7 @@ function showLock(){screen.innerHTML='';dock.hidden=true;
  var n=el('div','lfos-notif');n.innerHTML='<b>🎁 Événement du jour</b><br>';
  n.appendChild(document.createTextNode(eventText()));w.appendChild(n);
  var b=el('button','lfos-unlock','👑 Déverrouiller');
- b.setAttribute('aria-label','Déverrouiller, ouvrir le bureau de Légendes Fortuna OS');
+ b.setAttribute('aria-label','Déverrouiller');
  b.addEventListener('click',function(){
    if(!RM){var cl=w.cloneNode(true);cl.className='lfos-lockclone';
     cl.setAttribute('aria-hidden','true');
@@ -175,7 +169,7 @@ function showDesk(pop){screen.innerHTML='';dock.hidden=false;
  var g=el('div','lfos-grid');g.setAttribute('role','group');g.setAttribute('aria-label','Applications');
  APPS.forEach(function(a,idx){var b=el('button','lfos-app');
   if(pop&&!RM)b.style.animationDelay=(idx*38)+'ms';
-  b.setAttribute('aria-label','Ouvrir '+a[2]+'. '+a[3]);
+  b.setAttribute('aria-label',a[2]);
   var i=el('span','lfos-ico',a[1]);i.style.setProperty('--c',a[4]);i.setAttribute('aria-hidden','true');
   var n=el('span','lfos-name',a[2]);n.setAttribute('aria-hidden','true');
   b.appendChild(i);b.appendChild(n);
@@ -308,70 +302,125 @@ function showJournal(){screen.innerHTML='';var w=winTitle('📖 Journal de l’e
    {day:'numeric',month:'long',year:'numeric'}):'';
   card(w,escT(ev.text)+(dt?'<br><small>'+escT(dt)+'</small>':''))});
  backRow(w);finishWin(w)}
-function showTorche(){screen.innerHTML='';dock.hidden=true;
- var w=el('section','lfos-torch');w.setAttribute('aria-label','Lampe torche allumée, écran blanc');
- w.appendChild(el('p','','🔦 Lampe torche allumée'));
- var b=el('button','','🏠 Éteindre, retour au bureau');
- b.setAttribute('aria-label','Éteindre la lampe torche et revenir au bureau');
- b.addEventListener('click',function(){showDesk();say('Lampe torche éteinte, retour au bureau')});
- w.appendChild(b);screen.appendChild(w);b.focus();say('Lampe torche allumée, écran blanc')}
-function calcEval(s){var i=0;
- function expr(){var v=term();while(s[i]==='+'||s[i]==='-'){var o=s[i++],t=term();
-  v=o==='+'?v+t:v-t}return v}
- function term(){var v=fact();while(s[i]==='*'||s[i]==='/'){var o=s[i++],t=fact();
-  if(o==='/'&&t===0)throw 0;v=o==='*'?v*t:v/t}return v}
- function fact(){var v;
-  if(s[i]==='-'){i++;v=-fact()}else if(s[i]==='('){i++;v=expr();
-   if(s[i]!==')')throw 0;i++}
-  else{var m=/^\d+(\.\d+)?/.exec(s.slice(i));if(!m)throw 0;v=parseFloat(m[0]);i+=m[0].length}
-  while(s[i]==='%'){i++;v=v/100}return v}
- var r=expr();if(i!==s.length||!isFinite(r))throw 0;return r}
-function showCalc(){screen.innerHTML='';var w=winTitle('🧮 Calculatrice du souverain');
- var expr='',out=el('div','lfos-calc-out','0');
- out.setAttribute('aria-label','Résultat : 0');w.appendChild(out);
- var grid=el('div','lfos-calc');grid.setAttribute('role','group');
- grid.setAttribute('aria-label','Touches de la calculatrice');
- function paint(){var d=expr?expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/\./g,','):'0';
-  out.textContent=d;out.setAttribute('aria-label','Calcul : '+d)}
- function key(label,aria,cls,fn){var b=el('button',cls||'',label);
-  b.setAttribute('aria-label',aria);b.addEventListener('click',fn);grid.appendChild(b)}
- ['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0',',','='].forEach(function(k){
-  var op='C⌫%÷×−+=±'.indexOf(k)>=0;
-  key(k,k==='C'?'Tout effacer':k==='⌫'?'Effacer le dernier chiffre':
-   k==='='?'Égal, calculer':k==='±'?'Changer le signe':k==='÷'?'Diviser':
-   k==='×'?'Multiplier':k==='−'?'Moins':k==='+'?'Plus':k==='%'?'Pour cent':
-   k===','?'Virgule':'Chiffre '+k,k==='='?'eq':op?'op':'',function(){
-   if(k==='C')expr='';
-   else if(k==='⌫')expr=expr.slice(0,-1);
-   else if(k==='±'){try{expr=String(-calcEval(expr||'0'))}catch(e){shake(out);say('Calcul impossible')}}
-   else if(k==='='){try{var r=calcEval(expr);
-      expr=String(Math.round(r*1e10)/1e10);paint();
-      say('Résultat : '+expr.replace('.',','));return}
-     catch(e){shake(out);say('Calcul impossible, vérifie les chiffres');return}}
-   else expr+=k==='×'?'*':k==='÷'?'/':k==='−'?'-':k===','?'.':k;
-   paint()})});
- w.appendChild(grid);backRow(w);finishWin(w)}
-function showReveils(){screen.innerHTML='';var w=winTitle('⏰ Réveils de l’empire');
- var now=new Date(),next=null;
- [[12,30],[19,50]].forEach(function(h){var d=new Date(now);
-  d.setHours(h[0],h[1],0,0);if(d<=now)d.setDate(d.getDate()+1);
-  if(!next||d<next)next=d});
- var mins=Math.round((next-now)/60000);
- var etat='désactivées';
- try{if(!('Notification'in window))etat='non disponibles ici';
-  else if(Notification.permission==='denied')etat='bloquées dans les réglages de l’iPhone';
-  else if(Notification.permission==='granted'&&
-   localStorage.getItem('lf_notif_serie')==='1')etat='activées';
-  else if(Notification.permission==='granted')etat='autorisation donnée, rappels pas activés';
- }catch(e){}
- card(w,'🔔 <b>Rappel de midi : 12 h 30</b><br>🔔 <b>Rappel du soir : 19 h 50</b>'+
-  '<br>Prochain rappel dans '+Math.floor(mins/60)+' h '+(mins%60<10?'0':'')+(mins%60)+
-  '<br>État sur cet appareil : '+etat+'.');
- card(w,'Honnête, chef : le serveur de notifications des joueurs n’est pas encore déployé, '+
-  'donc aucun rappel n’est garanti jeu fermé pour eux. Activer garde ton abonnement prêt, '+
-  'et les rappels partent quand le jeu est ouvert.');
- w.appendChild(row('⚙️ Régler les notifications','Ouvrir le Profil, boutons Activer et Désactiver',
-  function(){lastApp='reveils';openProfil(false)}));
+
+/* ----- Univers course divisé en trois applications côte à côte -----
+   Personnalisation et Championnat lisent/écrivent les mêmes sauvegardes
+   Street Racing (f1save, sr_extra, sr_champ_pts, f1mode), prudemment :
+   seuls les champs touchés changent, le reste est recopié tel quel.
+   Aucun jeton casino touché. */
+function srSave(){var sr=rd('f1save',null);
+ if(!sr||typeof sr.c!=='number')sr={c:600,o:[0],r:{}};
+ if(!Array.isArray(sr.o)||!sr.o.length)sr.o=[0];return sr}
+function srExtra(){var ex=rd('sr_extra',null);
+ if(!ex||typeof ex!=='object')ex={};
+ if(!Array.isArray(ex.tune))ex.tune=[0,0,0,0];
+ ex.tune=[0,1,2,3].map(function(i){return Math.max(0,Math.min(3,Math.floor(+ex.tune[i]||0)))});
+ if(!ex.custom||typeof ex.custom!=='object')ex.custom={};
+ var c=ex.custom;
+ c.jantes=Math.max(0,Math.min(2,Math.floor(+c.jantes||0)));
+ c.aileron=c.aileron?1:0;
+ c.plaque=String(c.plaque||'FORTUNA').toUpperCase().replace(/[^A-Z0-9 \-]/g,'').slice(0,10)||'FORTUNA';
+ if(['#7cfc00','#00e5ff','#ff2bd6','#ffd94d'].indexOf(c.neon)<0)c.neon='#7cfc00';
+ ex.dmg=Math.max(0,Math.min(100,Math.floor(+ex.dmg||0)));
+ if(['Néon','Or','Glace','Feu'].indexOf(ex.style)<0)ex.style='Néon';
+ return ex}
+function srWrite(sr,ex){try{localStorage.setItem('f1save',JSON.stringify(sr));
+ localStorage.setItem('sr_extra',JSON.stringify(ex))}catch(e){}tick()}
+var NEONS=[['#7cfc00','vert néon'],['#00e5ff','cyan'],['#ff2bd6','rose'],['#ffd94d','doré']];
+var JANTES=['Jantes d’origine','Jantes sport','Jantes course'];
+var TUNE=[['Moteur','+8 km/h par niveau'],['Accélération','départ plus vif par niveau'],
+ ['Adhérence','direction plus stable par niveau'],['Aérodynamique','+5 km/h et direction plus stable par niveau']];
+function showPerso(){screen.innerHTML='';var w=winTitle('🎨 Personnalisation');
+ var sr=srSave(),ex=srExtra(),cars=ownedCars(sr);
+ var sel=Math.floor(+localStorage.getItem('f1mode')||0);
+ if(cars.indexOf(sel)<0)sel=cars[0]||0;
+ card(w,'🏎️ <b>'+escT(CARS[sel]||'Voiture')+'</b> — voiture choisie<br>💎 '+
+  num(sr.c)+' cristaux Street Racing · '+cars.length+' voitures possédées sur 26<br>'+
+  'Dégâts : '+ex.dmg+' % · Plaque : '+escT(ex.custom.plaque));
+ w.appendChild(el('h2','','Tes voitures'));
+ cars.forEach(function(i){w.appendChild(row((i===sel?'✅ ':'🏎️ ')+
+  (CARS[i]||('Voiture '+(i+1))),i===sel?'Voiture choisie':'Choisir cette voiture',
+  function(){try{localStorage.setItem('f1mode',String(i))}catch(e){}
+   say((CARS[i]||'Voiture')+' choisie');showPerso()}))});
+ w.appendChild(el('h2','','Couleurs et style'));
+ NEONS.forEach(function(n){w.appendChild(row((ex.custom.neon===n[0]?'✅ ':'💡 ')+
+  'Néons '+n[1],ex.custom.neon===n[0]?'Couleur choisie':'Mettre les néons en '+n[1],
+  function(){ex.custom.neon=n[0];srWrite(sr,ex);say('Néons '+n[1]);showPerso()}))});
+ ['Néon','Or','Glace','Feu'].forEach(function(st){w.appendChild(row(
+  (ex.style===st?'✅ ':'🎨 ')+'Style '+st,ex.style===st?'Style choisi':'Bordures et décors style '+st,
+  function(){ex.style=st;srWrite(sr,ex);say('Style '+st);showPerso()}))});
+ w.appendChild(el('h2','','Jantes et aileron'));
+ JANTES.forEach(function(j,i){w.appendChild(row((ex.custom.jantes===i?'✅ ':'🛞 ')+j,
+  ex.custom.jantes===i?'Jantes choisies':'Poser ces jantes',
+  function(){ex.custom.jantes=i;srWrite(sr,ex);say(j+' posées');showPerso()}))});
+ w.appendChild(row(ex.custom.aileron?'✅ Aileron posé':'🪽 Aileron retiré',
+  ex.custom.aileron?'Appuyer pour retirer l’aileron':'Appuyer pour poser l’aileron',
+  function(){ex.custom.aileron=ex.custom.aileron?0:1;srWrite(sr,ex);
+   say(ex.custom.aileron?'Aileron posé':'Aileron retiré');showPerso()}));
+ w.appendChild(el('h2','','Plaque'));
+ var lab=el('label','','Texte de la plaque, 10 caractères maximum');
+ lab.style.cssText='display:block;font-size:17px;font-weight:700;margin:0 0 10px';
+ var inp=el('input');inp.value=ex.custom.plaque;inp.maxLength=10;
+ inp.setAttribute('aria-label','Texte de la plaque');
+ inp.style.cssText='display:block;width:100%;min-height:60px;margin-top:8px;padding:14px;'+
+  'border-radius:16px;border:2px solid #ffffff44;background:rgba(0,0,0,.45);color:#fff;'+
+  'font-size:20px;font-weight:900;letter-spacing:2px;text-transform:uppercase;box-sizing:border-box';
+ lab.appendChild(inp);w.appendChild(lab);
+ w.appendChild(row('✅ Appliquer la plaque','Lettres, chiffres, espace et tiret',
+  function(){ex.custom.plaque=String(inp.value||'').toUpperCase()
+   .replace(/[^A-Z0-9 \-]/g,'').slice(0,10)||'FORTUNA';
+   srWrite(sr,ex);say('Plaque '+ex.custom.plaque);showPerso()}));
+ w.appendChild(el('h2','','Tuning'));
+ TUNE.forEach(function(t,i){var lvl=ex.tune[i],cost=(lvl+1)*120;
+  w.appendChild(row('🔧 '+t[0]+' · niveau '+lvl+'/3',
+   lvl>=3?'Niveau maximum':t[1]+' · améliorer pour '+cost+' cristaux',
+   function(){if(lvl>=3){say(t[0]+' déjà au niveau maximum');return}
+    if(sr.c<cost){shake(w);say('Pas assez de cristaux pour '+t[0]);return}
+    sr.c-=cost;ex.tune[i]++;srWrite(sr,ex);
+    say(t[0]+' niveau '+ex.tune[i]+' sur 3');showPerso()}))});
+ if(ex.dmg>0)w.appendChild(row('🛠️ Réparer la voiture',
+  'Dégâts '+ex.dmg+' % · réparation '+(ex.dmg*2)+' cristaux',
+  function(){var cost=ex.dmg*2;
+   if(sr.c<cost){shake(w);say('Pas assez de cristaux pour réparer');return}
+   sr.c-=cost;ex.dmg=0;srWrite(sr,ex);say('Voiture réparée');showPerso()}));
+ w.appendChild(row('🏎️ Concession Street Racing',
+  'Acheter et admirer les 26 voitures en 3D',function(){openApp(appById('street'))}));
+ backRow(w);finishWin(w)}
+var RIVAUX=[['🌱','Rookie Néon',10],['🔥','Kobra',25],['🌸','Sakura Drift',45],
+ ['⚡','Zephyr',65],['👑','Le Roi de la Route',85],['☠️','Spectre',100]];
+function showChampionnat(){screen.innerHTML='';var w=winTitle('🏆 Championnat');
+ var pts=Math.max(0,Math.min(10000,Math.floor(+localStorage.getItem('sr_champ_pts')||0)));
+ var sr=srSave(),ex=srExtra(),st=(ex.stats&&typeof ex.stats==='object')?ex.stats:{};
+ var mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ var battus=RIVAUX.filter(function(r){return pts>=r[2]}).length;
+ card(w,'👑 <b>Saison de '+escT(mois)+'</b><br>🏆 <b>'+num(pts)+' points</b> de championnat'+
+  (pts>=100?' — 👑 Coupe de champion gagnée !':' sur 100 pour la coupe')+
+  '<br>'+battus+' rivaux battus sur '+RIVAUX.length+' · 💎 '+num(sr.c)+
+  ' cristaux · '+ownedCars(sr).length+' voitures');
+ w.appendChild(el('h2','','Classement des rivaux'));
+ var rang=1+RIVAUX.filter(function(r){return pts<r[2]}).length;
+ card(w,'🏁 <b>Ton rang : '+(pts>=100?'1er, champion de l’empire':rang+'e sur '+(RIVAUX.length+1))+'</b>');
+ RIVAUX.forEach(function(r){var ok=pts>=r[2];
+  card(w,r[0]+' <b>'+escT(r[1])+'</b> — '+(ok?'✅ battu':'🔒 à battre')+
+   '<br>Objectif : '+r[2]+' points'+(ok?'':' · encore '+(r[2]-pts)+' points'),
+   'Rival '+r[1]+', '+(ok?'battu':'à battre, encore '+(r[2]-pts)+' points'),!ok)});
+ w.appendChild(el('h2','','Trophées du championnat'));
+ var missions=(ex.missions&&typeof ex.missions==='object')?
+  Object.keys(ex.missions).filter(function(k){return ex.missions[k]}).length:0;
+ [['👑 Coupe de champion','100 points de championnat',pts>=100],
+  ['🎯 Toutes les missions',missions+'/8 missions',missions>=8],
+  ['👻 Voiture secrète','Spectre Néon S15-X, 8 missions',ownedCars(sr).indexOf(25)>=0],
+  ['🏁 Explorateur','6 circuits découverts, '+
+   (Array.isArray(st.circuits)?st.circuits.length:0)+'/17',
+   Array.isArray(st.circuits)&&st.circuits.length>=6]].forEach(function(t){
+  card(w,(t[2]?'✅ ':'🔒 ')+'<b>'+escT(t[0])+'</b><br>'+escT(t[1]),
+   t[0]+', '+(t[2]?'gagné':'verrouillé, '+t[1]),!t[2])});
+ card(w,'🏎️ Meilleure course : '+num(st.bestRun||0)+' m · meilleur combo : '+
+  num(st.bestCombo||0)+'<br>Les points viennent des courses en mode Championnat dans Street Racing.');
+ w.appendChild(row('🏁 Courir en championnat',
+  'Ouvre Street Racing, bouton Championnat',function(){openApp(appById('street'))}));
+ w.appendChild(row('🎨 Personnalisation','Préparer ta voiture avant la course',
+  function(){lastApp='perso';showPerso()}));
  backRow(w);finishWin(w)}
 function showRadio(){screen.innerHTML='';var w=winTitle('📻 Radio de l’Empire');
  if(!window.LFRadio){w.appendChild(el('p','','Radio en chargement, reviens dans un instant.'))}
@@ -393,7 +442,6 @@ function showControl(){screen.innerHTML='';dock.hidden=false;
  var w=winTitle('🎛️ Centre de contrôle');
  w.appendChild(row('📻 Radio','Stations, pause, volume',showRadio));
  w.appendChild(row('🎁 Événement du jour',eventText(),showEvent));
- w.appendChild(row('🔔 Notifications','Rappels 12 h 30 et 19 h 50, réglés dans le Profil',function(){openProfil(false)}));
  w.appendChild(row('🏛️ Ancien accueil','Revoir l’écran d’accueil d’avant, sans rien perdre',showOldHome));
  w.appendChild(row('🔒 Verrouiller','Retour à l’écran de verrouillage',showLock));
  screen.appendChild(w);var f=w.querySelector('button');if(f)f.focus();}
@@ -420,6 +468,8 @@ function openProfil(toSettings){
    if(v){v.tabIndex=-1;v.scrollIntoView({block:'center'});v.focus()}},350)}
  else{var back=document.getElementById('lfProfileBack');if(back)back.focus()}}
 function openApp(a){
+ if(a[0]==='perso')return showPerso();
+ if(a[0]==='championnat')return showChampionnat();
  if(a[0]==='radio')return showRadio();
  if(a[0]==='evenement')return showEvent();
  if(a[0]==='trophees')return showTrophees();
@@ -428,9 +478,6 @@ function openApp(a){
  if(a[0]==='circuits')return showCircuits();
  if(a[0]==='calendrier')return showCalendrier();
  if(a[0]==='journal')return showJournal();
- if(a[0]==='torche')return showTorche();
- if(a[0]==='calculatrice')return showCalc();
- if(a[0]==='reveils')return showReveils();
  if(a[0]==='profil')return openProfil(false);
  if(a[0]==='reglages')return openProfil(true);
  var ok=false;try{if(window.openGame){openGame(a[0],a[2]);
