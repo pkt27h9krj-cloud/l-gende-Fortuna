@@ -13,7 +13,16 @@ var APPS=[
  ['radio','📻','Radio de l’Empire','Empire FM, Station Drill, Marcel','#22d3ee'],
  ['profil','👑','Profil du souverain','Bonus, trophées, statistiques','#f5c542'],
  ['reglages','⚙️','Réglages','Notifications, code d’accès, version','#9ca3af'],
- ['evenement','🎁','Événement du jour','Récompense du jour à réclamer','#34d399']];
+ ['evenement','🎁','Événement du jour','Récompense du jour à réclamer','#34d399'],
+ ['trophees','🏆','Trophées','Vitrine de l’empire, gagnés et verrouillés','#ffd94d'],
+ ['inventaire','🎒','Inventaire','Cristaux, jetons, voitures, armes, chapitres','#f59e0b'],
+ ['stats','📊','Statistiques','Tes chiffres de joueur, quatre jeux','#38bdf8'],
+ ['circuits','🗺️','Circuits','Les 17 circuits Street Racing','#22c55e'],
+ ['calendrier','📅','Calendrier','Événements de l’empire, prochains jours','#fb7185'],
+ ['journal','📖','Journal','Tes exploits récents dans l’empire','#a78bfa'],
+ ['torche','🔦','Lampe torche','Écran blanc plein phare','#e5e7eb'],
+ ['calculatrice','🧮','Calculatrice','Calculatrice du souverain, gros boutons','#94a3b8'],
+ ['reveils','⏰','Réveils','Rappels 12 h 30 et 19 h 50','#facc15']];
 var css=document.createElement('style');css.textContent=
 '#lfos{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 90% at 50% 0%,#2a1150 0%,#12081f 55%,#07030f 100%);color:#fff;font-family:-apple-system,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}'+
 '#lfos[hidden]{display:none}'+
@@ -29,8 +38,25 @@ var css=document.createElement('style');css.textContent=
 '.lfos-widget b{color:#ffe9a8}'+
 '.lfos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-top:20px}'+
 '.lfos-app{background:none;border:0;color:#fff;cursor:pointer;padding:0;font:inherit}'+
-'.lfos-ico{display:flex;align-items:center;justify-content:center;width:68px;height:68px;margin:0 auto;border-radius:19px;font-size:36px;background:linear-gradient(160deg,var(--c),#140826 130%);border:1px solid #ffffff44;box-shadow:0 10px 24px #0009}'+
-'.lfos-app:active .lfos-ico{transform:scale(.92)}'+
+'.lfos-ico{display:flex;align-items:center;justify-content:center;width:68px;height:68px;margin:0 auto;border-radius:19px;font-size:36px;background:linear-gradient(160deg,var(--c),#140826 130%);border:1px solid #ffffff44;box-shadow:0 10px 24px #0009;transition:transform .24s cubic-bezier(.34,1.8,.64,1);will-change:transform}'+
+'.lfos-app:active .lfos-ico{transform:scale(.87)}'+
+'.lfos-dock button,.lfos-row,.lfos-unlock{transition:transform .22s cubic-bezier(.34,1.8,.64,1)}'+
+'.lfos-dock button:active{transform:scale(.93)}.lfos-row:active{transform:scale(.975)}.lfos-unlock:active{transform:scale(.95)}'+
+'@keyframes lfosDrop{0%{transform:translateY(-96px) scale(.94);opacity:0}55%{transform:translateY(9px) scale(1.012);opacity:1}78%{transform:translateY(-4px)}100%{transform:none;opacity:1}}'+
+'.lfos-notif{animation:lfosDrop .68s cubic-bezier(.22,1.15,.36,1) .18s both}'+
+'@keyframes lfosZoom{from{opacity:0;transform:scale(.9) translateY(30px)}to{opacity:1;transform:none}}'+
+'.lfos-win{animation:lfosZoom .4s cubic-bezier(.22,1.25,.36,1) both;transform-origin:50% 88%}'+
+'@keyframes lfosPop{from{opacity:0;transform:scale(.55) translateY(16px)}to{opacity:1;transform:none}}'+
+'.lfos-pop .lfos-app{animation:lfosPop .48s cubic-bezier(.22,1.35,.36,1) both}'+
+'@keyframes lfosUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}'+
+'.lfos-widget{animation:lfosUp .5s cubic-bezier(.22,1.2,.36,1) both}'+
+'@keyframes lfosLockIn{from{transform:translateY(-102%)}to{transform:none}}'+
+'.lfos-lock{animation:lfosLockIn .48s cubic-bezier(.22,1,.36,1) both}'+
+'@keyframes lfosShake{0%,100%{transform:none}18%{transform:translateX(-9px)}38%{transform:translateX(8px)}58%{transform:translateX(-6px)}78%{transform:translateX(4px)}}'+
+'.lfos-shake{animation:lfosShake .45s ease-in-out}'+
+'.lfos-fly{position:fixed;z-index:300;display:flex;align-items:center;justify-content:center;pointer-events:none;border:1px solid #ffffff44;box-shadow:0 18px 50px #000c;will-change:left,top,width,height,opacity}'+
+'.lfos-lockclone{position:fixed;inset:0;z-index:290;pointer-events:none;background:radial-gradient(120% 90% at 50% 0%,#2a1150 0%,#12081f 55%,#07030f 100%);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .48s}'+
+'@media (prefers-reduced-motion:reduce){#lfos *,#lfos *::before,#lfos *::after{animation:none!important;transition:none!important}}'+
 '.lfos-name{display:block;margin-top:7px;font-size:13px;font-weight:700;line-height:1.25;text-shadow:0 2px 8px #000}'+
 '.lfos-dock{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:6;display:flex;justify-content:space-around;background:rgba(255,255,255,.12);border:1px solid #ffffff2e;border-radius:28px;padding:10px;backdrop-filter:blur(16px);max-width:612px;margin:0 auto;box-sizing:border-box}'+
 '.lfos-dock button{min-width:64px;min-height:56px;border:0;border-radius:18px;background:rgba(0,0,0,.35);color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:6px 10px}'+
@@ -39,6 +65,14 @@ var css=document.createElement('style');css.textContent=
 '.lfos-row{display:block;width:100%;text-align:left;margin:0 0 10px;padding:16px;border-radius:18px;border:1px solid #ffffff33;background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-sizing:border-box}'+
 '.lfos-row small{display:block;color:#cfc6ea;font-weight:500;margin-top:3px;line-height:1.4}'+
 '#lfos button:focus-visible{outline:4px solid #fff;outline-offset:3px}'+
+'.lfos-card{background:rgba(255,255,255,.08);border:1px solid #ffffff2a;border-radius:20px;padding:15px 16px;margin:0 0 10px;font-size:16px;line-height:1.55}'+
+'.lfos-card b{color:#ffe9a8}.lfos-locked{opacity:.55;filter:grayscale(.7)}'+
+'.lfos-torch{position:fixed;inset:0;z-index:8;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:24px;box-sizing:border-box}'+
+'.lfos-torch button{min-height:72px;padding:18px 34px;border-radius:999px;border:3px solid #111;background:#111;color:#fff;font-size:20px;font-weight:900;cursor:pointer}'+
+'.lfos-calc-out{background:#0a0618;border:1px solid #ffffff33;border-radius:20px;padding:20px 16px;font-size:40px;font-weight:800;text-align:right;min-height:88px;box-sizing:border-box;word-break:break-all}'+
+'.lfos-calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}'+
+'.lfos-calc button{min-height:68px;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-size:26px;font-weight:800;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.8,.64,1)}'+
+'.lfos-calc button:active{transform:scale(.92)}.lfos-calc .op{background:#3b1d6e;color:#ffe9a8}.lfos-calc .eq{background:linear-gradient(180deg,#ffe9a8,#d8b25c);color:#1a1206}'+
 '.lfos-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}';
 document.head.appendChild(css);
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -79,6 +113,43 @@ function tick(){var d=new Date();
  if(dt&&dt.textContent!==ds)dt.textContent=ds;}
 setInterval(tick,1000);
 function say(t){live.textContent='';setTimeout(function(){live.textContent=t},30)}
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function shake(e){if(!e||RM)return;e.classList.remove('lfos-shake');void e.offsetWidth;
+ e.classList.add('lfos-shake');setTimeout(function(){e.classList.remove('lfos-shake')},500)}
+/* Déploiement façon iOS : l'application grandit depuis son icône,
+   et se replie dans l'icône au retour. Visuel seul, aria-hidden. */
+function fly(from,to,a,shrink,done){
+ if(RM||!from||!to){if(done)done();return}
+ var o=el('div','lfos-fly',a[1]);o.setAttribute('aria-hidden','true');
+ o.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+
+  from.height+'px;border-radius:'+(shrink?0:19)+'px;font-size:'+(shrink?72:36)+
+  'px;background:linear-gradient(160deg,'+a[4]+',#140826 130%)';
+ document.body.appendChild(o);void o.offsetWidth;
+ o.style.transition='left .44s cubic-bezier(.22,1,.36,1),top .44s cubic-bezier(.22,1,.36,1),'+
+  'width .44s cubic-bezier(.22,1,.36,1),height .44s cubic-bezier(.22,1,.36,1),'+
+  'border-radius .44s,opacity .3s ease .2s,font-size .44s';
+ o.style.left=to.left+'px';o.style.top=to.top+'px';o.style.width=to.width+'px';
+ o.style.height=to.height+'px';o.style.borderRadius=(shrink?19:0)+'px';
+ o.style.fontSize=(shrink?36:72)+'px';o.style.opacity='0';
+ setTimeout(function(){o.remove();if(done)done()},470)}
+function fullRect(){return{left:0,top:0,width:innerWidth,height:innerHeight}}
+function iconRect(id){var b=root.querySelector('[data-app="'+id+'"] .lfos-ico');
+ return b?b.getBoundingClientRect():null}
+function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i][0]===id)return APPS[i];return null}
+/* Rebond caoutchouc : liste poussée trop loin, résistance puis retour élastique. */
+(function(){var y0=null,pulled=false;
+ root.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;pulled=false},{passive:true});
+ root.addEventListener('touchmove',function(e){if(y0==null||RM)return;
+  var dy=e.touches[0].clientY-y0;
+  var top=root.scrollTop<=1,bot=root.scrollTop>=root.scrollHeight-root.clientHeight-1;
+  if((dy>0&&top)||(dy<0&&bot)){pulled=true;screen.style.transition='none';
+   screen.style.transform='translateY('+Math.max(-72,Math.min(72,dy*.38))+'px)'}
+  else if(pulled){pulled=false;screen.style.transform=''}},{passive:true});
+ function end(){if(y0==null)return;y0=null;if(!pulled)return;pulled=false;
+  screen.style.transition='transform .58s cubic-bezier(.22,1.45,.36,1)';
+  screen.style.transform='';setTimeout(function(){screen.style.transition=''},600)}
+ root.addEventListener('touchend',end,{passive:true});
+ root.addEventListener('touchcancel',end,{passive:true})})();
 function showLock(){screen.innerHTML='';dock.hidden=true;
  var w=el('section','lfos-lock');w.setAttribute('aria-label','Écran de verrouillage');
  var dh=el('p','lfos-date','');dh.tabIndex=-1;dh.setAttribute('aria-label','Écran de verrouillage');w.appendChild(dh);w.appendChild(el('p','lfos-clock',''));
@@ -86,21 +157,31 @@ function showLock(){screen.innerHTML='';dock.hidden=true;
  n.appendChild(document.createTextNode(eventText()));w.appendChild(n);
  var b=el('button','lfos-unlock','👑 Déverrouiller');
  b.setAttribute('aria-label','Déverrouiller, ouvrir le bureau de Légendes Fortuna OS');
- b.addEventListener('click',function(){showDesk();say('Bureau déverrouillé. Huit applications.')});
+ b.addEventListener('click',function(){
+   if(!RM){var cl=w.cloneNode(true);cl.className='lfos-lockclone';
+    cl.setAttribute('aria-hidden','true');
+    cl.querySelectorAll('button,[tabindex]').forEach(function(x){x.tabIndex=-1});
+    document.body.appendChild(cl);void cl.offsetWidth;
+    cl.style.transform='translateY(-103%)';cl.style.opacity='.55';
+    setTimeout(function(){cl.remove()},520)}
+   showDesk(true);say('Bureau déverrouillé. '+APPS.length+' applications.')});
  w.appendChild(b);screen.appendChild(w);tick();dh.focus();}
-function showDesk(){screen.innerHTML='';dock.hidden=false;
- var w=el('main','lfos-desk');w.setAttribute('aria-label','Bureau');
+function showDesk(pop){screen.innerHTML='';dock.hidden=false;
+ var w=el('main','lfos-desk'+(pop&&!RM?' lfos-pop':''));w.setAttribute('aria-label','Bureau');
  var wid=el('section','lfos-widget');wid.setAttribute('aria-label','Widgets');
  wid.innerHTML='<b>🎁 Événement du jour</b><br>';wid.appendChild(document.createTextNode(eventText()));
  wid.appendChild(el('br'));var s=el('span');s.innerHTML='<b>Soldes</b> ';s.appendChild(document.createTextNode(balances()));
  wid.appendChild(s);w.appendChild(wid);
  var g=el('div','lfos-grid');g.setAttribute('role','group');g.setAttribute('aria-label','Applications');
- APPS.forEach(function(a){var b=el('button','lfos-app');
+ APPS.forEach(function(a,idx){var b=el('button','lfos-app');
+  if(pop&&!RM)b.style.animationDelay=(idx*38)+'ms';
   b.setAttribute('aria-label','Ouvrir '+a[2]+'. '+a[3]);
   var i=el('span','lfos-ico',a[1]);i.style.setProperty('--c',a[4]);i.setAttribute('aria-hidden','true');
   var n=el('span','lfos-name',a[2]);n.setAttribute('aria-hidden','true');
   b.appendChild(i);b.appendChild(n);
-  b.dataset.app=a[0];b.addEventListener('click',function(){lastApp=a[0];openApp(a)});g.appendChild(b)});
+  b.dataset.app=a[0];b.addEventListener('click',function(){lastApp=a[0];
+   var r=iconRect(a[0]);fly(r,fullRect(),a,false);
+   setTimeout(function(){openApp(a)},RM?0:210)});g.appendChild(b)});
  w.appendChild(g);screen.appendChild(w);tick();
  var f=(lastApp&&g.querySelector('[data-app="'+lastApp+'"]'))||g.querySelector('button');if(f)f.focus();}
 function winTitle(t){var w=el('section','lfos-win');w.appendChild(el('h2','',t));return w}
@@ -108,6 +189,190 @@ function row(label,small,fn){var b=el('button','lfos-row',label);
  if(small)b.appendChild(el('small','',small));
  b.setAttribute('aria-label',label+(small?'. '+small:''));
  b.addEventListener('click',fn);return b}
+/* ----- Applications du bureau : lecture seule des sauvegardes ----- */
+function rd(k,fb){try{var v=JSON.parse(localStorage.getItem(k)||'null');
+ return v==null?fb:v}catch(e){return fb}}
+function card(w,html,label,locked){var c=el('section','lfos-card'+(locked?' lfos-locked':''));
+ c.innerHTML=html;if(label)c.setAttribute('aria-label',label);w.appendChild(c);return c}
+function escT(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function avatar(){try{return window.LFAvatar?LFAvatar.get():null}catch(e){return null}}
+function finishWin(w){screen.appendChild(w);var f=w.querySelector('button');if(f)f.focus()}
+function backRow(w){w.appendChild(row('🏠 Retour au bureau','Choisir une application',function(){showDesk()}))}
+function showTrophees(){screen.innerHTML='';var w=winTitle('🏆 Trophées de l’empire');
+ var av=avatar();
+ if(!av||!av.trophees){card(w,'Vitrine en chargement, reviens dans un instant.')}
+ else{card(w,'<b>'+av.tropheesDebloques+' trophées gagnés sur '+av.trophees.length+'</b><br>'+escT(av.resume));
+  av.trophees.forEach(function(t){
+   card(w,t.emoji+' <b>'+escT(t.nom)+'</b> — '+(t.debloque?'✅ gagné':'🔒 verrouillé')+
+    '<br>'+escT(t.desc)+'<br>Progression : '+escT(t.progression),
+    'Trophée '+t.nom+', '+(t.debloque?'gagné':'verrouillé, condition : '+t.desc)+
+    '. Progression : '+t.progression,!t.debloque)});}
+ backRow(w);finishWin(w)}
+var CARS='Vortex GT-Ra|Aurora S9|Kobra Venin|Zephyr Aile|Onyx Foudre|Soleil V12|Volt Citadine|Volt Familiale X|Flèche F1 Azur|Flèche F1 Rouge|Flèche F1 Nuit|Puma RS Violet|Lynx Sport|Sakura Turbo|Ronin Drift|Kaiju GT|Bison V8|Mustangue Libre|Tonnerre Hemi-X|Comète Huayra-X|Phantom P1-X|Éclair Nevera-X|Horizon Bleu|Aventis Soleil|GT Le Mans-X|Spectre Néon S15-X (secrète)'.split('|');
+var CHAPS=['L’appartement','Le bar Le Phare','Les égouts','L’immeuble abandonné','Le marché noir','La fonderie','L’hôpital abandonné','Le toit','La galerie du Collectionneur','L’Anneau Noir'];
+function ownedCars(sr){if(Array.isArray(sr.o))return sr.o.filter(function(v,i,a){return a.indexOf(v)===i});
+ if(sr.o&&typeof sr.o==='object')return Object.keys(sr.o).map(Number);return[]}
+function showInventaire(){screen.innerHTML='';var w=winTitle('🎒 Inventaire du souverain');
+ var sr=rd('f1save',{}),wal=rd('he_wallet',{}),prog=rd('he_prog',{}),
+     echo=rd('echo_pr',{}),an=rd('anneau_save',{}),av=avatar();
+ var cars=ownedCars(sr);
+ card(w,'💎 <b>'+num(sr.c||0)+' cristaux</b> Street Racing<br>🪙 <b>'+
+  num(wal.chips==null?0:wal.chips)+' jetons</b> FORTUNA, fictifs et gratuits<br>🏆 '+
+  num(localStorage.getItem('sr_champ_pts')||0)+' points de championnat');
+ card(w,'🏎️ <b>'+cars.length+' voitures possédées sur 26</b>'+(cars.length?
+  '<br>'+cars.map(function(i){return escT(CARS[i]||('Voiture '+(i+1)))}).join(', '):
+  '<br>Ta première voiture t’attend en concession.'));
+ card(w,'🔥 <b>Arsenal des Flammes : 26 armes fictives</b> au Champ de tir'+
+  (av?'<br>Grade actuel : '+escT(av.jeux.flammes.grade)+' ('+num(av.jeux.flammes.xp)+' XP)':''));
+ var done=av?av.jeux.anneau.chapitresTermines:0;
+ card(w,'💍 <b>L’Anneau Noir : '+done+' chapitres terminés sur 10</b>'+
+  (done?'<br>'+CHAPS.slice(0,done).map(function(c,i){return (i+1)+'. '+escT(c)}).join('<br>'):
+  '<br>Chapitre 1, L’appartement, t’attend.'));
+ card(w,'🎰 <b>'+(prog.trophies?Object.keys(prog.trophies).length:0)+
+  ' trophées casino</b> gagnés à FORTUNA');
+ backRow(w);finishWin(w)}
+function showStats(){screen.innerHTML='';var w=winTitle('📊 Statistiques du souverain');
+ var av=avatar(),sr=rd('f1save',{}),ex=rd('sr_extra',{}),st=ex.stats||{},
+     wal=rd('he_wallet',{}),prog=rd('he_prog',{}),fst=rd('echo_st',{}),
+     fins=rd('echo_fins',[]),an=rd('anneau_save',{});
+ if(av)card(w,'👑 <b>Niveau d’empire '+av.niveau+'</b>, '+escT(av.rang)+'<br>'+
+  num(av.score)+' points · '+av.mondesJoues+' mondes explorés sur 4');
+ card(w,'🏎️ <b>Street Racing</b><br>'+num(sr.c||0)+' cristaux · '+
+  ownedCars(sr).length+' voitures · '+num(localStorage.getItem('sr_champ_pts')||0)+
+  ' points de championnat<br>Meilleure course : '+num(st.bestRun||0)+' m · meilleur combo : '+
+  num(st.bestCombo||0)+'<br>Cristaux gagnés en course : '+num(st.crys||0)+' · drifts : '+
+  num(st.drifts||0)+' · courses sans dégât : '+num(st.clean||0));
+ card(w,'🎰 <b>FORTUNA</b><br>Caisse : '+num(wal.chips==null?0:wal.chips)+
+  ' jetons · '+num(prog.xp||0)+' XP'+(av?' · niveau '+av.jeux.casino.niveau:'')+
+  '<br>'+(prog.trophies?Object.keys(prog.trophies).length:0)+' trophées casino');
+ var prec=fst.shots?Math.round((fst.hits||0)/fst.shots*100):0;
+ card(w,'🔥 <b>La Guerre des Flammes</b>'+(av?' — grade '+escT(av.jeux.flammes.grade):'')+
+  '<br>'+num(fst.kills||0)+' éliminations · '+num(fst.boss||0)+' boss neutralisés · précision '+
+  prec+' %<br>'+(Array.isArray(fins)?fins.length:0)+' fins découvertes sur 4');
+ var ast=an.stats||{};
+ card(w,'💍 <b>L’Anneau Noir</b><br>'+(av?av.jeux.anneau.chapitresTermines:0)+
+  ' chapitres terminés sur 10 · '+num(ast.parfaits||0)+' coups parfaits · '+
+  num(ast.coups||0)+' coups portés');
+ backRow(w);finishWin(w)}
+var CIRCUITS=[['tunnel','🌀 Tunnel néon',1],['feu','🔥 Route de feu',1.2],
+ ['glace','❄️ Route glacée',1.3],['desert','🌅 Désert au couchant',1.15],
+ ['lave','🌋 Lave en fusion',1.25],['foret','🌲 Forêt lumineuse',1.1],
+ ['doree','✨ Route dorée',1.15],['emeraude','💚 Route émeraude',1.15],
+ ['violette','🟣 Route violette',1.1],['rose','🌸 Route rose',1.1],
+ ['orbite','🛰️ Orbite',1.35],['tokyo','🌆 Neo-Tokyo',1.2],
+ ['hyper','💫 Hyperespace',1.3],['pont','🌉 Pont néon',1.2],
+ ['pluie','🌧️ Ville de nuit sous la pluie',1.2],['rampes','🚀 Circuit des rampes',1.2],
+ ['bifurcation','🔀 Bifurcations',1.2]];
+function showCircuits(){screen.innerHTML='';var w=winTitle('🗺️ Circuits Street Racing');
+ var ex=rd('sr_extra',{}),st=ex.stats||{},
+     seen=Array.isArray(st.circuits)?st.circuits:[];
+ card(w,'<b>'+seen.length+' circuits découverts sur 17</b><br>Meilleure course : '+
+  num(st.bestRun||0)+' m · cristaux gagnés en course : '+num(st.crys||0)+
+  '<br>Les circuits s’enchaînent tous les 1 000 m. Le jeu ne garde pas de temps par circuit, donc aucun temps inventé ici.');
+ CIRCUITS.forEach(function(c,i){var ok=seen.indexOf(c[0])>=0;
+  card(w,(i+1)+'. <b>'+escT(c[1])+'</b> — '+(ok?'✅ découvert':'🔒 pas encore découvert')+
+   '<br>Bonus cristaux : ×'+String(c[2]).replace('.',','),
+   'Circuit '+(i+1)+' sur 17, '+c[1]+', '+(ok?'découvert':'pas encore découvert')+
+   ', bonus cristaux fois '+String(c[2]).replace('.',','),!ok)});
+ backRow(w);finishWin(w)}
+function showCalendrier(){screen.innerHTML='';var w=winTitle('📅 Calendrier de l’empire');
+ var DAILY=[['🏎️','Cristaux doublés du jour',100,'cristaux'],
+  ['🎰','Heure dorée FORTUNA, 18 h à 20 h',500,'jetons gratuits bonus'],
+  ['🔥','Boss du jour des Flammes',50,'XP'],['💍','Défi de L’Anneau Noir',250,'cristaux']];
+ var CIRC=['Tunnel Néon','Route de Glace','Autoroute de Flammes','Neo-Tokyo','Pont du Vide','Désert Stellaire','Forêt Lumineuse'];
+ for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()+i);
+  var doy=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-
+   Date.UTC(d.getFullYear(),0,0))/86400000);
+  var ev=DAILY[doy%4],we=(d.getDay()===0||d.getDay()===6);
+  var jour=i===0?'Aujourd’hui':i===1?'Demain':
+   d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  card(w,'<b>'+escT(jour)+'</b> — '+ev[0]+' '+escT(ev[1])+
+   (ev[1].indexOf('Cristaux')===0?'<br>Circuit du jour : '+CIRC[doy%7]:'')+
+   '<br>Récompense : '+num(ev[2]*(we?2:1))+' '+ev[3]+(we?' (week-end doublé)':''));}
+ try{if(window.LFSaisons){var m=LFSaisons.current();
+  card(w,'👑 <b>Événement du mois : '+escT(m.event.emoji+' '+m.event.nom)+'</b><br>'+
+   escT(m.event.defi)+'<br>Progression : '+num(m.progress)+' sur '+num(m.goal)+' '+
+   escT(m.event.unite)+' · récompense '+num(m.event.reward)+' cristaux'+
+   (m.claimed?'<br>✅ Déjà réclamée ce mois-ci.':''))}}catch(e){}
+ backRow(w);finishWin(w)}
+function showJournal(){screen.innerHTML='';var w=winTitle('📖 Journal de l’empire');
+ var u=rd('lf_univers_v1',{}),evs=Array.isArray(u.events)?u.events:[];
+ var rep=u.rep||{},names={marcel:'🎰 Marcel',lina:'💍 Lina',
+  collectionneur:'🖤 Le Collectionneur',police:'🚓 La police'};
+ card(w,'<b>Réputations</b><br>'+Object.keys(names).map(function(k){
+  var v=Number(rep[k]||0);return names[k]+' : '+(v>0?'+':'')+v}).join('<br>'));
+ if(!evs.length)card(w,'Ton histoire commence. Joue dans les quatre mondes, et le journal écrira la suite.');
+ evs.slice(-12).reverse().forEach(function(ev){
+  if(!ev||typeof ev.text!=='string')return;
+  var dt=ev.ts?new Date(ev.ts).toLocaleDateString('fr-FR',
+   {day:'numeric',month:'long',year:'numeric'}):'';
+  card(w,escT(ev.text)+(dt?'<br><small>'+escT(dt)+'</small>':''))});
+ backRow(w);finishWin(w)}
+function showTorche(){screen.innerHTML='';dock.hidden=true;
+ var w=el('section','lfos-torch');w.setAttribute('aria-label','Lampe torche allumée, écran blanc');
+ w.appendChild(el('p','','🔦 Lampe torche allumée'));
+ var b=el('button','','🏠 Éteindre, retour au bureau');
+ b.setAttribute('aria-label','Éteindre la lampe torche et revenir au bureau');
+ b.addEventListener('click',function(){showDesk();say('Lampe torche éteinte, retour au bureau')});
+ w.appendChild(b);screen.appendChild(w);b.focus();say('Lampe torche allumée, écran blanc')}
+function calcEval(s){var i=0;
+ function expr(){var v=term();while(s[i]==='+'||s[i]==='-'){var o=s[i++],t=term();
+  v=o==='+'?v+t:v-t}return v}
+ function term(){var v=fact();while(s[i]==='*'||s[i]==='/'){var o=s[i++],t=fact();
+  if(o==='/'&&t===0)throw 0;v=o==='*'?v*t:v/t}return v}
+ function fact(){var v;
+  if(s[i]==='-'){i++;v=-fact()}else if(s[i]==='('){i++;v=expr();
+   if(s[i]!==')')throw 0;i++}
+  else{var m=/^\d+(\.\d+)?/.exec(s.slice(i));if(!m)throw 0;v=parseFloat(m[0]);i+=m[0].length}
+  while(s[i]==='%'){i++;v=v/100}return v}
+ var r=expr();if(i!==s.length||!isFinite(r))throw 0;return r}
+function showCalc(){screen.innerHTML='';var w=winTitle('🧮 Calculatrice du souverain');
+ var expr='',out=el('div','lfos-calc-out','0');
+ out.setAttribute('aria-label','Résultat : 0');w.appendChild(out);
+ var grid=el('div','lfos-calc');grid.setAttribute('role','group');
+ grid.setAttribute('aria-label','Touches de la calculatrice');
+ function paint(){var d=expr?expr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/\./g,','):'0';
+  out.textContent=d;out.setAttribute('aria-label','Calcul : '+d)}
+ function key(label,aria,cls,fn){var b=el('button',cls||'',label);
+  b.setAttribute('aria-label',aria);b.addEventListener('click',fn);grid.appendChild(b)}
+ ['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0',',','='].forEach(function(k){
+  var op='C⌫%÷×−+=±'.indexOf(k)>=0;
+  key(k,k==='C'?'Tout effacer':k==='⌫'?'Effacer le dernier chiffre':
+   k==='='?'Égal, calculer':k==='±'?'Changer le signe':k==='÷'?'Diviser':
+   k==='×'?'Multiplier':k==='−'?'Moins':k==='+'?'Plus':k==='%'?'Pour cent':
+   k===','?'Virgule':'Chiffre '+k,k==='='?'eq':op?'op':'',function(){
+   if(k==='C')expr='';
+   else if(k==='⌫')expr=expr.slice(0,-1);
+   else if(k==='±'){try{expr=String(-calcEval(expr||'0'))}catch(e){shake(out);say('Calcul impossible')}}
+   else if(k==='='){try{var r=calcEval(expr);
+      expr=String(Math.round(r*1e10)/1e10);paint();
+      say('Résultat : '+expr.replace('.',','));return}
+     catch(e){shake(out);say('Calcul impossible, vérifie les chiffres');return}}
+   else expr+=k==='×'?'*':k==='÷'?'/':k==='−'?'-':k===','?'.':k;
+   paint()})});
+ w.appendChild(grid);backRow(w);finishWin(w)}
+function showReveils(){screen.innerHTML='';var w=winTitle('⏰ Réveils de l’empire');
+ var now=new Date(),next=null;
+ [[12,30],[19,50]].forEach(function(h){var d=new Date(now);
+  d.setHours(h[0],h[1],0,0);if(d<=now)d.setDate(d.getDate()+1);
+  if(!next||d<next)next=d});
+ var mins=Math.round((next-now)/60000);
+ var etat='désactivées';
+ try{if(!('Notification'in window))etat='non disponibles ici';
+  else if(Notification.permission==='denied')etat='bloquées dans les réglages de l’iPhone';
+  else if(Notification.permission==='granted'&&
+   localStorage.getItem('lf_notif_serie')==='1')etat='activées';
+  else if(Notification.permission==='granted')etat='autorisation donnée, rappels pas activés';
+ }catch(e){}
+ card(w,'🔔 <b>Rappel de midi : 12 h 30</b><br>🔔 <b>Rappel du soir : 19 h 50</b>'+
+  '<br>Prochain rappel dans '+Math.floor(mins/60)+' h '+(mins%60<10?'0':'')+(mins%60)+
+  '<br>État sur cet appareil : '+etat+'.');
+ card(w,'Honnête, chef : le serveur de notifications des joueurs n’est pas encore déployé, '+
+  'donc aucun rappel n’est garanti jeu fermé pour eux. Activer garde ton abonnement prêt, '+
+  'et les rappels partent quand le jeu est ouvert.');
+ w.appendChild(row('⚙️ Régler les notifications','Ouvrir le Profil, boutons Activer et Désactiver',
+  function(){lastApp='reveils';openProfil(false)}));
+ backRow(w);finishWin(w)}
 function showRadio(){screen.innerHTML='';var w=winTitle('📻 Radio de l’Empire');
  if(!window.LFRadio){w.appendChild(el('p','','Radio en chargement, reviens dans un instant.'))}
  else{LFRadio.stations.forEach(function(st,i){
@@ -147,7 +412,9 @@ function showOldHome(){sessionStorage.setItem('lfos_off','1');root.hidden=true;
 function openProfil(toSettings){
  var ok=false;try{if(window.lfTab){lfTab('profil');
    ok=!document.getElementById('profil').hidden}}catch(e){}
- if(!ok){root.hidden=false;showDesk();say('Le Profil n’a pas pu s’ouvrir, retour au bureau');return}
+ if(!ok){root.hidden=false;showDesk();
+  shake(root.querySelector('[data-app="'+(lastApp||'profil')+'"]'));
+  say('Le Profil n’a pas pu s’ouvrir, retour au bureau');return}
  root.hidden=true;
  if(toSettings){setTimeout(function(){var v=document.getElementById('lfVersion');
    if(v){v.tabIndex=-1;v.scrollIntoView({block:'center'});v.focus()}},350)}
@@ -155,12 +422,23 @@ function openProfil(toSettings){
 function openApp(a){
  if(a[0]==='radio')return showRadio();
  if(a[0]==='evenement')return showEvent();
+ if(a[0]==='trophees')return showTrophees();
+ if(a[0]==='inventaire')return showInventaire();
+ if(a[0]==='stats')return showStats();
+ if(a[0]==='circuits')return showCircuits();
+ if(a[0]==='calendrier')return showCalendrier();
+ if(a[0]==='journal')return showJournal();
+ if(a[0]==='torche')return showTorche();
+ if(a[0]==='calculatrice')return showCalc();
+ if(a[0]==='reveils')return showReveils();
  if(a[0]==='profil')return openProfil(false);
  if(a[0]==='reglages')return openProfil(true);
  var ok=false;try{if(window.openGame){openGame(a[0],a[2]);
    ok=!document.getElementById('player').hidden}}catch(e){}
  if(ok){root.hidden=true}
- else{root.hidden=false;showDesk();say(a[2]+' n’a pas pu s’ouvrir, retour au bureau')}}
+ else{root.hidden=false;showDesk();
+  shake(root.querySelector('[data-app="'+a[0]+'"]'));
+  say(a[2]+' n’a pas pu s’ouvrir, retour au bureau')}}
 /* Synchronisation sans fantôme : jeu ou profil ouvert = OS caché ;
    retour accueil existant = bureau OS, ancien accueil gardé caché. */
 function sync(){if(sessionStorage.getItem('lfos_off')==='1'){root.hidden=true;return}
@@ -168,10 +446,13 @@ function sync(){if(sessionStorage.getItem('lfos_off')==='1'){root.hidden=true;re
      home=document.getElementById('home');
  var appOpen=(player&&!player.hidden)||(profil&&!profil.hidden);
  if(appOpen){if(!root.hidden)root.hidden=true}
- else{if(home&&!home.hidden)home.hidden=true;if(root.hidden){root.hidden=false;showDesk();tick()}}}
+ else{if(home&&!home.hidden)home.hidden=true;
+  if(root.hidden){root.hidden=false;showDesk();tick();
+   var a=appById(lastApp);if(a)fly(fullRect(),iconRect(lastApp),a,true)}}}
 ['player','profil','home'].forEach(function(id){var e=document.getElementById(id);
  if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['hidden']})});
-window.__lfos={ready:true,apps:APPS.length,showDesk:showDesk,showLock:showLock};
+window.__lfos={ready:true,apps:APPS.length,showDesk:showDesk,showLock:showLock,
+ anim:!RM,shake:shake,fly:fly};
 if(sessionStorage.getItem('lfos_off')==='1'){showOldHome()}
 else{var h=document.getElementById('home');if(h&&!h.hidden)h.hidden=true;showLock()}
 })();
