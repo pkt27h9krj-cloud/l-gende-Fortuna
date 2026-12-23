@@ -222,10 +222,10 @@ function escT(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function avatar(){try{return window.LFAvatar?LFAvatar.get():null}catch(e){return null}}
 function finishWin(w){screen.appendChild(w);var f=w.querySelector('button');if(f)f.focus()}
 function backRow(w){w.appendChild(row('🏠 Retour au bureau','Choisir une application',function(){showDesk()}))}
-function showTrophees(){screen.innerHTML='';var w=winTitle('🏆 Trophées de l’empire');
+function showTrophees(){screen.innerHTML='';var w=winTitle('🏆 Trophées');
  if(window.LFRecompenses)LFRecompenses.renderTrophies(w,{say:say,refresh:function(){showTrophees()}});
  else card(w,'Vitrine en chargement, reviens dans un instant.');
- w.appendChild(row('🎁 Cadeaux et packs','Grille de 9 cadeaux, packs de rareté',function(){openApp(appById('cadeaux'))}));
+ w.appendChild(row('🎁 Cadeaux','',function(){openApp(appById('cadeaux'))}));
  backRow(w);finishWin(w)}
 function showCadeaux(){if(window.LFRecompenses){
   LFRecompenses.show(screen,{say:say,refresh:function(){showCadeaux()},

@@ -124,24 +124,37 @@ function trophyImg(kind,locked,alt){return '<img src="'+IMG[kind]+'" alt="'+esc(
  (locked?'filter:grayscale(1) brightness(.28);opacity:.75':'box-shadow:0 10px 28px #000a')+'">'}
 var cssDone=false;
 function ensureCss(){if(cssDone)return;cssDone=true;var st=document.createElement('style');
- st.textContent='.lfr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}'+
- '.lfr-gift{min-height:104px;border-radius:20px;border:2px solid #ffd94d88;background:linear-gradient(160deg,#7c2d12,#3b0764);color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:10px;box-shadow:0 12px 28px #0008}'+
- '.lfr-gift[disabled]{opacity:.92;cursor:default}.lfr-open{background:linear-gradient(160deg,#14532d,#052e16);border-color:#7ce8a8}'+
- '.lfr-missed{background:#1f2937;border-color:#ffffff33;opacity:.72}'+
- '@keyframes lfrPop{0%{transform:scale(.82) rotate(-3deg)}55%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1)}}'+
- '.lfr-pop{animation:lfrPop .55s cubic-bezier(.22,1.4,.36,1)}'+
- '.lfr-pack{display:block;width:100%;text-align:left;margin:0 0 12px;padding:17px;border-radius:22px;color:#fff;font:inherit;cursor:pointer;background:rgba(255,255,255,.08)}'+
- '.lfr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:12px 0}'+
- '.lfr-trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}'+
-  '.lfr-legendary{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 38%,#fff3b0 0,#ffd94d 18%,#7c2d12 42%,#12081f 78%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;box-sizing:border-box;overflow:hidden}' +
-  '.lfr-legendary:before{content:"";position:absolute;inset:-45%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.20) 0 7deg,transparent 7deg 16deg);animation:lfrRays 9s linear infinite}' +
-  '@keyframes lfrRays{to{transform:rotate(360deg)}}' +
-  '.lfr-legendary h2,.lfr-legendary p,.lfr-legendary canvas,.lfr-legendary button{position:relative;z-index:1}' +
-  '.lfr-legendary h2{font-size:30px;white-space:nowrap;margin:0;text-shadow:0 4px 30px #000}' +
-  '.lfr-legendary canvas{width:min(92vw,520px);height:min(52vh,390px);display:block;filter:drop-shadow(0 24px 34px #000c)}' +
-  '.lfr-legendary p{font-size:19px;font-weight:800;line-height:1.45;max-width:560px;text-shadow:0 2px 14px #000}' +
-  '.lfr-legendary button{min-height:64px;border-radius:999px;border:3px solid #fff;background:#12081f;color:#ffe9a8;font:inherit;font-size:19px;font-weight:900;padding:14px 24px;margin:6px;cursor:pointer;max-width:92vw}' +
-  '@media (prefers-reduced-motion:reduce){.lfr-pop{animation:none}.lfr-legendary:before{animation:none}}';
+ st.textContent='.lfr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}'+
+ '.lfr-gift{min-height:112px;border-radius:24px;border:2px solid #ffd94d88;background:linear-gradient(160deg,#7c2d12,#3b0764);color:#fff;font:inherit;font-size:46px;font-weight:900;cursor:pointer;padding:8px;box-shadow:0 12px 28px #0008;transition:transform .18s}'+
+ '.lfr-gift:active{transform:scale(.93)}'+
+ '.lfr-gift[disabled]{opacity:.95;cursor:default;font-size:25px}.lfr-open{background:linear-gradient(160deg,#14532d,#052e16);border-color:#7ce8a8}'+
+ '.lfr-missed{background:#1f2937;border-color:#ffffff33;opacity:.6;font-size:20px}'+
+ '@keyframes lfrFlip{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.16) rotate(-5deg)}65%{transform:scale(1.1) rotateY(88deg)}100%{transform:scale(1) rotateY(0)}}'+
+ '@keyframes lfrGlow{0%,100%{box-shadow:0 0 0 #ffd94d00}50%{box-shadow:0 0 44px #ffd94dcc}}'+
+ '.lfr-flip{animation:lfrFlip .68s cubic-bezier(.22,1.4,.36,1),lfrGlow .68s ease}'+
+ '.lfr-pack{display:flex;align-items:center;gap:16px;width:100%;text-align:left;margin:0 0 12px;padding:18px;border-radius:24px;color:#fff;font:inherit;font-size:21px;font-weight:900;cursor:pointer;background:rgba(255,255,255,.08);transition:transform .18s}'+
+ '.lfr-pack:active{transform:scale(.97)}.lfr-pack .lfr-ico{font-size:54px;line-height:1}'+
+ '.lfr-pack .lfr-price{margin-left:auto;font-size:22px;white-space:nowrap}'+
+ '.lfr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;margin:14px 0}'+
+ '.lfr-trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;text-align:center}'+
+ '.lfr-top{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}'+
+ '.lfr-pill{background:rgba(255,255,255,.09);border:1px solid #ffffff2a;border-radius:999px;padding:10px 18px;font-size:20px;font-weight:900}'+
+ '.lfr-bar{height:14px;border-radius:999px;background:#ffffff1c;overflow:hidden;margin:4px 0 14px}'+
+ '.lfr-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff2bd6,#ffd94d);transition:width .6s}'+
+ '.lfr-helpbtn{width:52px;height:52px;border-radius:50%;border:2px solid #ffd94d88;background:#12081f;color:#ffe9a8;font:inherit;font-size:24px;font-weight:900;cursor:pointer}'+
+ '.lfr-helpbox{background:rgba(255,255,255,.07);border-radius:18px;padding:14px 18px;font-size:17px;line-height:1.9;margin:10px 0}'+
+ '.lfr-big{display:block;width:100%;min-height:84px;margin:0 0 12px;border-radius:24px;border:2px solid #ffd94d88;background:linear-gradient(160deg,#7c2d12,#3b0764);color:#fff;font:inherit;font-size:30px;font-weight:900;cursor:pointer;transition:transform .18s}'+
+ '.lfr-big:active{transform:scale(.97)}'+
+ '.lfr-h{display:flex;align-items:center;gap:12px}.lfr-h h3{flex:1;font-size:26px;margin:14px 0 4px}'+
+ '.lfr-legendary{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 38%,#fff3b0 0,#ffd94d 18%,#7c2d12 42%,#12081f 78%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;box-sizing:border-box;overflow:hidden}' +
+ '.lfr-legendary:before{content:"";position:absolute;inset:-45%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.20) 0 7deg,transparent 7deg 16deg);animation:lfrRays 9s linear infinite}' +
+ '@keyframes lfrRays{to{transform:rotate(360deg)}}' +
+ '.lfr-legendary h2,.lfr-legendary p,.lfr-legendary canvas,.lfr-legendary button{position:relative;z-index:1}' +
+ '.lfr-legendary h2{font-size:34px;white-space:nowrap;margin:0;text-shadow:0 4px 30px #000}' +
+ '.lfr-legendary canvas{width:min(92vw,520px);height:min(52vh,390px);display:block;filter:drop-shadow(0 24px 34px #000c)}' +
+ '.lfr-legendary p{font-size:24px;font-weight:900;margin:6px;text-shadow:0 2px 14px #000}' +
+ '.lfr-legendary button{min-height:64px;border-radius:999px;border:3px solid #fff;background:#12081f;color:#ffe9a8;font:inherit;font-size:19px;font-weight:900;padding:14px 24px;margin:6px;cursor:pointer;max-width:92vw}' +
+ '@media (prefers-reduced-motion:reduce){.lfr-flip{animation:none}.lfr-legendary:before{animation:none}}';
  document.head.appendChild(st)}
 function playCrystal(){try{var a=new Audio(SND);a.volume=.85;a.play().catch(function(){})}catch(e){}
  try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}}
@@ -150,42 +163,58 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function card(parent,html,label,locked){var c=el('section','lfos-card'+(locked?' lfos-locked':''));
  c.innerHTML=html;if(label)c.setAttribute('aria-label',label);parent.appendChild(c);return c}
 function btn(parent,label,small,fn){var b=el('button','lfos-row',label);
- if(small)b.appendChild(el('small','',small));
  b.setAttribute('aria-label',label+(small?'. '+small:''));b.addEventListener('click',fn);
  parent.appendChild(b);return b}
+function pill(parent,txt,label){var e=el('span','lfr-pill',txt);
+ if(label)e.setAttribute('aria-label',label);parent.appendChild(e);return e}
+function bar(parent,pct,label){var e=el('div','lfr-bar');
+ e.setAttribute('role','progressbar');e.setAttribute('aria-label',label);
+ e.setAttribute('aria-valuenow',Math.round(pct));e.setAttribute('aria-valuemin','0');
+ e.setAttribute('aria-valuemax','100');
+ e.innerHTML='<i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i>';
+ parent.appendChild(e);return e}
+function helpBtn(parent,lines,label){var box=el('div','lfr-helpbox');
+ box.innerHTML=lines;box.hidden=true;
+ var b=el('button','lfr-helpbtn','?');
+ b.setAttribute('aria-label',label);b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',function(){box.hidden=!box.hidden;
+  b.setAttribute('aria-expanded',String(!box.hidden))});
+ parent.appendChild(b);parent.appendChild(box);return b}
+function animateOpen(b,txt,done){b.disabled=true;b.textContent=txt;
+ b.classList.remove('lfr-flip');void b.offsetWidth;b.classList.add('lfr-flip');
+ setTimeout(done,700)}
 function renderTrophies(w,ctx){ensureCss();var av=avatar(),s=load(),sync=syncActivity(s);
  var lvl=av?av.niveau:1,next=lvl+1;
- card(w,trophyImg(lvl>=10?'couronne':lvl>=5?'coupe':'medaille',false,
-  'Image de trophée du niveau d’empire '+lvl)+
-  '<b>Niveau d’empire '+lvl+'</b>'+(av?', '+esc(av.rang):'')+
-  '<br>À quoi ça sert : chaque niveau donne <b>'+esc(levelRewardText(lvl))+'</b>.'+
-  '<br>Prochain niveau '+next+' : '+esc(levelRewardText(next))+'.'+
-  (av?'<br>Progression : '+num(av.progression.cur)+' points sur '+num(av.progression.need)+'.':'')+
-  '<br>Jauge de jeu : '+sync.gauge+' points sur '+ACTIVITY_PER_GRID+
-  ' vers une grille gratuite. Grilles gratuites en réserve : '+s.freeGrids+'.',
-  'Niveau d’empire '+lvl+'. Récompense du niveau : '+levelRewardText(lvl)+
-  '. Prochain niveau '+next+' : '+levelRewardText(next)+
-  '. Jauge de jeu '+sync.gauge+' sur '+ACTIVITY_PER_GRID+' vers une grille gratuite.');
+ var top=el('div','lfr-top');w.appendChild(top);
+ pill(top,'👑 '+lvl,'Niveau d’empire '+lvl+(av?', '+av.rang:'')+
+  '. Récompense du niveau : '+levelRewardText(lvl)+
+  '. Prochain niveau '+next+' : '+levelRewardText(next));
+ pill(top,'🎁 '+s.freeGrids,s.freeGrids+' grilles gratuites en réserve');
+ if(av)bar(w,100*av.progression.cur/Math.max(1,av.progression.need),
+  'Progression niveau '+lvl+' : '+num(av.progression.cur)+' points sur '+
+  num(av.progression.need)+'. Prochain niveau : '+levelRewardText(next));
+ bar(w,100*sync.gauge/ACTIVITY_PER_GRID,'Jauge de jeu : '+sync.gauge+' sur '+
+  ACTIVITY_PER_GRID+' vers une grille gratuite');
  var unclaimed=[];for(var l=2;l<=lvl;l++)if(s.claimedLevels.indexOf(l)<0)unclaimed.push(l);
- if(unclaimed.length)btn(w,'🎁 Réclamer les récompenses des niveaux '+unclaimed.join(', '),
+ if(unclaimed.length)btn(w,'🎁 Réclamer 👑'+unclaimed.join(', '),
   unclaimed.map(function(x){return'Niveau '+x+' : '+levelRewardText(x)}).join('. '),
   function(){var r=claimLevels(load());
    ctx.say(r.ok?'Récompenses réclamées pour les niveaux '+r.levels.join(', '):
     'Réclamation impossible, rien n’a été perdu');ctx.refresh()});
- if(!av||!av.trophees){card(w,'Vitrine en chargement, reviens dans un instant.');return}
- card(w,'<b>'+av.tropheesDebloques+' trophées gagnés sur '+av.trophees.length+'</b><br>'+esc(av.resume));
+ if(!av||!av.trophees){card(w,'🏆 …');return}
+ var top2=el('div','lfr-top');w.appendChild(top2);
+ pill(top2,'🏆 '+av.tropheesDebloques+'/'+av.trophees.length,
+  av.tropheesDebloques+' trophées gagnés sur '+av.trophees.length+'. '+av.resume);
  var grid=el('div','lfr-trophies');w.appendChild(grid);
  av.trophees.forEach(function(t){var kind=trophyKind(t.id);
   card(grid,trophyImg(kind,!t.debloque,
    (t.debloque?'Image du trophée gagné ':'Silhouette du trophée verrouillé ')+t.nom)+
-   '<b>'+esc(t.nom)+'</b> — '+(t.debloque?'✅ gagné':'🔒 verrouillé')+
-   '<br>'+esc(t.desc)+'<br>Progression : '+esc(t.progression),
+   '<b>'+esc(t.nom)+'</b><br>'+(t.debloque?'✅':'🔒')+' '+esc(t.progression),
    'Trophée '+t.nom+', '+(t.debloque?'gagné':'verrouillé, condition : '+t.desc)+
    '. Progression : '+t.progression,!t.debloque)});
- if(s.exclusiveCar)card(w,'🏎️ <b>'+esc(CAR)+'</b><br>Voiture exclusive gagnée dans les cadeaux, '+
-  'introuvable en concession. Elle est pilotable en course Street Racing, 512 km/h, cristaux triplés.',
-  'Voiture exclusive gagnée : '+CAR)}
-
+ if(s.exclusiveCar){var top3=el('div','lfr-top');w.appendChild(top3);
+  pill(top3,'🏎️ 512 km/h · 💎×3','Voiture exclusive gagnée : '+CAR+
+   ', pilotable dans Street Racing, 512 kilomètres-heure, cristaux triplés')}}
 function loadThree(){return new Promise(function(resolve,reject){
  if(window.THREE)return resolve(window.THREE);
  var old=document.querySelector('script[data-lfr-three]');
@@ -247,10 +276,7 @@ function showLegendary(ctx,source){
  box.innerHTML='<h2>👑 LÉGENDAIRE 👑</h2>';
  var canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
  box.appendChild(canvas);
- var p=el('p','',CAR+' — voiture exclusive gagnée dans '+(source||'les cadeaux')+
-  '. Vrai modèle 3D noir et or, aileron immense et cristaux incrustés. '+
-  '512 km/h, plus rapide que toutes les autres, secrète comprise. '+
-  'Cristaux ramassés triplés en permanence. Elle est maintenant pilotable dans Street Racing.');
+ var p=el('p','',CAR+' · 512 km/h · 💎×3');
  box.appendChild(p);
  var raf=0,renderer=null;
  function close(){cancelAnimationFrame(raf);
@@ -297,48 +323,56 @@ function showLegendary(ctx,source){
   ', voiture exclusive gagnée, 512 kilomètres-heure, cristaux triplés, pilotable dans Street Racing.')}
 function pos(i){return 'ligne '+(Math.floor(i/3)+1)+', colonne '+(i%3+1)}
 function show(screen,ctx){ensureCss();screen.innerHTML='';
- var w=el('section','lfos-win');w.appendChild(el('h2','','🎁 Cadeaux de l’empire'));
+ var w=el('section','lfos-win');w.appendChild(el('h2','','🎁 Cadeaux'));
  var s=load(),sync=syncActivity(s),av=avatar();
  if(sync.granted)ctx.say(sync.granted+' grille gratuite gagnée en jouant');
- card(w,'💎 <b>'+num(crystals())+' cristaux principaux</b> · 🎁 <b>'+s.freeGrids+
-  ' grille'+(s.freeGrids>1?'s':'')+' gratuite'+(s.freeGrids>1?'s':'')+'</b>'+
-  '<br>Jauge de jeu : '+sync.gauge+' / '+ACTIVITY_PER_GRID+
-  ' points vers la prochaine grille gratuite. Plus tu joues hors casino, plus elle monte.'+
-  (av?'<br>👑 Niveau d’empire '+av.niveau+' : chaque niveau donne cristaux, grille gratuite et parfois pack offert.':'')+
-  '<br>🎰 Casino totalement isolé : aucun cristal, aucun jeton, aucun argent ne peut entrer ni sortir entre le casino et le reste de l’empire.',
-  'Solde '+num(crystals())+' cristaux principaux. '+s.freeGrids+' grilles gratuites. '+
-  'Jauge de jeu '+sync.gauge+' sur '+ACTIVITY_PER_GRID+
-  '. Casino totalement isolé, aucun transfert possible.');
+ var top=el('div','lfr-top');w.appendChild(top);
+ pill(top,'💎 '+num(crystals()),'Solde : '+num(crystals())+' cristaux principaux');
+ pill(top,'🎁 '+s.freeGrids,s.freeGrids+' grilles gratuites en réserve');
+ if(av)pill(top,'👑 '+av.niveau,'Niveau d’empire '+av.niveau+
+  '. Chaque niveau donne : '+levelRewardText(av.niveau));
+ bar(w,100*sync.gauge/ACTIVITY_PER_GRID,'Jauge de jeu : '+sync.gauge+' sur '+
+  ACTIVITY_PER_GRID+' vers la prochaine grille gratuite. Plus tu joues hors casino, plus elle monte. '+
+  'Casino totalement isolé, aucun transfert possible.');
  var unclaimed=[];if(av)for(var l=2;l<=av.niveau;l++)
   if(s.claimedLevels.indexOf(l)<0)unclaimed.push(l);
- if(unclaimed.length)btn(w,'👑 Réclamer mes récompenses de niveau',
+ if(unclaimed.length)btn(w,'👑 Réclamer 🎁',
   'Niveaux '+unclaimed.join(', ')+' : '+unclaimed.map(levelRewardText).join(' ; '),
   function(){var r=claimLevels(load());
    ctx.say(r.ok?'Récompenses de niveau réclamées':'Réclamation impossible, rien perdu');ctx.refresh()});
- /* Grille 9 cadeaux */
- w.appendChild(el('h3','','🎁 Grille de 9 cadeaux'));
- card(w,'Prix fixe : <b>50 cristaux</b>, ou 1 grille gratuite. Neuf cadeaux fermés, tu en ouvres <b>3 sur 9</b>. '+
-  'Chaque cadeau contient de 1 à 150 cristaux, tirés au hasard avant ton premier choix, jamais modifiés ensuite. '+
-  'Moyenne honnête : environ <b>222 cristaux</b> récupérés pour 50 payés, mais tu peux aussi repartir avec presque rien. '+
-  'Chance de voiture exclusive : <b>0,67 %</b> par grille ouverte. Hasard vrai, jamais trafiqué selon tes gains ou tes pertes.',
-  'Règles de la grille : 50 cristaux, 9 cadeaux, 3 ouvertures, 1 à 150 cristaux par cadeau, '+
-  'moyenne environ 222 cristaux, voiture exclusive 0,67 pour cent par grille.');
+ var hd=el('div','lfr-h');hd.appendChild(el('h3','','🎁 3/9'));
+ helpBtn(hd,'🎁 50💎 · 3/9 · 1–150💎<br>≈222💎 · 🏎️ 0,67%<br>'+
+  '🟦 100💎 · 3 · 20–120💎 · ✨10%<br>'+
+  '🟪 300💎 · 4 · 80–300💎 · ✨35% · 🏎️1%<br>'+
+  '🟨 800💎 · 5 · 200–700💎 · ✨45%+1 · 🏎️8%',
+  'Chances et règles des cadeaux et des packs');
+ w.appendChild(hd);
  if(!s.activeGrid){
-  btn(w,'🎁 Acheter une grille, 50 cristaux','Contenu tiré avant ton premier choix',function(){
-   var st=load();if(!changeCrystals(-GRID_PRICE).ok){ctx.say('Pas assez de cristaux pour une grille');return}
+  var buy=el('button','lfr-big','🎁 50 💎');
+  buy.setAttribute('aria-label','Acheter une grille de 9 cadeaux pour 50 cristaux. '+
+   'Tu ouvres 3 cadeaux sur 9, chacun contient 1 à 150 cristaux, moyenne environ 222, '+
+   'voiture exclusive 0,67 pour cent par grille. Contenu tiré avant ton premier choix, hasard vrai jamais trafiqué.');
+  buy.addEventListener('click',function(){var st=load();
+   if(!changeCrystals(-GRID_PRICE).ok){ctx.say('Pas assez de cristaux pour une grille');return}
    st.activeGrid=makeGrid(st.exclusiveCar);st.gridsPlayed++;save(st);
    ctx.say('Grille achetée pour 50 cristaux. Choisis 3 cadeaux sur 9');ctx.refresh()});
-  btn(w,'🎁 Ouvrir une grille gratuite','Grilles gratuites en réserve : '+s.freeGrids,function(){
-   var st=load();if(st.freeGrids<1){ctx.say('Aucune grille gratuite en réserve. Joue pour remplir la jauge');return}
+  w.appendChild(buy);
+  var free=el('button','lfr-big','🎁 GRATUIT ×'+s.freeGrids);
+  free.setAttribute('aria-label','Ouvrir une grille gratuite. Grilles gratuites en réserve : '+
+   s.freeGrids+'. Tu ouvres 3 cadeaux sur 9, chacun contient 1 à 150 cristaux, '+
+   'voiture exclusive 0,67 pour cent par grille.');
+  free.addEventListener('click',function(){var st=load();
+   if(st.freeGrids<1){ctx.say('Aucune grille gratuite en réserve. Joue pour remplir la jauge');return}
    st.freeGrids--;st.activeGrid=makeGrid(st.exclusiveCar);st.gridsPlayed++;save(st);
    ctx.say('Grille gratuite ouverte. Choisis 3 cadeaux sur 9');ctx.refresh()});
+  w.appendChild(free);
  }else{
   var g=s.activeGrid,grid=el('div','lfr-grid');grid.setAttribute('role','group');
   grid.setAttribute('aria-label','Grille de 9 cadeaux, '+g.opened+' ouvert sur 3');
   g.cells.forEach(function(c,i){var b=el('button','lfr-gift'+(c.opened?' lfr-open':
    g.done?' lfr-missed':''));
-   b.textContent=c.opened?(c.type==='voiture'?'🏎️ VOITURE EXCLUSIVE':'💎 '+c.amount):
-    g.done?(c.type==='voiture'?'🏎️ manquée':'💎 '+c.amount+' manqué'):'🎁';
+   b.textContent=c.opened?(c.type==='voiture'?'🏎️':'💎 '+c.amount):
+    g.done?(c.type==='voiture'?'🏎️':'💎 '+c.amount):'🎁';
    b.setAttribute('aria-label','Cadeau '+(i+1)+' sur 9, '+pos(i)+', '+
     (c.opened?(c.type==='voiture'?'ouvert, voiture exclusive gagnée':'ouvert, '+c.amount+' cristaux gagnés'):
      g.done?'non ouvert, il contenait '+(c.type==='voiture'?'la voiture exclusive':c.amount+' cristaux'):
@@ -351,29 +385,27 @@ function show(screen,ctx){ensureCss();screen.innerHTML='';
     if(ag.opened>=3)ag.done=true;save(st);playCrystal();
     ctx.say('Cadeau '+(i+1)+', '+pos(i)+' : '+label+'. Total de la grille : '+
      ag.total+' cristaux'+(ag.done?'. Grille terminée, les cadeaux non ouverts sont révélés':''));
-    var wonCar=ag.cells[i].type==='voiture';ctx.refresh();
-    if(wonCar)showLegendary(ctx,'la grille de cadeaux')});
+    var wonCar=ag.cells[i].type==='voiture';
+    animateOpen(b,ag.cells[i].type==='voiture'?'🏎️':'💎 '+ag.cells[i].amount,
+     function(){ctx.refresh();if(wonCar)showLegendary(ctx,'la grille de cadeaux')})});
    grid.appendChild(b)});
   w.appendChild(grid);
-  card(w,g.done?'✅ <b>Grille terminée : '+num(g.total)+' cristaux gagnés</b>'+
-   (g.car?' et la voiture exclusive était dans la grille.':'.')+
-   ' Les cadeaux non ouverts sont révélés en gris, pour la transparence.':
-   'Ouvertures : <b>'+g.opened+' sur 3</b> · total gagné : <b>'+num(g.total)+' cristaux</b>');
-  if(g.done)btn(w,'🎁 Terminer et préparer une nouvelle grille','',function(){
+  var st1=el('div','lfr-top');w.appendChild(st1);
+  pill(st1,(g.done?'✅ ':'')+g.opened+'/3 · 💎 '+num(g.total),
+   g.done?'Grille terminée : '+num(g.total)+' cristaux gagnés':
+   'Ouvertures '+g.opened+' sur 3, total gagné '+num(g.total)+' cristaux');
+  if(g.done)btn(w,'↻ Nouvelle grille','Préparer une nouvelle grille de 9 cadeaux',function(){
    var st=load();st.activeGrid=null;save(st);ctx.say('Nouvelle grille prête');ctx.refresh()});
  }
- /* Packs de rareté */
- w.appendChild(el('h3','','📦 Packs de rareté'));
- card(w,'Trois packs, comme les grands jeux : commun, rare, légendaire. Chances affichées avant ouverture, '+
-  'hasard vrai, jamais trafiqué. Dedans : cristaux, pièces moteur installées au maximum, néons exclusifs, '+
-  'et la voiture exclusive dans les packs rare et légendaire. Aucun jeton casino, jamais.');
+ w.appendChild(el('h3','','📦 Packs'));
  if(!s.activePack){
   Object.keys(PACKS).forEach(function(k){var p=PACKS[k],credit=s.packCredits[k]||0;
    var b=el('button','lfr-pack');b.style.border='2px solid '+p.color;
-   b.innerHTML='<strong>'+p.emoji+' '+esc(p.nom)+' — '+
-    (credit?'offert, '+credit+' en réserve':num(p.price)+' cristaux')+'</strong><br>'+esc(p.rules);
+   b.innerHTML='<span class="lfr-ico" aria-hidden="true">'+p.emoji+'</span><span>'+
+    esc(p.nom.replace('Pack ',''))+'</span><span class="lfr-price">'+
+    (credit?'🎁 ×'+credit:num(p.price)+' 💎')+'</span>';
    b.setAttribute('aria-label',p.nom+', '+(credit?'offert, '+credit+' en réserve':p.price+' cristaux')+
-    '. '+p.rules+' Double-toucher pour ouvrir.');
+    '. '+p.rules+' Hasard vrai, jamais trafiqué. Double-toucher pour ouvrir.');
    b.addEventListener('click',function(){var st=load();
     if((st.packCredits[k]||0)>0)st.packCredits[k]--;
     else if(!changeCrystals(-p.price).ok){ctx.say('Pas assez de cristaux pour le '+p.nom);return}
@@ -382,8 +414,10 @@ function show(screen,ctx){ensureCss();screen.innerHTML='';
    w.appendChild(b)});
  }else{
   var ap=s.activePack,p2=PACKS[ap.pack];
-  card(w,'<b>'+p2.emoji+' '+esc(p2.nom)+'</b> · révélées : '+ap.opened+' sur '+ap.cards.length+
-   ' · cristaux gagnés : '+num(ap.total));
+  var st2=el('div','lfr-top');w.appendChild(st2);
+  pill(st2,p2.emoji+' '+ap.opened+'/'+ap.cards.length+' · 💎 '+num(ap.total),
+   p2.nom+', révélées '+ap.opened+' sur '+ap.cards.length+
+   ', cristaux gagnés '+num(ap.total));
   var cards=el('div','lfr-cards');cards.setAttribute('role','group');
   cards.setAttribute('aria-label','Récompenses du '+p2.nom);
   ap.cards.forEach(function(c,i){var b=el('button','lfr-gift'+(c.opened?' lfr-open':''));
@@ -400,15 +434,19 @@ function show(screen,ctx){ensureCss();screen.innerHTML='';
     if(a2.opened>=a2.cards.length)a2.done=true;save(st);playCrystal();
     ctx.say('Récompense '+(i+1)+' : '+label+'. Total du pack : '+a2.total+' cristaux'+
      (a2.done?'. Pack terminé':''));
-    var wonCar2=a2.cards[i].type==='voiture',packName=p2.nom;ctx.refresh();
-    if(wonCar2)showLegendary(ctx,'le '+packName)});
+    var wonCar2=a2.cards[i].type==='voiture',packName=p2.nom;
+    animateOpen(b,a2.cards[i].type==='cristaux'?'💎 '+a2.cards[i].amount:
+     '✨ '+a2.cards[i].label,
+     function(){ctx.refresh();if(wonCar2)showLegendary(ctx,'le '+packName)})});
    cards.appendChild(b)});
   w.appendChild(cards);
-  if(ap.done)btn(w,'📦 Terminer le pack','Total gagné : '+num(ap.total)+' cristaux',function(){
+  if(ap.done)btn(w,'✅ Pack terminé','Total gagné : '+num(ap.total)+' cristaux',function(){
    var st=load();st.activePack=null;save(st);ctx.say('Pack terminé');ctx.refresh()});
  }
- if(s.exclusiveCar)card(w,'🏎️ <b>'+esc(CAR)+'</b><br>Voiture exclusive pilotable dans Street Racing : 512 km/h, cristaux triplés en permanence.');
- btn(w,'🏠 Retour au bureau','Choisir une application',ctx.back);
+ if(s.exclusiveCar){var st3=el('div','lfr-top');w.appendChild(st3);
+  pill(st3,'🏎️ 512 km/h · 💎×3','Voiture exclusive pilotable dans Street Racing : '+
+   CAR+', 512 kilomètres-heure, cristaux triplés en permanence')}
+ btn(w,'🏠 Bureau','Retour au bureau, choisir une application',ctx.back);
  screen.appendChild(w);
  var f=w.querySelector('button:not([disabled])');if(f)f.focus()}
 function profileMount(host){if(!host)return;ensureCss();
@@ -417,19 +455,19 @@ function profileMount(host){if(!host)return;ensureCss();
  var lvl=av?av.niveau:1;
  box.innerHTML=trophyImg(lvl>=10?'couronne':lvl>=5?'coupe':'medaille',false,
   'Image de trophée du niveau d’empire '+lvl)+
-  '<b>Niveau d’empire '+lvl+'</b>'+(av?', '+esc(av.rang):'')+
-  '<br>Chaque niveau donne : '+esc(levelRewardText(lvl))+'.'+
-  '<br>🎁 Grilles gratuites : '+s.freeGrids+' · cristaux principaux : '+num(crystals())+'.'+
-  '<br>🎰 Casino isolé : 3 000 jetons fictifs gratuits chaque jour à minuit, cumulables, aucun transfert avec le reste de l’empire.';
+  '<div class="lfr-top" style="justify-content:center">'+
+  '<span class="lfr-pill">👑 '+lvl+'</span>'+
+  '<span class="lfr-pill">💎 '+num(crystals())+'</span>'+
+  '<span class="lfr-pill">🎁 '+s.freeGrids+'</span></div>';
  box.setAttribute('aria-label','Niveau d’empire '+lvl+'. Récompense : '+levelRewardText(lvl)+
-  '. Grilles gratuites '+s.freeGrids+'. Casino isolé, 3 000 jetons gratuits chaque jour à minuit, cumulables, aucun transfert.');
+  '. Cristaux principaux '+num(crystals())+'. Grilles gratuites '+s.freeGrids+
+  '. Casino isolé, 3 000 jetons gratuits chaque jour à minuit, cumulables, aucun transfert.');
  host.textContent='';host.appendChild(box);
  if(av&&av.trophees){var grid=el('div','lfr-trophies');host.appendChild(grid);
   av.trophees.slice(0,6).forEach(function(t){card(grid,
    trophyImg(trophyKind(t.id),!t.debloque,
     (t.debloque?'Image du trophée gagné ':'Silhouette du trophée verrouillé ')+t.nom)+
-   '<b>'+esc(t.nom)+'</b><br>'+(t.debloque?'✅ gagné':'🔒 '+esc(t.desc))+
-   '<br>Progression : '+esc(t.progression),
+   '<b>'+esc(t.nom)+'</b><br>'+(t.debloque?'✅':'🔒')+' '+esc(t.progression),
    'Trophée '+t.nom+', '+(t.debloque?'gagné':'verrouillé, condition : '+t.desc)+
    '. Progression : '+t.progression,!t.debloque)})}}
 window.LFRecompenses={show:show,renderTrophies:renderTrophies,profileMount:profileMount,
