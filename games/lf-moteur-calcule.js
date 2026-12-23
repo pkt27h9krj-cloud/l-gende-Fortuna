@@ -15,7 +15,7 @@ class EngineSynth {
   constructor({ sampleRate = 48000, cylinders = 'v8', cam = 'origine',
                 exhaust = 'origine', limiter = 0, seed = 1234567 } = {}) {
     this.sr = sampleRate;
-    this.camName = cam; this.exhaustName = exhaust; this.limiterRpm = limiter || 0; this.charge = 1;
+    this.camName = cam; this.exhaustName = exhaust; this.limiterRpm = limiter || 0; this.charge = 1; this.tone = 1; this.irreg = 1;
     this.rpm = 750; this.rpmTarget = 750;
     this.gas = 0; this.gasTarget = 0;
     this.phase = 0;               // 0..1 = 720° vilebrequin
@@ -93,6 +93,9 @@ class EngineSynth {
     if (cfg.exhaust) this.exhaustName = cfg.exhaust;
     if ('limiter' in cfg) this.setLimiter(cfg.limiter);
     if (cfg.charge) this.charge = cfg.charge;
+    if (cfg.tone) this.tone = cfg.tone;
+    if (cfg.irreg) this.irreg = cfg.irreg;
+    if (cfg.seed) this._seed = cfg.seed >>> 0;
     if (cfg.cylinders) this.setCylinders(cfg.cylinders);
     else if (cfg.cam) this.setCylinders(this.kind || 'v8');
   }
@@ -121,7 +124,7 @@ class EngineSynth {
     } else this.cyl = [];
     // Irrégularité fixe par cylindre, amplifiée par l'arbre à cames.
     for (const c of this.cyl) {
-      c.offset = (this._rand() * 2 - 1) * 0.003 * cam.irregular;
+      c.offset = (this._rand() * 2 - 1) * 0.003 * cam.irregular * (this.irreg||1);
       c.strength = (0.9 + this._rand() * 0.2) * (1 + (cam.lift - 0.45));
     }
     this.voices.length = 0;
@@ -237,7 +240,7 @@ class EngineSynth {
         sig[0] += hiss; sig[1] += hiss * 0.9;
       }
       // Silencieux : deux passe-bas en série, coupure 1100 + 3200·gaz + 0,35·rpm.
-      const cutoff = (1100 + 3200 * this.gas + 0.35 * this.rpm) * exh.cut * this.preset.cut;
+      const cutoff = (1100 + 3200 * this.gas + 0.35 * this.rpm) * exh.cut * this.preset.cut * (this.tone||1);
       const aM = 1 - Math.exp(-2 * Math.PI * cutoff / sr);
       for (let ch = 0; ch < 2; ch++) {
         let x = sig[ch];
@@ -331,6 +334,9 @@ const ENGINE_IDLE={v24:900,v16:850,w16:850,v12:800,v10:850,v8:750,v6:800,i5:850,
  twin:1100,flat4:850,flat6:800,rotary:1000,diesel:700};
 const ENGINE_RED={v24:9200,v16:8200,w16:8000,v12:8500,v10:8300,v8:7600,v6:7200,i5:7000,i4:7200,i3:6800,
  twin:6500,flat4:7000,flat6:7800,rotary:9000,diesel:4800};
+const CAR_DESCRIPTIONS=["4 cylindres vif et léger, ralenti net, fait pour apprendre et slalomer.", "V6 soyeux qui chante haut, équilibre vitesse et douceur au quotidien.", "V8 rauque et nerveux, morsure franche dès les bas régimes.", "V10 aigu façon aile, il hurle propre quand le régime grimpe.", "V12 profond et noble, poussée longue, caractère de grande GT.", "V12 solaire plus chaud, ralenti rond, souffle puissant en ligne droite.", "Électrique citadine silencieuse, départ instantané, parfaite en ville.", "Électrique familiale douce, sifflement léger, autonomie et confort.", "V10 de F1 clair et tranchant, rupteur haut, précision chirurgicale.", "V12 de F1 rougeoyant, montée violente, fait pour les records.", "V10 de F1 nocturne feutré, souffle sombre, vitesse sans bruit inutile.", "3 cylindres pétillant, petit caractère joueur, idéal drift léger.", "Flat-4 burble grave, bondissant, très vivant dans les virages.", "Flat-4 plus aigu et joueur, esprit turbo sans turbo, drift facile.", "Rotatif qui miaule haut, régime énorme, douceur de turbine.", "V6 musclé et plein, force tranquille, très stable à haute vitesse.", "V8 américain lourd, charge de bison, couple énorme au départ.", "V8 libre et sauvage, galop irrégulier, caractère muscle car.", "V8 Hemi tonnant, ralenti qui cogne, présence de dragster.", "V12 de comète, souffle d'hypercar, allonge interminable.", "V12 fantôme feutré, puissance discrète, vitesse de spectre.", "Électrique Nevera foudroyante, sifflement aigu, accélération éclair.", "Diesel atmosphérique coupleux, souffle grave, traction endurante.", "V12 Aventis chantant, montée lumineuse, hypercar de soleil.", "V8 d'endurance régulier, souffle propre, fait pour durer 24 heures.", "4 cylindres secret néon, ralenti fantôme, nerveux et mystérieux.", "W16 impérial unique des packs, souffle royal, la plus rapide de toutes."];
+/* Signature unique par voiture : graine, ralenti, rupteur, timbre, irrégularité, gain. */
+const CAR_SIGNATURES=[[1000003, -90, -350, 0.82, 0.7, 0.9], [1007922, -53, -237, 1.11, 0.87, 1.03], [1015841, -16, -124, 1.03, 1.04, 0.95], [1023760, 21, -11, 0.95, 1.21, 1.08], [1031679, 58, 102, 0.87, 0.77, 1.0], [1039598, -86, 215, 1.16, 0.94, 0.92], [1047517, -49, 328, 1.08, 1.11, 1.05], [1055436, -12, -260, 1.0, 1.28, 0.97], [1063355, 25, -147, 0.92, 0.84, 1.1], [1071274, 62, -34, 0.84, 1.01, 1.02], [1079193, -82, 79, 1.13, 1.18, 0.94], [1087112, -45, 192, 1.05, 0.74, 1.07], [1095031, -8, 305, 0.97, 0.91, 0.99], [1102950, 29, -283, 0.89, 1.08, 0.91], [1110869, 66, -170, 1.18, 1.25, 1.04], [1118788, -78, -57, 1.1, 0.81, 0.96], [1126707, -41, 56, 1.02, 0.98, 1.09], [1134626, -4, 169, 0.94, 1.15, 1.01], [1142545, 33, 282, 0.86, 0.71, 0.93], [1150464, 70, -306, 1.15, 0.88, 1.06], [1158383, -74, -193, 1.07, 1.05, 0.98], [1166302, -37, -80, 0.99, 1.22, 0.9], [1174221, 0, 33, 0.91, 0.78, 1.03], [1182140, 37, 146, 0.83, 0.95, 0.95], [1190059, 74, 259, 1.12, 1.12, 1.08], [1197978, -70, -329, 1.04, 1.29, 1.0], [1205897, -33, -216, 0.96, 0.85, 0.92]];
 // i5/twin/flat6 : variantes atelier selon cylindres (voir configFor).
 function configFor(car,parts){
   const p=parts||{};
@@ -341,10 +347,12 @@ function configFor(car,parts){
   const cam=(p.cames||0)>=2?((p.cylindres||0)>=2?'drag':'course')
     :(p.cames||0)===1?'sport':'origine';
   const exhaust=['origine','sport','libre'][Math.max(0,Math.min(2,p.echappement||0))];
-  const limiter=(ENGINE_RED[kind]||7600)+[0,300,600][Math.max(0,Math.min(2,p.rupteur||0))];
-  return{cylinders:kind,cam,exhaust,limiter,
-    idle:ENGINE_IDLE[kind]||800,label:!CAR_ENGINES[car]?'Électrique':(ENGINE_LABELS[kind]||kind),
-    electric:!CAR_ENGINES[car],charge:[0.82,1.08,1.34][Math.max(0,Math.min(2,p.cylindres||0))],gain:[0.78,1.02,1.28][Math.max(0,Math.min(2,p.cylindres||0))]};
+  const sg=CAR_SIGNATURES[car]||CAR_SIGNATURES[0];
+  const limiter=(ENGINE_RED[kind]||7600)+sg[2]+[0,300,600][Math.max(0,Math.min(2,p.rupteur||0))];
+  return{cylinders:kind,cam,exhaust,limiter,seed:sg[0],tone:sg[3],irreg:sg[4],signature:sg.join('|'),
+    description:CAR_DESCRIPTIONS[car]||'',
+    idle:(ENGINE_IDLE[kind]||800)+sg[1],label:!CAR_ENGINES[car]?'Électrique':(ENGINE_LABELS[kind]||kind),
+    electric:!CAR_ENGINES[car],charge:[0.82,1.08,1.34][Math.max(0,Math.min(2,p.cylindres||0))],gain:[0.78,1.02,1.28][Math.max(0,Math.min(2,p.cylindres||0))]*sg[5]};
 }
 function configKind(kind,parts){
   const p=parts||{};
@@ -375,7 +383,7 @@ function _apply(ctx,car,parts,rpm,gas,on,volume){
 function _applyCfg(ctx,cfg,rpm,gas,on,volume){
   if(ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume().catch(()=>{});
   if(cfg.electric||!on){stop();return cfg}
-  const key=[cfg.cylinders,cfg.cam,cfg.exhaust,cfg.limiter,cfg.charge].join('|');
+  const key=[cfg.cylinders,cfg.cam,cfg.exhaust,cfg.limiter,cfg.charge,cfg.seed,cfg.tone,cfg.irreg].join('|');
   _ensure(ctx,cfg).then(inst=>{
     if(key!==_key){_key=key;inst.setConfig(cfg)}
     inst.set(rpm,gas);
@@ -407,6 +415,6 @@ function stop(){
 }
 function debug(){return{key:_key,ready:!!_inst,state:_ctx?_ctx.state:null,gain:_gain?_gain.gain.value:null,cars:CAR_ENGINES.slice()}}
 window.LFMoteurCalcule={EngineSynth,createEngineSound,configFor,configKind,drive,driveRpm,driveKind,stop,debug,
-  CAR_ENGINES,ENGINE_LABELS};
+  CAR_ENGINES,ENGINE_LABELS,CAR_DESCRIPTIONS,CAR_SIGNATURES};
 
 })();

@@ -6,7 +6,7 @@
 'use strict';
 if(/[?&]os=ancien/.test(location.search))return;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v47';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v50';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v47';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v52';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -74,7 +74,7 @@ var css=document.createElement('style');css.textContent=
 '.lfos-stage{position:relative;height:330px;border-radius:28px;overflow:hidden;border:1px solid #ffffff3d;background:radial-gradient(90% 80% at 50% 8%,#4c1d95 0%,#1b0b36 48%,#07030f 100%);box-shadow:0 22px 55px #000b,inset 0 1px 0 #fff5}'+
 '.lfos-stagecv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}'+
 '.lfos-stagebadge{position:absolute;top:14px;left:14px;padding:7px 12px;border-radius:999px;background:#ffd94d;color:#1c0b3d;font-size:13px;font-weight:1000;letter-spacing:.08em;box-shadow:0 8px 24px #0008}'+
-'.lfos-stagename{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:2px;text-shadow:0 3px 14px #000;pointer-events:none}'+
+'.lfos-cardesc{max-width:340px;margin:6px auto 0;text-align:center;font-size:14px;line-height:1.35;color:#e9e2ff;text-shadow:0 2px 8px #000}.lfos-stagename{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:2px;text-shadow:0 3px 14px #000;pointer-events:none}'+
 '.lfos-stagename strong{font-size:25px;line-height:1.05}.lfos-stagename span{color:#e9e2ff;font-size:15px;font-weight:700}'+
 '.lfos-stagefail{position:absolute;inset:auto 16px 64px;text-align:center;color:#fff;font-weight:800}'+
 '.lfos-stagebar,.lfos-applybtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}'+
@@ -242,6 +242,7 @@ function showCadeaux(){if(window.LFRecompenses){
  screen.innerHTML='';var w=winTitle('🎁 Cadeaux');
  card(w,'Module cadeaux en chargement, reviens dans un instant.');backRow(w);finishWin(w)}
 var CARS='Vortex GT-Ra|Aurora S9|Kobra Venin|Zephyr Aile|Onyx Foudre|Soleil V12|Volt Citadine|Volt Familiale X|Flèche F1 Azur|Flèche F1 Rouge|Flèche F1 Nuit|Puma RS Violet|Lynx Sport|Sakura Turbo|Ronin Drift|Kaiju GT|Bison V8|Mustangue Libre|Tonnerre Hemi-X|Comète Huayra-X|Phantom P1-X|Éclair Nevera-X|Horizon Bleu|Aventis Soleil|GT Le Mans-X|Spectre Néon S15-X (secrète)|Spectre Impérial X'.split('|');
+function carDesc(i){return (window.LFMoteurCalcule&&LFMoteurCalcule.CAR_DESCRIPTIONS&&LFMoteurCalcule.CAR_DESCRIPTIONS[i])||''}
 var CHAPS=['L’appartement','Le bar Le Phare','Les égouts','L’immeuble abandonné','Le marché noir','La fonderie','L’hôpital abandonné','Le toit','La galerie du Collectionneur','L’Anneau Noir'];
 function ownedCars(sr){var out,rec=rd('lf_recompenses_v1',{});
  if(Array.isArray(sr.o))out=sr.o.filter(function(v,i,a){return a.indexOf(v)===i&&v>=0&&(v<26||(v===26&&rec.exclusiveCar))});
@@ -517,7 +518,7 @@ function stopPersoEngine(announce){if(persoEngineTimer){clearInterval(persoEngin
  if(announce)say('Test moteur arrêté')}
 function testPersoEngine(kind,status){
  unlockPersoAudio();stopPersoEngine(false);
- loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js?v=20261223v50').then(function(){
+ loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js?v=20261223v52').then(function(){
   if(!persoAudio||!window.LFMoteurCalcule)throw new Error('audio');
   unlockPersoAudio();
   var cfg=persoListenKind?LFMoteurCalcule.configKind(persoListenKind,persoDraft.moteur):LFMoteurCalcule.configFor(persoDraft.car,persoDraft.moteur);persoView.rpm=cfg.idle||800;
@@ -566,7 +567,7 @@ function throttlePaint(){var th=document.querySelector('.lfos-throttle');if(!th)
 function throttleSound(){
  unlockPersoAudio();
  if(persoThrottleTimer)return;
- loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js?v=20261223v50').then(function(){
+ loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js?v=20261223v52').then(function(){
   if(!persoAudio||!window.LFMoteurCalcule)return;unlockPersoAudio();
   persoThrottleTimer=setInterval(function(){
    var idle=ENGINE_INFO[activeKind()][2];
@@ -612,7 +613,7 @@ function persoStage(parent,st,sr){
   th.addEventListener('pointercancel',function(){releaseThrottle()});
   stage.appendChild(th);setTimeout(throttlePaint,0);rpmLoop()}
  var name=el('div','lfos-stagename');name.innerHTML='<strong>'+escT(CARS[st.car])+'</strong><span>'+
-  (engine?escT(info[0])+(persoListenKind?' · 🎧 écoute libre':'')+' · 🔊 synthèse calculée':escT(paintName(st.peinture))+' · plaque '+escT(st.plaque))+'</span>';stage.appendChild(name);
+  (engine?escT(info[0])+(persoListenKind?' · 🎧 écoute libre':'')+' · 🔊 synthèse calculée':escT(paintName(st.peinture))+' · plaque '+escT(st.plaque))+'</span>';stage.appendChild(name);if(persoScreen==='accueil'&&carDesc(st.car)){var cd=el('div','lfos-cardesc');cd.textContent=carDesc(st.car);cd.setAttribute('aria-label',carDesc(st.car));stage.appendChild(cd)}
  if(persoScreen==='accueil'&&persoNavFn){var sx=null;
   stage.addEventListener('pointerdown',function(e){sx=e.clientX});
   stage.addEventListener('pointerup',function(e){if(sx==null)return;
@@ -948,7 +949,7 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
   b.moteur=cloneState(d.moteur);persoView.rpm=ENGINE_INFO[engineKind(d)][2];
   try{localStorage.setItem('f1mode',String(ni))}catch(e){}
   say(CARS[ni]+', voiture '+(cars.indexOf(ni)+1)+' sur '+cars.length+
-   ', moteur '+ENGINE_INFO[engineKind(d)][0]+', '+persoStats(d).spd+' kilomètres-heure');
+   ', moteur '+ENGINE_INFO[engineKind(d)][0]+'. '+carDesc(ni)+' '+persoStats(d).spd+' kilomètres-heure');
   showPerso(dir>0?'car-next':'car-prev')}
  persoNavFn=navCar;
  if(persoScreen==='accueil'){
