@@ -6,6 +6,7 @@
 'use strict';
 if(/[?&]os=ancien/.test(location.search))return;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v45';document.head.appendChild(_lfr)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -491,7 +492,7 @@ function testPersoEngine(kind,status){
    if(kind==='gaz'){rpm=t<.45?cfg.idle+t*2.2*(cfg.limiter-cfg.idle)*.7:
      Math.max(cfg.idle,cfg.limiter*.72-(t-.45)*cfg.limiter*.9);gaz=t<.55?1:.05}
    if(kind==='montee'){rpm=cfg.idle+Math.min(1,t*1.05)*(cfg.limiter+200-cfg.idle);gaz=1}
-   LFMoteurCalcule.driveRpm(persoAudio,persoDraft.car,persoDraft.moteur,rpm,gaz,true,.8)},80);
+   LFMoteurCalcule.driveRpm(persoAudio,persoDraft.car,persoDraft.moteur,rpm,gaz,true,Math.min(1.8,.9*((window.LFReglages?LFReglages.prefs().engine:1))))},80);
  }).catch(function(){if(status)status.textContent='🔇 Indisponible';
   say('Son moteur indisponible, silence')})}
 function persoStage(parent,st,sr){

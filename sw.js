@@ -5,11 +5,11 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v44-20261223-moteurs-calcules';
+const CACHE='lf-v45-20261223-reglages-ios';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 const SHELL=['./','index.html','manifest.json','icon-512.png','games/three.min.js','games/lf-casino3d.js',
   'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',
-  'games/lf-spectateur.js','games/lf-secrets.js','games/lf-recompenses.js','games/lf-os.js','games/lf-moteur-calcule.js','games/lf-moteur-v8.js','games/mort.html'];
+  'games/lf-reglages.js','games/lf-spectateur.js','games/lf-secrets.js','games/lf-recompenses.js','games/lf-os.js','games/lf-moteur-calcule.js','games/lf-moteur-v8.js','games/mort.html'];
 const RETIRED=/\/(ville|galaxie|desamorcage)\.html$/; /* jeux retirés : accès bloqué, sauvegardes intactes */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
@@ -57,9 +57,17 @@ self.addEventListener('fetch',e=>{
         if(r.ok)c.put(e.request,r.clone());
         return r;
       }).catch(()=>null);
-      if(hit){e.waitUntil(net);return hit}
+      const inject=async resp=>{
+        if(!resp||!isGame)return resp;
+        try{const txt=await resp.clone().text();
+          if(txt.includes('lf-reglages.js'))return resp;
+          const tag='<script src="lf-reglages.js?v=20261223v45"></'+'script>';
+          const out=txt.includes('</body>')?txt.replace('</body>',tag+'</body>'):txt+tag;
+          return new Response(out,{status:resp.status,
+            headers:{'Content-Type':'text/html; charset=utf-8'}})}catch(_){return resp}};
+      if(hit){e.waitUntil(net);return inject(hit)}
       const r=await net;
-      if(r)return r;
+      if(r)return inject(r);
       return new Response('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'+
         '<title>Hors-ligne — Légendes Fortuna</title></head><body style="background:#12081f;'+
         'color:#fff;font-family:-apple-system,system-ui,sans-serif;padding:24px;line-height:1.5">'+

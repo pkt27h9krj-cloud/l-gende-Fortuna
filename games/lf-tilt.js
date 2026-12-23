@@ -68,12 +68,12 @@ T.mount=function(el,say){if(!el)return;el.innerHTML="";
   main.setAttribute("aria-label",T.enabled?
    "Direction par inclinaison activée. Appuyer pour désactiver. Sensibilité "+Math.round(T.sens*100)+" pour cent.":
    "Activer la direction par inclinaison du téléphone. Le téléphone demandera l'autorisation. Sensibilité "+Math.round(T.sens*100)+" pour cent.");
-  status.textContent="Inclinaison : "+(T.enabled?"activée":"désactivée")+" · sensibilité "+Math.round(T.sens*100)+" % · penche à gauche ou à droite, le doigt reste actif."+(T.state==="denied"?" Refusée par le téléphone : Réglages iPhone, Safari, Mouvement et orientation, puis réessaie.":"");
+  status.textContent="🧭 "+(T.enabled?"Activée":"Désactivée")+" · "+Math.round(T.sens*100)+" %"+(T.state==="denied"?" · refusée par l’iPhone":"");
   if(announce&&say)say("Sensibilité de l'inclinaison : "+Math.round(T.sens*100)+" pour cent.")}
  var live=document.createElement("div");live.setAttribute("aria-hidden","true");
  live.style.cssText="flex:1 1 100%;font-weight:900;font-size:18px";wrap.appendChild(live);
  if(T._mountTimer)clearInterval(T._mountTimer);T._mountTimer=setInterval(function(){if(!document.body.contains(live))return;
-  if(!T.enabled){live.textContent="🧭 Test inclinaison : active-la, puis penche le téléphone, la valeur bougera ici.";return}
+  if(!T.enabled){live.textContent="🧭 Test : —";return}
   var fresh=performance.now()-T.last<1200;
   live.textContent=fresh?("🧭 Test : "+Math.round(T.deg)+"° "+(T.value<-.08?"⬅️ gauche":T.value>.08?"➡️ droite":"⏺️ centre")+" · direction "+Math.round(T.value*100)+" %")
    :"🧭 Test : aucun signal du capteur. Penche le téléphone ou réactive l'inclinaison."},200);

@@ -1,0 +1,198 @@
+/* Légendes Fortuna — réglages iOS partagés (v45, 23 décembre 2026).
+   Même style sombre partout : lignes une par une, interrupteurs iOS
+   (exception réglages), curseurs. Aucun paragraphe.
+   Volumes Street persistés : musique 0-100 %, moteur 0-200 %,
+   sons 0-150 % — le moteur peut passer au-dessus de la musique. */
+(function(){
+'use strict';
+var KEY='lf_audio_prefs';
+var DEF={music:.8,engine:1,sfx:1};
+var MAX={music:1,engine:2,sfx:1.5};
+function clamp(k,v){v=parseFloat(v);if(!isFinite(v))v=DEF[k];
+  return Math.max(0,Math.min(MAX[k],v))}
+function load(){var p={music:DEF.music,engine:DEF.engine,sfx:DEF.sfx};
+  try{var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&typeof o==='object'){p.music=clamp('music',o.music);
+      p.engine=clamp('engine',o.engine);p.sfx=clamp('sfx',o.sfx)}
+    else{var old=parseFloat(localStorage.getItem('sr_vol'));
+      if(isFinite(old))p.music=clamp('music',old)}}catch(e){}
+  return p}
+var prefs=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));
+  localStorage.setItem('sr_vol',String(prefs.music))}catch(e){}
+  try{window.dispatchEvent(new CustomEvent('lf-audio-prefs',
+    {detail:{music:prefs.music,engine:prefs.engine,sfx:prefs.sfx}}))}catch(e){}}
+function set(k,v){if(!(k in DEF))return prefs;prefs[k]=clamp(k,v);save();return prefs}
+
+var CSS='.lfIosGroup{background:#1c1c1e;border-radius:14px;overflow:hidden;margin:10px 0;text-align:left}'
++'.lfIosRow{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;'
++'min-height:52px;padding:8px 14px;background:#1c1c1e;color:#fff;border:0;'
++'border-bottom:1px solid #38383a;font:inherit;font-size:16px;text-align:left;cursor:pointer}'
++'.lfIosGroup .lfIosRow:last-child{border-bottom:0}'
++'.lfIosRow .lfLab{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.lfIosRow .lfVal{color:#98989f;font-size:15px;min-width:52px;text-align:right}'
++'.lfSwitch{width:51px;height:31px;min-width:51px;border-radius:999px;background:#39393d;'
++'position:relative;flex:none;transition:background .25s}'
++'.lfSwitch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;'
++'border-radius:50%;background:#fff;box-shadow:0 2px 6px #0008;transition:left .25s}'
++'.lfIosRow[aria-checked="true"] .lfSwitch{background:#34c759}'
++'.lfIosRow[aria-checked="true"] .lfSwitch::after{left:22px}'
++'.lfIosRow input[type=range]{flex:1;min-width:90px;accent-color:#34c759;height:32px}'
++'.lfIosTitle{color:#98989f;font-size:13px;text-transform:uppercase;'
++'margin:18px 4px 6px;text-align:left;letter-spacing:.04em}'
++'.lfIosHelp{color:#98989f;font-size:14px;text-align:left;margin:8px 4px}'
++'.lfIosHelp summary{color:#ffd94d;cursor:pointer;padding:8px 0}';
+function injectCSS(){if(document.getElementById('lfReglagesCss'))return;
+  var s=document.createElement('style');s.id='lfReglagesCss';s.textContent=CSS;
+  (document.head||document.documentElement).appendChild(s)}
+
+function el(tag,cls,txt){var e=document.createElement(tag);
+  if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+/* Ligne interrupteur iOS : une ligne, VoiceOver lit nom + état. */
+function switchRow(icon,label,on,onToggle){
+  var b=el('button','lfIosRow');b.type='button';
+  b.setAttribute('role','switch');b.setAttribute('aria-checked',on?'true':'false');
+  b.setAttribute('aria-label',label);
+  var lab=el('span','lfLab',(icon?icon+' ':'')+label);lab.setAttribute('aria-hidden','true');
+  var sw=el('span','lfSwitch');sw.setAttribute('aria-hidden','true');
+  b.appendChild(lab);b.appendChild(sw);
+  b.addEventListener('click',function(){
+    var now=b.getAttribute('aria-checked')!=='true';
+    b.setAttribute('aria-checked',now?'true':'false');
+    if(onToggle)onToggle(now,b)});
+  b.lfSet=function(v){b.setAttribute('aria-checked',v?'true':'false')};
+  return b}
+/* Ligne curseur : nom, curseur, pourcentage. */
+function sliderRow(icon,label,pct,maxPct,onInput){
+  var row=el('div','lfIosRow');
+  var lab=el('span','lfLab',(icon?icon+' ':'')+label);lab.setAttribute('aria-hidden','true');
+  var inp=document.createElement('input');inp.type='range';
+  inp.min='0';inp.max=String(maxPct);inp.step='5';inp.value=String(Math.round(pct));
+  inp.setAttribute('aria-label',label);
+  inp.setAttribute('aria-valuetext',Math.round(pct)+' pour cent');
+  var val=el('span','lfVal',Math.round(pct)+' %');val.setAttribute('aria-hidden','true');
+  inp.addEventListener('input',function(){
+    val.textContent=inp.value+' %';
+    inp.setAttribute('aria-valuetext',inp.value+' pour cent');
+    if(onInput)onInput(parseFloat(inp.value))});
+  row.appendChild(lab);row.appendChild(inp);row.appendChild(val);
+  row.lfInput=inp;return row}
+function group(rows){var g=el('div','lfIosGroup');
+  rows.forEach(function(r){if(r)g.appendChild(r)});return g}
+function title(t){return el('div','lfIosTitle',t)}
+/* Les trois curseurs Street, branchés sur les préférences persistées. */
+function audioSliders(onChange){
+  return group([
+    sliderRow('🎵','Musique',prefs.music*100,100,function(v){
+      set('music',v/100);if(onChange)onChange('music',prefs)}),
+    sliderRow('🏎️','Moteur',prefs.engine*100,200,function(v){
+      set('engine',v/100);if(onChange)onChange('engine',prefs)}),
+    sliderRow('💎','Sons',prefs.sfx*100,150,function(v){
+      set('sfx',v/100);if(onChange)onChange('sfx',prefs)})
+  ])}
+
+window.LFReglages={prefs:function(){return{music:prefs.music,
+    engine:prefs.engine,sfx:prefs.sfx}},
+  set:set,switchRow:switchRow,sliderRow:sliderRow,group:group,
+  title:title,audioSliders:audioSliders,injectCSS:injectCSS};
+
+/* ---------- Cohérence des autres jeux, sans toucher leurs soldes ---------- */
+function enhanceCasino(){
+  var box=document.getElementById('settings');if(!box||box.dataset.lfIos)return;
+  box.dataset.lfIos='1';injectCSS();
+  box.style.background='transparent';box.style.borderTop='0';
+  /* Interrupteurs en bas, comme demandé : son, ambiance, croupier.
+     Ils cliquent les vrais boutons du casino, état synchronisé. */
+  var rows=[];
+  function proxy(icon,label,btnId,isOn){
+    var btn=document.getElementById(btnId);if(!btn)return null;
+    var r=switchRow(icon,label,isOn(btn),function(){btn.click();
+      setTimeout(function(){r.lfSet(isOn(btn))},60)});
+    return r}
+  rows.push(proxy('🔊','Son','bm',function(b){
+    return b.textContent.indexOf('🔇')<0}));
+  rows.push(proxy('🎰','Ambiance','ambBtn',function(b){
+    return /activée/.test(b.textContent)}));
+  var croup=document.getElementById('v30croup');
+  if(croup)rows.push(proxy('🎙️','Croupier','v30croup',function(b){
+    return b.getAttribute('aria-pressed')==='true'||/activé/.test(b.textContent)}));
+  var help=box.querySelector('#tu');
+  var g=group(rows.filter(Boolean));
+  if(help)box.insertBefore(g,help);else box.appendChild(g);
+}
+function enhanceFlammes(){
+  var st=document.getElementById('st');if(!st||st.dataset.lfIos)return;
+  st.dataset.lfIos='1';injectCSS();
+  st.style.background='#000';
+  var names={s_voice:'🎙️ Voix',s_fx:'💥 Effets',s_amb:'🌫️ Ambiance',
+    s_spat:'🎧 Spatialisation'};
+  Object.keys(names).forEach(function(id){
+    var inp=document.getElementById(id);if(!inp)return;
+    var lab=inp.parentNode;lab.className='lfIosRow';
+    lab.style.margin='0 auto 2px';lab.style.maxWidth='520px';
+    lab.style.borderRadius='14px';
+    var txt=lab.firstChild;
+    if(txt&&txt.nodeType===3)txt.textContent=names[id]+' ';
+    inp.setAttribute('aria-label',names[id].replace(/^\S+\s/,''));
+    inp.style.flex='1';inp.style.accentColor='#34c759'});
+  var bk=document.getElementById('bk');
+  if(bk){bk.style.background='#1c1c1e';bk.style.color='#fff';
+    bk.style.borderRadius='14px'}
+}
+function enhanceAnneau(){
+  var nav=document.querySelector('#ecran-menu .menu');
+  if(!nav||document.getElementById('lfAnneauReglages'))return;
+  injectCSS();
+  var btn=el('button',null,'⚙️ Réglages');btn.type='button';
+  btn.id='lfAnneauReglages';btn.setAttribute('aria-label','Réglages');
+  nav.appendChild(btn);
+  var panel=el('div');panel.id='lfAnneauPanel';panel.hidden=true;
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Réglages');
+  panel.style.cssText='position:fixed;inset:0;background:#000;z-index:60;'
+    +'overflow:auto;padding:24px 16px;box-sizing:border-box';
+  var h=el('h1',null,'⚙️ Réglages');h.style.fontSize='28px';panel.appendChild(h);
+  var sous=document.getElementById('btn-sous');
+  var rows=[];
+  if(sous)rows.push(switchRow('💬','Sous-titres',
+    /oui/.test(sous.textContent),function(){sous.click()}));
+  rows.push(sliderRow('🔊','Volume',prefs.sfx*100,150,function(v){
+    set('sfx',v/100);applyAnneau()}));
+  panel.appendChild(group(rows));
+  var back=el('button',null,'Retour');back.type='button';
+  back.className='principal';back.style.width='100%';
+  back.addEventListener('click',function(){panel.hidden=true;btn.focus()});
+  panel.appendChild(back);document.body.appendChild(panel);
+  btn.addEventListener('click',function(){panel.hidden=false;back.focus()});
+  applyAnneau();
+}
+function applyAnneau(){
+  try{if(window.master&&window.master.gain)
+    window.master.gain.value=0.92*prefs.sfx}catch(e){}}
+function enhanceAccueil(){
+  var profil=document.getElementById('profil');
+  if(!profil||document.getElementById('lfAccueilAudio'))return;
+  var anchor=profil.querySelector('.pGroup');
+  if(!anchor)return;injectCSS();
+  var wrap=el('div');wrap.id='lfAccueilAudio';
+  wrap.appendChild(title('Volumes Street Racing'));
+  wrap.appendChild(audioSliders(function(k,p){
+    try{if(window.LFRadio&&k==='music')LFRadio.setVolume(p.music)}catch(e){}}));
+  anchor.parentNode.insertBefore(wrap,anchor);
+}
+function enhance(){
+  var path=location.pathname;
+  try{
+    if(/casino\.html$/.test(path))enhanceCasino();
+    else if(/flammes\.html$/.test(path))enhanceFlammes();
+    else if(/anneau\.html$/.test(path))enhanceAnneau();
+    else if(/mort\.html$/.test(path))injectCSS();
+    else enhanceAccueil();
+  }catch(e){}
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',enhance);
+else enhance();
+/* Casino : le bouton croupier est créé après coup, on réessaie. */
+var tries=0;var iv=setInterval(function(){tries++;enhance();
+  if(tries>20)clearInterval(iv)},700);
+})();

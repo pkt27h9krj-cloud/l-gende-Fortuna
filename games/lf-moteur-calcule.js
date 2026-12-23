@@ -359,7 +359,7 @@ function _apply(ctx,car,parts,rpm,gas,on,volume){
     if(key!==_key){_key=key;inst.setConfig(cfg)}
     inst.set(rpm,gas);
     if(_gain)_gain.gain.setTargetAtTime(
-      Math.max(0,Math.min(1,volume==null?0.72:volume))*cfg.gain,ctx.currentTime,0.05);
+      Math.max(0,Math.min(1.8,volume==null?0.72:volume))*cfg.gain,ctx.currentTime,0.05);
   }).catch(()=>{});
   return cfg;
 }
