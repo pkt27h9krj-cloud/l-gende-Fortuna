@@ -195,7 +195,6 @@ const ST50=[[320,1.0,.35],[345,1.2,.45],[450,.7,.25],[340,1.1,.38],[330,1.2,.55]
 const CARS=RAW.map((a,i)=>({i,n:a[0],f:a[1],p:a[2],c:a[3],pow:a[4],
  spd:ST50[i][0],acc:Math.round(ST50[i][1]*7),grip:Math.round(ST50[i][2]*16),acc50:ST50[i][1],grip50:ST50[i][2],
  eng:["v8","elec","f1","flat","turbo","v8","v12","turbo"][a[1]]})).concat([Object.assign({i:25,spd:478,acc:11,grip:11,acc50:1.5,grip50:.6,eng:"turbo"},SECRET),Object.assign({i:26,spd:512,acc:13,grip:12,acc50:1.75,grip50:.68,eng:"turbo"},EXCLUSIVE)]);
-function carDesc(i){return (window.LFMoteurCalcule&&LFMoteurCalcule.CAR_DESCRIPTIONS&&LFMoteurCalcule.CAR_DESCRIPTIONS[i])||''}
 const CIRCUITS=[
 {id:"tunnel",n:"🌀 Tunnel néon",sky:"#05001a",road:"#16162e",edge:"#00e5ff",grip:1,bonus:1,kind:"tunnel"},
 {id:"feu",n:"🔥 Route de feu",sky:"#1e0500",road:"#2a1208",edge:"#ff7a1f",grip:.95,bonus:1.2,kind:"flames"},
@@ -398,8 +397,8 @@ function ownedCars(){return save.o.slice().sort((a,b)=>a-b)}
 function refreshHome(){const c=CARS[sel],pw=powerOf(c),st=carStats(c);
  $("hmName").textContent=c.n;
  $("hmChips").innerHTML="<span>"+FAMILIES[c.f]+"</span><span>⚡ "+st.spd+" km/h</span><span>"+pw.icon+" "+pw.name+"</span>";
- $("hmPower").textContent=carDesc(c.i)+" Pouvoir : "+pw.name+" — "+pw.desc+" ("+pw.dur+" s, recharge "+pw.cd+" s)";
- $("hmHero").setAttribute("aria-label","Voiture sélectionnée : "+c.n+", "+FAMILIES[c.f]+", vitesse "+st.spd+" kilomètres-heure. "+carDesc(c.i)+" Pouvoir "+pw.name+" : "+pw.desc+", "+pw.dur+" secondes, recharge "+pw.cd+" secondes. Elle tourne en 3D au centre de l'écran.");
+ $("hmPower").textContent="Pouvoir : "+pw.name+" — "+pw.desc+" ("+pw.dur+" s, recharge "+pw.cd+" s)";
+ $("hmHero").setAttribute("aria-label","Voiture sélectionnée : "+c.n+", "+FAMILIES[c.f]+", vitesse "+st.spd+" kilomètres-heure. Pouvoir "+pw.name+" : "+pw.desc+", "+pw.dur+" secondes, recharge "+pw.cd+" secondes. Elle tourne en 3D au centre de l'écran.");
  $("hmTrophyN").textContent=champ+"/100";
  $("hmTrophy").setAttribute("aria-label","Championnat, "+champ+" points sur 100, coupe à 100 points. Appuyer pour courir en championnat");
  const l=ownedCars(),k=Math.max(0,l.indexOf(sel));
@@ -740,11 +739,11 @@ function paintWheel(cars){if(!$("wheel")||!cars)return;paintWheelCanvas(cars);
  const c=cars[wheelSel],owned=save.o.includes(c.i),st=carStats(c);
  $("carInfo").innerHTML='<div class="buyZone"><h3>'+c.n+'</h3><p><span class="priceChip">'+
   (owned?(sel===c.i?"✨ À toi · choisie":"✨ À toi"):"💎 "+c.p+" cristaux")+'</span></p><p>'+
-  carDesc(c.i)+"</p><p>⚡ Pouvoir : "+powerOf(c).name+" — "+powerOf(c).desc+" ("+powerOf(c).dur+" s, recharge "+powerOf(c).cd+" s) · 🏎️ Vitesse "+st.spd+" km/h · 🚀 Accélération "+st.acc+" · 🛞 Adhérence "+st.grip+"</p>"+
+  ⚡ Pouvoir : "+powerOf(c).name+" — "+powerOf(c).desc+" ("+powerOf(c).dur+" s, recharge "+powerOf(c).cd+" s) · 🏎️ Vitesse "+st.spd+" km/h · 🚀 Accélération "+st.acc+" · 🛞 Adhérence "+st.grip+"</p>"+
  '<div class="row"><button id="buySel" aria-label="'+(owned?"Partir avec "+c.n:"Acheter "+c.n+" pour "+c.p+" cristaux")+'">'+
  (owned?"🏁 Partir avec":"Acheter · 💎 "+c.p)+'</button>'+
  '<button id="tryCar" aria-label="Essayer '+c.n+' 20 secondes, sans gain ni dégât ni progression enregistrés">⏱️ Essayer 20 s</button></div></div>';
- say(c.n+", "+(c.secret?"voiture secrète débloquée, déjà à toi":owned?"déjà à toi":c.p+" cristaux")+". "+carDesc(c.i)+" Pouvoir "+powerOf(c).name+" : "+powerOf(c).desc+". Vitesse "+st.spd+" kilomètres-heure.",1,"car");
+ say(c.n+", "+(c.secret?"voiture secrète débloquée, déjà à toi":owned?"déjà à toi":c.p+" cristaux")+. Pouvoir "+powerOf(c).name+" : "+powerOf(c).desc+". Vitesse "+st.spd+" kilomètres-heure.",1,"car");
  $("buySel").onclick=()=>{if(owned){sel=c.i;persist();wallet();startChain(false);return}
   if(save.c<c.p){say("Pas assez de cristaux",2);return}
   save.c-=c.p;save.o.push(c.i);sel=c.i;checkMissions();persist();wallet();drawWheel(cars);focusEl($("buySel"))};
@@ -1187,7 +1186,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-reglages.js?v=20261223v47"></script><script src="../games/lf-moteur-calcule.js?v=20261223v52"></script><script src="../games/lf-moteur-v8.js?v=20261221v25"></script><script src="../games/lf-radio.js?v=20261221v25"></script><script src="../games/lf-tilt.js?v=20261221v25"></script><script>
+<script src="../games/lf-reglages.js?v=20261223v47"></script><script src="../games/lf-moteur-calcule.js?v=20261223v53"></script><script src="../games/lf-moteur-v8.js?v=20261221v25"></script><script src="../games/lf-radio.js?v=20261221v25"></script><script src="../games/lf-tilt.js?v=20261221v25"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}

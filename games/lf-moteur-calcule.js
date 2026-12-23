@@ -334,7 +334,6 @@ const ENGINE_IDLE={v24:900,v16:850,w16:850,v12:800,v10:850,v8:750,v6:800,i5:850,
  twin:1100,flat4:850,flat6:800,rotary:1000,diesel:700};
 const ENGINE_RED={v24:9200,v16:8200,w16:8000,v12:8500,v10:8300,v8:7600,v6:7200,i5:7000,i4:7200,i3:6800,
  twin:6500,flat4:7000,flat6:7800,rotary:9000,diesel:4800};
-const CAR_DESCRIPTIONS=["4 cylindres vif et léger, ralenti net, fait pour apprendre et slalomer.", "V6 soyeux qui chante haut, équilibre vitesse et douceur au quotidien.", "V8 rauque et nerveux, morsure franche dès les bas régimes.", "V10 aigu façon aile, il hurle propre quand le régime grimpe.", "V12 profond et noble, poussée longue, caractère de grande GT.", "V12 solaire plus chaud, ralenti rond, souffle puissant en ligne droite.", "Électrique citadine silencieuse, départ instantané, parfaite en ville.", "Électrique familiale douce, sifflement léger, autonomie et confort.", "V10 de F1 clair et tranchant, rupteur haut, précision chirurgicale.", "V12 de F1 rougeoyant, montée violente, fait pour les records.", "V10 de F1 nocturne feutré, souffle sombre, vitesse sans bruit inutile.", "3 cylindres pétillant, petit caractère joueur, idéal drift léger.", "Flat-4 burble grave, bondissant, très vivant dans les virages.", "Flat-4 plus aigu et joueur, esprit turbo sans turbo, drift facile.", "Rotatif qui miaule haut, régime énorme, douceur de turbine.", "V6 musclé et plein, force tranquille, très stable à haute vitesse.", "V8 américain lourd, charge de bison, couple énorme au départ.", "V8 libre et sauvage, galop irrégulier, caractère muscle car.", "V8 Hemi tonnant, ralenti qui cogne, présence de dragster.", "V12 de comète, souffle d'hypercar, allonge interminable.", "V12 fantôme feutré, puissance discrète, vitesse de spectre.", "Électrique Nevera foudroyante, sifflement aigu, accélération éclair.", "Diesel atmosphérique coupleux, souffle grave, traction endurante.", "V12 Aventis chantant, montée lumineuse, hypercar de soleil.", "V8 d'endurance régulier, souffle propre, fait pour durer 24 heures.", "4 cylindres secret néon, ralenti fantôme, nerveux et mystérieux.", "W16 impérial unique des packs, souffle royal, la plus rapide de toutes."];
 /* Signature unique par voiture : graine, ralenti, rupteur, timbre, irrégularité, gain. */
 const CAR_SIGNATURES=[[1000003, -90, -350, 0.82, 0.7, 0.9], [1007922, -53, -237, 1.11, 0.87, 1.03], [1015841, -16, -124, 1.03, 1.04, 0.95], [1023760, 21, -11, 0.95, 1.21, 1.08], [1031679, 58, 102, 0.87, 0.77, 1.0], [1039598, -86, 215, 1.16, 0.94, 0.92], [1047517, -49, 328, 1.08, 1.11, 1.05], [1055436, -12, -260, 1.0, 1.28, 0.97], [1063355, 25, -147, 0.92, 0.84, 1.1], [1071274, 62, -34, 0.84, 1.01, 1.02], [1079193, -82, 79, 1.13, 1.18, 0.94], [1087112, -45, 192, 1.05, 0.74, 1.07], [1095031, -8, 305, 0.97, 0.91, 0.99], [1102950, 29, -283, 0.89, 1.08, 0.91], [1110869, 66, -170, 1.18, 1.25, 1.04], [1118788, -78, -57, 1.1, 0.81, 0.96], [1126707, -41, 56, 1.02, 0.98, 1.09], [1134626, -4, 169, 0.94, 1.15, 1.01], [1142545, 33, 282, 0.86, 0.71, 0.93], [1150464, 70, -306, 1.15, 0.88, 1.06], [1158383, -74, -193, 1.07, 1.05, 0.98], [1166302, -37, -80, 0.99, 1.22, 0.9], [1174221, 0, 33, 0.91, 0.78, 1.03], [1182140, 37, 146, 0.83, 0.95, 0.95], [1190059, 74, 259, 1.12, 1.12, 1.08], [1197978, -70, -329, 1.04, 1.29, 1.0], [1205897, -33, -216, 0.96, 0.85, 0.92]];
 // i5/twin/flat6 : variantes atelier selon cylindres (voir configFor).
@@ -350,7 +349,6 @@ function configFor(car,parts){
   const sg=CAR_SIGNATURES[car]||CAR_SIGNATURES[0];
   const limiter=(ENGINE_RED[kind]||7600)+sg[2]+[0,300,600][Math.max(0,Math.min(2,p.rupteur||0))];
   return{cylinders:kind,cam,exhaust,limiter,seed:sg[0],tone:sg[3],irreg:sg[4],signature:sg.join('|'),
-    description:CAR_DESCRIPTIONS[car]||'',
     idle:(ENGINE_IDLE[kind]||800)+sg[1],label:!CAR_ENGINES[car]?'Électrique':(ENGINE_LABELS[kind]||kind),
     electric:!CAR_ENGINES[car],charge:[0.82,1.08,1.34][Math.max(0,Math.min(2,p.cylindres||0))],gain:[0.78,1.02,1.28][Math.max(0,Math.min(2,p.cylindres||0))]*sg[5]};
 }
@@ -415,6 +413,6 @@ function stop(){
 }
 function debug(){return{key:_key,ready:!!_inst,state:_ctx?_ctx.state:null,gain:_gain?_gain.gain.value:null,cars:CAR_ENGINES.slice()}}
 window.LFMoteurCalcule={EngineSynth,createEngineSound,configFor,configKind,drive,driveRpm,driveKind,stop,debug,
-  CAR_ENGINES,ENGINE_LABELS,CAR_DESCRIPTIONS,CAR_SIGNATURES};
+  CAR_ENGINES,ENGINE_LABELS,CAR_SIGNATURES};
 
 })();
