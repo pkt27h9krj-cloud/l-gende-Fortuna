@@ -92,6 +92,7 @@ var css=document.createElement('style');css.textContent=
 '.lfos-tabs .lfos-opt{width:auto;flex:0 0 auto;min-height:58px;border-radius:999px;padding:10px 16px}.lfos-tabs .lfos-opt small{display:none}.lfos-tabs .lfos-check{width:24px;height:24px;flex-basis:24px}'+
 '.lfos-pbody{padding-bottom:4px}.lfos-phead{font-size:21px;margin:22px 0 6px}.lfos-psmall{color:#cfc6ea;line-height:1.45;margin:0 0 12px}'+
 '.lfos-optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lfos-optgrid4{grid-template-columns:repeat(4,1fr)}'+
+'.lfos-dots{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;padding:4px 2px}.lfos-dotwrap{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#fff;font:inherit;cursor:pointer;padding:2px}.lfos-dot{width:50px;height:50px;border-radius:50%;border:3px solid #ffffff55;box-shadow:inset 0 6px 12px #fff8,0 8px 18px #0009;display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}.lfos-dotwrap.lfos-sel .lfos-dot{border-color:#fff;outline:3px solid #ffd94d;outline-offset:2px;transform:scale(1.08)}.lfos-dotwrap small{font-size:11px;color:#e9e2ff;text-align:center;line-height:1.1}.lfos-dotwrap:active .lfos-dot{transform:scale(.94)}'+
 '.lfos-optgrid4 .lfos-opt{padding:11px 8px}.lfos-optgrid4 strong{font-size:14px}.lfos-optgrid4 small{font-size:11px}'+
 '.lfos-platelab{display:block;font-size:17px;font-weight:800;margin:0 0 10px}'+
 '.lfos-plate{display:block;width:100%;min-height:64px;margin-top:8px;padding:14px;border-radius:16px;border:2px solid #ffffff44;background:#f8fafc;color:#111827;font-size:22px;font-weight:1000;letter-spacing:2px;text-transform:uppercase;text-align:center;box-sizing:border-box}'+
@@ -366,9 +367,11 @@ function srExtra(){var ex=rd('sr_extra',null);
  if(!ex.custom||typeof ex.custom!=='object')ex.custom={};
  var c=ex.custom;
  c.jantes=Math.max(0,Math.min(2,Math.floor(+c.jantes||0)));
- c.aileron=c.aileron?1:0;
+ c.aileron=Math.max(0,Math.min(3,Math.floor(+c.aileron||0)));
+ if(!Array.isArray(c.aileronOwned))c.aileronOwned=[0,c.aileron];
+ c.aileronOwned=[...new Set([0,c.aileron].concat(c.aileronOwned.map(function(v){return Math.max(0,Math.min(3,Math.floor(+v||0)))})))];
  c.plaque=String(c.plaque||'FORTUNA').toUpperCase().replace(/[^A-Z0-9 \-]/g,'').slice(0,10)||'FORTUNA';
- if(['#7cfc00','#00e5ff','#ff2bd6','#ffd94d','#9d4dff','#f8fafc'].indexOf(c.neon)<0)c.neon='#7cfc00';
+ if(['#7cfc00','#00e5ff','#1f4fd8','#9d4dff','#ff2bd6','#ff1744','#f07d12','#ffd94d','#f8fafc','rainbow'].indexOf(c.neon)<0)c.neon='#7cfc00';
  if(['origine','#c51218','#1f4fd8','#7c3aed','#ff2bd6','#16a34a','#f07d12','#f4d10f','#eef1f4','#15151c'].indexOf(c.peinture)<0)c.peinture='origine';
  if(!ex.moteur||typeof ex.moteur!=='object')ex.moteur={};
  ['cames','cylindres','echappement','turbo','rupteur'].forEach(function(k){
@@ -382,7 +385,10 @@ function srExtra(){var ex=rd('sr_extra',null);
  return ex}
 function srWrite(sr,ex){try{localStorage.setItem('f1save',JSON.stringify(sr));
  localStorage.setItem('sr_extra',JSON.stringify(ex))}catch(e){}tick()}
-var NEONS=[['#7cfc00','vert néon'],['#00e5ff','cyan'],['#ff2bd6','rose'],['#ffd94d','doré'],['#9d4dff','violet impérial exclusif'],['#f8fafc','blanc glacier exclusif']];
+var NEONS=[['#7cfc00','vert'],['#00e5ff','cyan'],['#1f4fd8','bleu'],['#9d4dff','violet'],['#ff2bd6','rose'],['#ff1744','rouge'],['#f07d12','orange'],['#ffd94d','jaune doré'],['#f8fafc','blanc'],['rainbow','arc-en-ciel']];
+var WINGS=[['Sans aileron',0,'Carrosserie d’origine'],['Becquet lip',120,'Bas et discret, collé au coffre'],['Aileron GT',320,'Haut sur pylônes, plaques latérales'],['Double étage col de cygne',650,'Deux plans, supports courbés, style course']];
+function wingName(v){return WINGS[Math.max(0,Math.min(3,v||0))][0]}
+function wingCompatible(car){return ['f1','truck','suv'].indexOf(CAR_TYPE[car])<0&&car!==26}
 var JANTES=['Jantes d’origine','Jantes sport','Jantes course'];
 var TUNE=[['Moteur','+8 km/h par niveau'],['Accélération','départ plus vif par niveau'],
  ['Adhérence','direction plus stable par niveau'],['Aérodynamique','+5 km/h et direction plus stable par niveau']];
@@ -460,7 +466,7 @@ function ownedLevels(ex,kind,key,installed){var o=(ex.moteurOwned[kind]&&ex.mote
  if(set.indexOf(installed)<0)set.push(installed);return set}
 function persoSnapshot(sr,ex,sel){return{car:sel,peinture:ex.custom.peinture,
  neon:ex.custom.neon,style:ex.style,jantes:ex.custom.jantes,
- aileron:ex.custom.aileron,plaque:ex.custom.plaque,tune:ex.tune.slice(),
+ aileron:ex.custom.aileron,aileronOwned:ex.custom.aileronOwned.slice(),plaque:ex.custom.plaque,tune:ex.tune.slice(),
  moteur:moteurForCar(ex,sel),repair:false,dmg:ex.dmg}}
 function persoInit(sr,ex,cars){var sel=Math.floor(+localStorage.getItem('f1mode')||0);
  if(cars.indexOf(sel)<0)sel=cars[0]||0;
@@ -477,6 +483,7 @@ function persoStats(st){var m=st.moteur,elec=[6,7,21].indexOf(st.car)>=0;
   gripPct:Math.round(((1+.09*st.tune[2])*(1+.04*st.tune[3])*mg-1)*100)}}
 function persoCost(){var total=0,b=persoBase,d=persoDraft;
  if(d.peinture!==b.peinture&&d.peinture!=='origine')total+=80;
+ if(d.aileron!==b.aileron&&(b.aileronOwned||[]).indexOf(d.aileron)<0)total+=WINGS[d.aileron][1];
  /* pièces moteur et tuning : achat direct à l'appui, jamais dans Appliquer */
  if(d.repair&&b.dmg>0)total+=b.dmg*2;return total}
 function persoChanges(){var b=persoBase,d=persoDraft,out=[];
@@ -485,7 +492,7 @@ function persoChanges(){var b=persoBase,d=persoDraft,out=[];
  if(d.neon!==b.neon)out.push('Néons : '+neonName(b.neon)+' → '+neonName(d.neon));
  if(d.style!==b.style)out.push('Style : '+b.style+' → '+d.style);
  if(d.jantes!==b.jantes)out.push('Jantes : '+JANTES[b.jantes]+' → '+JANTES[d.jantes]);
- if(d.aileron!==b.aileron)out.push('Aileron : '+(b.aileron?'posé':'retiré')+' → '+(d.aileron?'posé':'retiré'));
+ if(d.aileron!==b.aileron)out.push('Aileron : '+wingName(b.aileron)+' → '+wingName(d.aileron));
  if(d.plaque!==b.plaque)out.push('Plaque : '+b.plaque+' → '+d.plaque);
  /* pièces installées directement : pas de changement en attente */
  if(d.repair&&b.dmg>0)out.push('Réparation : dégâts '+b.dmg+' % → 0 %');
@@ -499,6 +506,13 @@ function pBtn(parent,key,label,small,selected,fn,swatch){
  var tx=el('span','lfos-opttx');tx.appendChild(el('strong','',label));
  if(small)tx.appendChild(el('small','',small));b.appendChild(tx);
  if(selected)b.appendChild(el('span','lfos-check','✓'));
+ b.addEventListener('click',fn);parent.appendChild(b);return b}
+function dotBtn(parent,key,label,small,selected,fn,color){
+ var b=el('button','lfos-dotwrap'+(selected?' lfos-sel':''));b.dataset.focus=key;
+ b.setAttribute('aria-label',label+(selected?', choisi':'')+(small?'. '+small:''));
+ var d=el('span','lfos-dot',selected?'✓':'');d.setAttribute('aria-hidden','true');
+ d.style.background=color==='rainbow'?'conic-gradient(#ff1744,#f07d12,#ffd94d,#7cfc00,#00e5ff,#1f4fd8,#9d4dff,#ff2bd6,#ff1744)':color;
+ b.appendChild(d);b.appendChild(el('small','',label.replace(/^(Peinture|Néon) /,'')));
  b.addEventListener('click',fn);parent.appendChild(b);return b}
 function pHead(parent,t,small){var h=el('h3','lfos-phead',t);parent.appendChild(h);
  if(small)parent.appendChild(el('p','lfos-psmall',small));return h}
@@ -647,7 +661,7 @@ function buildPersoCar(st){
  var paint=mat(paintColor(st),.24,.72),accent=mat(CAR_ACCENT[st.car],.3,.45,CAR_ACCENT[st.car],.65),
   glass=mat('#0a1626',.1,.9,'#123a5e',.35),dark=mat('#0b0c10',.72,.3),
   chrome=mat('#d7dee9',.18,.95),tire=mat('#08080a',.92,.05),
-  neon=mat(st.neon,.25,.2,st.neon,2.2),tail=mat('#ff1744',.25,.2,'#ff1744',2),
+  neon=mat(st.neon==='rainbow'?'#ff2bd6':st.neon,.25,.2,st.neon==='rainbow'?'#ff2bd6':st.neon,2.2),tail=mat('#ff1744',.25,.2,'#ff1744',2),
   head=mat('#dff2ff',.15,.25,'#bfe6ff',2.4);
  function box(w,h,d,material,x,y,z,rz){var o=new T.Mesh(new T.BoxGeometry(w,h,d),material);
   o.position.set(x,y,z);if(rz)o.rotation.z=rz;g.add(o);return o}
@@ -671,10 +685,18 @@ function buildPersoCar(st){
  [-.48,.48].forEach(function(z){var ex=new T.Mesh(
    new T.CylinderGeometry(exR,exR,.34,18),chrome);
   ex.rotation.z=Math.PI/2;ex.position.set(-2.48,.3,z);g.add(ex)});
- if(st.aileron){box(.42,.09,W+.18,dark,-2.18,deck+.48,0,-.08);
-  box(.12,.48,.1,dark,-2.08,deck+.22,W/2-.22);
-  box(.12,.48,.1,dark,-2.08,deck+.22,-W/2+.22);
-  box(.44,.04,W+.2,neon,-2.18,deck+.54,0,-.08)}
+ if(st.aileron===1){box(.5,.1,W-.08,paint,-2.3,deck+.12,0,-.16);
+  box(.52,.035,W-.02,neon,-2.36,deck+.18,0,-.16)}
+ else if(st.aileron===2){box(.48,.09,W+.24,dark,-2.22,deck+.58,0,-.1);
+  [-1,1].forEach(function(sd){box(.13,.58,.11,dark,-2.1,deck+.28,sd*(W/2-.24));
+   box(.52,.34,.06,accent,-2.22,deck+.58,sd*(W/2+.13),-.1)});
+  box(.5,.04,W+.26,neon,-2.22,deck+.65,0,-.1)}
+ else if(st.aileron===3){box(.42,.08,W+.3,dark,-2.28,deck+.78,0,-.12);
+  box(.38,.07,W+.12,accent,-2.2,deck+.5,0,-.08);
+  [-1,1].forEach(function(sd){box(.1,.72,.1,dark,-2.02,deck+.42,sd*.42,.42);
+   box(.1,.5,.1,dark,-2.28,deck+.55,sd*.42,-.3);
+   box(.46,.42,.06,dark,-2.28,deck+.66,sd*(W/2+.15),-.1)});
+  box(.44,.04,W+.32,neon,-2.28,deck+.85,0,-.12)}
  function wheel(x,z){var wg=new T.Group();wg.position.set(x,.43,z);
   var t=new T.Mesh(new T.CylinderGeometry(.43,.43,.3,36),tire);
   t.rotation.x=Math.PI/2;wg.add(t);
@@ -706,7 +728,7 @@ function buildPersoCar(st){
    var cr=new T.Mesh(new T.OctahedronGeometry(.19),k%2?crysM:gold);
    cr.scale.set(.72,1.65,.72);cr.position.set(q[0],.92,q[1]);cr.rotation.x=(q[1]>0?-1:1)*.28;g.add(cr)})}
  var glow=new T.Mesh(new T.PlaneGeometry(5.1,2.55),
-  new T.MeshBasicMaterial({color:new T.Color(st.neon),transparent:true,opacity:.12,
+  new T.MeshBasicMaterial({color:new T.Color(st.neon==='rainbow'?'#ff2bd6':st.neon),transparent:true,opacity:.12,
    blending:T.AdditiveBlending,depthWrite:false}));
  glow.rotation.x=-Math.PI/2;glow.position.y=.035;g.add(glow);
  g.position.y=.02;return g}
@@ -858,7 +880,7 @@ function initPerso3d(st){
    var big=persoEngineView()&&ENGINE_INFO[engineKind(st)][1]>=16;
    perso3d.holder.scale.set(big?.8:1,big?.8:1,big?.8:1);
    perso3d.camera.position.set(big?6.4:5.4,big?3.4:2.7,big?7:5.8);perso3d.camera.lookAt(0,.55,0);
-   perso3d.ring.material.color.set(st.neon);perso3d.rim.color.set(st.neon)}
+   var nc=st.neon==='rainbow'?'#ff2bd6':st.neon;perso3d.ring.material.color.set(nc);perso3d.rim.color.set(nc)}
   if(perso3d.raf)return;
   function frame(t){perso3d.raf=0;
    if(!document.contains(persoCanvas)||root.hidden)return;
@@ -870,6 +892,7 @@ function initPerso3d(st){
    if(persoSpin&&!RM)persoAngle+=dt*.55;
    perso3d.holder.rotation.y=persoAngle;perso3d.holder.rotation.x=persoEngineView()?persoTilt:0;
    perso3d.holder.position.y=Math.sin(t*.0016)*.025;
+   if(persoDraft&&persoDraft.neon==='rainbow'&&!persoEngineView()){perso3d.ring.material.color.setHSL((t*.00012)%1,1,.58);perso3d.rim.color.setHSL((t*.00012+.15)%1,1,.6)}
    if(persoEngineAnim&&persoEngineView()){
     updateRpm(dt);
     var rev=Math.min(9,.8+persoView.rpm/850);persoView.phase+=dt*rev*Math.PI*2;
@@ -1004,7 +1027,7 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
   if(!changes.length){say('Aucun changement à appliquer');return}
   if(sr.c<cost){shake(apply);say('Pas assez de cristaux. Il manque '+num(cost-sr.c)+' cristaux');return}
   sr.c-=cost;ex.custom.peinture=d.peinture;ex.custom.neon=d.neon;ex.style=d.style;
-  ex.custom.jantes=d.jantes;ex.custom.aileron=d.aileron;ex.custom.plaque=d.plaque;
+  ex.custom.jantes=d.jantes;ex.custom.aileron=d.aileron;if(ex.custom.aileronOwned.indexOf(d.aileron)<0)ex.custom.aileronOwned.push(d.aileron);ex.custom.plaque=d.plaque;
   ex.tune=d.tune.slice();ex.moteur=cloneState(d.moteur);ex.moteurByEngine[CAR_ENGINE[d.car]]=cloneState(d.moteur);if(d.repair)ex.dmg=0;
   try{if(d.car<26)localStorage.setItem('f1mode',String(d.car))}catch(e){}
   srWrite(sr,ex);persoBase=persoSnapshot(sr,ex,d.car);persoDraft=cloneState(persoBase);
@@ -1018,24 +1041,26 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
  var body=el('section','lfos-pbody');w.appendChild(body);
  if(persoTab==='esthetique'){
   pHead(body,'🎨 Peinture');
-  var pg=el('div','lfos-optgrid');body.appendChild(pg);
-  PAINTS.forEach(function(p){pBtn(pg,'paint-'+p[0],p[1],p[2]?'💎 '+p[2]:'Gratuit',d.peinture===p[0],
-   function(){d.peinture=p[0];persoCompare='apres';say('Peinture '+p[1]+' en aperçu');showPerso('paint-'+p[0])},
+  var pg=el('div','lfos-dots');body.appendChild(pg);
+  PAINTS.forEach(function(p){dotBtn(pg,'paint-'+p[0],'Peinture '+p[1].toLowerCase(),p[2]?p[2]+' cristaux':'Gratuit',d.peinture===p[0],
+   function(){d.peinture=p[0];persoCompare='apres';say('Peinture '+p[1]+' choisie, aperçu 3D');showPerso('paint-'+p[0])},
    p[0]==='origine'?PAINT0[d.car]:p[0])});
   pHead(body,'💡 Néons');
-  var ng=el('div','lfos-optgrid');body.appendChild(ng);
-  var recNeons=(rd('lf_recompenses_v1',{}).neons||[]);
-  NEONS.filter(function(n){return ['#9d4dff','#f8fafc'].indexOf(n[0])<0||recNeons.indexOf(n[0])>=0})
-   .forEach(function(n){pBtn(ng,'neon-'+n[0],'💡 '+n[1],'Gratuit',d.neon===n[0],
-   function(){d.neon=n[0];persoCompare='apres';say('Néons '+n[1]+' en aperçu');showPerso('neon-'+n[0])},n[0])});
-  pHead(body,'🛞 Roues et aileron');
+  var ng=el('div','lfos-dots');body.appendChild(ng);
+  NEONS.forEach(function(n){dotBtn(ng,'neon-'+n[0],'Néon '+n[1],'Gratuit',d.neon===n[0],
+   function(){d.neon=n[0];persoCompare='apres';say('Néon '+n[1]+' choisi, aperçu 3D');showPerso('neon-'+n[0])},n[0])});
+  pHead(body,'🪽 Ailerons 3D');
+  var wg=el('div','lfos-optgrid');body.appendChild(wg);
+  if(!wingCompatible(d.car))pBtn(wg,'aileron-none','🪽 Aileron d’origine','Non compatible avec cette voiture',true,
+   function(){say('Aileron non compatible avec '+CARS[d.car]+', aileron d’origine gardé')});
+  else WINGS.forEach(function(wg2,i){var owned=(b.aileronOwned||[]).indexOf(i)>=0;
+   pBtn(wg,'aileron-'+i,'🪽 '+wg2[0],wg2[2]+' · '+(owned?'déjà possédé, gratuit':wg2[1]?wg2[1]+' cristaux':'Gratuit'),
+   d.aileron===i,function(){d.aileron=i;persoCompare='apres';persoAngle=Math.PI-.65;
+    say(wg2[0]+' choisi, aperçu 3D arrière');showPerso('aileron-'+i)})});
+  pHead(body,'🛞 Roues');
   var jg=el('div','lfos-optgrid');body.appendChild(jg);
   JANTES.forEach(function(j,i){pBtn(jg,'jantes-'+i,'🛞 '+j,'Gratuit',d.jantes===i,
    function(){d.jantes=i;persoCompare='apres';say(j+' en aperçu');showPerso('jantes-'+i)})});
-  pBtn(jg,'aileron-1','🪽 Aileron posé','Gratuit',d.aileron===1,function(){
-   d.aileron=1;persoCompare='apres';say('Aileron posé en aperçu');showPerso('aileron-1')});
-  pBtn(jg,'aileron-0','🚗 Sans aileron','Gratuit',d.aileron===0,function(){
-   d.aileron=0;persoCompare='apres';say('Aileron retiré en aperçu');showPerso('aileron-0')});
   pHead(body,'🔢 Plaque');
   var lab=el('label','lfos-platelab','Texte de la plaque');
   var inp=el('input','lfos-plate');inp.value=d.plaque;inp.maxLength=10;
