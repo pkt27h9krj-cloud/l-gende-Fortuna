@@ -15,7 +15,7 @@ class EngineSynth {
   constructor({ sampleRate = 48000, cylinders = 'v8', cam = 'origine',
                 exhaust = 'origine', limiter = 0, seed = 1234567 } = {}) {
     this.sr = sampleRate;
-    this.camName = cam; this.exhaustName = exhaust; this.limiterRpm = limiter || 0;
+    this.camName = cam; this.exhaustName = exhaust; this.limiterRpm = limiter || 0; this.charge = 1;
     this.rpm = 750; this.rpmTarget = 750;
     this.gas = 0; this.gasTarget = 0;
     this.phase = 0;               // 0..1 = 720° vilebrequin
@@ -68,18 +68,18 @@ class EngineSynth {
   // souffle de croisement admission/échappement, force variable par explosion.
   _cam() {
     const C = {
-      origine: { duration: 240, lift: 0.45, overlap: 20, irregular: 1,   lope: 0,    spread: 0.08 },
-      sport:   { duration: 264, lift: 0.52, overlap: 38, irregular: 1.7, lope: 0.18, spread: 0.13 },
-      course:  { duration: 296, lift: 0.62, overlap: 68, irregular: 3.1, lope: 0.48, spread: 0.22 },
-      drag:    { duration: 320, lift: 0.70, overlap: 90, irregular: 4.6, lope: 0.72, spread: 0.30 },
+      origine: { duration: 240, lift: 0.45, overlap: 20, irregular: 0.7, lope: 0,    spread: 0.05 },
+      sport:   { duration: 264, lift: 0.55, overlap: 46, irregular: 2.4, lope: 0.34, spread: 0.20 },
+      course:  { duration: 296, lift: 0.68, overlap: 84, irregular: 4.4, lope: 0.66, spread: 0.34 },
+      drag:    { duration: 320, lift: 0.78, overlap: 110, irregular: 6.2, lope: 0.86, spread: 0.44 },
     };
     return C[this.camName] || C.origine;
   }
   _exhaust() {
     const E = {
-      origine: { cut: 1,    bankFb: -0.55, tubeFb: -0.4,  gain: 1,    res: 1 },
-      sport:   { cut: 1.5,  bankFb: -0.63, tubeFb: -0.49, gain: 1.12, res: 1.2 },
-      libre:   { cut: 2.4,  bankFb: -0.71, tubeFb: -0.56, gain: 1.28, res: 1.45 },
+      origine: { cut: 0.72, bankFb: -0.46, tubeFb: -0.32, gain: 0.86, res: 0.9 },
+      sport:   { cut: 1.7,  bankFb: -0.66, tubeFb: -0.52, gain: 1.18, res: 1.3 },
+      libre:   { cut: 3.1,  bankFb: -0.76, tubeFb: -0.62, gain: 1.42, res: 1.65 },
     };
     return E[this.exhaustName] || E.origine;
   }
@@ -90,6 +90,7 @@ class EngineSynth {
     if (cfg.cam) this.camName = cfg.cam;
     if (cfg.exhaust) this.exhaustName = cfg.exhaust;
     if ('limiter' in cfg) this.setLimiter(cfg.limiter);
+    if (cfg.charge) this.charge = cfg.charge;
     if (cfg.cylinders) this.setCylinders(cfg.cylinders);
     else if (cfg.cam) this.setCylinders(this.kind || 'v8');
   }
@@ -163,7 +164,7 @@ class EngineSynth {
   _explode(c) {
     const pr = this.preset, cam = this._cam();
     const tauMs = Math.max(1.6, Math.min(6.5, 11000 / Math.max(200, this.rpm))) * pr.tau;
-    let amp = (0.3 + 0.7 * this.gas) * c.strength * pr.amp
+    let amp = (0.3 + 0.7 * this.gas) * c.strength * pr.amp * (this.charge || 1)
       * (1 + (this._rand() * 2 - 1) * cam.spread);
     // Ralenti haché des gros arbres à cames : cycles faibles au hasard à bas régime.
     const idleK = Math.max(0, Math.min(1, (2200 - this.rpm) / 1400));
@@ -178,7 +179,7 @@ class EngineSynth {
       bank: c.bank, amp, age: 0,
       tau: tauMs * this.sr / 1000,
       attack: 0.18 * tauMs * this.sr / 1000,
-      noiseTau: 0.7 * tauMs * this.sr / 1000, noiseAmp: pr.knock ? 1.7 : (0.7 + cam.overlap / 90),
+      noiseTau: 0.7 * tauMs * this.sr / 1000, noiseAmp: pr.knock ? 1.7 : (0.55 + cam.overlap / 65) * (this.charge || 1),
       noiseLp: 0,
     });
   }
@@ -337,7 +338,7 @@ function configFor(car,parts){
   const limiter=(ENGINE_RED[kind]||7600)+[0,300,600][Math.max(0,Math.min(2,p.rupteur||0))];
   return{cylinders:kind,cam,exhaust,limiter,
     idle:ENGINE_IDLE[kind]||800,label:!CAR_ENGINES[car]?'Électrique':(ENGINE_LABELS[kind]||kind),
-    electric:!CAR_ENGINES[car],gain:0.82+0.09*(p.cylindres||0)};
+    electric:!CAR_ENGINES[car],charge:[0.82,1.08,1.34][Math.max(0,Math.min(2,p.cylindres||0))],gain:[0.78,1.02,1.28][Math.max(0,Math.min(2,p.cylindres||0))]};
 }
 let _inst=null,_ctx=null,_gain=null,_key='',_pending=null;
 async function _ensure(ctx,cfg){
@@ -354,7 +355,7 @@ async function _ensure(ctx,cfg){
 function _apply(ctx,car,parts,rpm,gas,on,volume){
   const cfg=configFor(car,parts);
   if(cfg.electric||!on){stop();return cfg}
-  const key=[cfg.cylinders,cfg.cam,cfg.exhaust,cfg.limiter].join('|');
+  const key=[cfg.cylinders,cfg.cam,cfg.exhaust,cfg.limiter,cfg.charge].join('|');
   _ensure(ctx,cfg).then(inst=>{
     if(key!==_key){_key=key;inst.setConfig(cfg)}
     inst.set(rpm,gas);

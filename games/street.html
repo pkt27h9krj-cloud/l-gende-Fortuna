@@ -225,7 +225,7 @@ function cleanSave(s){if(!s||typeof s!=="object"||typeof s.c!=="number"||!isFini
 /* Import et chargement assainis : tout est borné/whitelisté, plaque sans
    caractères HTML (elle part dans un attribut value et sur le canvas). */
 function cleanExtra(e){const d={tune:[0,0,0,0],custom:{jantes:0,aileron:0,plaque:"FORTUNA",neon:"#7cfc00",peinture:"origine"},
- moteur:{cames:0,cylindres:0,echappement:0,turbo:0,rupteur:0},
+ moteur:{cames:0,cylindres:0,echappement:0,turbo:0,rupteur:0},moteurByEngine:{},moteurOwned:{},tuneOwned:[0,0,0,0],
  dmg:0,missions:{},stats:{crys:0,drifts:0,circuits:[],bestRun:0,bestCombo:0,clean:0},weather:"Clair",style:"Néon"};
  if(!e||typeof e!=="object")return d;
  if(Array.isArray(e.tune))d.tune=[0,1,2,3].map(i=>_int(e.tune[i],0,3));
@@ -235,6 +235,9 @@ function cleanExtra(e){const d={tune:[0,0,0,0],custom:{jantes:0,aileron:0,plaque
   if(["#7cfc00","#00e5ff","#ff2bd6","#ffd94d"].includes(e.custom.neon))d.custom.neon=e.custom.neon;
   if(["origine","#c51218","#1f4fd8","#7c3aed","#ff2bd6","#16a34a","#f07d12","#f4d10f","#eef1f4","#15151c"].includes(e.custom.peinture))d.custom.peinture=e.custom.peinture}
  if(e.moteur&&typeof e.moteur==="object")for(const k of["cames","cylindres","echappement","turbo","rupteur"])d.moteur[k]=_int(e.moteur[k],0,2);
+ if(e.moteurByEngine&&typeof e.moteurByEngine==="object")for(const kind of Object.keys(e.moteurByEngine).slice(0,20)){const mm=e.moteurByEngine[kind];if(mm&&typeof mm==="object"){d.moteurByEngine[kind]={cames:0,cylindres:0,echappement:0,turbo:0,rupteur:0};for(const k of["cames","cylindres","echappement","turbo","rupteur"])d.moteurByEngine[kind][k]=_int(mm[k],0,2)}}
+ if(e.moteurOwned&&typeof e.moteurOwned==="object")d.moteurOwned=e.moteurOwned;
+ if(Array.isArray(e.tuneOwned))d.tuneOwned=[0,1,2,3].map(i=>Math.max(d.tune[i],_int(e.tuneOwned[i],0,3)));else d.tuneOwned=d.tune.slice();
  d.dmg=_int(e.dmg,0,100);
  if(e.missions&&typeof e.missions==="object")for(let i=0;i<8;i++)if(e.missions[i])d.missions[i]=1;
  if(e.stats&&typeof e.stats==="object"){const st=e.stats;
@@ -273,9 +276,9 @@ setInterval(()=>{if(!_sayQ.length||Date.now()<_sayBusyUntil)return;
  _sayQ.sort((a,b)=>b.p-a.p);_sayNow(_sayQ.shift().t)},350);
 function wallet(){$("wallet").textContent="💎 "+save.c.toLocaleString("fr-FR")+" · 🏆 "+champ+" pts"+(champ>=100?" · 👑":"");
 $("wallet").setAttribute("aria-label",save.c+" cristaux, "+champ+" points de championnat")}
-function carStats(c){const t=extra.tune,m=extra.moteur||{},elec=[6,7,21].includes(c.i);
- const ms=elec?0:[0,4,9][m.cames||0]+[0,3,7][m.cylindres||0]+[0,2,5][m.echappement||0]+[0,2,5][m.rupteur||0];
- const ma=elec?1:(1+[0,.035,.075][m.cames||0])*(1+[0,.025,.055][m.cylindres||0]);
+function carStats(c){const t=extra.tune,m=(extra.moteurByEngine&&extra.moteurByEngine[['i4','v6','v8','v10','v12','v12',null,null,'v10','v12','v10','i3','flat4','flat4','rotary','v6','v8','v8','v8','v12','v12',null,'diesel','v12','v8','i4','w16'][c.i]])||extra.moteur||{},elec=[6,7,21].includes(c.i);
+ const ms=elec?0:[0,8,18][m.cames||0]+[0,6,14][m.cylindres||0]+[0,4,10][m.echappement||0]+[0,5,12][m.rupteur||0];
+ const ma=elec?1:(1+[0,.06,.14][m.cames||0])*(1+[0,.05,.12][m.cylindres||0])*(1+[0,.02,.05][m.echappement||0])*(1+[0,.01,.03][m.rupteur||0]);
  const mg=1;
  return{spd:c.spd+t[0]*8+t[3]*5+ms,acc:c.acc+t[1]+(elec?0:(m.cames||0)),grip:c.grip+t[2],aero:t[3],
  acc50:(c.acc50||1)*Math.pow(1.13,t[1])*ma,grip50:(c.grip50||.4)*(1+.09*t[2])*(1+.04*t[3])*mg}}
@@ -299,7 +302,7 @@ function engineSound(carIdx,speed01,on){if(!AC)return;
     chaque voiture thermique a son moteur, pièces atelier appliquées.
     Électriques : boucle d'origine, aucun moteur calculé. */
  if(on&&!elec&&window.LFMoteurCalcule){
-   LFMoteurCalcule.drive(AC,carIdx,speed01,gaz,true,Math.min(1.8,.9*volEngine),extra.moteur);
+   LFMoteurCalcule.drive(AC,carIdx,speed01,gaz,true,Math.min(1.8,.9*volEngine),(extra.moteurByEngine&&extra.moteurByEngine[['i4','v6','v8','v10','v12','v12',null,null,'v10','v12','v10','i3','flat4','flat4','rotary','v6','v8','v8','v8','v12','v12',null,'diesel','v12','v8','i4','w16'][carIdx]])||extra.moteur);
    if(window.__realEngine)window.__realEngine(0,0,false);
  }else{
    if(window.LFMoteurCalcule)LFMoteurCalcule.stop();
@@ -1183,7 +1186,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-reglages.js?v=20261223v45"></script><script src="../games/lf-moteur-calcule.js?v=20261223v45"></script><script src="../games/lf-moteur-v8.js?v=20261221v25"></script><script src="../games/lf-radio.js?v=20261221v25"></script><script src="../games/lf-tilt.js?v=20261221v25"></script><script>
+<script src="../games/lf-reglages.js?v=20261223v45"></script><script src="../games/lf-moteur-calcule.js?v=20261223v46"></script><script src="../games/lf-moteur-v8.js?v=20261221v25"></script><script src="../games/lf-radio.js?v=20261221v25"></script><script src="../games/lf-tilt.js?v=20261221v25"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
