@@ -440,14 +440,13 @@
   }
 
 
-  /* ---------- événement du jour : rotation entre les 4 jeux ----------
+  /* ---------- événement du jour : rotation hors casino ----------
      Récompense une fois par jour (anti-farm), mesurée en progression
-     réelle depuis la première consultation du jour. Casino : bonus de
-     jetons gratuits SÉPARÉ, aucune probabilité ni mise touchée. */
+     réelle. Casino totalement isolé : jamais lu, jamais crédité. */
   var CIRCUITS=['Tunnel Néon','Route de Glace','Autoroute de Flammes','Neo-Tokyo','Pont du Vide','Désert Stellaire','Forêt Lumineuse'];
   var DAILY=[
     {id:'street',emoji:'🏎️',nom:'Cristaux doublés du jour',metric:'crys',goal:100,unite:'cristaux gagnés en course',reward:100,kind:'cristaux'},
-    {id:'fortuna',emoji:'🎰',nom:'Heure dorée FORTUNA',metric:null,goal:0,unite:'',reward:500,kind:'jetons'},
+    {id:'mort',emoji:'☠️',nom:'Frôlements de la Mort',metric:'mortNear',goal:10,unite:'frôlements dans Course de la Mort',reward:250,kind:'cristaux'},
     {id:'flammes',emoji:'🔥',nom:'Boss du jour des Flammes',metric:'boss',goal:1,unite:'boss neutralisé',reward:50,kind:'xp'},
     {id:'anneau',emoji:'💍',nom:'Défi de L’Anneau Noir',metric:'anneau',goal:1,unite:'chapitre terminé',reward:250,kind:'cristaux'}];
   function dayKey(dt){return dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate();}
@@ -456,12 +455,15 @@
     var ev=DAILY[doy%4],weekend=(dt.getDay()===0||dt.getDay()===6);
     var circuit=CIRCUITS[doy%CIRCUITS.length];
     var defi=ev.id==='street'?'Gagner 100 cristaux en course (circuit du jour : '+circuit+') : ils sont doublés par le bonus.'
-      :ev.id==='fortuna'?'Entre 18 h et 20 h, réclame '+(weekend?1000:500)+' jetons gratuits bonus, séparés des parties. Les probabilités ne changent jamais.'
+      :ev.id==='mort'?'Réussir 10 frôlements dans Course de la Mort, trafic de face, sans toucher.'
       :ev.id==='flammes'?'Neutraliser 1 boss dans La Guerre des Flammes : +50 XP bonus.'
       :'Terminer 1 chapitre de L’Anneau Noir : trophée du jour + 250 cristaux.';
     return {ev:ev,weekend:weekend,reward:ev.reward*(weekend?2:1),defi:defi,circuit:circuit,key:dayKey(dt)};
   }
   function readDailyMetric(m){
+    if(m==='mortNear'){var rm=readJson('lf_mort_save');if(!rm.ok)return{value:null,ok:false};
+      if(rm.absent||!isObj(rm.value))return{value:0,ok:true};
+      return{value:Math.max(0,Math.floor(num(rm.value.near)||0)),ok:true};}
     if(m==='anneau'){var r=readJson('anneau_save');if(!r.ok)return{value:null,ok:false};
       if(r.absent||!isObj(r.value))return{value:0,ok:true};
       var v=num(r.value.chapitreMax);if(v==null)v=num(r.value.chapitre);
@@ -481,7 +483,7 @@
         if(base==null||m.value<base){base=m.value;
           var u2=loadUnivers();if(u2){ensureShape(u2);u2.flags['evenement-depart:'+d.key]=base;writeUnivers(u2);}}
         progress=Math.max(0,Math.floor(m.value-base));}}
-    var hour=dt.getHours(),golden=d.ev.id!=='fortuna'||(hour>=18&&hour<20);
+    var golden=true;
     var end=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1);
     var mins=Math.max(0,Math.round((end-dt)/60000));
     return {d:d,claimed:claimed,veteran:veteran,progress:Math.min(progress,d.ev.goal||0),goal:d.ev.goal,
@@ -491,11 +493,6 @@
   function creditKind(kind,amount){
     if(kind==='cristaux')return creditCrystals(amount);
     var ls=storage();if(!ls)return{ok:false};
-    if(kind==='jetons'){var r=readJson('he_wallet');if(!r.ok)return{ok:false};
-      var w=r.absent?{chips:6000}:r.value;if(!isObj(w)||typeof w.chips!=='number'||!isFinite(w.chips))return{ok:false};
-      w.chips=Math.min(10000000,Math.max(0,Math.round(w.chips))+amount);
-      try{ls.setItem('he_wallet',JSON.stringify(w));}catch(e){return{ok:false};}
-      var b=readJson('he_wallet');return{ok:b.ok&&isObj(b.value)&&b.value.chips===w.chips,balance:w.chips};}
     if(kind==='xp'){var r2=readJson('echo_pr');if(!r2.ok)return{ok:false};
       var pr=r2.absent?{xp:0}:r2.value;if(!isObj(pr))return{ok:false};
       var xp=num(pr.xp);pr.xp=Math.max(0,xp==null?0:xp)+amount;
@@ -506,7 +503,6 @@
   function claimDaily(date){
     var st=dailyState(date),d=st.d;
     if(st.claimed)return{ok:false,message:'Événement du jour déjà réclamé : une seule fois par jour, anti-farm. Le prochain arrive demain.'};
-    if(!st.golden)return{ok:false,message:'Heure dorée FORTUNA : reviens entre 18 h et 20 h pour les '+fmt(d.reward)+' jetons gratuits bonus.'};
     if(!st.done)return{ok:false,message:'Défi du jour en cours : '+fmt(st.progress)+' sur '+fmt(st.goal)+' '+d.ev.unite+'. Encore '+st.countdown+'.'};
     var u=loadUnivers();if(!u)return{ok:false,message:'État illisible : rien n’a été touché.'};
     ensureShape(u);u.flags['evenement:'+d.key]=Date.now();
@@ -515,15 +511,13 @@
     var c=creditKind(d.ev.kind,d.reward);
     if(!c.ok){var back=loadUnivers();if(back){ensureShape(back);delete back.flags['evenement:'+d.key];delete back.flags['trophee-anneau:'+d.key];writeUnivers(back);}
       return{ok:false,message:'Crédit impossible pour le moment : la récompense reste réclamable.'};}
-    var label=d.ev.kind==='jetons'?fmt(d.reward)+' jetons gratuits bonus FORTUNA (probabilités inchangées)'
-      :d.ev.kind==='xp'?'+'+fmt(d.reward)+' XP des Flammes':fmt(d.reward)+' cristaux Street Racing';
+    var label=d.ev.kind==='xp'?'+'+fmt(d.reward)+' XP des Flammes':fmt(d.reward)+' cristaux principaux';
     return{ok:true,message:'🎉 '+d.ev.nom+' accompli : '+label+'.'+(d.weekend?' Bonus week-end doublé inclus.':'')};
   }
   function dailyHtml(){
     var st=dailyState(),d=st.d,ev=d.ev;
     var state=st.veteran&&!st.claimed?'🖤 Histoire de L’Anneau Noir déjà terminée : défi vétéran accompli d’office, réclame ta récompense.'
       :st.claimed?'✅ Récompense du jour déjà réclamée. Prochain événement demain.'
-      :!st.golden?'⏳ Heure dorée de 18 h à 20 h. Fin de l’événement dans '+st.countdown+'.'
       :st.done?'🎉 Défi terminé : ta récompense t’attend. Plus que '+st.countdown+'.'
       :'⏳ Progression : '+fmt(st.progress)+' / '+fmt(st.goal)+' '+esc(ev.unite)+'. Plus que '+st.countdown+'.';
     return '<article aria-label="Événement du jour : '+esc(ev.nom)+'. '+esc(d.defi)+'" '+

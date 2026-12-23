@@ -1,6 +1,6 @@
 /* ============================================================
    LÉGENDES FORTUNA — Cristaux secrets + fin secrète (lf-secrets.js)
-   Quinze cristaux cachés traversent Street Racing, le casino
+   Quinze cristaux cachés traversent Street Racing, Course de la Mort
    FORTUNA, La Guerre des Flammes, L'Anneau Noir et l’univers partagé.
    - Indices en énigmes : jamais d'emplacement exact révélé.
    - Conditions vérifiées sur la progression réelle, lue de façon
@@ -40,15 +40,15 @@
       indice: 'La couronne ne se gagne pas en une nuit : elle se compte point par point, course après course, jusqu’à ce que l’empire murmure ton nom.',
       metric: 'championnat', cible: 50, recompense: 250 },
 
-    { id: 'casino-niveau', zone: 'Casino FORTUNA', nom: 'Le troisième palier',
-      indice: 'Marcel compte les paliers que gravissent ses joueurs. Au troisième, paraît-il, un cristal roule tout seul sous les tables.',
-      metric: 'casinoNiveau', cible: 3, recompense: 150 },
-    { id: 'casino-trophees', zone: 'Casino FORTUNA', nom: 'La vitrine de Marcel',
-      indice: 'Trois coupes dans la vitrine, et leur reflet dessine une étoile. C’est dans ce reflet que le cristal se cache.',
-      metric: 'casinoTrophees', cible: 3, recompense: 200 },
-    { id: 'casino-jeux', zone: 'Casino FORTUNA', nom: 'Les cinq tables',
-      indice: 'Le cristal méprise les habitués d’une seule table : il ne se montre qu’à celui qui a gagné un peu partout dans le casino.',
-      metric: 'casinoJeux', cible: 5, recompense: 250 },
+    { id: 'casino-niveau', zone: 'Course de la Mort', nom: 'Le troisième frôlement',
+      indice: 'Le cristal se cache là où le trafic arrive de face et où frôler sans toucher devient un art.',
+      metric: 'mortNear', cible: 3, recompense: 150 },
+    { id: 'casino-trophees', zone: 'Course de la Mort', nom: 'La vitrine du Spectre',
+      indice: 'Le cristal brille après dix frôlements, quand la mort commence à te respecter.',
+      metric: 'mortNear', cible: 10, recompense: 200 },
+    { id: 'casino-jeux', zone: 'Course de la Mort', nom: 'Les cinq encaissements',
+      indice: 'Le cristal ne se montre qu’à celui qui sait encaisser et partir vivant, cinq fois.',
+      metric: 'mortCashed', cible: 5, recompense: 250 },
 
     { id: 'flammes-xp', zone: 'La Guerre des Flammes', nom: 'Les galons de cendre',
       indice: 'La cendre monte en grade avec toi. Quand tes galons pèseront assez lourd, un cristal brillera dans les braises.',
@@ -84,7 +84,7 @@
   var FIN_TEXTE = [
     'La nuit où le quinzième cristal s’est allumé, l’empire entier a retenu son souffle.',
     'Le Collectionneur, depuis sa galerie, a regardé sa collection pâlir d’un éclat. « Quinze cristaux… Je collectionnais des objets, Karim, et toi, tu as collectionné un empire. Garde-les. Un homme qui a traversé mes ombres, les flammes, les tables de Marcel et les avenues de néon ne se collectionne pas : il règne. »',
-    'Marcel a fermé le casino FORTUNA une heure plus tôt, ce qui ne lui était jamais arrivé. Il a levé son verre vers les tables vides : « À l’Empereur des quinze cristaux ! Que tes jetons restent fictifs, champion, mais que ton nom, lui, soit bien réel dans cette ville. »',
+    'Le Spectre a garé sa voiture exclusive sous les néons : « À l’Empereur des quinze cristaux ! Le casino reste dans son monde, et ton empire, lui, avance sans lui. »',
     'Lina a pris la main de Karim, celle où l’anneau était revenu. « Tu as couru, tu t’es battu, tu as joué… et tu es revenu entier, comme promis. L’empire, c’est nous, Karim. Le reste, ce n’est que du néon. »',
     'Alors les quinze cristaux se sont élevés au-dessus de l’empire, un pour chaque secret arraché à la nuit, et leur lumière a dessiné une couronne que seuls les joueurs patients pouvaient voir.',
     'Fin secrète de Légendes Fortuna. Titre débloqué : Empereur des quinze cristaux.'
@@ -137,17 +137,9 @@
 
   /* ---------- Progression réelle (lecture seule) ---------- */
 
-  function casinoLevel(xp) {
-    /* Même formule que le casino : palier n coûte 80 × n XP. */
-    var lvl = 1, acc = 0, guard = 0;
-    xp = Math.max(0, num(xp));
-    while (xp >= acc + 80 * lvl && guard++ < 10000) { acc += 80 * lvl; lvl++; }
-    return lvl;
-  }
-
   function lireProgressions(univers) {
     var street = readSave(STREET_KEY).valeur;
-    var casino = readSave('he_prog').valeur;
+    var mort = readSave('lf_mort_save').valeur;
     var flammesPr = readSave('echo_pr').valeur;
     var flammesSt = readSave('echo_st').valeur;
     var flammesAc = readSave('echo_ac').valeur;
@@ -175,9 +167,8 @@
       cristaux: isObj(street) ? Math.max(0, Math.floor(num(street.c))) : 0,
       voitures: isObj(street) ? countOf(street.o) : 0,
       championnat: Math.max(0, Math.floor(num(champRaw))),
-      casinoNiveau: casinoLevel(isObj(casino) ? casino.xp : 0),
-      casinoTrophees: isObj(casino) ? countOf(casino.trophies) : 0,
-      casinoJeux: isObj(casino) ? countOf(casino.games) : 0,
+      mortNear: isObj(mort) ? Math.max(0, Math.floor(num(mort.near))) : 0,
+      mortCashed: isObj(mort) ? Math.max(0, Math.floor(num(mort.cashed))) : 0,
       flammesXp: isObj(flammesPr) ? Math.max(0, Math.floor(num(flammesPr.xp))) : 0,
       flammesBoss: isObj(flammesSt) ? Math.max(0, Math.floor(num(flammesSt.boss))) : 0,
       flammesSucces: countOf(flammesAc),

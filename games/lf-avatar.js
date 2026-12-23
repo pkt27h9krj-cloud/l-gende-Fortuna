@@ -1,14 +1,14 @@
 /* ============================================================
    LÉGENDES FORTUNA — Avatar transversal (lf-avatar.js)
    Personnage unique qui traverse les 4 jeux :
-   Street Racing, FORTUNA (casino), La Guerre des Flammes,
+   Street Racing, Course de la Mort, La Guerre des Flammes,
    L'Anneau Noir et l'univers partagé (réputations, missions).
    - API : window.LFAvatar { mount(el), get(), refresh() }
    - Personnalisation par vrais boutons cycliques (emoji, tenue,
      couleur, titre), état dit dans l'aria-label, en français.
    - Niveau d'empire calculé sur la progression réelle, lue
      défensivement dans les sauvegardes existantes, sans jamais
-     les modifier : f1save, he_prog, echo_pr, anneau_save,
+     les modifier : f1save, lf_mort_save, echo_pr, anneau_save,
      lf_univers_v1. Seul lf_univers_v1.avatar est écrit, en
      fusion défensive (tout le reste de l'univers est préservé).
    - Pseudo lu dans lf_profile_custom, nettoyé anti-injection,
@@ -63,7 +63,7 @@
     'Souverain de Fortuna',
     'Légende des quatre mondes',
     'Roi de la rue',
-    'Baron du casino',
+    'Baron des cadeaux',
     'Maître des flammes',
     'Gardien de l’anneau noir',
     'Pilote fantôme',
@@ -203,13 +203,6 @@
   }
 
   /* ---------- Progression réelle des 4 jeux + ville ---------- */
-  function casinoLevel(xp) {
-    /* Même courbe que FORTUNA : xpNeed(n) = 80 * n. */
-    var l = 1, acc = 0, guard = 0;
-    xp = num(xp);
-    while (guard++ < 500 && xp >= acc + 80 * l) { acc += 80 * l; l++; }
-    return l;
-  }
   function gradeIndex(xp) {
     var r = 0;
     GRADES.forEach(function (g, i) { if (num(xp) >= g[1]) r = i; });
@@ -227,14 +220,15 @@
     var streetPts = Math.min(300, Math.floor(Math.sqrt(Math.max(0, cristaux - 600)) * 3))
       + Math.max(0, voitures - 1) * 45;
 
-    /* FORTUNA : he_prog { xp, trophies, wins, rounds, peak… } */
-    var he = readJSON('he_prog') || {};
-    var casinoXp = Math.floor(num(he.xp));
-    var casinoNiveau = casinoLevel(casinoXp);
-    /* Format réel : objet { id: 1 }. Un nombre brut est aberrant, ignoré. */
-    var casinoTrophees = (isObj(he.trophies) || Array.isArray(he.trophies))
-      ? Math.min(100, countOf(he.trophies)) : 0;
-    var casinoPts = (casinoNiveau - 1) * 70 + casinoTrophees * 35;
+    /* Casino totalement isolé : jamais lu ici, aucun point d'empire,
+       aucune récompense, aucun transfert dans aucun sens.
+       Course de la Mort : lf_mort_save { runs, near, best, cashed }. */
+    var mort = readJSON('lf_mort_save') || {};
+    var mortRuns = Math.floor(num(mort.runs));
+    var mortNear = Math.floor(num(mort.near));
+    var mortBest = Math.floor(num(mort.best));
+    var champ = Math.floor(num((storage() || {getItem:function(){return null}}).getItem('sr_champ_pts')));
+    var mortPts = mortRuns * 15 + mortNear * 4 + Math.min(150, Math.floor(mortBest / 10));
 
     /* La Guerre des Flammes : echo_pr { xp, … }, grade dérivé de l'XP. */
     var echo = readJSON('echo_pr') || {};
@@ -272,14 +266,14 @@
 
     var joue = {
       street: voitures > 1 || cristaux > 600,
-      casino: casinoXp > 0 || casinoTrophees > 0,
+      mort: mortRuns > 0 || mortNear > 0,
       flammes: flammesXp > 0,
       anneau: chapitresTermines > 0 || chapitreMax > 1 || coups > 0
     };
-    var mondesJoues = [joue.street, joue.casino, joue.flammes, joue.anneau]
+    var mondesJoues = [joue.street, joue.mort, joue.flammes, joue.anneau]
       .filter(Boolean).length;
 
-    var score = streetPts + casinoPts + flammesPts + anneauPts + universPts;
+    var score = streetPts + mortPts + flammesPts + anneauPts + universPts;
     /* Niveau d'empire : palier suivant = 120 + (niveau - 1) * 80 points. */
     var niveau = 1, acc = 0, guard = 0;
     while (guard++ < 500 && score >= acc + 120 + (niveau - 1) * 80) {
@@ -298,9 +292,9 @@
       progression: { cur: cur, need: need, pct: Math.min(100, Math.round(cur / need * 100)) },
       mondesJoues: mondesJoues,
       street: { cristaux: cristaux, voitures: voitures, points: streetPts, joue: joue.street },
-      casino: {
-        xp: casinoXp, niveau: casinoNiveau, trophees: casinoTrophees,
-        points: casinoPts, joue: joue.casino
+      mort: {
+        runs: mortRuns, near: mortNear, best: mortBest, champ: champ,
+        points: mortPts, joue: joue.mort
       },
       flammes: {
         xp: flammesXp, grade: GRADES[gi][0], gradeIndex: gi,
@@ -324,7 +318,7 @@
     }
     return [
       t('quatre-mondes', '🌍', 'Quatre mondes, un souverain',
-        'Avoir une progression dans les 4 jeux',
+        'Avoir une progression dans Street, Course de la Mort, Flammes et Anneau Noir, casino isolé exclu',
         p.mondesJoues >= 4, p.mondesJoues + ' ' + pluriel(p.mondesJoues, 'monde', 'mondes') + ' sur 4'),
       t('bolides-5', '🏎️', 'Collectionneur de bolides',
         'Posséder 5 voitures dans Street Racing',
@@ -335,15 +329,15 @@
       t('tresor-cristaux', '💎', 'Trésor de cristaux',
         'Avoir 5 000 cristaux dans Street Racing',
         p.street.cristaux >= 5000, fmt(p.street.cristaux) + ' cristaux sur 5 000'),
-      t('baron-tables', '🎰', 'Baron des tables',
-        'Atteindre le niveau 5 au casino FORTUNA',
-        p.casino.niveau >= 5, 'niveau ' + p.casino.niveau + ' sur 5'),
-      t('roi-casino', '🃏', 'Roi du casino',
-        'Atteindre le niveau 10 au casino FORTUNA',
-        p.casino.niveau >= 10, 'niveau ' + p.casino.niveau + ' sur 10'),
-      t('vitrine', '🏆', 'Vitrine pleine',
-        'Gagner 10 trophées au casino FORTUNA',
-        p.casino.trophees >= 10, p.casino.trophees + ' ' + pluriel(p.casino.trophees, 'trophée', 'trophées') + ' sur 10'),
+      t('mort-10', '☠️', 'Frôleur de la Mort',
+        'Réussir 10 frôlements dans Course de la Mort',
+        p.mort.near >= 10, p.mort.near + ' frôlements sur 10'),
+      t('mort-50', '👑', 'Intouchable',
+        'Réussir 50 frôlements dans Course de la Mort',
+        p.mort.near >= 50, p.mort.near + ' frôlements sur 50'),
+      t('championnat-100', '🏆', 'Champion de l’empire',
+        'Atteindre 100 points de championnat Street Racing',
+        p.mort.champ >= 100, p.mort.champ + ' points sur 100'),
       t('sergent-flammes', '🔥', 'Sergent des flammes',
         'Atteindre le grade de Sergent dans La Guerre des Flammes',
         p.flammes.xp >= 700, fmt(p.flammes.xp) + ' XP sur 700'),
@@ -398,7 +392,7 @@
       progression: p.progression,
       mondesJoues: p.mondesJoues,
       jeux: {
-        street: p.street, casino: p.casino, flammes: p.flammes,
+        street: p.street, mort: p.mort, flammes: p.flammes,
         anneau: p.anneau, univers: p.univers
       },
       trophees: trophees,
@@ -580,9 +574,9 @@
       '🏎️ Street Racing : ' + fmt(j.street.cristaux) + ' cristaux, ' +
         j.street.voitures + ' ' + pluriel(j.street.voitures, 'voiture', 'voitures') +
         ' — ' + fmt(j.street.points) + ' points d’empire.',
-      '🎰 FORTUNA : niveau ' + j.casino.niveau + ', ' + j.casino.trophees + ' ' +
-        pluriel(j.casino.trophees, 'trophée casino', 'trophées casino') +
-        ' — ' + fmt(j.casino.points) + ' points d’empire.',
+      '☠️ Course de la Mort : ' + j.mort.runs + ' courses, ' + j.mort.near +
+        ' frôlements — ' + fmt(j.mort.points) + ' points d’empire.',
+      '🎰 Casino FORTUNA : totalement isolé, aucun point d’empire, aucun transfert.',
       '🔥 La Guerre des Flammes : ' + fmt(j.flammes.xp) + ' XP, grade ' +
         j.flammes.grade + ' — ' + fmt(j.flammes.points) + ' points d’empire.',
       '🖤 L’Anneau Noir : ' + j.anneau.chapitresTermines + ' ' +
@@ -623,7 +617,7 @@
     box.appendChild(el('p', 'lfa-line',
       'Trois vitrines distinctes, aucune ne remplace l’autre : ces trophées ' +
       'transversaux de l’empire, la vitrine du profil principal dans ton Profil, ' +
-      'et les trophées casino gagnés dans FORTUNA.'));
+      'le casino isolé a sa propre vitrine interne, sans aucun lien avec l’empire.'));
     var ul = el('ul', 'lfa-troph');
     state.trophees.forEach(function (t) {
       var li = el('li', t.debloque ? null : 'lfa-lock');
@@ -663,7 +657,7 @@
   try {
     if (root && typeof root.addEventListener === 'function') {
       root.addEventListener('storage', function (e) {
-        if (!e || !e.key || [UNIVERS_KEY, PROFILE_KEY, 'f1save', 'he_prog',
+        if (!e || !e.key || [UNIVERS_KEY, PROFILE_KEY, 'f1save', 'lf_mort_save',
           'echo_pr', 'anneau_save'].indexOf(e.key) >= 0) refresh();
       });
     }
