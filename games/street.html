@@ -1348,7 +1348,7 @@ setInterval(function(){
 
 /* Route pseudo-3D : segments projetes depuis la distance reelle, defilement visible */
 drawRace=function(){var cv=$("cv"),x=cv.getContext("2d");
-if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+if(!cv.width||Math.abs(cv.width-innerWidth)>40||(cv.width>cv.height)!==(innerWidth>innerHeight)){cv.width=innerWidth;cv.height=innerHeight}
 var W=cv.width,H=cv.height,circ=CIRCUITS[R.circ];
 var _shk=Math.min(1,R.speed/(CARS[sel].spd||320));_shk=_shk*_shk*3;
 x.save();x.translate((Math.random()-.5)*_shk,(Math.random()-.5)*_shk);
@@ -1747,7 +1747,8 @@ body.lf-cockpit #race #cPower{bottom:calc(env(safe-area-inset-bottom,0px) + 126p
     var rb2=document.getElementById("cockpitResume");if(rb2)rb2.focus()}}
  var rb=document.getElementById("cockpitResume");
  if(rb)rb.onclick=function(){setPause(false);if(typeof say==="function")say("Course reprise en portrait.",2);var cc=document.getElementById("cConcession");if(cc)cc.focus()};
- function orient(){var vv=window.visualViewport;var phys=(vv?vv.width:innerWidth)>(vv?vv.height:innerHeight)||innerWidth>innerHeight||(window.matchMedia&&matchMedia("(orientation:landscape)").matches);var land=phys||document.body.classList.contains("lf-cockpit");
+ var lastOrientW=0;
+ function orient(){if(Math.abs(innerWidth-lastOrientW)<40&&prevLand!==null)return;lastOrientW=innerWidth;var vv=window.visualViewport;var phys=(vv?vv.width:innerWidth)>(vv?vv.height:innerHeight)||innerWidth>innerHeight||(window.matchMedia&&matchMedia("(orientation:landscape)").matches);var land=phys||document.body.classList.contains("lf-cockpit");
   var racing=document.getElementById("race")&&document.getElementById("race").style.display==="block";
   if(racing&&prevLand===true&&!land)setPause(true);
   if(racing&&land&&typeof R!=="undefined"&&R&&R.paused)setPause(false);
@@ -1920,7 +1921,7 @@ function sceneFor(key,canvas){if(renderers[key]&&renderers[key].canvas===canvas)
  if(renderers[key]&&renderers[key].r){try{renderers[key].r.dispose();renderers[key].r.forceContextLoss()}catch(e){}}
  var r;try{r=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,
   powerPreference:"high-performance"})}catch(e){return null}
- r.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+ r.setPixelRatio(key==="race"?Math.min(devicePixelRatio||1,1.5):1);
  r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;
  r.toneMappingExposure=1.12;
  var sc=new THREE.Scene();
@@ -1950,7 +1951,7 @@ renderShop3D=function(){var cv=$("wheel3d");if(!cv||!SHOP3D.cars)return;
  if(!ready){origShop();return}
  try{cv=freshCanvas(cv);var ctx=sceneFor("shop",cv);if(!ctx)throw 0;ctx.key="shop";
   var K=cv.width/640,sk=cv.width+"x"+cv.height;
-   if(ctx._sk!==sk){ctx._sk=sk;ctx.r.setPixelRatio(1);ctx.r.setSize(cv.width,cv.height,false)}
+   if(ctx._sk!==sk){ctx._sk=sk;if(ctx.r.getPixelRatio()!==1)ctx.r.setPixelRatio(1)}
   ctx.r.setScissorTest(true);ctx.r.setViewport(0,0,cv.width,cv.height);
   ctx.r.setScissor(0,0,cv.width,cv.height);ctx.r.setClearColor(0x000000,0);
   ctx.r.clear(true,true);
@@ -1970,8 +1971,9 @@ renderShop3D=function(){var cv=$("wheel3d");if(!cv||!SHOP3D.cars)return;
   window.__threeCars={ready:true,shop:cars.length,fit:SHOP3D.fit}
  }catch(e){SHOP3D.err=String(e&&e.stack||e);origShop()}};
 /* --- Accueil : voiture sélectionnée tournante --- */
-var origHome=renderHome3D,homeT0=0;
-renderHome3D=function(t){if(!ready){origHome(t);return}
+var origHome=renderHome3D,homeT0=0,homeFrameT=-1;
+renderHome3D=function(t){if(t===homeFrameT)return;homeFrameT=t;
+ if(!ready){origHome(t);return}
  requestAnimationFrame(renderHome3D);
  if(document.hidden||$("home").style.display==="none"||$("race").style.display==="block"){homeLast=t;return}
  var dt=Math.min(.05,Math.max(0,(t-homeLast)/1000||0));homeLast=t;homeSpin+=dt*1.1;
@@ -1980,7 +1982,7 @@ renderHome3D=function(t){if(!ready){origHome(t);return}
  var cv=$("homeCar");if(!cv)return;
  try{cv=freshCanvas(cv);var ctx=sceneFor("home",cv);if(!ctx)throw 0;ctx.key="home";
   var sk2=cv.width+"x"+cv.height;
-   if(ctx._sk!==sk2){ctx._sk=sk2;ctx.r.setPixelRatio(1);ctx.r.setSize(cv.width,cv.height,false)}
+   if(ctx._sk!==sk2){ctx._sk=sk2;if(ctx.r.getPixelRatio()!==1)ctx.r.setPixelRatio(1)}
    ctx.r.setScissorTest(false);
   ctx.r.setClearColor(0x000000,0);
   ctx.cam.aspect=cv.width/cv.height;ctx.cam.position.set(4.4,2.3,5.6);
@@ -2005,7 +2007,8 @@ drawCar=function(ctx2,x,y,w,color,angle,rear){
   var fk=R.t+"|"+R.dist.toFixed(2);
   if(fk!==raceFrame){raceFrame=fk;
    var _pr=Math.min(devicePixelRatio||1,1.75),_sk=innerWidth+"x"+innerHeight+"@"+_pr;
-    if(ctx._sk!==_sk){ctx._sk=_sk;ctx.r.setPixelRatio(_pr);ctx.r.setSize(innerWidth,innerHeight,false)}
+    if(ctx._sk!==_sk){ctx._sk=_sk;if(ctx.r.getPixelRatio()!==_pr)ctx.r.setPixelRatio(_pr);
+     if(raceCv.width!==Math.round(innerWidth*_pr))ctx.r.setSize(innerWidth,innerHeight,false)}
    ctx.r.setScissorTest(true);ctx.r.setViewport(0,0,innerWidth,innerHeight);
    ctx.r.setScissor(0,0,innerWidth,innerHeight);
    ctx.r.setClearColor(0x000000,0);ctx.r.clear(true,true)}
@@ -2134,7 +2137,7 @@ function buildRace3D(ctx){
  sc.add(new THREE.HemisphereLight(0xbfe6ff,0x1a0a2e,.75));
  var dir=new THREE.DirectionalLight(0xffffff,1.1);dir.position.set(6,12,4);sc.add(dir);
  var neon=new THREE.PointLight(0x00e5ff,1.1,60);neon.position.set(0,5,2);sc.add(neon);
- var cam=new THREE.PerspectiveCamera(62,1,.5,460);
+ var cam=new THREE.PerspectiveCamera(62,1,1.1,450);
  var N=95,SEG=4;
  var strips={},stripOff={ground:0,road:-1,brL:-2,brR:-2,island:-3,dash:-4,
   edgeL:-5,edgeR:-5,bdL:-6,bdR:-6,railLi:-2,railLo:-2,railRi:-2,railRo:-2};
@@ -2229,7 +2232,7 @@ function buildRace3D(ctx){
   archMatA:archMatA,archMatB:archMatB,cables:cables,cablePos:cablePos,ramps:ramps,
   signs:signs,signTex:signTex,forkArches:forkArches,rain:rain,stars:stars,
   celestial:celestial,celRing:celRing,neon:neon,fx:fx,playerHolder:playerHolder,
-  playerKey:"",trafficHolders:trafficHolders,circId:"",pr:Math.min(devicePixelRatio||1,1.6),
+  playerKey:"",trafficHolders:trafficHolders,circId:"",pr:Math.min(devicePixelRatio||1,1.5),lockW:0,lockH:0,
   prCap:Math.min(devicePixelRatio||1,1.75),ema:16,frames:0,lastT:0,
   dummy:new THREE.Object3D(),col:new THREE.Color(),col2:new THREE.Color(),
   vec:new THREE.Vector3()};
@@ -2343,8 +2346,8 @@ function decorStream3D(circ){
    if(R3.pools[k].instanceColor)R3.pools[k].instanceColor.needsUpdate=true});
 }
 function drawFx3D(circ,land,sp01){
- var fx=R3.fx,pr=Math.min(devicePixelRatio||1,1.75),_ec=styleCols()?styleCols()[0]:circ.edge;
- var W=innerWidth,H=innerHeight;
+ var fx=R3.fx,pr=R3.pr,_ec=styleCols()?styleCols()[0]:circ.edge;
+ var W=R3.lockW||innerWidth,H=R3.lockH||innerHeight;
  if(fx.width!==Math.round(W*pr)||fx.height!==Math.round(H*pr)){
   fx.width=Math.round(W*pr);fx.height=Math.round(H*pr)}
  var x=fx.getContext("2d");x.setTransform(pr,0,0,pr,0,0);
@@ -2427,12 +2430,16 @@ function drawRace3D(){
     / la route clignotent ou disparaissent. Resize seulement si la taille
     ou le pixel ratio changent vraiment, et pixel ratio qui ne fait que
     baisser en course, par paliers espaces (chaque changement = un flash). */
- if(++R3.frames%90===0&&R3.ema>24&&R3.pr>1)
-  R3.pr=Math.max(1,R3.pr-(R3.ema>34?.5:.25));
+ /* PR fixe en course : l'adaptatif redimensionnait toutes les 90 images
+    des que l'iPhone ramait, chaque resize efface le buffer = clignotement.
+    Taille verrouillee : la barre Safari (hauteur seule) ne resize plus,
+    seul un vrai changement de largeur/orientation redimensionne. */
+ if(!R3.lockW||Math.abs(W-R3.lockW)>40||(W>H)!==(R3.lockW>R3.lockH)){R3.lockW=W;R3.lockH=H}
+ W=R3.lockW;H=R3.lockH;land=W>H||document.body.classList.contains("lf-cockpit");
  var sizeKey=W+"x"+H+"@"+R3.pr;
  if(R3.sizeKey!==sizeKey){R3.sizeKey=sizeKey;R3.resizes=(R3.resizes||0)+1;
   if(ctx.r.getPixelRatio()!==R3.pr)ctx.r.setPixelRatio(R3.pr);
-  ctx.r.setSize(W,H,false)}
+  if(raceCv.width!==Math.round(W*R3.pr)||raceCv.height!==Math.round(H*R3.pr))ctx.r.setSize(W,H,false)}
  ctx.r.setScissorTest(false);
  var cam=R3.cam;cam.aspect=W/H;cam.fov=R.fov;
  var jumpH=R.jump>0?Math.sin(Math.min(1,1-R.jump)*Math.PI):0;
@@ -2466,7 +2473,7 @@ function drawRace3D(){
   S.ground.row(i,cx-95,cy-.3,cx+95,cy-.3,z,alt?cGround:cGround2,alt?cGround:cGround2);
   S.road.row(i,cx-7,cy,cx+7,cy,z,alt?cRoad:cRoad2,alt?cRoad:cRoad2);
   var inn=3.2*u,out=7+2.2*u;
-  S.island.row(i,cx-inn,cy+.11,cx+inn,cy+.11,z,cIsland,cIsland);
+  S.island.row(i,cx-inn,cy+.18,cx+inn,cy+.18,z,cIsland,cIsland);
   [-1,1].forEach(function(sd){
    var dx=f?window.__FORK50.slalom(f,sd,wz,u)*.45:0;
    var btype=f?f.types[sd<0?0:1]:null;
@@ -2475,12 +2482,12 @@ function drawRace3D(){
    var tint=btype?(R3.colCache[circ.id+"t"+btype]||
     (R3.colCache[circ.id+"t"+btype]=cRoad.clone().lerp(col,.16))):cRoad;
    var br=sd<0?S.brL:S.brR,bd=sd<0?S.bdL:S.bdR,eg=sd<0?S.edgeL:S.edgeR;
-   br.row(i,cx+sd*inn+dx,cy+.06,cx+sd*out+dx,cy+.06,z,
+   br.row(i,cx+sd*inn+dx,cy+.1,cx+sd*out+dx,cy+.1,z,
     u>.01?tint:cRoad,u>.01?tint:cRoad);
    var cen=sd*(inn+out)/2+dx,dashOn=(Math.floor(wz/2)&3)<2&&u>.25;
-   bd.row(i,cx+cen-.14,cy+.16,cx+cen+.14,cy+.16,z,
+   bd.row(i,cx+cen-.14,cy+.24,cx+cen+.14,cy+.24,z,
     dashOn?cWhite:tint,dashOn?cWhite:tint);
-   eg.row(i,cx+sd*(out-.16)+dx,cy+.13,cx+sd*(out+.16)+dx,cy+.13,z,
+   eg.row(i,cx+sd*(out-.16)+dx,cy+.2,cx+sd*(out+.16)+dx,cy+.2,z,
     u>.01?col:cEdge,u>.01?col:cEdge);
    var wi=sd<0?S.wallLi:S.wallRi,wo=sd<0?S.wallLo:S.wallRo,
        rli=sd<0?S.railLi:S.railRi,rlo=sd<0?S.railLo:S.railRo;
@@ -2490,7 +2497,7 @@ function drawRace3D(){
    rli.row(i,cx+sd*inn+dx,cy+wh,cx+sd*inn+dx,cy+wh+(u>.12?.42:0),z,col,col);
    rlo.row(i,cx+sd*out+dx,cy+wh,cx+sd*out+dx,cy+wh+(u>.12?.42:0),z,col,col)});
   var dashC=(Math.floor(wz/2)&3)<2&&u<.25?cWhite:cRoad;
-  S.dash.row(i,cx-.15,cy+.09,cx+.15,cy+.09,z,dashC,dashC)}
+  S.dash.row(i,cx-.15,cy+.14,cx+.15,cy+.14,z,dashC,dashC)}
  for(var sk in S)S[sk].done();
  decorStream3D(circ);
  /* cristaux + mines */
@@ -2585,7 +2592,7 @@ function drawRace3D(){
  window.__decorV50={id:circ.id,kind:circ.kind,dist:dist,speed:R.speed,photo:false};
  window.__camV50={fov:Math.round(R.fov*10)/10,camH:land?1.28:3.45,
   camBack:land?-.7:8.8,sp01:sp01};
- window.__race3dDebug={three:true,scene:true,ver:"v54",player:sel,circ:circ.id,kind:circ.kind,track:R.trackInfo||null,tunnel:!!R.tunnel,wing:extra.custom.aileron,
+ window.__race3dDebug={three:true,scene:true,ver:"v55",player:sel,circ:circ.id,kind:circ.kind,track:R.trackInfo||null,tunnel:!!R.tunnel,wing:extra.custom.aileron,
   dist:Math.round(dist),land:land,pr:R3.pr,resizes:R3.resizes||0,emaMs:Math.round(R3.ema*10)/10,
   calls:ctx.r.info.render.calls,triangles:ctx.r.info.render.triangles};
 }

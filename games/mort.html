@@ -441,7 +441,7 @@ scene.fog=new THREE.Fog(0x07030f,60,380);
 scene.add(new THREE.HemisphereLight(0xbfe6ff,0x1a0a2e,.8));
 var dir=new THREE.DirectionalLight(0xffffff,1.15);dir.position.set(6,12,4);scene.add(dir);
 var neon=new THREE.PointLight(0x00e5ff,1.1,70);neon.position.set(0,5,2);scene.add(neon);
-var cam=new THREE.PerspectiveCamera(62,1,.5,520);
+var cam=new THREE.PerspectiveCamera(62,1,1.1,450);
 
 /* Rubans préalloués, comme stripR de Street v27 */
 function strip(n,off){var g=new THREE.BufferGeometry();
@@ -523,12 +523,15 @@ setCircuit(circ);
 function curveX(z){return Math.sin(z*.006+seed)*7+Math.sin(z*.0017+seed*2)*11}
 function hillY(z){return Math.sin(z*.004+seed)*2.2}
 var sizeKey='',resizeCount=0;
-function ensureSize(){var pr=Math.min(devicePixelRatio||1,1.75);
- var k=innerWidth+'x'+innerHeight+'@'+pr;
+var lockW=0,lockH=0;
+function ensureSize(){var pr=Math.min(devicePixelRatio||1,1.5);
+ /* taille verrouillee : barre Safari (hauteur seule) ne resize plus */
+ if(!lockW||Math.abs(innerWidth-lockW)>40||(innerWidth>innerHeight)!==(lockW>lockH)){lockW=innerWidth;lockH=innerHeight}
+ var k=lockW+'x'+lockH+'@'+pr;
  if(k!==sizeKey){sizeKey=k;resizeCount++;
   renderer.setPixelRatio(pr);
-  renderer.setSize(innerWidth,innerHeight,false);
-  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}}
+  renderer.setSize(lockW,lockH,false);
+  cam.aspect=lockW/lockH;cam.updateProjectionMatrix()}}
 addEventListener('resize',ensureSize);
 addEventListener('orientationchange',function(){setTimeout(ensureSize,60)});
 ensureSize();
@@ -550,11 +553,11 @@ function frame(dt,now){
   col.copy(roadC);if(alt)col.offsetHSL(0,0,.035);
   strips.ground.row(i,cx-90,cy-.25,cx+90,cy-.25,z,groundC);
   strips.road.row(i,cx-ROAD_HALF,cy,cx+ROAD_HALF,cy,z,col);
-  strips.edgeL.row(i,cx-ROAD_HALF-.35,cy+.06,cx-ROAD_HALF,cy+.06,z,edgeC);
-  strips.edgeR.row(i,cx+ROAD_HALF,cy+.06,cx+ROAD_HALF+.35,cy+.06,z,edgeC);
+  strips.edgeL.row(i,cx-ROAD_HALF-.35,cy+.12,cx-ROAD_HALF,cy+.12,z,edgeC);
+  strips.edgeR.row(i,cx+ROAD_HALF,cy+.12,cx+ROAD_HALF+.35,cy+.12,z,edgeC);
   var dc=alt?dashC:roadC;
-  strips.dashL.row(i,cx-1.95,cy+.05,cx-1.75,cy+.05,z,dc);
-  strips.dashR.row(i,cx+1.75,cy+.05,cx+1.95,cy+.05,z,dc);
+  strips.dashL.row(i,cx-1.95,cy+.1,cx-1.75,cy+.1,z,dc);
+  strips.dashR.row(i,cx+1.75,cy+.1,cx+1.95,cy+.1,z,dc);
  }
  for(var k in strips)strips[k].done();
  /* Décors recyclés par segment, kind du circuit */

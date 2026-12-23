@@ -838,11 +838,11 @@ function initPerso3d(st){
     if(stage0&&!stage0.querySelector('.lfos-stagefail'))
      stage0.appendChild(el('p','lfos-stagefail','Aperçu 3D indisponible, réglages toujours utilisables.'));
     return}
-   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;
    renderer.toneMappingExposure=1.12;
    var scene=new T.Scene();scene.fog=new T.Fog(0x07030f,9,18);
-   var camera=new T.PerspectiveCamera(38,1,.1,50);
+   var camera=new T.PerspectiveCamera(38,1,.5,30);
    camera.position.set(5.4,2.7,5.8);camera.lookAt(0,.55,0);
    scene.add(new T.HemisphereLight(0xd8ccff,0x12081f,1.15));
    var key=new T.DirectionalLight(0xffffff,1.7);key.position.set(4,7,3);scene.add(key);
@@ -885,7 +885,8 @@ function initPerso3d(st){
   function frame(t){perso3d.raf=0;
    if(!document.contains(persoCanvas)||root.hidden)return;
    var w=persoCanvas.clientWidth,h=persoCanvas.clientHeight;
-   if(w&&h&&(w!==perso3d.w||h!==perso3d.h)){perso3d.w=w;perso3d.h=h;
+   /* ignore les micro-variations de layout (<=2px) : resize = image effacee */
+   if(w&&h&&(Math.abs(w-perso3d.w)>2||Math.abs(h-perso3d.h)>2)){perso3d.w=w;perso3d.h=h;
     perso3d.renderer.setSize(w,h,false);perso3d.camera.aspect=w/h;
     perso3d.camera.updateProjectionMatrix()}
    var dt=perso3d.last?Math.min(.25,(t-perso3d.last)/1000):0;perso3d.last=t;
