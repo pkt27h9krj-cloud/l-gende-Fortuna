@@ -10,7 +10,6 @@ var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
  ['championnat','🏆','Championnat','Rivaux, classement, saison, trophées','#ffd94d'],
- ['mort','☠️','Course de la Mort','Sans freins, trafic de face, mise et frôlements','#ff2244'],
  ['flammes','🔥','La Guerre des Flammes','Audio spatial, 26 armes','#ff7a1a'],
  ['casino','🎰','FORTUNA','Casino isolé, 38 jeux, 3 000 jetons gratuits par jour','#ffd94d'],
  ['anneau','💍','L’Anneau Noir','Aventure audio, 10 chapitres','#8b5cf6'],
@@ -230,18 +229,17 @@ function showTrophees(){screen.innerHTML='';var w=winTitle('🏆 Trophées de l�
  backRow(w);finishWin(w)}
 function showCadeaux(){if(window.LFRecompenses){
   LFRecompenses.show(screen,{say:say,refresh:function(){showCadeaux()},
-   back:function(){showDesk()}});lastApp='cadeaux';tick();return}
+   back:function(){showDesk()},openStreet:function(){openApp(appById('street'))}});lastApp='cadeaux';tick();return}
  screen.innerHTML='';var w=winTitle('🎁 Cadeaux');
  card(w,'Module cadeaux en chargement, reviens dans un instant.');backRow(w);finishWin(w)}
-var CARS='Vortex GT-Ra|Aurora S9|Kobra Venin|Zephyr Aile|Onyx Foudre|Soleil V12|Volt Citadine|Volt Familiale X|Flèche F1 Azur|Flèche F1 Rouge|Flèche F1 Nuit|Puma RS Violet|Lynx Sport|Sakura Turbo|Ronin Drift|Kaiju GT|Bison V8|Mustangue Libre|Tonnerre Hemi-X|Comète Huayra-X|Phantom P1-X|Éclair Nevera-X|Horizon Bleu|Aventis Soleil|GT Le Mans-X|Spectre Néon S15-X (secrète)|Spectre Impérial X (exclusive cadeaux)'.split('|');
+var CARS='Vortex GT-Ra|Aurora S9|Kobra Venin|Zephyr Aile|Onyx Foudre|Soleil V12|Volt Citadine|Volt Familiale X|Flèche F1 Azur|Flèche F1 Rouge|Flèche F1 Nuit|Puma RS Violet|Lynx Sport|Sakura Turbo|Ronin Drift|Kaiju GT|Bison V8|Mustangue Libre|Tonnerre Hemi-X|Comète Huayra-X|Phantom P1-X|Éclair Nevera-X|Horizon Bleu|Aventis Soleil|GT Le Mans-X|Spectre Néon S15-X (secrète)|Spectre Impérial X'.split('|');
 var CHAPS=['L’appartement','Le bar Le Phare','Les égouts','L’immeuble abandonné','Le marché noir','La fonderie','L’hôpital abandonné','Le toit','La galerie du Collectionneur','L’Anneau Noir'];
-function ownedCars(sr){var out;
- if(Array.isArray(sr.o))out=sr.o.filter(function(v,i,a){return a.indexOf(v)===i&&v>=0&&v<26});
- else if(sr.o&&typeof sr.o==='object')out=Object.keys(sr.o).map(Number).filter(function(v){return v>=0&&v<26});
+function ownedCars(sr){var out,rec=rd('lf_recompenses_v1',{});
+ if(Array.isArray(sr.o))out=sr.o.filter(function(v,i,a){return a.indexOf(v)===i&&v>=0&&(v<26||(v===26&&rec.exclusiveCar))});
+ else if(sr.o&&typeof sr.o==='object')out=Object.keys(sr.o).map(Number).filter(function(v){return v>=0&&(v<26||(v===26&&rec.exclusiveCar))});
  else out=[];
- try{var rec=JSON.parse(localStorage.getItem('lf_recompenses_v1')||'{}');
-  if(rec&&rec.exclusiveCar)out.push(26)}catch(e){}
- return out}
+ if(rec&&rec.exclusiveCar&&out.indexOf(26)<0)out.push(26);
+ return out.sort(function(a,b){return a-b})}
 function showInventaire(){screen.innerHTML='';var w=winTitle('🎒 Inventaire du souverain');
  var sr=rd('f1save',{}),rec=rd('lf_recompenses_v1',{}),
      echo=rd('echo_pr',{}),an=rd('anneau_save',{}),av=avatar();
@@ -251,7 +249,7 @@ function showInventaire(){screen.innerHTML='';var w=winTitle('🎒 Inventaire du
   num((rec.packCredits||{}).rare||0)+', légendaire '+num((rec.packCredits||{}).legendaire||0)+
   '<br>🎰 Casino isolé : aucun jeton ici, aucun transfert possible<br>🏆 '+
   num(localStorage.getItem('sr_champ_pts')||0)+' points de championnat');
- card(w,'🏎️ <b>'+cars.length+' voitures possédées sur 27</b>'+(cars.length?
+ card(w,'🏎️ <b>'+cars.length+' voitures possédées</b>'+(cars.length?
   '<br>'+cars.map(function(i){return escT(CARS[i]||('Voiture '+(i+1)))}).join(', '):
   '<br>Ta première voiture t’attend en concession.'));
  card(w,'🔥 <b>Arsenal des Flammes : 26 armes fictives</b> au Champ de tir'+
@@ -262,8 +260,7 @@ function showInventaire(){screen.innerHTML='';var w=winTitle('🎒 Inventaire du
   '<br>Chapitre 1, L’appartement, t’attend.'));
  card(w,'🎁 <b>Récompenses de l’empire</b><br>'+
   num(rec.gridsPlayed||0)+' grilles jouées · '+num(rec.packsOpened||0)+' packs ouverts'+
-  (rec.exclusiveCar?'<br>🏎️ Voiture exclusive Spectre Impérial X gagnée, introuvable ailleurs.':
-   '<br>🏎️ Voiture exclusive Spectre Impérial X encore cachée dans les cadeaux.'));
+  (rec.exclusiveCar?'<br>🏎️ Voiture exclusive Spectre Impérial X gagnée, pilotable dans Street Racing.':''));
  backRow(w);finishWin(w)}
 function showStats(){screen.innerHTML='';var w=winTitle('📊 Statistiques du souverain');
  var av=avatar(),sr=rd('f1save',{}),ex=rd('sr_extra',{}),st=ex.stats||{},
@@ -386,8 +383,8 @@ var PAINTS=[['origine','Couleur d’origine',0],['#c51218','Rouge course',80],
  ['#eef1f4','Blanc glacier',80],['#15151c','Noir nuit',80]];
 var PAINT0=['#1e8b40','#4bd30d','#ce1e27','#f4d10f','#8d0d10','#083469','#481e25','#841a25','#353535','#4a2326','#6a3639','#531682','#c51218','#c7956e','#480910','#7c161d','#3d3d3d','#3f3f3f','#d16065','#604b3e','#480e14','#47292b','#1f4fd8','#f07d12','#eef1f4','#00ffcc','#12002e'];
 var CAR_ACCENT=['#00e5ff','#ff2bd6','#7cfc00','#ffd94d','#9c6bff','#ff7a1f','#b3ecff','#ffffff','#00b0ff','#ff1744','#263238','#b388ff','#69f0ae','#ff80ab','#40c4ff','#76ff03','#ff6d00','#d50000','#ffd600','#cfd8dc','#82b1ff','#00e5ff','#1f4fd8','#f07d12','#eef1f4','#00ffcc','#ffd94d'];
-var CAR_TYPE=['gt','supercar','hyper','supercar','gt','supercar','truck','suv','f1','f1','f1','gt','coupe','coupe','coupe','coupe','muscle','muscle','coupe','hyper','hyper','hyper','coupe','hyper','hyper','hyper'];
-var CAR_SPD=[320,345,450,340,330,395,270,285,430,440,460,335,310,320,300,330,310,300,320,385,375,390,335,400,380,478];
+var CAR_TYPE=['gt','supercar','hyper','supercar','gt','supercar','truck','suv','f1','f1','f1','gt','coupe','coupe','coupe','coupe','muscle','muscle','coupe','hyper','hyper','hyper','coupe','hyper','hyper','hyper','hyper'];
+var CAR_SPD=[320,345,450,340,330,395,270,285,430,440,460,335,310,320,300,330,310,300,320,385,375,390,335,400,380,478,512];
 var CAR_ACC=[1,1.2,.7,1.1,1.2,1.1,1.7,1.5,1.3,1.25,1.35,1.2,1.4,1.25,1.35,1.6,1.3,1.45,1.4,1.8,1.45,1.35,1.2,1.45,1.4,1.5,1.55];
 var CAR_GRIP=[.35,.45,.25,.38,.55,.42,.22,.30,.50,.48,.46,.55,.50,.48,.58,.52,.36,.30,.54,.44,.46,.54,.52,.50,.50,.60,.62];
 var ENGINE_PARTS=[
@@ -587,6 +584,13 @@ function buildPersoCar(st){
  plate.position.set(-2.5,.48,0);plate.rotation.y=-Math.PI/2;g.add(plate);
  if(st.dmg>0&&!st.repair){for(var i=0;i<5;i++)
   box(.42,.018,.018,mat('#6b7280',.85,.15),-1.1+i*.5,.58+(i%2)*.16,W/2+.03,.45)}
+ if(st.car===26){var gold=mat('#ffd94d',.16,.95,'#ffd94d',1),crysM=mat('#e8fbff',.08,.25,'#bfe6ff',1.1);
+  box(.68,.08,2.45,gold,-2.2,deck+.72,0,-.08);
+  [-1,1].forEach(function(sd){box(.36,.72,.09,dark,-2.1,deck+.34,sd*1.04);
+   box(3.9,.07,.07,gold,0,.22,sd*(W/2+.05));box(1.05,.16,.42,gold,-1.3,.52,sd*(W/2+.08),sd*.22)});
+  [[-1.05,-.72],[-1.05,.72],[.15,-.82],[.15,.82],[1.05,-.62],[1.05,.62]].forEach(function(q,k){
+   var cr=new T.Mesh(new T.OctahedronGeometry(.19),k%2?crysM:gold);
+   cr.scale.set(.72,1.65,.72);cr.position.set(q[0],.92,q[1]);cr.rotation.x=(q[1]>0?-1:1)*.28;g.add(cr)})}
  var glow=new T.Mesh(new T.PlaneGeometry(5.1,2.55),
   new T.MeshBasicMaterial({color:new T.Color(st.neon),transparent:true,opacity:.12,
    blending:T.AdditiveBlending,depthWrite:false}));
@@ -719,8 +723,8 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
     say(b.dmg?'Réparation en aperçu, '+num(b.dmg*2)+' cristaux':'Voiture déjà propre');
     showPerso('repair-yes')});
   body.appendChild(row('🏎️ Concession Street Racing',
-   changes.length?'Aperçu non appliqué gardé ici · acheter et admirer les 26 voitures de concession en 3D, exclusive cadeaux introuvable ici':
-   'Acheter et admirer les 26 voitures de concession en 3D, exclusive cadeaux introuvable ici',function(){openApp(appById('street'))}));
+   changes.length?'Aperçu non appliqué gardé ici · acheter et admirer les voitures de concession en 3D':
+   'Acheter et admirer les voitures de concession en 3D',function(){openApp(appById('street'))}));
  }
  if(persoTab==='couleurs'){
   pHead(body,'Peinture de carrosserie','Visible en aperçu, en concession, à l’accueil Street et en course. Retour à l’origine gratuit.');
@@ -929,6 +933,13 @@ function sync(){if(sessionStorage.getItem('lfos_off')==='1'){root.hidden=true;re
    var a=appById(lastApp);if(a)fly(fullRect(),iconRect(lastApp),a,true)}}}
 ['player','profil','home'].forEach(function(id){var e=document.getElementById(id);
  if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['hidden']})});
+/* Avant le gain, le nom/modèle exclusif n'apparaît nulle part, trophée Profil compris. */
+try{if(typeof pfTrophies==='function'){var _pfTrophies=pfTrophies;
+ window.pfTrophies=function(){var rec=rd('lf_recompenses_v1',{});
+  return _pfTrophies().map(function(t){
+   if(!rec.exclusiveCar&&/Spectre Impérial/.test(t[1]))
+    return [t[0],'Trophée légendaire caché','Gagner la voiture exclusive dans les cadeaux, introuvable ailleurs',false,'pas encore gagnée'];
+   return t})}}}catch(e){}
 window.__lfos={ready:true,apps:APPS.length,showDesk:showDesk,showLock:showLock,
  anim:!RM,shake:shake,fly:fly,perso:function(){return{base:persoBase,draft:persoDraft,
  cost:persoBase?persoCost():0,changes:persoBase?persoChanges():[],tab:persoTab,

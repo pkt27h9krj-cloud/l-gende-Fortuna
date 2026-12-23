@@ -76,6 +76,7 @@ button:active{transform:scale(.97)}
   <button class="big" id="start">🏁 Partir, sans freins</button>
   <button class="ghost" id="refill" hidden>💎 Recharge gratuite de 200 cristaux</button>
   <button class="ghost" id="helpBtn">❓ Comment jouer, sons et équité</button>
+   <button class="ghost" id="backStreet" aria-label="Retour à Street Racing">🏎️ Retour à Street Racing</button>
   <p id="help" hidden>Doigt sur l’écran pour diriger, ou boutons gauche, centre, droite.
    VoiceOver annonce la voiture la plus proche et sa voie. Vraie 3D Three.js :
    route courbée, décors des 17 circuits de Street Racing, voitures 3D de face
@@ -307,6 +308,7 @@ $('again').addEventListener('click',function(){$('over').hidden=true;
  $('menu').hidden=false;renderBets();menuInfo();$('start').focus()});
 $('refill').addEventListener('click',function(){save.c+=200;persist();
  bet=50;renderBets();menuInfo();say('Recharge gratuite : 200 cristaux fictifs ajoutés.')});
+$('backStreet').addEventListener('click',function(){location.href='street.html?v=20261223v41'});
 $('helpBtn').addEventListener('click',function(){var h=$('help');
  h.hidden=!h.hidden;$('helpBtn').setAttribute('aria-expanded',h.hidden?'false':'true')});
 document.addEventListener('visibilitychange',function(){
