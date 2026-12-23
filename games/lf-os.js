@@ -99,6 +99,12 @@ var css=document.createElement('style');css.textContent=
 '@media (max-width:430px){.lfos-stage{height:300px}.lfos-opt{padding:12px 11px}.lfos-opt strong{font-size:15px}.lfos-stagebar,.lfos-applybtns{grid-template-columns:1fr 1fr}.lfos-optgrid4{grid-template-columns:1fr 1fr}}'+
 '.lfos-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.lfos-chip{padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid #ffffff2e;font-weight:900;font-size:15px}.lfos-chip b{color:#ffe9a8}.lfos-perf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.lfos-perf div{padding:11px 8px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid #ffffff2a;text-align:center;font-weight:900;font-size:15px}.lfos-perf small{display:block;color:#cfc6ea;font-size:12px;margin-top:2px}.lfos-rpm{position:absolute;top:14px;right:14px;padding:7px 12px;border-radius:999px;background:#12081fd9;color:#7cfc00;font-weight:1000;font-size:14px;border:1px solid #7cfc0066}'+
 '.lfos-throttle{position:absolute;right:12px;top:62px;bottom:78px;width:56px;border-radius:28px;background:rgba(8,3,20,.72);border:2px solid #ffd94d88;touch-action:none;z-index:3;box-shadow:0 12px 30px #000a}.lfos-throttle-fill{position:absolute;left:7px;right:7px;bottom:7px;border-radius:20px;background:linear-gradient(180deg,#ff2bd6,#ff7a1f 55%,#ffd94d);height:8%}.lfos-throttle-thumb{position:absolute;left:4px;right:4px;height:46px;border-radius:23px;background:linear-gradient(180deg,#fff,#ffd94d);color:#1c0b3d;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:1000;bottom:4%;box-shadow:0 8px 20px #000a}.lfos-throttle-lab{position:absolute;left:0;right:0;top:-30px;text-align:center;font-size:13px;font-weight:1000;color:#ffe9a8;text-shadow:0 2px 8px #000}'+
+'.lfos-carbar{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;margin:10px 0}'+
+'.lfos-carnav{min-height:72px;border-radius:50%;border:2px solid #ffd94d88;background:rgba(28,11,61,.92);color:#fff;font-size:38px;font-weight:1000;cursor:pointer;box-shadow:0 12px 30px #000a}.lfos-carnav:active{transform:scale(.93)}'+
+'.lfos-carpos{text-align:center;font-weight:1000;color:#ffe9a8;font-size:17px}.lfos-carpos small{display:block;color:#cfc6ea;font-size:13px;margin-top:2px}'+
+'.lfos-customize{display:block;width:100%;min-height:78px;margin:14px 0 10px;border:2px solid #ffd94d;border-radius:24px;background:linear-gradient(135deg,#ff2bd6,#7c3aed 55%,#1c0b3d);color:#fff;font-size:24px;font-weight:1000;cursor:pointer;box-shadow:0 18px 44px #000a}.lfos-customize:active{transform:scale(.98)}'+
+'.lfos-listen{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.lfos-listen .lfos-opt{min-height:62px;justify-content:center;text-align:center;padding:10px 6px}.lfos-listen small{display:none}.lfos-listen .lfos-check{position:absolute}'+
+'.lfos-tabs4{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.lfos-tabs4 .lfos-opt{justify-content:center;padding:10px 4px}.lfos-tabs4 .lfos-opt strong{font-size:13px;white-space:nowrap}.lfos-tabs4 .lfos-check{display:none}'+
 '.lfos-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}';
 document.head.appendChild(css);
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -412,7 +418,9 @@ var ENGINE_PARTS=[
  ['rupteur','🚦 Rupteur','Limite de régime',[
   ['Origine','Limite du moteur',0],['+300 tours','Plus d’allonge',140],
   ['+600 tours','Allonge maximale',320]]]];
-var persoBase=null,persoDraft=null,persoTab='moteur',persoCompare='apres';
+var persoBase=null,persoDraft=null,persoTab='esthetique',persoCompare='apres';
+var persoScreen='accueil',persoNavFn=null;
+function persoEngineView(){return persoScreen==='menu'&&persoTab!=='esthetique'}
 var persoView={rpm:800,gaz:.08,phase:0,part:'',until:0,manual:0,held:false},persoEngineAnim=null,persoThrottleTimer=null,persoRpmTimer=null,persoReleaseTimer=null,persoReleaseTimeout=null;
 var persoSpin=true,persoAngle=-.85,persoTilt=0,perso3d=null,persoCanvas=null;
 var persoListenKind=null;
@@ -541,7 +549,7 @@ function testPersoEngine(kind,status){
 
 function rpmLoop(){if(persoRpmTimer)return;var last=Date.now();
  persoRpmTimer=setInterval(function(){var now=Date.now(),dt=Math.min(.3,(now-last)/1000);last=now;
-  if(!persoDraft||persoTab==='garage')return;
+  if(!persoDraft||!persoEngineView())return;
   updateRpm(dt);
   var elx=document.querySelector('.lfos-rpm');
   if(elx){var rv=Math.round(persoView.rpm/10)*10+' tr/min';if(elx.textContent!==rv)elx.textContent=rv}},90)}
@@ -562,7 +570,7 @@ function throttleSound(){
   if(!persoAudio||!window.LFMoteurCalcule)return;unlockPersoAudio();
   persoThrottleTimer=setInterval(function(){
    var idle=ENGINE_INFO[activeKind()][2];
-   if(!persoDraft||persoTab==='garage'||(persoView.manual<=.01&&!persoView.held&&persoView.rpm<=idle+90&&!persoListenKind)){
+   if(!persoDraft||!persoEngineView()||(persoView.manual<=.01&&!persoView.held&&persoView.rpm<=idle+90&&!persoListenKind)){
     clearInterval(persoThrottleTimer);persoThrottleTimer=null;
     if(window.LFMoteurCalcule)LFMoteurCalcule.stop();return}
    /* gaz coupé mais régime haut = pétarades, inertie du volant moteur */
@@ -582,7 +590,7 @@ function releaseThrottle(){persoView.held=false;
   throttlePaint();if(persoView.manual<=0){clearInterval(persoReleaseTimer);persoReleaseTimer=null}},50)}
 
 function persoStage(parent,st,sr){
- var engine=persoTab!=='garage';
+ var engine=persoEngineView();
  if(engine&&persoListenKind){st=cloneState(st);st.listenKind=persoListenKind}
  var info=ENGINE_INFO[engineKind(st)];
  var stage=el('section','lfos-stage');
@@ -605,6 +613,10 @@ function persoStage(parent,st,sr){
   stage.appendChild(th);setTimeout(throttlePaint,0);rpmLoop()}
  var name=el('div','lfos-stagename');name.innerHTML='<strong>'+escT(CARS[st.car])+'</strong><span>'+
   (engine?escT(info[0])+(persoListenKind?' · 🎧 écoute libre':'')+' · 🔊 synthèse calculée':escT(paintName(st.peinture))+' · plaque '+escT(st.plaque))+'</span>';stage.appendChild(name);
+ if(persoScreen==='accueil'&&persoNavFn){var sx=null;
+  stage.addEventListener('pointerdown',function(e){sx=e.clientX});
+  stage.addEventListener('pointerup',function(e){if(sx==null)return;
+   var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>60)persoNavFn(dx<0?1:-1)})}
  parent.appendChild(stage);
  var bar=el('div','lfos-stagebar');
  if(engine){
@@ -618,7 +630,7 @@ function persoStage(parent,st,sr){
   pBtn(bar,'spin',persoSpin?'⏸️ Arrêter la rotation':'🔄 Tourner la voiture','Glisse ton doigt',false,function(){persoSpin=!persoSpin;
    say(persoSpin?'Rotation relancée':'Rotation arrêtée');showPerso('spin')});
  }
- parent.appendChild(bar);
+ if(persoScreen!=='accueil')parent.appendChild(bar);
  requestAnimationFrame(function(){initPerso3d(st)});
 }
 function disposeGroup(g){if(!g)return;g.traverse(function(o){
@@ -838,12 +850,12 @@ function initPerso3d(st){
    persoCanvas.addEventListener('pointerup',function(){dragX=null;dragY=null});
    persoCanvas.addEventListener('pointercancel',function(){dragX=null;dragY=null});
   }
-  var key=persoTab+'|'+JSON.stringify(st);
+  var key=persoScreen+'|'+persoTab+'|'+JSON.stringify(st);
   if(perso3d.key!==key){perso3d.key=key;
    while(perso3d.holder.children.length){var old=perso3d.holder.children[0];
     perso3d.holder.remove(old);disposeGroup(old)}
-   persoEngineAnim=null;perso3d.holder.add(persoTab==='garage'?buildPersoCar(st):buildPersoEngine(st));
-   var big=persoTab!=='garage'&&ENGINE_INFO[engineKind(st)][1]>=16;
+   persoEngineAnim=null;perso3d.holder.add(persoEngineView()?buildPersoEngine(st):buildPersoCar(st));
+   var big=persoEngineView()&&ENGINE_INFO[engineKind(st)][1]>=16;
    perso3d.holder.scale.set(big?.8:1,big?.8:1,big?.8:1);
    perso3d.camera.position.set(big?6.4:5.4,big?3.4:2.7,big?7:5.8);perso3d.camera.lookAt(0,.55,0);
    perso3d.ring.material.color.set(st.neon);perso3d.rim.color.set(st.neon)}
@@ -856,9 +868,9 @@ function initPerso3d(st){
     perso3d.camera.updateProjectionMatrix()}
    var dt=perso3d.last?Math.min(.25,(t-perso3d.last)/1000):0;perso3d.last=t;
    if(persoSpin&&!RM)persoAngle+=dt*.55;
-   perso3d.holder.rotation.y=persoAngle;perso3d.holder.rotation.x=persoTab==='garage'?0:persoTilt;
+   perso3d.holder.rotation.y=persoAngle;perso3d.holder.rotation.x=persoEngineView()?persoTilt:0;
    perso3d.holder.position.y=Math.sin(t*.0016)*.025;
-   if(persoEngineAnim&&persoTab!=='garage'){
+   if(persoEngineAnim&&persoEngineView()){
     updateRpm(dt);
     var rev=Math.min(9,.8+persoView.rpm/850);persoView.phase+=dt*rev*Math.PI*2;
     var amp=.13+.1*persoView.gaz;
@@ -930,6 +942,53 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
  chips.innerHTML='<span class="lfos-chip">💎 <b>'+num(sr.c)+'</b></span><span class="lfos-chip">🏎️ '+cars.length+'/27</span><span class="lfos-chip">⚙️ '+escT(info[0])+'</span>';
  chips.setAttribute('aria-label',num(sr.c)+' cristaux, '+cars.length+' voitures sur 27, moteur '+info[0]);
  w.appendChild(chips);
+ function navCar(dir){var i=cars.indexOf(d.car);if(i<0)i=0;
+  var ni=cars[(i+dir+cars.length)%cars.length];d.car=ni;persoListenKind=null;
+  persoCompare='apres';persoView.manual=0;d.moteur=moteurForCar(ex,ni);
+  b.moteur=cloneState(d.moteur);persoView.rpm=ENGINE_INFO[engineKind(d)][2];
+  try{localStorage.setItem('f1mode',String(ni))}catch(e){}
+  say(CARS[ni]+', voiture '+(cars.indexOf(ni)+1)+' sur '+cars.length+
+   ', moteur '+ENGINE_INFO[engineKind(d)][0]+', '+persoStats(d).spd+' kilomètres-heure');
+  showPerso(dir>0?'car-next':'car-prev')}
+ persoNavFn=navCar;
+ if(persoScreen==='accueil'){
+  persoStage(w,shown,sr);
+  var carbar=el('div','lfos-carbar');
+  var prev=el('button','lfos-carnav','‹');prev.dataset.focus='car-prev';
+  prev.setAttribute('aria-label','Voiture précédente');prev.addEventListener('click',function(){navCar(-1)});
+  var pos=el('div','lfos-carpos');pos.innerHTML=(cars.indexOf(d.car)+1)+' / '+cars.length+
+   '<small>glisse sur la voiture</small>';
+  pos.setAttribute('aria-label','Voiture '+(cars.indexOf(d.car)+1)+' sur '+cars.length);
+  var next=el('button','lfos-carnav','›');next.dataset.focus='car-next';
+  next.setAttribute('aria-label','Voiture suivante');next.addEventListener('click',function(){navCar(1)});
+  carbar.appendChild(prev);carbar.appendChild(pos);carbar.appendChild(next);w.appendChild(carbar);
+  var perf0=el('div','lfos-perf');
+  perf0.innerHTML='<div>🏎️ '+ds.spd+' km/h<small>vitesse</small></div>'+
+   '<div>🚀 '+(ds.accPct>=0?'+':'')+ds.accPct+'%<small>accélération</small></div>'+
+   '<div>🛞 '+(ds.gripPct>=0?'+':'')+ds.gripPct+'%<small>adhérence</small></div>';
+  perf0.setAttribute('aria-label','Performances : vitesse '+ds.spd+
+   ' kilomètres-heure, accélération plus '+ds.accPct+' pour cent, adhérence plus '+ds.gripPct+' pour cent');
+  w.appendChild(perf0);
+  var cust=el('button','lfos-customize','🎨 Personnaliser');cust.dataset.focus='customize';
+  cust.setAttribute('aria-label','Personnaliser '+CARS[d.car]);
+  cust.addEventListener('click',function(){persoScreen='menu';persoTab='esthetique';
+   say('Personnaliser '+CARS[d.car]+'. Esthétique');showPerso('tab-esthetique')});
+  w.appendChild(cust);
+  w.appendChild(row('🏠 Bureau','',function(){stopPersoEngine(false);
+   persoView.manual=0;showDesk()}));
+  screen.appendChild(w);
+  var f0=focusKey?w.querySelector('[data-focus="'+focusKey+'"]'):null;
+  if(f0)f0.focus();else{var h0=w.querySelector('h2');h0.tabIndex=-1;h0.focus()}
+  return}
+ var tabs=el('div','lfos-tabs lfos-tabs4');tabs.setAttribute('role','group');
+ tabs.setAttribute('aria-label','Catégories de personnalisation');
+ [['esthetique','🎨 Esthétique'],['moteur','⚙️ Moteur'],['ecoute','🎧 Écoute'],['pieces','🔧 Pièces']].forEach(function(t){
+  pBtn(tabs,'tab-'+t[0],t[1],persoTab===t[0]?'Catégorie affichée, choisie':'Afficher cette catégorie',
+   persoTab===t[0],function(){persoTab=t[0];
+    if(t[0]==='esthetique'){stopPersoEngine(false);persoListenKind=null}
+    if(t[0]==='moteur'||t[0]==='ecoute')persoSpin=false;
+    say(t[1].replace(/^[^ ]+ /,'')+', catégorie choisie');showPerso('tab-'+t[0])})});
+ w.appendChild(tabs);
  persoStage(w,shown,sr);
  var perf=el('div','lfos-perf');
  perf.innerHTML='<div>🏎️ '+bs.spd+' → '+ds.spd+' km/h<small>'+(ds.spd-bs.spd>=0?'+':'')+(ds.spd-bs.spd)+' km/h</small></div>'+
@@ -955,23 +1014,9 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
  apply.appendChild(ab);
  if(changes.length){var ul=el('ul','lfos-changes');
   changes.forEach(function(c){ul.appendChild(el('li','',c))});apply.appendChild(ul)}
- if(persoTab==='garage')w.appendChild(apply);
- var tabs=el('div','lfos-tabs');tabs.setAttribute('role','group');
- tabs.setAttribute('aria-label','Sections de personnalisation');
- [['garage','🏎️ Garage'],['moteur','⚙️ Moteur'],['pieces','🔧 Pièces']].forEach(function(t){
-  pBtn(tabs,'tab-'+t[0],t[1],persoTab===t[0]?'Section affichée':'Afficher cette section',
-   persoTab===t[0],function(){persoTab=t[0];if(t[0]==='garage')stopPersoEngine(false);if(t[0]==='moteur')persoSpin=false;
-    say(t[1].replace(/^[^ ]+ /,''));showPerso('tab-'+t[0])})});
- w.appendChild(tabs);
+ if(persoTab==='esthetique')w.appendChild(apply);
  var body=el('section','lfos-pbody');w.appendChild(body);
- if(persoTab==='garage'){
-  pHead(body,'🏎️ Voitures');
-  var grid=el('div','lfos-optgrid');body.appendChild(grid);
-  cars.forEach(function(i){var ei=ENGINE_INFO[CAR_ENGINE[i]];
-   pBtn(grid,'car-'+i,'🏎️ '+CARS[i],CAR_SPD[i]+' km/h · ⚙️ '+ei[0]+(i===b.car?' · actuelle':''),
-   d.car===i,function(){d.car=i;persoListenKind=null;persoCompare='apres';persoView.manual=0;
-    d.moteur=moteurForCar(ex,i);b.moteur=cloneState(d.moteur);persoView.rpm=ENGINE_INFO[engineKind(d)][2];
-    say(CARS[i]+', moteur '+ENGINE_INFO[engineKind(d)][0]+', en aperçu');showPerso('car-'+i)},PAINT0[i])});
+ if(persoTab==='esthetique'){
   pHead(body,'🎨 Peinture');
   var pg=el('div','lfos-optgrid');body.appendChild(pg);
   PAINTS.forEach(function(p){pBtn(pg,'paint-'+p[0],p[1],p[2]?'💎 '+p[2]:'Gratuit',d.peinture===p[0],
@@ -1000,15 +1045,18 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
   lab.appendChild(inp);body.appendChild(lab);
   pBtn(body,'plate-see','👁️ Voir la plaque','Arrière 3D',false,function(){persoCompare='apres';persoAngle=Math.PI-.55;
     say('Plaque '+d.plaque+' en aperçu');showPerso('plate-see')});
+  pHead(body,'🎨 Style circuits');
+  var sg=el('div','lfos-optgrid');body.appendChild(sg);
+  ['Néon','Or','Glace','Feu'].forEach(function(st){pBtn(sg,'style-'+st,'🎨 '+st,'Gratuit',d.style===st,
+   function(){d.style=st;persoCompare='apres';say('Style '+st+' en aperçu');showPerso('style-'+st)})});
   pHead(body,'🛠️ Réparation');
   var rg=el('div','lfos-optgrid');body.appendChild(rg);
   pBtn(rg,'repair-no','🩹 Garder les dégâts',b.dmg+' % · gratuit',!d.repair,function(){d.repair=false;showPerso('repair-no')});
   pBtn(rg,'repair-yes','🛠️ Réparer',b.dmg?'💎 '+num(b.dmg*2):'Déjà propre',d.repair,function(){
    d.repair=true;persoCompare='apres';say(b.dmg?'Réparation en aperçu':'Voiture déjà propre');showPerso('repair-yes')});
-  body.appendChild(row('🏎️ Concession','Acheter des voitures',function(){openApp(appById('street'))}));
  }
  if(persoTab==='moteur'){
-  var status=el('p','lfos-engstatus','🎧 Choisis un moteur · 🔥 gaz à droite · 🔊 synthèse');
+  var status=el('p','lfos-engstatus','⚙️ '+info[0]+' · 🔥 gaz à droite');
   status.setAttribute('aria-live','polite');body.appendChild(status);
   var tg2=el('div','lfos-optgrid');body.appendChild(tg2);
   pBtn(tg2,'gaz-up2','🔥 Monter le gaz','+20 %',false,function(){setThrottle(persoView.manual+.2,true)});
@@ -1016,10 +1064,12 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
   pBtn(tg2,'eng-idle','🔊 Ralenti',info[0],false,function(){testPersoEngine('ralenti',status)});
   pBtn(tg2,'eng-stop','⏹️ Couper','Son et gaz à zéro',false,function(){
    persoView.manual=0;persoListenKind=null;throttlePaint();stopPersoEngine(true);status.textContent='⏹️ Coupé'});
-  pHead(body,'🎧 Écouter tous les moteurs');
-  var lg=el('div','lfos-optgrid lfos-optgrid4');body.appendChild(lg);
+ }
+ if(persoTab==='ecoute'){
+  pHead(body,'🎧 Moteurs');
+  var lg=el('div','lfos-listen');body.appendChild(lg);
   LISTEN_ENGINES.forEach(function(kind){var ei=ENGINE_INFO[kind];
-   pBtn(lg,'listen-'+kind,'🔊 '+ei[0],'Écouter · gaz',activeKind()===kind,function(){
+   pBtn(lg,'listen-'+kind,ei[0],'Écouter, barre de gaz à droite',activeKind()===kind,function(){
     unlockPersoAudio();persoListenKind=kind;persoSpin=false;
     persoView.rpm=Math.max(persoView.rpm,ei[2]);
     say('Écoute libre '+ei[0]+', barre de gaz à droite du moteur');
@@ -1027,6 +1077,9 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
   pBtn(body,'listen-car','🏎️ Moteur de la voiture',ENGINE_INFO[engineKind(d)][0],!persoListenKind,function(){
    unlockPersoAudio();persoListenKind=null;say('Moteur de la voiture, '+ENGINE_INFO[engineKind(d)][0]);
    showPerso('listen-car');setThrottle(Math.max(persoView.manual,.45),false)});
+ }
+ if(persoTab==='pieces'){
+  pHead(body,'🔧 Pièces moteur');
   ENGINE_PARTS.forEach(function(p){var k=p[0];
    pHead(body,p[1]);
    var eg=el('div','lfos-optgrid');body.appendChild(eg);
@@ -1036,8 +1089,7 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
     var gain='+'+PART_SPD[k][lvl]+' km/h · 🚀 +'+PART_ACC[k][lvl]+'%';
     pBtn(eg,'engine-'+k+'-'+lvl,o[0],gain+' · '+(d.moteur[k]===lvl?'installée':price?'💎 '+num(price)+' · acheter et installer':'possédée · installer gratuitement'),
      d.moteur[k]===lvl,function(){buyEnginePart(p,lvl,'engine-'+k+'-'+lvl)})})});
- }
- if(persoTab==='pieces'){
+
   pHead(body,'🔧 Tuning performances');
   TUNE.forEach(function(t,i){pHead(body,'🔧 '+t[0]);
    var tg=el('div','lfos-optgrid lfos-optgrid4');body.appendChild(tg);
@@ -1046,11 +1098,10 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
      i===2?'🛞 +'+lvl*9+'%':'+'+lvl*5+' km/h · 🛞 +'+lvl*4+'%';
     pBtn(tg,'tune-'+i+'-'+lvl,'Niveau '+lvl,gain+' · '+(d.tune[i]===lvl?'installé':price?'💎 '+num(price)+' · acheter et installer':'possédé · installer gratuitement'),
      d.tune[i]===lvl,function(){buyTune(i,lvl,'tune-'+i+'-'+lvl)})})});
-  pHead(body,'🎨 Style circuits');
-  var sg=el('div','lfos-optgrid');body.appendChild(sg);
-  ['Néon','Or','Glace','Feu'].forEach(function(st){pBtn(sg,'style-'+st,'🎨 '+st,'Gratuit',d.style===st,
-   function(){d.style=st;persoCompare='apres';say('Style '+st+' en aperçu');showPerso('style-'+st)})});
  }
+ w.appendChild(row('🏎️ Mes voitures','',function(){stopPersoEngine(false);
+  persoView.manual=0;persoListenKind=null;persoScreen='accueil';
+  say('Mes voitures');showPerso('customize')}));
  w.appendChild(row('🏠 Bureau',changes.length?'Aperçu gardé':'',function(){
   stopPersoEngine(false);persoView.manual=0;showDesk();
   if(changes.length)say('Retour au bureau. Aperçu gardé, rien appliqué')}));
@@ -1093,7 +1144,7 @@ function showChampionnat(){screen.innerHTML='';var w=winTitle('🏆 Championnat'
  w.appendChild(row('🏁 Courir en championnat',
   'Ouvre Street Racing, bouton Championnat',function(){openApp(appById('street'))}));
  w.appendChild(row('🎨 Personnalisation','Préparer ta voiture avant la course',
-  function(){lastApp='perso';showPerso()}));
+  function(){lastApp='perso';persoScreen='accueil';persoTab='esthetique';persoListenKind=null;showPerso()}));
  backRow(w);finishWin(w)}
 function showRadio(){screen.innerHTML='';var w=winTitle('📻 Radio de l’Empire');
  if(!window.LFRadio){w.appendChild(el('p','','Radio en chargement, reviens dans un instant.'))}
@@ -1141,7 +1192,7 @@ function openProfil(toSettings){
    if(v){v.tabIndex=-1;v.scrollIntoView({block:'center'});v.focus()}},350)}
  else{var back=document.getElementById('lfProfileBack');if(back)back.focus()}}
 function openApp(a){if(a[0]!=='perso')stopPersoEngine(false);
- if(a[0]==='perso'){lastApp='perso';return showPerso()}
+ if(a[0]==='perso'){lastApp='perso';persoScreen='accueil';persoTab='esthetique';persoListenKind=null;return showPerso()}
  if(a[0]==='championnat')return showChampionnat();
  if(a[0]==='radio')return showRadio();
  if(a[0]==='evenement')return showEvent();
