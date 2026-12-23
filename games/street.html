@@ -274,10 +274,10 @@ setInterval(()=>{if(!_sayQ.length||Date.now()<_sayBusyUntil)return;
 function wallet(){$("wallet").textContent="💎 "+save.c.toLocaleString("fr-FR")+" · 🏆 "+champ+" pts"+(champ>=100?" · 👑":"");
 $("wallet").setAttribute("aria-label",save.c+" cristaux, "+champ+" points de championnat")}
 function carStats(c){const t=extra.tune,m=extra.moteur||{},elec=[6,7,21].includes(c.i);
- const ms=elec?0:[0,4,9][m.cames||0]+[0,3,7][m.cylindres||0]+[0,2,5][m.echappement||0]+[0,6,13][m.turbo||0]+[0,2,5][m.rupteur||0];
- const ma=elec?1:(1+[0,.035,.075][m.cames||0])*(1+[0,.025,.055][m.cylindres||0])*(1+[0,.06,.13][m.turbo||0]);
- const mg=elec?1:(1-[0,.012,.025][m.turbo||0]);
- return{spd:c.spd+t[0]*8+t[3]*5+ms,acc:c.acc+t[1]+(elec?0:(m.cames||0)+(m.turbo||0)),grip:c.grip+t[2],aero:t[3],
+ const ms=elec?0:[0,4,9][m.cames||0]+[0,3,7][m.cylindres||0]+[0,2,5][m.echappement||0]+[0,2,5][m.rupteur||0];
+ const ma=elec?1:(1+[0,.035,.075][m.cames||0])*(1+[0,.025,.055][m.cylindres||0]);
+ const mg=1;
+ return{spd:c.spd+t[0]*8+t[3]*5+ms,acc:c.acc+t[1]+(elec?0:(m.cames||0)),grip:c.grip+t[2],aero:t[3],
  acc50:(c.acc50||1)*Math.pow(1.13,t[1])*ma,grip50:(c.grip50||.4)*(1+.09*t[2])*(1+.04*t[3])*mg}}
 /* Style de course réel : teinte les bordures/décors des deux rendus (2D et 3D). */
 function styleCols(){return{"Or":["#ffd94d","#ff8c00"],"Glace":["#a0e6ff","#ffffff"],"Feu":["#ff3d00","#ffd94d"]}[extra.style]||null}
@@ -293,14 +293,19 @@ function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudio
    CC0 decoupe en 7 boucles de regime, suit vitesse, 7 rapports et doigt.
    Meme son dans les deux jeux de course, demande du createur. */
 function engineSound(carIdx,speed01,on){if(!AC)return;
- var gaz=(typeof R!=="undefined"&&R&&(R.gas||R.hold))?1:.22;
- /* Boucle reelle de la voiture (original v50) ; le V8 HEMI approuve le
-    2026-12-20 reste sur les voitures HEMI (ENG_CAR hemi). Avant ce
-    correctif, __realEngine n'etait jamais appele : meme V8 pour toutes,
-    electriques et F1 comprises, et 17 boucles d'origine mortes. */
- var hemi=(typeof ENG_CAR!=="undefined"&&ENG_CAR[carIdx]==="hemi");
- if(!on||hemi){if(window.LFMoteurV8){if(LFMoteurV8.setTune)LFMoteurV8.setTune(extra.moteur);LFMoteurV8.drive(AC,speed01,gaz,!!(on&&hemi),Math.min(1,.72*vol/.8))}}
- if(window.__realEngine)window.__realEngine(typeof carIdx==="number"?carIdx:0,speed01,!!(on&&!hemi))}
+ var gaz=(typeof R!=="undefined"&&R&&(R.gas||R.hold))?1:.12;
+ var elec=[6,7,21].includes(carIdx);
+ /* Moteurs calculés gardés (synthèse étiquetée, validés à l'oreille) :
+    chaque voiture thermique a son moteur, pièces atelier appliquées.
+    Électriques : boucle d'origine, aucun moteur calculé. */
+ if(on&&!elec&&window.LFMoteurCalcule){
+   LFMoteurCalcule.drive(AC,carIdx,speed01,gaz,true,Math.min(1,.72*vol/.8),extra.moteur);
+   if(window.__realEngine)window.__realEngine(0,0,false);
+ }else{
+   if(window.LFMoteurCalcule)LFMoteurCalcule.stop();
+   if(window.__realEngine)window.__realEngine(typeof carIdx==="number"?carIdx:0,speed01,!!(on&&elec));
+ }
+ if(window.LFMoteurV8)LFMoteurV8.drive(AC,0,0,false,0)}
 /* Aucun son synthétisé dans Street Racing : pouvoir, collisions, bifurcations
    et missions sont annoncés par VoiceOver + vibrations, jamais par un bip
    fabriqué. Moteur et cristaux restent les vrais enregistrements. */
@@ -1166,7 +1171,7 @@ function step(d){try{var l=save.o.slice().sort(function(a,b){return a-b});
  say(CARS[sel].n+". "+FAMILIES[CARS[sel].f]+", vitesse "+CARS[sel].spd+" kilomètres-heure."+(pw?" Pouvoir "+pw.name+" : "+pw.desc+".":""))}catch(e){}}
 if(prev)prev.onclick=()=>step(-1);if(next)next.onclick=()=>step(1);})();
 </script>
-<script src="../games/lf-moteur-v8.js?v=20261221v25"></script><script src="../games/lf-radio.js?v=20261221v25"></script><script src="../games/lf-tilt.js?v=20261221v25"></script><script>
+<script src="../games/lf-moteur-calcule.js?v=20261223v44"></script><script src="../games/lf-moteur-v8.js?v=20261221v25"></script><script src="../games/lf-radio.js?v=20261221v25"></script><script src="../games/lf-tilt.js?v=20261221v25"></script><script>
 (function(){var rb=document.getElementById('mRadio');if(!rb)return;
 try{window.LFRadio.onChange(function(st){window.__lfRadioOn=!!st.playing;
  if(st.playing){try{if(typeof musicEl!=='undefined'&&musicEl)musicEl.pause()}catch(e){}}
@@ -1608,7 +1613,7 @@ addEventListener("mouseup",function(){if(R)R.hold=false})})();
 function pauseAll(){if(window.__bgPaused)return;window.__bgPaused=true;
  wasPlaying=!!(typeof musicEl!=="undefined"&&musicEl&&!musicEl.paused);
  try{if(typeof musicEl!=="undefined"&&musicEl)musicEl.pause()}catch(e){}
- try{if(window.LFMoteurV8)LFMoteurV8.stop()}catch(e){} try{if(window.__realEngine)window.__realEngine(0,0,false)}catch(e){}
+ try{if(window.LFMoteurV8)LFMoteurV8.stop()}catch(e){} try{if(window.LFMoteurCalcule)LFMoteurCalcule.stop()}catch(e){} try{if(window.__realEngine)window.__realEngine(0,0,false)}catch(e){}
  try{if(window.LFRadio&&LFRadio.pause)LFRadio.pause()}catch(e){}
  try{if(typeof AC!=="undefined"&&AC&&AC.state==="running")AC.suspend()}catch(e){}}
 function resumeAll(){if(!window.__bgPaused)return;window.__bgPaused=false;

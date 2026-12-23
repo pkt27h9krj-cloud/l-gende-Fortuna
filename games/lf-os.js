@@ -388,21 +388,18 @@ var CAR_SPD=[320,345,450,340,330,395,270,285,430,440,460,335,310,320,300,330,310
 var CAR_ACC=[1,1.2,.7,1.1,1.2,1.1,1.7,1.5,1.3,1.25,1.35,1.2,1.4,1.25,1.35,1.6,1.3,1.45,1.4,1.8,1.45,1.35,1.2,1.45,1.4,1.5,1.55];
 var CAR_GRIP=[.35,.45,.25,.38,.55,.42,.22,.30,.50,.48,.46,.55,.50,.48,.58,.52,.36,.30,.54,.44,.46,.54,.52,.50,.50,.60,.62];
 var ENGINE_PARTS=[
- ['cames','⚙️ Arbres à cames','Ralenti, caractère et reprise',[
-  ['Origine','Souple et discret',0],['Sport','Ralenti plus bas, reprise plus franche',220],
-  ['Course','Caractère agressif, haut du compte-tours plus vivant',520]]],
- ['cylindres','🧱 Cylindres et admission','Compression, couple et charge moteur',[
-  ['Origine','Réglage de série',0],['Forgés','Plus de couple, moteur plus plein',260],
-  ['Haute compression','Réponse très franche, charge maximale',620]]],
- ['echappement','🔊 Échappement','Filtre et présence du vrai enregistrement',[
-  ['Origine','Son feutré',0],['Sport','Plus clair et plus présent',160],
-  ['Ligne libre','Très ouvert, aigus libérés, aucun son fabriqué',380]]],
- ['turbo','🌀 Turbo','Pression et performances, sans faux flutter',[
-  ['Sans turbo','Moteur atmosphérique',0],['Petit turbo','Reprise forte, adhérence légèrement plus délicate',420],
-  ['Gros turbo','Poussée maximale, adhérence à surveiller',950]]],
- ['rupteur','🚦 Rupteur','Limite de régime réelle du test et de la course',[
-  ['6 500 tours','Limite d’origine',0],['7 200 tours','Plus d’allonge',140],
-  ['7 800 tours','Allonge maximale',320]]]];
+ ['cames','⚙️ Arbres à cames','Ralenti et caractère',[
+  ['Origine','Souple et discret',0],['Sport','Ralenti haché léger',220],
+  ['Course','Agressif, drag avec cylindres max',520]]],
+ ['cylindres','🧱 Cylindres et admission','Couple et charge',[
+  ['Origine','Réglage de série',0],['Forgés','Plus de couple',260],
+  ['Haute compression','Charge maximale',620]]],
+ ['echappement','🔊 Échappement','Son du moteur calculé',[
+  ['Origine','Feutré',0],['Sport','Plus clair',160],
+  ['Ligne libre','Très ouvert',380]]],
+ ['rupteur','🚦 Rupteur','Limite de régime',[
+  ['Origine','Limite du moteur',0],['+300 tours','Plus d’allonge',140],
+  ['+600 tours','Allonge maximale',320]]]];
 var persoBase=null,persoDraft=null,persoTab='garage',persoCompare='apres';
 var persoSpin=true,persoAngle=-.55,perso3d=null,persoCanvas=null;
 var persoAudio=null,persoEngineTimer=null,persoEngineUntil=0;
@@ -420,11 +417,11 @@ function persoInit(sr,ex,cars){var sel=Math.floor(+localStorage.getItem('f1mode'
  if(!persoBase||!persoDraft||cars.indexOf(persoDraft.car)<0){
   persoBase=persoSnapshot(sr,ex,sel);persoDraft=cloneState(persoBase);persoCompare='apres'}}
 function persoStats(st){var m=st.moteur,elec=[6,7,21].indexOf(st.car)>=0;
- var ms=elec?0:[0,4,9][m.cames]+[0,3,7][m.cylindres]+[0,2,5][m.echappement]+[0,6,13][m.turbo]+[0,2,5][m.rupteur];
- var ma=elec?1:(1+[0,.035,.075][m.cames])*(1+[0,.025,.055][m.cylindres])*(1+[0,.06,.13][m.turbo]);
- var mg=elec?1:1-[0,.012,.025][m.turbo];
+ var ms=elec?0:[0,4,9][m.cames]+[0,3,7][m.cylindres]+[0,2,5][m.echappement]+[0,2,5][m.rupteur];
+ var ma=elec?1:(1+[0,.035,.075][m.cames])*(1+[0,.025,.055][m.cylindres]);
+ var mg=1;
  return{spd:CAR_SPD[st.car]+st.tune[0]*8+st.tune[3]*5+ms,
-  acc:Math.round(CAR_ACC[st.car]*7)+st.tune[1]+(elec?0:m.cames+m.turbo),
+  acc:Math.round(CAR_ACC[st.car]*7)+st.tune[1]+(elec?0:m.cames),
   grip:Math.round(CAR_GRIP[st.car]*16)+st.tune[2],
   accPct:Math.round((Math.pow(1.13,st.tune[1])*ma-1)*100),
   gripPct:Math.round(((1+.09*st.tune[2])*(1+.04*st.tune[3])*mg-1)*100)}}
@@ -469,32 +466,34 @@ function loadScriptOnce(src){return new Promise(function(resolve,reject){
  document.head.appendChild(sc)})}
 function stopPersoEngine(announce){if(persoEngineTimer){clearInterval(persoEngineTimer);
   persoEngineTimer=null}
- if(window.LFMoteurV8&&persoAudio)LFMoteurV8.drive(persoAudio,0,0,false,0);
+ if(window.LFMoteurCalcule)LFMoteurCalcule.stop();
  if(announce)say('Test moteur arrêté')}
 function testPersoEngine(kind,status){
  stopPersoEngine(false);
- loadScriptOnce(LFOS_BASE+'lf-moteur-v8.js').then(function(){
+ loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js').then(function(){
   var AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)throw new Error('audio');
+  if(!AC||!window.LFMoteurCalcule)throw new Error('audio');
   if(!persoAudio)persoAudio=new AC();
   if(persoAudio.state==='suspended')persoAudio.resume();
-  LFMoteurV8.setTune(persoDraft.moteur);LFMoteurV8.init(persoAudio);
+  var cfg=LFMoteurCalcule.configFor(persoDraft.car,persoDraft.moteur);
+  if(cfg.electric){if(status)status.textContent='⚡ Électrique';
+   say(CARS[persoDraft.car]+', électrique, pas de moteur calculé');return}
   var start=Date.now(),dur=kind==='montee'?5200:3600;persoEngineUntil=start+dur;
-  var label=kind==='ralenti'?'Ralenti du vrai V8 HEMI':
-   kind==='gaz'?'Coup de gaz du vrai V8 HEMI':'Montée en régime du vrai V8 HEMI';
-  if(status)status.textContent='🔊 '+label+' · échantillon atelier à valider à ton oreille';
-  say(label+'. Échantillon atelier, aucun faux turbo flutter.');
+  var label=cfg.label+' '+(kind==='ralenti'?'au ralenti':
+   kind==='gaz'?'coup de gaz':'montée en régime');
+  if(status)status.textContent='🔊 '+label;
+  say(label+'. Moteur calculé, synthèse.');
   persoEngineTimer=setInterval(function(){var t=(Date.now()-start)/dur;
    if(t>=1){stopPersoEngine(false);
-    if(status)status.textContent='Test terminé. Ton oreille tranche avant intégration définitive du son.';
+    if(status)status.textContent='⏹️ Test terminé';
     say('Test moteur terminé');return}
-   var speed=0,gaz=.18;
-   if(kind==='gaz'){speed=t<.45?.03+t*.55:Math.max(.02,.28-(t-.45)*.45);gaz=t<.55?1:.25}
-   if(kind==='montee'){speed=Math.min(1,t*1.08);gaz=1}
-   LFMoteurV8.drive(persoAudio,speed,gaz,true,.82)},80);
- }).catch(function(){if(status)status.textContent=
-   'Son indisponible pour le moment. Silence honnête, aucun son fabriqué.';
-  say('Son moteur indisponible, silence honnête')})}
+   var rpm=cfg.idle,gaz=.08;
+   if(kind==='gaz'){rpm=t<.45?cfg.idle+t*2.2*(cfg.limiter-cfg.idle)*.7:
+     Math.max(cfg.idle,cfg.limiter*.72-(t-.45)*cfg.limiter*.9);gaz=t<.55?1:.05}
+   if(kind==='montee'){rpm=cfg.idle+Math.min(1,t*1.05)*(cfg.limiter+200-cfg.idle);gaz=1}
+   LFMoteurCalcule.driveRpm(persoAudio,persoDraft.car,persoDraft.moteur,rpm,gaz,true,.8)},80);
+ }).catch(function(){if(status)status.textContent='🔇 Indisponible';
+  say('Son moteur indisponible, silence')})}
 function persoStage(parent,st,sr){
  var stage=el('section','lfos-stage');
  stage.setAttribute('aria-label','Aperçu 3D '+(persoCompare==='avant'?'avant':'après')+
@@ -552,7 +551,6 @@ function buildPersoCar(st){
  box(.1,.13,.42,head,2.43,nose-.08,W/2-.38);box(.1,.13,.42,head,2.43,nose-.08,-W/2+.38);
  box(.09,.14,W-.42,tail,-2.43,deck-.18,0);
  box(3.9,.08,.07,neon,0,.22,W/2+.015);box(3.9,.08,.07,neon,0,.22,-W/2-.015);
- if(st.moteur.turbo>0)box(.12,.34,W-.55,chrome,2.42,.38,0);
  var exR=.055+st.moteur.echappement*.025;
  [-.48,.48].forEach(function(z){var ex=new T.Mesh(
    new T.CylinderGeometry(exR,exR,.34,18),chrome);
@@ -783,11 +781,8 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
  }
  if(persoTab==='moteur'){
   var elec=[6,7,21].indexOf(d.car)>=0;
-  card(body,'🔊 <b>Atelier moteur honnête</b><br>Le test part du <b>vrai V8 HEMI</b> découpé en régimes. '+
-   'Les pièces changent filtres, régime et charge. <b>Aucun faux turbo flutter, aucun son fabriqué.</b> '+
-   'Échantillon à valider à ton oreille avant intégration définitive du son.');
-  if(elec)card(body,'⚡ <b>'+escT(CARS[d.car])+' est électrique.</b><br>'+
-   'Les pièces thermiques ci-dessous ne lui donnent ni performance ni son. Choisis une voiture thermique pour les appliquer.');
+  card(body,'🔊 <b>Moteur calculé</b> · synthèse');
+  if(elec)card(body,'⚡ <b>'+escT(CARS[d.car])+'</b> · électrique');
   ENGINE_PARTS.forEach(function(p){var k=p[0];
    pHead(body,p[1],p[2]+' · actuel : '+engineName(k,b.moteur[k]));
    var eg=el('div','lfos-optgrid');body.appendChild(eg);
@@ -798,17 +793,17 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
      d.moteur[k]===lvl,function(){d.moteur[k]=lvl;persoCompare='apres';
       say(p[1].replace(/^[^ ]+ /,'')+' '+o[0]+' en aperçu');
       showPerso('engine-'+k+'-'+lvl)})})});
-  pHead(body,'Test moteur immédiat','Avec les pièces en aperçu, avant de payer.');
-  var status=el('p','lfos-engstatus','Prêt à tester le vrai V8 HEMI.');
+  pHead(body,'🔊 Test','Pièces en aperçu');
+  var status=el('p','lfos-engstatus','Prêt');
   status.setAttribute('aria-live','polite');body.appendChild(status);
   var tg2=el('div','lfos-optgrid');body.appendChild(tg2);
-  pBtn(tg2,'eng-idle','🔊 Ralenti','Vrai V8 HEMI, pièces en aperçu',false,
+  pBtn(tg2,'eng-idle','🔊 Ralenti','Pièces en aperçu',false,
    function(){testPersoEngine('ralenti',status)});
-  pBtn(tg2,'eng-gaz','🔥 Coup de gaz','Montée franche puis retombée',false,
+  pBtn(tg2,'eng-gaz','🔥 Coup de gaz','Montée puis retombée',false,
    function(){testPersoEngine('gaz',status)});
-  pBtn(tg2,'eng-montee','🚀 Montée en régime','Rapports et rupteur en aperçu',false,
+  pBtn(tg2,'eng-montee','🚀 Montée en régime','Jusqu’au rupteur',false,
    function(){testPersoEngine('montee',status)});
-  pBtn(tg2,'eng-stop','⏹️ Arrêter le test','Couper le moteur tout de suite',false,
+  pBtn(tg2,'eng-stop','⏹️ Arrêter le test','Couper le son',false,
    function(){stopPersoEngine(true);status.textContent='Test arrêté.'});
  }
  w.appendChild(row('🏠 Retour au bureau',
