@@ -1,12 +1,12 @@
 /* lf-moteur-calcule.js — SYNTHÈSE CALCULÉE ÉTIQUETÉE, aucun échantillon.
-   Gamme gardée : W16 (légendaire packs seulement) V12 V10 V8 V6 5/4/3 cylindres bicylindre flat-4 flat-6
+   Gamme gardée : V24 V16 W16 (légendaire packs seulement) V12 V10 V8 V6 5/4/3 cylindres bicylindre flat-4 flat-6
    rotatif diesel atmosphérique. Aucun électrique, aucun turbo. */
 (function(){
 'use strict';
 // lf-moteur-calcule.js — SYNTHÈSE CALCULÉE, aucun échantillon.
 // Moteur sonore échantillon par échantillon : AudioWorklet, repli ScriptProcessor.
 // Entrées : régime (rpm) et gaz (0 à 1), lissés en interne.
-// Gamme : v12 v10 v8 v6 i5 i4 i3 twin flat4 flat6 rotary diesel (atmosphérique).
+// Gamme : v24 v16 w16 v12 v10 v8 v6 i5 i4 i3 twin flat4 flat6 rotary diesel (atmosphérique).
 // Options : cam origine|sport|course|drag, exhaust origine|sport|libre,
 // limiter (rpm, 0 = celui du moteur).
 // Rotatif : approximation calculée honnête, pas un enregistrement.
@@ -46,6 +46,8 @@ class EngineSynth {
   // Tables embarquées (AudioWorklet sérialise la classe seule).
   _preset(kind) {
     const P = {
+      v24:   { n: 24, step: 30,  idle: 900,  redline: 9200, amp: 0.42, tau: 0.58, cut: 1.5 },
+      v16:   { n: 16, step: 45,  idle: 850,  redline: 8200, amp: 0.5,  tau: 0.65, cut: 1.4 },
       // W16 : uniquement voiture légendaire des packs (index 26).
       w16:   { n: 16, step: 45,  idle: 850,  redline: 8000, amp: 0.52, tau: 0.68, cut: 1.38 },
       v12:   { n: 12, step: 60,  idle: 800,  redline: 8500, amp: 0.62, tau: 0.8,  cut: 1.25 },
@@ -174,7 +176,7 @@ class EngineSynth {
     const redline = this.limiterRpm || pr.redline;
     if (this.rpm > redline && (this.time % 0.09) < 0.04) amp *= 0.45;
     // Pétarades : gaz relâché au-dessus de 3500, 2,5 % d'explosion beaucoup plus forte.
-    if (this.gas < 0.08 && this.rpm > 3500 && this._rand() < 0.025) amp *= 2.6;
+    if (this.gas < 0.08 && this.rpm > 3500 && this._rand() < 0.045) amp *= 2.6;
     this.voices.push({
       bank: c.bank, amp, age: 0,
       tau: tauMs * this.sr / 1000,
@@ -287,7 +289,10 @@ async function createEngineSound(ctx, cfg = {}) {
       ctx.__lfMoteurCalculeModule = ctx.audioWorklet.addModule(url)
         .finally(() => URL.revokeObjectURL(url));
     }
-    await ctx.__lfMoteurCalculeModule;
+    /* Safari/headless : si le module ne répond pas, repli ScriptProcessor
+       au lieu d'un silence éternel. */
+    await Promise.race([ctx.__lfMoteurCalculeModule,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('worklet timeout')), 2500))]);
     const node = new AudioWorkletNode(ctx, 'lf-moteur-calcule', { outputChannelCount: [2] });
     node.port.postMessage(state);
     return {
@@ -319,12 +324,12 @@ async function createEngineSound(ctx, cfg = {}) {
 const CAR_ENGINES=['i4','v6','v8','v10','v12','v12',null,null,'v10','v12','v10',
  'i3','flat4','flat4','rotary','v6','v8','v8','v8','v12','v12',null,
  'diesel','v12','v8','i4','w16'];
-const ENGINE_LABELS={w16:'W16',v12:'V12',v10:'V10',v8:'V8',v6:'V6',i5:'5 cylindres',
+const ENGINE_LABELS={v24:'V24',v16:'V16',w16:'W16',v12:'V12',v10:'V10',v8:'V8',v6:'V6',i5:'5 cylindres',
  i4:'4 cylindres',i3:'3 cylindres',twin:'Bicylindre',flat4:'Flat-4',
  flat6:'Flat-6',rotary:'Rotatif',diesel:'Diesel atmosphérique'};
-const ENGINE_IDLE={w16:850,v12:800,v10:850,v8:750,v6:800,i5:850,i4:900,i3:950,
+const ENGINE_IDLE={v24:900,v16:850,w16:850,v12:800,v10:850,v8:750,v6:800,i5:850,i4:900,i3:950,
  twin:1100,flat4:850,flat6:800,rotary:1000,diesel:700};
-const ENGINE_RED={w16:8000,v12:8500,v10:8300,v8:7600,v6:7200,i5:7000,i4:7200,i3:6800,
+const ENGINE_RED={v24:9200,v16:8200,w16:8000,v12:8500,v10:8300,v8:7600,v6:7200,i5:7000,i4:7200,i3:6800,
  twin:6500,flat4:7000,flat6:7800,rotary:9000,diesel:4800};
 // i5/twin/flat6 : variantes atelier selon cylindres (voir configFor).
 function configFor(car,parts){
@@ -341,6 +346,17 @@ function configFor(car,parts){
     idle:ENGINE_IDLE[kind]||800,label:!CAR_ENGINES[car]?'Électrique':(ENGINE_LABELS[kind]||kind),
     electric:!CAR_ENGINES[car],charge:[0.82,1.08,1.34][Math.max(0,Math.min(2,p.cylindres||0))],gain:[0.78,1.02,1.28][Math.max(0,Math.min(2,p.cylindres||0))]};
 }
+function configKind(kind,parts){
+  const p=parts||{};
+  const cam=(p.cames||0)>=2?((p.cylindres||0)>=2?'drag':'course')
+    :(p.cames||0)===1?'sport':'origine';
+  const exhaust=['origine','sport','libre'][Math.max(0,Math.min(2,p.echappement||0))];
+  const limiter=(ENGINE_RED[kind]||7600)+[0,300,600][Math.max(0,Math.min(2,p.rupteur||0))];
+  return{cylinders:kind,cam,exhaust,limiter,idle:ENGINE_IDLE[kind]||800,
+    label:ENGINE_LABELS[kind]||kind,electric:false,
+    charge:[0.82,1.08,1.34][Math.max(0,Math.min(2,p.cylindres||0))],
+    gain:[0.78,1.02,1.28][Math.max(0,Math.min(2,p.cylindres||0))]};
+}
 let _inst=null,_ctx=null,_gain=null,_key='',_pending=null;
 async function _ensure(ctx,cfg){
   if(_inst&&_ctx===ctx)return _inst;
@@ -354,8 +370,10 @@ async function _ensure(ctx,cfg){
   return _pending;
 }
 function _apply(ctx,car,parts,rpm,gas,on,volume){
+  return _applyCfg(ctx,configFor(car,parts),rpm,gas,on,volume);
+}
+function _applyCfg(ctx,cfg,rpm,gas,on,volume){
   if(ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume().catch(()=>{});
-  const cfg=configFor(car,parts);
   if(cfg.electric||!on){stop();return cfg}
   const key=[cfg.cylinders,cfg.cam,cfg.exhaust,cfg.limiter,cfg.charge].join('|');
   _ensure(ctx,cfg).then(inst=>{
@@ -380,12 +398,15 @@ function drive(ctx,car,speed01,gas,on,volume,parts){
 function driveRpm(ctx,car,parts,rpm,gas,on,volume){
   return _apply(ctx,car,parts,rpm,gas,on,volume);
 }
+function driveKind(ctx,kind,parts,rpm,gas,on,volume){
+  return _applyCfg(ctx,configKind(kind,parts),rpm,gas,on,volume);
+}
 function stop(){
   if(_inst)_inst.set(800,0);
   if(_gain&&_ctx)_gain.gain.setTargetAtTime(0,_ctx.currentTime,0.04);
 }
 function debug(){return{key:_key,ready:!!_inst,state:_ctx?_ctx.state:null,gain:_gain?_gain.gain.value:null,cars:CAR_ENGINES.slice()}}
-window.LFMoteurCalcule={EngineSynth,createEngineSound,configFor,drive,driveRpm,stop,debug,
+window.LFMoteurCalcule={EngineSynth,createEngineSound,configFor,configKind,drive,driveRpm,driveKind,stop,debug,
   CAR_ENGINES,ENGINE_LABELS};
 
 })();
