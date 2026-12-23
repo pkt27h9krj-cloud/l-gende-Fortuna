@@ -5,7 +5,7 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v46-20261223-personnalisation-moteur3d-gaz';
+const CACHE='lf-v47-20261223-perso-son-gaz';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 const SHELL=['./','index.html','manifest.json','icon-512.png','games/three.min.js','games/lf-casino3d.js',
   'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',

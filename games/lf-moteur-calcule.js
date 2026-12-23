@@ -260,7 +260,7 @@ class EngineSynth {
 async function createEngineSound(ctx, cfg = {}) {
   const { cylinders = 'v8' } = cfg;
   const state = { rpm: 750, gas: 0, ...cfg, cylinders };
-  if (ctx.audioWorklet) {
+  if (ctx.audioWorklet) { try {
     const code = `
       const EngineSynth = ${EngineSynth.toString()};
       class EngineProcessor extends AudioWorkletProcessor {
@@ -297,8 +297,9 @@ async function createEngineSound(ctx, cfg = {}) {
       setConfig(c) { node.port.postMessage({ config: c }); },
       dispose() { node.disconnect(); },
     };
+    } catch (e) { ctx.__lfMoteurCalculeModule = null; /* repli ci-dessous */ }
   }
-  // Repli ScriptProcessor.
+  // Repli ScriptProcessor (aussi si AudioWorklet/Blob refusé par Safari).
   const synth = new EngineSynth({ sampleRate: ctx.sampleRate, ...cfg, cylinders });
   const node = ctx.createScriptProcessor(1024, 0, 2);
   node.onaudioprocess = (e) => {
@@ -353,6 +354,7 @@ async function _ensure(ctx,cfg){
   return _pending;
 }
 function _apply(ctx,car,parts,rpm,gas,on,volume){
+  if(ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume().catch(()=>{});
   const cfg=configFor(car,parts);
   if(cfg.electric||!on){stop();return cfg}
   const key=[cfg.cylinders,cfg.cam,cfg.exhaust,cfg.limiter,cfg.charge].join('|');
@@ -382,7 +384,7 @@ function stop(){
   if(_inst)_inst.set(800,0);
   if(_gain&&_ctx)_gain.gain.setTargetAtTime(0,_ctx.currentTime,0.04);
 }
-function debug(){return{key:_key,ready:!!_inst,cars:CAR_ENGINES.slice()}}
+function debug(){return{key:_key,ready:!!_inst,state:_ctx?_ctx.state:null,gain:_gain?_gain.gain.value:null,cars:CAR_ENGINES.slice()}}
 window.LFMoteurCalcule={EngineSynth,createEngineSound,configFor,drive,driveRpm,stop,debug,
   CAR_ENGINES,ENGINE_LABELS};
 

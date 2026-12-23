@@ -6,7 +6,7 @@
 'use strict';
 if(/[?&]os=ancien/.test(location.search))return;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v46';document.head.appendChild(_lfr)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v47';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v47';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -413,9 +413,17 @@ var ENGINE_PARTS=[
   ['Origine','Limite du moteur',0],['+300 tours','Plus d’allonge',140],
   ['+600 tours','Allonge maximale',320]]]];
 var persoBase=null,persoDraft=null,persoTab='moteur',persoCompare='apres';
-var persoView={rpm:800,gaz:.08,phase:0,part:'',until:0,manual:0,held:false},persoEngineAnim=null,persoThrottleTimer=null,persoRpmTimer=null;
+var persoView={rpm:800,gaz:.08,phase:0,part:'',until:0,manual:0,held:false},persoEngineAnim=null,persoThrottleTimer=null,persoRpmTimer=null,persoReleaseTimer=null,persoReleaseTimeout=null;
 var persoSpin=true,persoAngle=-.55,perso3d=null,persoCanvas=null;
 var persoAudio=null,persoEngineTimer=null,persoEngineUntil=0;
+/* iOS Safari : créer/reprendre l'AudioContext DANS le geste (achat, gaz),
+   jamais après un chargement asynchrone, sinon il reste suspended et muet. */
+function unlockPersoAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return null;if(!persoAudio)persoAudio=new AC();
+ if(persoAudio.state!=='running'){var b=persoAudio.createBuffer(1,1,persoAudio.sampleRate);
+  var src=persoAudio.createBufferSource();src.buffer=b;src.connect(persoAudio.destination);src.start(0);
+  var pr=persoAudio.resume();if(pr&&pr.catch)pr.catch(function(){})}
+ return persoAudio}catch(e){return null}}
 function cloneState(x){return JSON.parse(JSON.stringify(x))}
 function paintName(v){for(var i=0;i<PAINTS.length;i++)if(PAINTS[i][0]===v)return PAINTS[i][1];return 'Couleur d’origine'}
 function paintColor(st){return st.peinture==='origine'?PAINT0[st.car]:st.peinture}
@@ -485,12 +493,10 @@ function stopPersoEngine(announce){if(persoEngineTimer){clearInterval(persoEngin
  if(window.LFMoteurCalcule)LFMoteurCalcule.stop();
  if(announce)say('Test moteur arrêté')}
 function testPersoEngine(kind,status){
- stopPersoEngine(false);
+ unlockPersoAudio();stopPersoEngine(false);
  loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js').then(function(){
-  var AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC||!window.LFMoteurCalcule)throw new Error('audio');
-  if(!persoAudio)persoAudio=new AC();
-  if(persoAudio.state==='suspended')persoAudio.resume();
+  if(!persoAudio||!window.LFMoteurCalcule)throw new Error('audio');
+  unlockPersoAudio();
   var cfg=LFMoteurCalcule.configFor(persoDraft.car,persoDraft.moteur);persoView.rpm=cfg.idle||800;
   if(cfg.electric){if(status)status.textContent='⚡ Électrique';
    say(CARS[persoDraft.car]+', électrique, rotor en démonstration');
@@ -532,10 +538,10 @@ function throttlePaint(){var th=document.querySelector('.lfos-throttle');if(!th)
  if(fill)fill.style.height=(8+pct*.84)+'%';
  if(thumb){thumb.style.bottom=(4+pct*.78)+'%';thumb.textContent=pct+'%'}}
 function throttleSound(){
+ unlockPersoAudio();
  if(persoThrottleTimer)return;
- loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js').then(function(){
-  var AC=window.AudioContext||window.webkitAudioContext;if(!AC||!window.LFMoteurCalcule)return;
-  if(!persoAudio)persoAudio=new AC();if(persoAudio.state==='suspended')persoAudio.resume();
+ loadScriptOnce(LFOS_BASE+'lf-moteur-calcule.js?v=20261223v47').then(function(){
+  if(!persoAudio||!window.LFMoteurCalcule)return;unlockPersoAudio();
   persoThrottleTimer=setInterval(function(){
    if(!persoDraft||persoTab==='garage'||(persoView.manual<=.01&&!persoView.held&&persoView.rpm<1200)){
     clearInterval(persoThrottleTimer);persoThrottleTimer=null;
@@ -544,13 +550,15 @@ function throttleSound(){
    LFMoteurCalcule.driveRpm(persoAudio,persoDraft.car,persoDraft.moteur,persoView.rpm,persoView.gaz,true,
     Math.min(1.8,(.55+persoView.manual*.75)*((window.LFReglages?LFReglages.prefs().engine:1))))},70);
  }).catch(function(){})}
-function setThrottle(v,announce){persoView.manual=Math.max(0,Math.min(1,v));
+function setThrottle(v,announce){if(persoReleaseTimer){clearInterval(persoReleaseTimer);persoReleaseTimer=null}if(persoReleaseTimeout){clearTimeout(persoReleaseTimeout);persoReleaseTimeout=null}
+ persoView.manual=Math.max(0,Math.min(1,v));
  persoView.gaz=Math.max(.08,persoView.manual);throttlePaint();throttleSound();
  if(announce)say('Gaz '+Math.round(persoView.manual*100)+' pour cent')}
 function releaseThrottle(){persoView.held=false;
- var iv=setInterval(function(){if(persoView.held){clearInterval(iv);return}
+ if(persoReleaseTimer)clearInterval(persoReleaseTimer);
+ persoReleaseTimer=setInterval(function(){if(persoView.held){clearInterval(persoReleaseTimer);persoReleaseTimer=null;return}
   persoView.manual=Math.max(0,persoView.manual-.09);persoView.gaz=Math.max(.08,persoView.manual);
-  throttlePaint();if(persoView.manual<=0)clearInterval(iv)},50)}
+  throttlePaint();if(persoView.manual<=0){clearInterval(persoReleaseTimer);persoReleaseTimer=null}},50)}
 
 function persoStage(parent,st,sr){
  var engine=persoTab!=='garage',info=ENGINE_INFO[engineKind(st)];
@@ -851,7 +859,7 @@ function buyEnginePart(p,lvl,focusKey){
   '. Solde restant '+num(sr.c)+' cristaux');
  showPerso(focusKey);
  setThrottle(Math.max(persoView.manual,.55),false);
- setTimeout(function(){if(!persoView.held)releaseThrottle()},1800)}
+ persoReleaseTimeout=setTimeout(function(){persoReleaseTimeout=null;if(!persoView.held)releaseThrottle()},1800)}
 function buyTune(i,lvl,focusKey){
  var sr=srSave(),ex=srExtra();
  var price=lvl<=ex.tuneOwned[i]?0:lvl*120;
