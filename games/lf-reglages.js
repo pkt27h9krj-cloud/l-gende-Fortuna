@@ -114,7 +114,37 @@ if(document.readyState==='loading')
 else offlinePill();
 
 /* ---------- Cohérence des autres jeux, sans toucher leurs soldes ---------- */
-function enhanceCasino(){
+
+/* Vrais boutons premium partout : aucun radio, aucune bascule hors
+   réglages. Les choix segmentés du casino deviennent de vrais
+   <button>, état « choisi » dit dans l'étiquette VoiceOver. */
+function realButtons(){
+  document.querySelectorAll('.sg b').forEach(function(b){
+    var btn=document.createElement('button');btn.type='button';
+    for(var i=0;i<b.attributes.length;i++){var a=b.attributes[i];
+      if(a.name!=='role'&&a.name!=='tabindex')btn.setAttribute(a.name,a.value)}
+    btn.innerHTML=b.innerHTML;
+    btn.style.cssText='flex:1;text-align:center;padding:12px 4px;border:none;'+
+      'border-radius:10px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;'+
+      'background:transparent;color:#d8c690;min-height:48px';
+    b.parentNode.replaceChild(btn,b)});
+  function refresh(){
+    document.querySelectorAll('.sg button').forEach(function(btn){
+      var on=btn.classList.contains('on');
+      btn.style.background=on?'linear-gradient(160deg,#ffe082,#f9a825)':'transparent';
+      btn.style.color=on?'#221a00':'#d8c690';
+      btn.style.boxShadow=on?'0 3px 10px rgba(0,0,0,.35)':'none';
+      var base=(btn.getAttribute('aria-label')||btn.textContent.trim())
+        .replace(/, choisi$/,'');
+      btn.setAttribute('aria-label',base+(on?', choisi':''))})}
+  document.querySelectorAll('.sg').forEach(function(g){
+    g.addEventListener('click',function(){setTimeout(refresh,30)})});
+  refresh();
+  /* Bouclier Flammes : état dans l'étiquette, jamais de bascule. */
+  document.querySelectorAll('[aria-pressed]').forEach(function(e){
+    e.removeAttribute('aria-pressed')});
+}
+function enhanceCasino(){realButtons();
   var box=document.getElementById('settings');if(!box||box.dataset.lfIos)return;
   box.dataset.lfIos='1';injectCSS();
   box.style.background='transparent';box.style.borderTop='0';
@@ -132,12 +162,12 @@ function enhanceCasino(){
     return /activée/.test(b.textContent)}));
   var croup=document.getElementById('v30croup');
   if(croup)rows.push(proxy('🎙️','Croupier','v30croup',function(b){
-    return b.getAttribute('aria-pressed')==='true'||/activé/.test(b.textContent)}));
+    return /activé/.test(b.textContent)}));
   var help=box.querySelector('#tu');
   var g=group(rows.filter(Boolean));
   if(help)box.insertBefore(g,help);else box.appendChild(g);
 }
-function enhanceFlammes(){
+function enhanceFlammes(){realButtons();
   var st=document.getElementById('st');if(!st||st.dataset.lfIos)return;
   st.dataset.lfIos='1';injectCSS();
   st.style.background='#000';

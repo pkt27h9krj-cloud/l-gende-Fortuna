@@ -8,7 +8,7 @@ if(/[?&]os=ancien/.test(location.search))return;
 try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
 var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v47';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v70';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -48,7 +48,30 @@ var css=document.createElement('style');css.textContent=
 '@keyframes lfosLogoSpin{to{transform:rotate(360deg)}}'+
 '@keyframes lfosLogoSpark{0%,100%{opacity:.35;transform:scale(.75) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}'+
 '@keyframes lfosLogoShine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}'+
-'.lfos-logo-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}.lfos-logo-halo{position:absolute;top:50%;left:50%;width:min(92vw,410px);height:min(92vw,410px);border-radius:50%;background:radial-gradient(circle,#c084fc66 0%,#ff2bd633 42%,transparent 70%);filter:blur(10px);transform:translate(-50%,-54%);animation:lfosLockHalo 3.6s ease-in-out infinite}.lfos-logo-flames{position:absolute;top:50%;left:50%;width:min(86vw,380px);height:min(86vw,380px);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,#f9731655 12%,transparent 18% 30%,#a855f755 36%,transparent 44% 58%,#facc1555 64%,transparent 72% 84%,#ff2bd655 90%,transparent 96%);filter:blur(14px);transform:translate(-50%,-54%);animation:lfosLockFlames 9s linear infinite}.lfos-logo-wrap{position:relative;overflow:hidden;border-radius:64px;animation:lfosLockZoom 1.5s cubic-bezier(.22,1,.36,1) both,lfosLogoFloat 3.6s ease-in-out 1.5s infinite}.lfos-logo-wrap:after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,#ffffff88 50%,transparent 58%);transform:translateX(-70%);animation:lfosLockShine 3.8s ease-in-out infinite}.lfos-logo-img{display:block;width:min(76vw,330px);height:min(76vw,330px);border-radius:64px;object-fit:cover;box-shadow:0 0 0 2px #a855f766,0 24px 64px #000c,0 0 58px #a855f788}.lfos-logo-reflect{width:min(76vw,330px);height:58px;margin-top:8px;border-radius:64px;background:url(logo.svg) center/cover;transform:scaleY(-1);opacity:.26;-webkit-mask-image:linear-gradient(to top,#000,transparent 85%);mask-image:linear-gradient(to top,#000,transparent 85%)}@keyframes lfosLockZoom{0%{transform:scale(.55);opacity:0}45%{opacity:1}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes lfosLockHalo{0%,100%{opacity:.62;transform:translate(-50%,-54%) scale(.94)}50%{opacity:1;transform:translate(-50%,-54%) scale(1.08)}}@keyframes lfosLockFlames{from{transform:translate(-50%,-54%) rotate(0) scale(1)}50%{transform:translate(-50%,-54%) rotate(180deg) scale(1.1)}to{transform:translate(-50%,-54%) rotate(360deg) scale(1)}}@keyframes lfosLockShine{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}'+
+'.lfos-logo-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px}'+
+'.lfos-logo-halo{position:absolute;top:50%;left:50%;width:min(96vw,430px);height:min(96vw,430px);border-radius:50%;background:radial-gradient(circle,#e9d5ff55 0%,#a855f744 34%,#ff2bd622 55%,transparent 72%);filter:blur(16px);transform:translate(-50%,-54%);animation:lfosLockHalo 4.8s ease-in-out infinite}'+
+'.lfos-logo-flames{position:absolute;top:50%;left:50%;width:min(88vw,392px);height:min(88vw,392px);border-radius:50%;background:conic-gradient(from 210deg,transparent 0 10%,#f9731633 16%,transparent 24% 42%,#a855f733 50%,transparent 58% 76%,#facc1533 83%,transparent 92%);filter:blur(20px);transform:translate(-50%,-54%);animation:lfosLockFlames 16s linear infinite}'+
+'.lfos-logo-orbit{position:absolute;top:50%;left:50%;width:min(86vw,382px);height:min(86vw,382px);margin:calc(min(86vw,382px)/-2) 0 0 calc(min(86vw,382px)/-2);border-radius:50%;border:1px solid #ffd94d2e;box-shadow:inset 0 0 0 1px #a855f71f,0 0 34px #a855f722;animation:lfosOrbit 22s linear infinite;pointer-events:none}'+
+'.lfos-logo-orbit i{position:absolute;width:13px;height:13px;border-radius:3px;transform:rotate(45deg);box-shadow:0 0 16px currentColor}'+
+'.lfos-logo-orbit i:nth-child(1){top:-6px;left:50%;color:#c084fc;background:linear-gradient(135deg,#fff,#a855f7)}'+
+'.lfos-logo-orbit i:nth-child(2){top:50%;right:-6px;color:#ffd94d;background:linear-gradient(135deg,#fff7c2,#f59e0b)}'+
+'.lfos-logo-orbit i:nth-child(3){bottom:-6px;left:50%;color:#38bdf8;background:linear-gradient(135deg,#e0f2fe,#0284c7)}'+
+'.lfos-logo-orbit i:nth-child(4){top:50%;left:-6px;color:#fb7185;background:linear-gradient(135deg,#ffe4e6,#e11d48)}'+
+'.lfos-logo-spark{position:absolute;color:#fff;text-shadow:0 0 14px #ffd94d,0 0 26px #a855f7;animation:lfosSpark 3.4s ease-in-out infinite;pointer-events:none}'+
+'.lfos-logo-spark.s1{top:6%;right:9%;font-size:24px}.lfos-logo-spark.s2{bottom:13%;left:7%;font-size:18px;animation-delay:1.1s}.lfos-logo-spark.s3{top:18%;left:5%;font-size:15px;animation-delay:2s}'+
+'.lfos-logo-wrap{position:relative;overflow:hidden;border-radius:64px;transform-style:preserve-3d;animation:lfosLockZoom 1.35s cubic-bezier(.22,1,.36,1) both,lfosLogoFloat 5.2s ease-in-out 1.35s infinite}'+
+'.lfos-logo-wrap:after{content:"";position:absolute;inset:-25% -70%;background:linear-gradient(105deg,transparent 43%,#ffffff70 50%,transparent 57%);transform:translateX(-75%);animation:lfosLockShine 5.6s ease-in-out infinite}'+
+'.lfos-logo-img{display:block;width:min(76vw,330px);height:min(76vw,330px);border-radius:64px;object-fit:cover;box-shadow:0 0 0 2px #c084fc66,0 28px 70px #000d,0 0 64px #a855f788}'+
+'.lfos-logo-shadow{width:min(58vw,250px);height:26px;margin-top:20px;border-radius:50%;background:radial-gradient(ellipse,#a855f766,transparent 70%);filter:blur(7px);animation:lfosShadow 5.2s ease-in-out 1.35s infinite}'+
+'.lfos-logo-reflect{display:none}'+
+'@keyframes lfosLockZoom{0%{transform:scale(.72) translateY(26px) rotateX(10deg);opacity:0}55%{opacity:1}78%{transform:scale(1.035) translateY(-4px) rotateX(-2deg)}100%{transform:scale(1) translateY(0) rotateX(0);opacity:1}}'+
+'@keyframes lfosLogoFloat{0%,100%{transform:translateY(0) rotateX(1.5deg) rotateY(-2deg) scale(1)}50%{transform:translateY(-11px) rotateX(-1.5deg) rotateY(2deg) scale(1.018)}}'+
+'@keyframes lfosLockHalo{0%,100%{opacity:.6;transform:translate(-50%,-54%) scale(.95)}50%{opacity:1;transform:translate(-50%,-54%) scale(1.07)}}'+
+'@keyframes lfosLockFlames{from{transform:translate(-50%,-54%) rotate(0)}to{transform:translate(-50%,-54%) rotate(360deg)}}'+
+'@keyframes lfosOrbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}'+
+'@keyframes lfosSpark{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.18) rotate(28deg)}}'+
+'@keyframes lfosShadow{0%,100%{transform:scaleX(1);opacity:.75}50%{transform:scaleX(.82);opacity:.45}}'+
+'@keyframes lfosLockShine{0%,62%{transform:translateX(-75%)}88%,100%{transform:translateX(75%)}}'+
 '.lfos-splash{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 42%,#2a1150 0%,#12081f 55%,#07030f 100%);pointer-events:none;animation:lfosSplashOut .35s ease 1.15s both}'+
 '.lfos-splash-halo{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#c084fc66 0%,#ff2bd633 42%,transparent 70%);filter:blur(10px);animation:lfosSplashHalo 1.5s ease-in-out both}'+
 '.lfos-splash-flames{position:absolute;width:300px;height:300px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,#f9731655 12%,transparent 18% 30%,#a855f755 36%,transparent 44% 58%,#facc1555 64%,transparent 72% 84%,#ff2bd655 90%,transparent 96%);filter:blur(14px);animation:lfosSplashFlames 1.5s ease-in-out both}'+
@@ -161,6 +184,36 @@ var dock=el('nav','lfos-dock');dock.setAttribute('aria-label','Dock');
 ].forEach(function(d){var b=el('button','',d[0]);b.setAttribute('aria-label',d[1]);
  b.addEventListener('click',d[2]);dock.appendChild(b)});
 root.appendChild(dock);document.body.appendChild(root);
+
+/* Musique du menu : sa musique d'origine (music1, jamais recompressée),
+   volume bas sous le menu. iOS exige un geste : elle démarre au premier
+   toucher / déverrouillage, s'arrête dans un jeu et en arrière-plan. */
+var menuMusicOn=true;try{menuMusicOn=localStorage.getItem('lf_menu_music')!=='0'}catch(e){}
+var menuAudio=null,menuWanted=false;
+var musicBtn=el('button','','🎵 Musique');
+function menuVolume(){var v=.8;try{var p=JSON.parse(localStorage.getItem('lf_audio_prefs')||'null');
+ if(p&&isFinite(p.music))v=Math.max(0,Math.min(1,p.music))}catch(e){}return v*.42}
+function updateMusicBtn(){musicBtn.textContent=menuMusicOn?'🎵 Musique':'🔇 Musique';
+ musicBtn.setAttribute('aria-label','Musique du menu, '+(menuMusicOn?'activée':'coupée')+
+  '. Appuyer pour '+(menuMusicOn?'couper':'activer')+'.')}
+function startMenuMusic(){if(!menuMusicOn||document.hidden||root.hidden)return;
+ try{if(!menuAudio){menuAudio=new Audio(LFOS_BASE+'music1.mp3');
+   menuAudio.loop=true;menuAudio.preload='auto'}
+  menuAudio.volume=menuVolume();menuWanted=true;
+  var pr=menuAudio.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+function stopMenuMusic(){menuWanted=false;
+ try{if(menuAudio)menuAudio.pause()}catch(e){}}
+musicBtn.addEventListener('click',function(){menuMusicOn=!menuMusicOn;
+ try{localStorage.setItem('lf_menu_music',menuMusicOn?'1':'0')}catch(e){}
+ updateMusicBtn();if(menuMusicOn)startMenuMusic();else stopMenuMusic();
+ say('Musique du menu '+(menuMusicOn?'activée':'coupée'))});
+dock.appendChild(musicBtn);updateMusicBtn();
+root.addEventListener('pointerdown',function(){startMenuMusic()},{passive:true});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){try{if(menuAudio)menuAudio.pause()}catch(e){}}
+ else if(menuWanted)startMenuMusic()});
+window.addEventListener('lf-audio-prefs',function(){
+ try{if(menuAudio)menuAudio.volume=menuVolume()}catch(e){}});
 var lastTick='';
 function tick(){var d=new Date();
  var h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -216,7 +269,7 @@ function showSplash(){} /* logo intégré au verrouillage : il reste animé jusq
 function showLock(){stopPersoEngine(false);showSplash();screen.innerHTML='';dock.hidden=true;
  var w=el('section','lfos-lock');w.setAttribute('aria-label','Écran de verrouillage');
  var logo=el('div','lfos-logo');logo.tabIndex=-1;logo.setAttribute('role','img');logo.setAttribute('aria-label','Légendes Fortuna');
- logo.innerHTML='<div class="lfos-logo-stage" aria-hidden="true"><div class="lfos-logo-halo"></div><div class="lfos-logo-flames"></div><div class="lfos-logo-wrap"><img class="lfos-logo-img" src="logo.svg" alt=""></div><div class="lfos-logo-reflect"></div></div>';
+ logo.innerHTML='<div class="lfos-logo-stage" aria-hidden="true"><div class="lfos-logo-halo"></div><div class="lfos-logo-flames"></div><div class="lfos-logo-orbit"><i></i><i></i><i></i><i></i></div><span class="lfos-logo-spark s1">✦</span><span class="lfos-logo-spark s2">✦</span><span class="lfos-logo-spark s3">✦</span><div class="lfos-logo-wrap"><img class="lfos-logo-img" src="logo.svg" alt=""></div><div class="lfos-logo-shadow"></div></div>';
  w.appendChild(logo);
  var dh=el('p','lfos-date','');dh.setAttribute('aria-hidden','true');w.appendChild(dh);
  var n=el('div','lfos-notif');n.innerHTML='<b>🎁 Événement du jour</b><br>';
@@ -230,7 +283,7 @@ function showLock(){stopPersoEngine(false);showSplash();screen.innerHTML='';dock
     document.body.appendChild(cl);void cl.offsetWidth;
     cl.style.transform='translateY(-103%)';cl.style.opacity='.55';
     setTimeout(function(){cl.remove()},520)}
-   showDesk(true);say('Bureau déverrouillé. '+APPS.length+' applications.')});
+   startMenuMusic();showDesk(true);say('Bureau déverrouillé. '+APPS.length+' applications.')});
  w.appendChild(b);screen.appendChild(w);tick();logo.focus();}
 function showDesk(pop){stopPersoEngine(false);screen.innerHTML='';dock.hidden=false;
  var w=el('main','lfos-desk'+(pop&&!RM?' lfos-pop':''));w.setAttribute('aria-label','Bureau');
@@ -246,6 +299,7 @@ function showDesk(pop){stopPersoEngine(false);screen.innerHTML='';dock.hidden=fa
   var n=el('span','lfos-name',a[2]);n.setAttribute('aria-hidden','true');
   b.appendChild(i);b.appendChild(n);
   b.dataset.app=a[0];b.addEventListener('click',function(){lastApp=a[0];
+   if(['street','flammes','casino','anneau','profil','reglages','radio'].indexOf(a[0])>=0)stopMenuMusic();
    var r=iconRect(a[0]);fly(r,fullRect(),a,false);
    setTimeout(function(){openApp(a)},RM?0:210)});g.appendChild(b)});
  w.appendChild(g);screen.appendChild(w);tick();
@@ -1249,7 +1303,8 @@ function openProfil(toSettings){
  if(toSettings){setTimeout(function(){var v=document.getElementById('lfVersion');
    if(v){v.tabIndex=-1;v.scrollIntoView({block:'center'});v.focus()}},350)}
  else{var back=document.getElementById('lfProfileBack');if(back)back.focus()}}
-function openApp(a){if(a[0]!=='perso')stopPersoEngine(false);
+function openApp(a){if(['street','flammes','casino','anneau','profil','reglages','radio'].indexOf(a[0])>=0)stopMenuMusic();
+ if(a[0]!=='perso')stopPersoEngine(false);
  if(a[0]==='perso'){lastApp='perso';persoScreen='accueil';persoTab='esthetique';persoListenKind=null;return showPerso()}
  if(a[0]==='championnat')return showChampionnat();
  if(a[0]==='radio')return showRadio();
@@ -1277,7 +1332,7 @@ function sync(){if(oldHomeOpen){root.hidden=true;return}
  var appOpen=(player&&!player.hidden)||(profil&&!profil.hidden);
  if(appOpen){if(!root.hidden)root.hidden=true}
  else{if(home&&!home.hidden)home.hidden=true;
-  if(root.hidden){root.hidden=false;showDesk();tick();
+  if(root.hidden){root.hidden=false;showDesk();startMenuMusic();tick();
    var a=appById(lastApp);if(a)fly(fullRect(),iconRect(lastApp),a,true)}}}
 ['player','profil','home'].forEach(function(id){var e=document.getElementById(id);
  if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['hidden']})});
