@@ -8,7 +8,7 @@ if(/[?&]os=ancien/.test(location.search))return;
 try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
 var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v70';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v73';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],

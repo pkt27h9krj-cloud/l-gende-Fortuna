@@ -226,11 +226,45 @@ function enhanceAccueil(){
     try{if(window.LFRadio&&k==='music')LFRadio.setVolume(p.music)}catch(e){}}));
   anchor.parentNode.insertBefore(wrap,anchor);
 }
+
+/* Boutiques prix affichés, aucun paiement réel (bientôt). */
+function lfShop(kind,anchor){
+ if(!anchor||document.getElementById('lfShopBtn'))return;
+ var data=kind==='street'?{t:'🛒 Boutique Street Racing',items:[
+  ['💎 500 cristaux','1 €'],['💎 1 500 cristaux','2 €'],['💎 5 000 cristaux','5 €'],
+  ['🔧 Pièce moteur exclusive','2 €'],['🏎️ Moteur exclusif','5 €'],
+  ['👑 Voiture exclusive, achetable seulement','10 €'],['🎁 Grille de cadeaux','1 €']]}
+ :{t:'🛒 Boutique des Flammes',items:[
+  ['🔋 Chargeur XL, plus de balles','1 €'],['💥 Puissance +','2 €'],
+  ['🎯 Viseur personnalisé','1 €'],['🎨 Personnalisation d’arme','2 €'],
+  ['👑 Pack améliorations complet','5 €']]};
+ var b=el('button',null,'🛒 Boutique');b.type='button';b.id='lfShopBtn';
+ b.setAttribute('aria-label','Boutique, prix affichés, bientôt');
+ anchor.parentNode.appendChild(b);
+ var o=el('div');o.hidden=true;o.setAttribute('role','dialog');
+ o.setAttribute('aria-label',data.t);
+ o.style.cssText='position:fixed;inset:0;background:#07030f;z-index:999;overflow:auto;padding:24px 16px;box-sizing:border-box;color:#fff;text-align:center';
+ var h=el('h1',null,data.t);h.tabIndex=-1;o.appendChild(h);
+ var live=el('div');live.setAttribute('aria-live','polite');
+ live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden';o.appendChild(live);
+ data.items.forEach(function(x){var it=el('button',null,x[0]+' — '+x[1]+' · Bientôt');
+  it.type='button';it.style.cssText='display:block;width:100%;max-width:430px;margin:12px auto;padding:18px;border:2px solid #ffd94d;border-radius:20px;background:linear-gradient(135deg,#2a1450,#120826);color:#fff;font-size:19px;font-weight:900';
+  it.onclick=function(){live.textContent='Bientôt. Aucun paiement pour le moment.'};
+  o.appendChild(it)});
+ var note=el('p',null,'Aucun paiement pour le moment.');o.appendChild(note);
+ var back=el('button',null,'Retour');back.type='button';
+ back.style.cssText='padding:16px 34px;border-radius:999px;font-size:18px;font-weight:900';
+ back.onclick=function(){o.hidden=true;b.focus()};o.appendChild(back);
+ document.body.appendChild(o);
+ b.onclick=function(){o.hidden=false;h.focus();
+  live.textContent=data.t+'. '+data.items.map(function(x){return x[0]+', '+x[1]}).join('. ')+'. Bientôt, aucun paiement pour le moment.'};
+}
 function enhance(){
   var path=location.pathname;
   try{
     if(/casino\.html$/.test(path))enhanceCasino();
-    else if(/flammes\.html$/.test(path))enhanceFlammes();
+    else if(/flammes\.html$/.test(path)){enhanceFlammes();lfShop('flammes',document.getElementById('plusBtn'))}
+    else if(/street\.html$/.test(path))lfShop('street',document.getElementById('mShop'));
     else if(/anneau\.html$/.test(path))enhanceAnneau();
     else if(/mort\.html$/.test(path))injectCSS();
     else enhanceAccueil();
