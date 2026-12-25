@@ -215,6 +215,108 @@ function enhanceAnneau(){
 function applyAnneau(){
   try{if(window.master&&window.master.gain)
     window.master.gain.value=0.92*prefs.sfx}catch(e){}}
+
+/* Réglages de l'accueil principal : profil principal uniquement
+   (cette fonction ne tourne que sur la page d'accueil, jamais
+   dans un jeu). Fonds d'écran, accueil adaptatif, ordre manuel. */
+function homeSettings(wrap){
+ if(document.getElementById('lfHomeSettings'))return;
+ var box=el('div');box.id='lfHomeSettings';
+ var WALLS=[['empire','👑 Empire violet','radial-gradient(120% 90% at 50% 0%,#2a1150,#07030f)'],
+  ['cristal','💎 Cristal-dragon','linear-gradient(rgba(7,3,15,.35),rgba(7,3,15,.65)),url(logo.svg) center/cover'],
+  ['neon','🌃 Néon rose et bleu','linear-gradient(135deg,#ff2bd6,#160a33 55%,#22d3ee)'],
+  ['or','🏆 Or royal','radial-gradient(110% 85% at 50% 0%,#b8860b,#0d0700)'],
+  ['flammes','🔥 Flammes','linear-gradient(180deg,#1a0505,#7a2a00)'],
+  ['nuit','🌙 Nuit profonde','linear-gradient(180deg,#020617,#0f172a)']];
+ var UNITS=[['trio','🏎️ Street Racing, Personnalisation et Championnat'],
+  ['flammes','🔥 La Guerre des Flammes'],['casino','🎰 FORTUNA'],
+  ['anneau','💍 L’Anneau Noir'],['radio','📻 Radio de l’Empire'],
+  ['profil','👑 Profil du souverain'],['reglages','⚙️ Réglages'],
+  ['evenement','🎁 Événement du jour'],['trophees','🏆 Trophées'],
+  ['cadeaux','🎁 Cadeaux'],['inventaire','🎒 Inventaire'],
+  ['stats','📊 Statistiques'],['circuits','🗺️ Circuits'],
+  ['calendrier','📅 Calendrier'],['journal','📖 Journal']];
+ function load(){var d={wallpaper:'empire',adaptive:true,order:null};
+  try{var o=JSON.parse(localStorage.getItem('lf_home_prefs_v1')||'null');
+   if(o&&typeof o==='object'){d.wallpaper=o.wallpaper||d.wallpaper;
+    d.adaptive=o.adaptive!==false;
+    if(Array.isArray(o.order))d.order=o.order}}catch(e){}
+  var keys=UNITS.map(function(u){return u[0]});
+  var ord=(d.order||[]).filter(function(k){return keys.indexOf(k)>=0});
+  keys.forEach(function(k){if(ord.indexOf(k)<0)ord.push(k)});
+  d.order=ord;return d}
+ var prefs=load();
+ var live=el('p');live.setAttribute('aria-live','polite');
+ live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden';
+ function save(msg){try{localStorage.setItem('lf_home_prefs_v1',
+   JSON.stringify(prefs))}catch(e){}
+  try{window.dispatchEvent(new CustomEvent('lf-home-prefs'))}catch(e){}
+  if(msg)live.textContent=msg}
+ box.appendChild(title('Fond d’écran de l’accueil principal'));
+ var grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+ WALLS.forEach(function(w){
+  var b=el('button',null,w[1]);b.type='button';
+  b.style.cssText='min-height:92px;border-radius:18px;border:2px solid '+
+   (prefs.wallpaper===w[0]?'#ffd94d':'#ffffff33')+';background:'+w[2]+
+   ';color:#fff;font:900 16px -apple-system,system-ui,sans-serif;'
+   +'text-shadow:0 2px 8px #000;cursor:pointer';
+  function lab(){b.setAttribute('aria-label','Fond d’écran '+w[1].replace(/^\S+\s/,'')+
+   (prefs.wallpaper===w[0]?', choisi':''))}
+  lab();
+  b.addEventListener('click',function(){prefs.wallpaper=w[0];
+   save('Fond d’écran '+w[1].replace(/^\S+\s/,'')+' choisi');
+   grid.querySelectorAll('button').forEach(function(x,i){
+    x.style.borderColor=WALLS[i][0]===prefs.wallpaper?'#ffd94d':'#ffffff33';
+    x.setAttribute('aria-label','Fond d’écran '+
+     WALLS[i][1].replace(/^\S+\s/,'')+
+     (WALLS[i][0]===prefs.wallpaper?', choisi':''))})});
+  grid.appendChild(b)});
+ box.appendChild(grid);
+ box.appendChild(title('Accueil adaptatif'));
+ box.appendChild(group([switchRow('✨','Accueil adaptatif, plus joué en premier',
+  prefs.adaptive,function(on){prefs.adaptive=on;
+   save('Accueil adaptatif '+(on?'activé, jeux du plus joué au moins joué':
+    'désactivé, ton ordre manuel est utilisé'))})]));
+ box.appendChild(title('Réorganiser les applications'));
+ var note=el('p',null,'Monte ou descends chaque application. '+
+  'Street Racing, Personnalisation et Championnat bougent ensemble. '+
+  'Ton ordre est utilisé quand l’accueil adaptatif est désactivé.');
+ note.className='lfIosHelp';box.appendChild(note);
+ var list=el('div');
+ function renderList(focusKey){
+  list.textContent='';
+  prefs.order.forEach(function(k,i){
+   var u=UNITS.filter(function(x){return x[0]===k})[0];if(!u)return;
+   var row=el('div','lfIosRow');
+   var lab=el('span','lfLab',u[1]);row.appendChild(lab);
+   [['⬆️','Monter',-1],['⬇️','Descendre',1]].forEach(function(m){
+    var b=el('button',null,m[0]);b.type='button';
+    b.disabled=(i+m[2]<0||i+m[2]>=prefs.order.length);
+    b.setAttribute('aria-label',m[1]+' '+u[1].replace(/^\S+\s/,'')+
+     ', position '+(i+1)+' sur '+prefs.order.length);
+    b.style.cssText='min-width:52px;min-height:52px;border-radius:14px;'
+     +'border:1px solid #ffffff33;background:#2c2c2e;color:#fff;font-size:20px;'
+     +'cursor:pointer;opacity:'+(b.disabled?'.35':'1');
+    b.addEventListener('click',function(){
+     var j=i+m[2];var t=prefs.order[i];
+     prefs.order[i]=prefs.order[j];prefs.order[j]=t;
+     save(u[1].replace(/^\S+\s/,'')+', position '+(j+1)+
+      ' sur '+prefs.order.length);
+     renderList(k+':'+m[1])});
+    row.appendChild(b)});
+   list.appendChild(row)});
+  if(focusKey){var parts=focusKey.split(':');
+   var rows=list.querySelectorAll('.lfIosRow');
+   var idx=prefs.order.indexOf(parts[0]);
+   if(rows[idx]){var btns=rows[idx].querySelectorAll('button');
+    var target=parts[1]==='Monter'?btns[0]:btns[1];
+    if(target&&!target.disabled)target.focus();
+    else if(btns[0]&&!btns[0].disabled)btns[0].focus();
+    else if(btns[1])btns[1].focus()}}}
+ renderList(null);
+ box.appendChild(list);box.appendChild(live);
+ wrap.appendChild(box);
+}
 function enhanceAccueil(){
   var profil=document.getElementById('profil');
   if(!profil||document.getElementById('lfAccueilAudio'))return;
@@ -224,6 +326,7 @@ function enhanceAccueil(){
   wrap.appendChild(title('Volumes Street Racing'));
   wrap.appendChild(audioSliders(function(k,p){
     try{if(window.LFRadio&&k==='music')LFRadio.setVolume(p.music)}catch(e){}}));
+  homeSettings(wrap);
   anchor.parentNode.insertBefore(wrap,anchor);
 }
 
