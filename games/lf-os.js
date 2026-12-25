@@ -1278,14 +1278,72 @@ function showEvent(){screen.innerHTML='';var w=winTitle('🎁 Événement du jou
  w.appendChild(row('🏠 Retour au bureau','Choisir une application',showDesk));
  screen.appendChild(w);var f=w.querySelector('button');if(f)f.focus();}
 function showShop(){screen.innerHTML='';dock.hidden=false;lastApp='boutique';
+ if(!document.getElementById('lfShopCss')){var css=document.createElement('style');css.id='lfShopCss';css.textContent=
+ '.lfshop-hero{border-radius:26px;padding:22px 18px;margin:0 0 14px;background:linear-gradient(145deg,#ffd94d,#ff7a1f 48%,#ff2bd6 105%);color:#1c0b3d;box-shadow:0 18px 44px #000a,0 0 34px #ffd94d55;position:relative;overflow:hidden}'+
+ '.lfshop-hero b{font-size:27px;display:block}.lfshop-hero span{font-weight:800}'+
+ '.lfshop-games{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}'+
+ '.lfshop-game{flex:0 0 auto;border:2px solid #ffffff33;background:rgba(255,255,255,.09);color:#fff;border-radius:20px;padding:12px 15px;font:inherit;font-size:16px;font-weight:900;cursor:pointer}'+
+ '.lfshop-game.on{background:linear-gradient(160deg,#ffe082,#f9a825);color:#221a00;border-color:#ffd94d;box-shadow:0 8px 22px #0009,0 0 18px #ffd94d66}'+
+ '.lfshop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}'+
+ '.lfshop-item{position:relative;border:1px solid #ffffff3d;border-radius:24px;padding:20px 12px 15px;color:#fff;font:inherit;cursor:pointer;text-align:center;overflow:hidden;box-shadow:0 14px 30px #0009,inset 0 1px 0 #fff6;transition:transform .14s}'+
+ '.lfshop-item:active{transform:scale(.96)}.lfshop-item .ic{font-size:52px;display:block;filter:drop-shadow(0 8px 14px #000a)}'+
+ '.lfshop-item .nm{display:block;font-size:17px;font-weight:1000;margin:8px 0 3px}.lfshop-item .ds{display:block;font-size:13px;color:#e9e2ff;min-height:32px}'+
+ '.lfshop-price{display:inline-block;margin-top:9px;padding:8px 16px;border-radius:999px;background:linear-gradient(160deg,#fff3b0,#ffd94d 55%,#f9a825);color:#221a00;font-weight:1000;font-size:17px;box-shadow:0 6px 16px #0008}'+
+ '.lfshop-badge{position:absolute;top:10px;left:-30px;transform:rotate(-32deg);background:#ff2bd6;color:#fff;font-size:11px;font-weight:1000;padding:5px 34px;letter-spacing:.06em}'+
+ '.lfshop-soon{display:block;margin-top:7px;font-size:12px;font-weight:900;letter-spacing:.12em;color:#ffe9a8}';
+ document.head.appendChild(css)}
+ var GAMES=[
+  ['🏎️ Street Racing','#7c3aed,#1e1b4b',[
+   ['💎','500 cristaux','Pour ta prochaine voiture','1,99 €',''],
+   ['💎','1 500 cristaux','Le pack des pilotes','2,99 €','POPULAIRE'],
+   ['👑','5 000 cristaux','Le coffre de l’empereur','5 €','MEILLEUR RAPPORT'],
+   ['🔧','Pièce exclusive','Introuvable en jouant','2 €','EXCLUSIF'],
+   ['🏎️','Moteur exclusif','Un son que personne d’autre n’a','5 €','EXCLUSIF'],
+   ['👑','Voiture exclusive','Achetable seulement, jamais gagnée','10 €','EXCLUSIF'],
+   ['🎁','Grille de cadeaux','3 cases à ouvrir','1,99 €',''],
+   ['🎁','3 grilles de cadeaux','Triple chance','2,99 €','POPULAIRE'],
+   ['🟣','Pack rare','Voiture possible : 1 %','2 €',''],
+   ['🌟','Pack légendaire','Voiture possible : 8 %','5 €','MEILLEUR RAPPORT'],
+   ['🌟','3 packs légendaires','Le trésor complet','10 €','']]],
+  ['🎰 FORTUNA','#b8860b,#3a2400',[
+   ['🪙','500 jetons','Jetons fictifs, non convertibles','1,99 €',''],
+   ['🪙','1 500 jetons','Pour tenir la soirée','2,99 €','POPULAIRE'],
+   ['💎','5 000 jetons','Le tapis des rois','5 €','MEILLEUR RAPPORT'],
+   ['👑','Abonnement','1 000 jetons à minuit au lieu de 500','3 à 4 €/mois','VIP']]],
+  ['🔥 Flammes','#dc2626,#450a0a',[
+   ['🔫','Chargeur XL','Tire plus longtemps sans recharger','1,99 €',''],
+   ['💥','Puissance +','Des balles qui font mal','2 €','POPULAIRE'],
+   ['🎯','Viseur personnalisé','Ton style, ta précision','1,99 €',''],
+   ['🎨','Personnalisation','Une arme unique, la tienne','2 €',''],
+   ['👑','Pack complet','Toutes les améliorations','5 €','MEILLEUR RAPPORT']]],
+  ['🎁 Cadeaux','#db2777,#500724',[
+   ['🎁','Grille de cadeaux','3 cases à ouvrir','1,99 €',''],
+   ['🎁','3 grilles','Triple chance','2,99 €','POPULAIRE'],
+   ['🟣','Pack rare','Voiture possible : 1 %','2 €',''],
+   ['🌟','Pack légendaire','Voiture possible : 8 %','5 €','MEILLEUR RAPPORT'],
+   ['🌟','3 packs légendaires','Le trésor complet','10 €','']]],
+  ['💍 Anneau Noir','#334155,#020617',[
+   ['💍','5 vies','Reprends le combat sans attendre','Bientôt','']]]];
  var w=winTitle('🛒 Boutique');
- card(w,'<b>🛒 Boutique de l’empire</b><br>Choisis un jeu. Aucun paiement pour le moment, articles « Bientôt ».','Boutique de l’empire. Aucun paiement pour le moment.');
- w.appendChild(row('🏎️ Street Racing','Cristaux, voitures et moteurs exclusifs, grilles, packs légendaires',function(){openApp(appById('street'))}));
- w.appendChild(row('🎰 FORTUNA','Packs de jetons fictifs non convertibles, abonnement',function(){openApp(appById('casino'))}));
- w.appendChild(row('🔥 La Guerre des Flammes','Améliorations d’armes : chargeurs, puissance, personnalisation',function(){openApp(appById('flammes'))}));
- w.appendChild(row('🎁 Cadeaux','Grilles de cadeaux et packs de rareté',function(){openApp(appById('cadeaux'))}));
- w.appendChild(row('💍 L’Anneau Noir','Vies supplémentaires, bientôt',function(){openApp(appById('anneau'))}));
- backRow(w);finishWin(w);say('Boutique. Choisis un jeu.')}
+ var hero=el('section','lfshop-hero');hero.setAttribute('aria-label','Boutique de l’empire. Aucun paiement pour le moment, articles bientôt.');
+ hero.innerHTML='<b>👑 Boutique de l’empire</b><span>Choisis un jeu, vois ses trésors. Aucun paiement pour le moment.</span>';w.appendChild(hero);
+ var gamesRow=el('div','lfshop-games');gamesRow.setAttribute('role','group');gamesRow.setAttribute('aria-label','Jeux de la boutique');
+ var grid=el('div','lfshop-grid');
+ function render(gi){grid.innerHTML='';var g=GAMES[gi];
+  gamesRow.querySelectorAll('button').forEach(function(b,j){b.classList.toggle('on',j===gi);
+   b.setAttribute('aria-label',GAMES[j][0].replace(/^\S+\s/,'')+(j===gi?', choisi':''))});
+  g[2].forEach(function(it){var b=el('button','lfshop-item');
+   b.style.background='linear-gradient(160deg,'+g[1]+')';
+   b.setAttribute('aria-label',it[1]+'. '+it[2]+'. '+it[3]+'. Bientôt, aucun paiement pour le moment.');
+   b.innerHTML=(it[4]?'<span class="lfshop-badge">'+it[4]+'</span>':'')+
+    '<span class="ic" aria-hidden="true">'+it[0]+'</span><span class="nm">'+it[1]+'</span>'+
+    '<span class="ds">'+it[2]+'</span><span class="lfshop-price">'+it[3]+'</span><span class="lfshop-soon">BIENTÔT</span>';
+   b.addEventListener('click',function(){say(it[1]+', '+it[3]+'. Bientôt. Aucun paiement pour le moment.')});
+   grid.appendChild(b)});
+  say('Boutique '+g[0].replace(/^\S+\s/,'')+' : '+g[2].length+' articles. Touche un article pour son prix.')}
+ GAMES.forEach(function(g,gi){var b=el('button','lfshop-game',g[0]);
+  b.addEventListener('click',function(){render(gi)});gamesRow.appendChild(b)});
+ w.appendChild(gamesRow);w.appendChild(grid);backRow(w);finishWin(w);render(0)}
 function showControl(){screen.innerHTML='';dock.hidden=false;
  var w=winTitle('🎛️ Centre de contrôle');
  w.appendChild(row('📻 Radio','Stations, pause, volume',showRadio));
