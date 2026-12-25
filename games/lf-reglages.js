@@ -259,13 +259,111 @@ function lfShop(kind,anchor){
  b.onclick=function(){o.hidden=false;h.focus();
   live.textContent=data.t+'. '+data.items.map(function(x){return x[0]+', '+x[1]}).join('. ')+'. Bientôt, aucun paiement pour le moment.'};
 }
+
+/* Profil propre à chaque jeu, accessible depuis le jeu :
+   infos de ce jeu seulement. Street Racing, Personnalisation et
+   Championnat partagent le même profil. Le casino a déjà le sien.
+   Le profil principal (tous les jeux) reste sur l'accueil. */
+function lfGameProfile(kind){
+ if(document.getElementById('lfGameProfileBtn'))return;
+ var G={street:{id:'street',icon:'🏎️',name:'Street Racing',
+   sub:'Course, Personnalisation et Championnat : un seul profil'},
+  flammes:{id:'flammes',icon:'🔥',name:'La Guerre des Flammes',sub:''},
+  anneau:{id:'anneau',icon:'💍',name:'L’Anneau Noir',sub:''}}[kind];
+ if(!G)return;
+ function rd(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'null');
+  return v==null?f:v}catch(e){return f}}
+ function lines(){
+  if(kind==='street'){var sr=rd('f1save',{});
+   var owned=Array.isArray(sr.o)?sr.o.length:
+    (sr.o&&typeof sr.o==='object'?Object.keys(sr.o).length:0);
+   return ['💎 Cristaux : '+Number(sr.c||0).toLocaleString('fr-FR'),
+    '🏎️ Voitures possédées : '+owned,
+    '🏆 Points de championnat : '+
+     Number(localStorage.getItem('sr_champ_pts')||0).toLocaleString('fr-FR')]}
+  if(kind==='flammes'){var fins=rd('echo_fins',[]),st=rd('echo_st',{}),
+    pr=rd('echo_pr',{});
+   var prec=st.shots?Math.round((st.hits||0)/st.shots*100):0;
+   return ['🎬 Fins découvertes : '+(Array.isArray(fins)?fins.length:0)+' sur 4',
+    '🎯 Éliminations : '+Number(st.kills||0).toLocaleString('fr-FR')+
+     ' · Précision : '+prec+' %',
+    '⭐ XP : '+Number(pr.xp||0).toLocaleString('fr-FR')+
+     ' · Points : '+Number(pr.pts||0).toLocaleString('fr-FR')]}
+  var an=rd('anneau_save',{});
+  var chap=Math.max(1,Math.floor(Number(an.chapitreMax||an.chapitre||
+   an.chapter||1))||1);
+  return ['📖 Chapitre : '+chap+(chap===1?' — L’appartement':''),
+   '💍 '+(an.termine?'Histoire terminée':
+    an.termine1?'Chapitre 1 terminé':'Progression en cours')]}
+ var key='lf_profile_'+G.id;
+ var btn=el('button',null,'👤 Profil');btn.type='button';
+ btn.id='lfGameProfileBtn';
+ btn.setAttribute('aria-label','Profil '+G.name);
+ btn.style.cssText='position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);'
+  +'z-index:998;min-height:52px;padding:12px 18px;border-radius:999px;'
+  +'border:2px solid #ffd94d;background:rgba(28,11,61,.94);color:#fff;'
+  +'font:900 16px -apple-system,system-ui,sans-serif;box-shadow:0 10px 28px #000a';
+ var o=el('div');o.hidden=true;o.setAttribute('role','dialog');
+ o.setAttribute('aria-label','Profil '+G.name);
+ o.style.cssText='position:fixed;inset:0;background:#07030f;z-index:999;'
+  +'overflow:auto;padding:24px 16px;box-sizing:border-box;color:#fff;'
+  +'font-family:-apple-system,system-ui,sans-serif';
+ var h=el('h1',null,G.icon+' Profil '+G.name);h.tabIndex=-1;o.appendChild(h);
+ if(G.sub)o.appendChild(el('p',null,G.sub));
+ var box=el('div');o.appendChild(box);
+ var cfg=rd(key,{});if(!cfg||typeof cfg!=='object')cfg={};
+ var av=el('div',null,cfg.avatar||G.icon);
+ av.style.cssText='font-size:64px;text-align:center';av.setAttribute('aria-hidden','true');
+ o.appendChild(av);
+ var nm=el('p',null,cfg.pseudo||'Légende');
+ nm.style.cssText='text-align:center;font-size:24px;font-weight:900';o.appendChild(nm);
+ function save(){try{localStorage.setItem(key,JSON.stringify(cfg))}catch(e){}
+  av.textContent=cfg.avatar||G.icon;nm.textContent=cfg.pseudo||'Légende'}
+ var picks=el('div');picks.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
+ [G.icon,'👑','💎','🦁','🐺','⭐'].filter(function(v,i,a){
+  return a.indexOf(v)===i}).forEach(function(icon){
+  var b=el('button',null,icon);b.type='button';
+  b.style.cssText='width:56px;height:56px;border-radius:50%;font-size:28px;'
+   +'border:2px solid #ffd94d;background:#1c1c1e;color:#fff';
+  function lab(){b.setAttribute('aria-label','Avatar '+icon+' pour '+G.name+
+   ((cfg.avatar||G.icon)===icon?', choisi':''))}
+  lab();b.addEventListener('click',function(){cfg.avatar=icon;save();
+   picks.querySelectorAll('button').forEach(function(x){
+    x.setAttribute('aria-label',x.getAttribute('aria-label').replace(/, choisi$/,''))});
+   lab()});
+  picks.appendChild(b)});
+ o.appendChild(picks);
+ var lab=el('label',null,'Pseudo '+G.name+', 20 caractères maximum');
+ lab.style.cssText='display:block;margin:18px auto 6px;max-width:430px;font-weight:800';
+ var inp=document.createElement('input');inp.maxLength=20;inp.value=cfg.pseudo||'';
+ inp.setAttribute('aria-label','Pseudo '+G.name+', 20 caractères maximum');
+ inp.style.cssText='display:block;width:100%;max-width:430px;margin:0 auto;'
+  +'min-height:54px;border-radius:14px;border:1px solid #ffffff44;'
+  +'background:#1c1c1e;color:#fff;font-size:18px;padding:10px;box-sizing:border-box';
+ inp.addEventListener('change',function(){
+  cfg.pseudo=inp.value.replace(/[<>"'`;\\\/]/g,'').trim().slice(0,20);save()});
+ o.appendChild(lab);o.appendChild(inp);
+ var back=el('button',null,'Retour au jeu');back.type='button';
+ back.style.cssText='display:block;margin:24px auto;padding:16px 34px;'
+  +'border-radius:999px;font-size:18px;font-weight:900';
+ back.addEventListener('click',function(){o.hidden=true;btn.focus()});
+ o.appendChild(back);
+ document.body.appendChild(btn);document.body.appendChild(o);
+ btn.addEventListener('click',function(){
+  box.textContent='';
+  lines().forEach(function(t){var c=el('p',null,t);
+   c.style.cssText='max-width:430px;margin:10px auto;padding:15px;'
+    +'border-radius:16px;background:rgba(255,255,255,.08);font-size:17px';
+   box.appendChild(c)});
+  o.hidden=false;h.focus()});
+}
 function enhance(){
   var path=location.pathname;
   try{
     if(/casino\.html$/.test(path))enhanceCasino();
-    else if(/flammes\.html$/.test(path)){enhanceFlammes();lfShop('flammes',document.getElementById('plusBtn'))}
-    else if(/street\.html$/.test(path))lfShop('street',document.getElementById('mShop'));
-    else if(/anneau\.html$/.test(path))enhanceAnneau();
+    else if(/flammes\.html$/.test(path)){enhanceFlammes();lfShop('flammes',document.getElementById('plusBtn'));lfGameProfile('flammes')}
+    else if(/street\.html$/.test(path)){lfShop('street',document.getElementById('mShop'));lfGameProfile('street')}
+    else if(/anneau\.html$/.test(path)){enhanceAnneau();lfGameProfile('anneau')}
     else if(/mort\.html$/.test(path))injectCSS();
     else enhanceAccueil();
   }catch(e){}

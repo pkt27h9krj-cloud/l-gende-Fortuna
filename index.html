@@ -224,7 +224,7 @@ body:not(.lf-force-motion)::before{animation:none!important}
 </head><body>
 <main id="home"><button id="lfProfileBtn" aria-label="Profil">👤</button><h1>👑 LÉGENDES FORTUNA</h1><p class="sub">Quatre mondes. Une seule obsession.</p>
 <div id="lfStage3d" aria-hidden="true"><canvas id="lfStage3dCanvas"></canvas><div class="lfStageFallback"><span>👑</span><span>🏆</span><span>💎</span></div></div>
-<div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino isolé, jetons fictifs gratuits, 3 000 par jour à minuit, aucun transfert"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino isolé, jetons fictifs gratuits, 3 000 par jour à minuit, aucun transfert</span></button><button class="card" style="--c:#c9a227" data-game="anneau" aria-label="Jouer à L’Anneau Noir. Aventure audio, couteau et timing, chapitre 1 : L’appartement"><span class="ico" aria-hidden="true">💍</span><span class="name">L’Anneau Noir</span><span class="desc">Aventure audio, couteau et timing — chapitre 1</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button></div>
+<div class="grid" role="group" aria-label="Choisis ton jeu"><button class="card" style="--c:#ff7a1f" data-game="flammes" aria-label="Jouer à La Guerre des Flammes. Jeu de guerre à l'oreille, audio spatial AirPods"><span class="ico" aria-hidden="true">🔥</span><span class="name">La Guerre des Flammes</span><span class="desc">Jeu de guerre à l'oreille, audio spatial AirPods</span></button><button class="card" style="--c:#ff2bd6" data-game="casino" aria-label="Jouer à FORTUNA. Casino isolé, jetons fictifs gratuits, 500 par jour à minuit, aucun transfert"><span class="ico" aria-hidden="true">🎰</span><span class="name">FORTUNA</span><span class="desc">Casino isolé, jetons fictifs gratuits, 500 par jour à minuit, aucun transfert</span></button><button class="card" style="--c:#c9a227" data-game="anneau" aria-label="Jouer à L’Anneau Noir. Aventure audio, couteau et timing, chapitre 1 : L’appartement"><span class="ico" aria-hidden="true">💍</span><span class="name">L’Anneau Noir</span><span class="desc">Aventure audio, couteau et timing — chapitre 1</span></button><button class="card" style="--c:#7cfc00" data-game="street" aria-label="Jouer à Street Racing. Course néon, voitures originales"><span class="ico" aria-hidden="true">🏎️</span><span class="name">Street Racing</span><span class="desc">Course néon, voitures originales</span></button></div>
 <p id="lfEventBanner" style="margin:14px auto 0;max-width:640px;background:rgba(255,217,77,.12);border:1px solid rgba(255,217,77,.45);border-radius:14px;padding:10px 14px;color:#ffe9a8;font-size:15px;text-align:center"></p>
 <section id="lfUnivers" aria-label="Journal de l’univers Légendes Fortuna">
 <h2>🌌 L’univers Légendes Fortuna</h2>
@@ -294,9 +294,9 @@ modules.forEach(function(pair){
 </script>
 </section>
 </main>
-<section id="profil" hidden aria-label="Profil"><button id="lfProfileBack" aria-label="Retour à l’accueil">← Accueil</button><h2>👤 Profil</h2><div id="lfDashboardMount"></div><h3 class="pfSectionTitle">Informations des 4 jeux</h3><div id="lfGamesInfo"></div><h3 class="pfSectionTitle">Profil principal</h3>
+<section id="profil" hidden aria-label="Profil"><button id="lfProfileBack" aria-label="Retour à l’accueil">← Accueil</button><h2>👑 Profil principal</h2><div id="lfDashboardMount"></div><h3 class="pfSectionTitle">Informations de tous les jeux</h3><div id="lfGamesInfo"></div><h3 class="pfSectionTitle">Profil principal</h3>
 
-<div id="lfProfileCustom"></div><h3 class="pfSectionTitle">Personnalisation de l’accueil</h3><div id="lfPerso"></div><h3 class="pfSectionTitle">Profils des 4 jeux</h3><div id="lfGameProfiles"></div>
+<div id="lfProfileCustom"></div><h3 class="pfSectionTitle">Personnalisation de l’accueil</h3><div id="lfPerso"></div><div id="lfGameProfiles" hidden></div>
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Vitrine du profil principal</h3><p style="color:#aeaeb2;font-size:15px;line-height:1.45;margin:0 4px 10px">Vitrine du profil principal avec vraies images de trophées : niveau d’empire utile, récompenses concrètes, trophées gagnés en couleur et verrouillés en silhouette avec condition et progression. Casino totalement isolé : ses trophées restent dans le casino, sans aucun lien avec cette vitrine.</p>
 <div id="pfTrophyGrid" class="pfTrophies"></div>
 <h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Sauvegarde de l’empire hors casino</h3>
@@ -329,7 +329,7 @@ modules.forEach(function(pair){
 <div class="pGroup"><button class="pRow" id="lfStatsToggle" role="switch" aria-checked="true" aria-label="Compteurs anonymes de sessions et d’ouvertures"><span class="pIco" aria-hidden="true">📊</span><span aria-hidden="true" style="flex:1">Compteurs anonymes</span><span class="iosSwitchVisual" aria-hidden="true"></span></button></div>
 <p id="lfStatsStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;margin:0 4px 10px"></p>
 <h4 style="color:#fff;margin:18px 4px 8px">ℹ️ Version</h4>
-<p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px" id="lfVersion">Légendes Fortuna, système v40 du 23 décembre 2026 · niveaux utiles, trophées en images, grille de 9 cadeaux, packs de rareté, casino isolé 3 000 jetons par jour à minuit cumulables. Mode hors connexion : ouvre une fois avec connexion, tous les jeux se téléchargent en arrière-plan, ensuite le mode avion fonctionne. Les musiques écoutées une fois restent aussi en cache.</p>
+<p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px" id="lfVersion">Légendes Fortuna, système v40 du 23 décembre 2026 · niveaux utiles, trophées en images, grille de 9 cadeaux, packs de rareté, casino isolé 500 jetons par jour à minuit cumulables. Mode hors connexion : ouvre une fois avec connexion, tous les jeux se téléchargent en arrière-plan, ensuite le mode avion fonctionne. Les musiques écoutées une fois restent aussi en cache.</p>
 <div id="pRules"></div><div id="lfPatronMount"></div></section>
 <script>/* Personnalisation de l'accueil — profil principal (Bloc A) */
 (function(){
@@ -862,7 +862,7 @@ function lfRenderProfil(){
   try{sr=JSON.parse(localStorage.getItem('f1save')||'null')}catch(e){}
   row('🎁 Grilles gratuites',Number(rec.freeGrids||0).toLocaleString('fr-FR'));
   row('📦 Packs ouverts',Number(rec.packsOpened||0).toLocaleString('fr-FR'));
-  row('🎰 Casino isolé','3 000 jetons gratuits par jour à minuit, aucun transfert');
+  row('🎰 Casino isolé','500 jetons gratuits par jour à minuit, aucun transfert');
   row('💎 Cristaux Street Racing',sr&&sr.c!=null?Number(sr.c).toLocaleString('fr-FR'):'0');
   var wrap=document.getElementById('pRules');wrap.textContent='';
   var rules=lfRules();var lastFam=null,group=null;
@@ -1029,7 +1029,7 @@ function lfRenderGamesInfo(){
   'XP : '+pfNum(fpr.xp||0)+' · Points : '+pfNum(fpr.pts||0)
  ]));
  box.appendChild(lfInfoCard('🎰 FORTUNA, casino totalement isolé',[
-  '3 000 jetons fictifs gratuits chaque jour à minuit pile, heure de Paris, cumulables',
+  '500 jetons fictifs gratuits chaque jour à minuit pile, heure de Paris, cumulables',
   'Aucun lien avec cristaux, cadeaux, packs, niveaux ou sauvegarde de l’empire',
   'Aucun achat, aucune conversion, aucun transfert, aucun retrait'
  ]));
@@ -1721,7 +1721,7 @@ else setTimeout(boot,500);
 })();
 </script>
 <script src="games/lf-recompenses.js"></script>
-<script src="games/lf-os.js?v=20261225v62"></script>
+<script src="games/lf-os.js?v=20261225v83"></script>
 <script>
 /* Mode hors connexion : pastille + précache des voix en arrière-plan */
 (function(){

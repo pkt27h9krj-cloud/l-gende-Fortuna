@@ -8,13 +8,13 @@ if(/[?&]os=ancien/.test(location.search))return;
 try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
 var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v75';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v83';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
  ['championnat','🏆','Championnat','Rivaux, classement, saison, trophées','#ffd94d'],
  ['flammes','🔥','La Guerre des Flammes','Audio spatial, 26 armes','#ff7a1a'],
- ['casino','🎰','FORTUNA','Casino isolé, 38 jeux, 3 000 jetons gratuits par jour','#ffd94d'],
+ ['casino','🎰','FORTUNA','Casino isolé, 38 jeux, 500 jetons gratuits par jour','#ffd94d'],
  ['anneau','💍','L’Anneau Noir','Aventure audio, 10 chapitres','#8b5cf6'],
  ['radio','📻','Radio de l’Empire','Empire FM, Station Drill, Marcel','#22d3ee'],
  ['profil','👑','Profil du souverain','Bonus, trophées, statistiques','#f5c542'],
@@ -288,14 +288,39 @@ function showLock(){stopPersoEngine(false);showSplash();screen.innerHTML='';dock
     setTimeout(function(){cl.remove()},520)}
    startMenuMusic();showDesk(true);say('Bureau déverrouillé. '+APPS.length+' applications.')});
  w.appendChild(b);screen.appendChild(w);tick();logo.focus();}
+/* Accueil adaptatif : jeux du plus joué au moins joué.
+   Street Racing + Personnalisation + Championnat = une seule
+   application en trois : le trio bouge ensemble, jamais séparé. */
+function openCounts(k){try{var o=JSON.parse(localStorage.getItem(k)||'{}');
+ return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function countApp(id){try{var o=openCounts('lf_app_opens_v1');
+ o[id]=(parseInt(o[id],10)||0)+1;
+ localStorage.setItem('lf_app_opens_v1',JSON.stringify(o))}catch(e){}}
+function adaptiveApps(){
+ var games=openCounts('lf_game_opens_v1'),apps=openCounts('lf_app_opens_v1');
+ function score(ids){return ids.reduce(function(t,id){
+  return t+(parseInt(games[id],10)||0)+(parseInt(apps[id],10)||0)},0)}
+ var units=[
+  {ids:['street','perso','championnat'],score:score(['street','perso','championnat'])},
+  {ids:['flammes'],score:score(['flammes'])},
+  {ids:['casino'],score:score(['casino'])},
+  {ids:['anneau'],score:score(['anneau'])}];
+ units=units.map(function(u,i){u.base=i;return u})
+  .sort(function(a,b){return b.score-a.score||a.base-b.base});
+ var out=[];
+ units.forEach(function(u){u.ids.forEach(function(id){
+  var a=appById(id);if(a)out.push(a)})});
+ APPS.forEach(function(a){
+  if(['street','perso','championnat','flammes','casino','anneau'].indexOf(a[0])<0)out.push(a)});
+ return out}
 function showDesk(pop){stopPersoEngine(false);screen.innerHTML='';dock.hidden=false;
  var w=el('main','lfos-desk'+(pop&&!RM?' lfos-pop':''));w.setAttribute('aria-label','Bureau');
  var wid=el('section','lfos-widget');wid.setAttribute('aria-label','Widgets');
  wid.innerHTML='<b>🎁 Événement du jour</b><br>';wid.appendChild(document.createTextNode(eventText()));
  wid.appendChild(el('br'));var s=el('span');s.innerHTML='<b>Soldes</b> ';s.appendChild(document.createTextNode(balances()));
  wid.appendChild(s);w.appendChild(wid);
- var g=el('div','lfos-grid');g.setAttribute('role','group');g.setAttribute('aria-label','Applications');
- APPS.forEach(function(a,idx){var b=el('button','lfos-app');
+ var g=el('div','lfos-grid');g.setAttribute('role','group');g.setAttribute('aria-label','Applications, jeux rangés du plus joué au moins joué');
+ adaptiveApps().forEach(function(a,idx){var b=el('button','lfos-app');
   if(pop&&!RM)b.style.animationDelay=(idx*38)+'ms';
   b.setAttribute('aria-label',a[2]);
   var i=el('span','lfos-ico',a[1]);i.style.setProperty('--c',a[4]);i.setAttribute('aria-hidden','true');
@@ -1373,7 +1398,7 @@ function openProfil(toSettings){
  if(toSettings){setTimeout(function(){var v=document.getElementById('lfVersion');
    if(v){v.tabIndex=-1;v.scrollIntoView({block:'center'});v.focus()}},350)}
  else{var back=document.getElementById('lfProfileBack');if(back)back.focus()}}
-function openApp(a){if(['street','flammes','casino','anneau','profil','reglages','radio'].indexOf(a[0])>=0)stopMenuMusic();
+function openApp(a){countApp(a[0]);if(['street','flammes','casino','anneau','profil','reglages','radio'].indexOf(a[0])>=0)stopMenuMusic();
  if(a[0]!=='perso')stopPersoEngine(false);
  if(a[0]==='perso'){lastApp='perso';persoScreen='accueil';persoTab='esthetique';persoListenKind=null;return showPerso()}
  if(a[0]==='championnat')return showChampionnat();

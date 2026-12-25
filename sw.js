@@ -5,7 +5,7 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v82-20261225-royal-fortuna-profil';
+const CACHE='lf-v83-20261225-cinq-profils-accueil-adaptatif';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 /* Mode hors connexion : TOUS les jeux + modules précachés dès la
    première ouverture avec connexion (~11 Mo), puis mode avion OK.
@@ -81,7 +81,7 @@ self.addEventListener('fetch',e=>{
         if(!resp||!isGame)return resp;
         try{const txt=await resp.clone().text();
           if(txt.includes('lf-reglages.js'))return resp;
-          const tag='<script src="lf-reglages.js?v=20261225v75"></'+'script>';
+          const tag='<script src="lf-reglages.js?v=20261225v83"></'+'script>';
           const out=txt.includes('</body>')?txt.replace('</body>',tag+'</body>'):txt+tag;
           return new Response(out,{status:resp.status,
             headers:{'Content-Type':'text/html; charset=utf-8'}})}catch(_){return resp}};
