@@ -33,8 +33,22 @@ var css=document.createElement('style');css.textContent=
 '.lfos-bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;background:rgba(10,4,24,.72);backdrop-filter:blur(14px);font-size:15px;font-weight:700}'+
 '.lfos-bal{color:#ffe9a8;font-weight:800;white-space:nowrap}'+
 '.lfos-lock{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}'+
-'.lfos-clock{font-size:84px;font-weight:800;letter-spacing:-2px;line-height:1;text-shadow:0 6px 40px #8b5cf688}'+
-'.lfos-date{font-size:19px;color:#d8ccff;margin:8px 0 4px;text-transform:capitalize}'+
+'.lfos-logo{position:relative;width:min(88vw,380px);padding:34px 18px 28px;box-sizing:border-box;isolation:isolate}'+
+'.lfos-logo:before{content:"";position:absolute;inset:8px 24px;border-radius:50%;background:radial-gradient(circle,#ffd94d42 0%,#ff2bd62b 38%,transparent 70%);filter:blur(12px);z-index:-2;animation:lfosLogoHalo 3.6s ease-in-out infinite}'+
+'.lfos-logo:after{content:"";position:absolute;inset:0;border-radius:38px;border:1px solid #ffd94d55;background:linear-gradient(145deg,#ffffff18,#ffffff05 42%,#7c3aed22);box-shadow:0 28px 70px #000b,inset 0 1px 0 #ffffff55;z-index:-1}'+
+'.lfos-logo-ring{position:relative;width:112px;height:112px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff7c2,#ffd94d 34%,#b45309 72%,#451a03);box-shadow:0 0 0 5px #ffd94d33,0 18px 45px #000b,inset 0 5px 14px #fff9,inset 0 -12px 24px #451a0388;animation:lfosLogoFloat 3.6s ease-in-out infinite}'+
+'.lfos-logo-ring:before{content:"";position:absolute;inset:-13px;border-radius:50%;border:2px dashed #ffd94d99;animation:lfosLogoSpin 14s linear infinite}'+
+'.lfos-logo-ring:after{content:"✦";position:absolute;right:-18px;top:2px;color:#fff;font-size:26px;text-shadow:0 0 14px #ffd94d;animation:lfosLogoSpark 1.8s ease-in-out infinite}'+
+'.lfos-logo-crown{font-size:58px;line-height:1;filter:drop-shadow(0 7px 8px #0008)}'+
+'.lfos-logo-name{position:relative;overflow:hidden;font-size:clamp(38px,11vw,58px);font-weight:1000;line-height:.98;letter-spacing:.035em;text-transform:uppercase;background:linear-gradient(100deg,#fff7c2 0%,#ffd94d 28%,#fff 47%,#ff2bd6 68%,#8b5cf6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px #8b5cf677);animation:lfosLogoShine 4.8s ease-in-out infinite}'+
+'.lfos-logo-name span{display:block}'+
+'.lfos-logo-sub{margin-top:13px;color:#ffe9a8;font-size:13px;font-weight:1000;letter-spacing:.42em;text-transform:uppercase;text-indent:.42em}'+
+'@keyframes lfosLogoHalo{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}'+
+'@keyframes lfosLogoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.025)}}'+
+'@keyframes lfosLogoSpin{to{transform:rotate(360deg)}}'+
+'@keyframes lfosLogoSpark{0%,100%{opacity:.35;transform:scale(.75) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}'+
+'@keyframes lfosLogoShine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}'+
+'.lfos-date{font-size:16px;color:#d8ccff;margin:16px 0 0;text-transform:capitalize}'+
 '.lfos-notif{margin:22px auto 0;max-width:420px;width:100%;background:rgba(255,255,255,.1);border:1px solid #ffffff33;border-radius:20px;padding:14px 16px;text-align:left;font-size:16px;line-height:1.45;box-sizing:border-box}'+
 '.lfos-unlock{margin-top:34px;min-height:64px;padding:16px 34px;border-radius:999px;border:2px solid #ffd94d;background:linear-gradient(180deg,#3b1d6e,#1c0b3d);color:#fff;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 10px 34px #000a}'+
 '.lfos-desk{padding:14px 16px calc(env(safe-area-inset-bottom) + 110px);max-width:640px;margin:0 auto;box-sizing:border-box}'+
@@ -143,7 +157,6 @@ function tick(){var d=new Date();
  if(barBal.textContent!==bal){barBal.textContent=bal;
   var m=bal.match(/([\d\s\u202f]+) · 🎁 ([\d\s\u202f]+)/);
   barBal.setAttribute('aria-label',m?('Soldes : '+m[1].trim()+' cristaux principaux, '+m[2].trim()+' grilles gratuites. Casino isolé, jetons non affichés ici'):'Soldes');}
- var c=root.querySelector('.lfos-clock');if(c&&c.textContent!==h)c.textContent=h;
  var dt=root.querySelector('.lfos-date');
  var ds=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  if(dt&&dt.textContent!==ds)dt.textContent=ds;}
@@ -188,7 +201,10 @@ function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i][0]===id)return APP
  root.addEventListener('touchcancel',end,{passive:true})})();
 function showLock(){stopPersoEngine(false);screen.innerHTML='';dock.hidden=true;
  var w=el('section','lfos-lock');w.setAttribute('aria-label','Écran de verrouillage');
- var dh=el('p','lfos-date','');dh.tabIndex=-1;dh.setAttribute('aria-label','Écran de verrouillage');w.appendChild(dh);w.appendChild(el('p','lfos-clock',''));
+ var logo=el('div','lfos-logo');logo.tabIndex=-1;logo.setAttribute('role','img');logo.setAttribute('aria-label','Légendes Fortuna');
+ logo.innerHTML='<div class="lfos-logo-ring" aria-hidden="true"><span class="lfos-logo-crown">👑</span></div><div class="lfos-logo-name" aria-hidden="true"><span>Légendes</span><span>Fortuna</span></div><div class="lfos-logo-sub" aria-hidden="true">Empire</div>';
+ w.appendChild(logo);
+ var dh=el('p','lfos-date','');dh.setAttribute('aria-hidden','true');w.appendChild(dh);
  var n=el('div','lfos-notif');n.innerHTML='<b>🎁 Événement du jour</b><br>';
  n.appendChild(document.createTextNode(eventText()));w.appendChild(n);
  var b=el('button','lfos-unlock','👑 Déverrouiller');
@@ -201,7 +217,7 @@ function showLock(){stopPersoEngine(false);screen.innerHTML='';dock.hidden=true;
     cl.style.transform='translateY(-103%)';cl.style.opacity='.55';
     setTimeout(function(){cl.remove()},520)}
    showDesk(true);say('Bureau déverrouillé. '+APPS.length+' applications.')});
- w.appendChild(b);screen.appendChild(w);tick();dh.focus();}
+ w.appendChild(b);screen.appendChild(w);tick();logo.focus();}
 function showDesk(pop){stopPersoEngine(false);screen.innerHTML='';dock.hidden=false;
  var w=el('main','lfos-desk'+(pop&&!RM?' lfos-pop':''));w.setAttribute('aria-label','Bureau');
  var wid=el('section','lfos-widget');wid.setAttribute('aria-label','Widgets');
