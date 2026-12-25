@@ -233,7 +233,7 @@ function lfShop(kind,anchor){
  var data=kind==='street'?{t:'🛒 Boutique Street Racing',items:[
   ['💎 500 cristaux','1 €'],['💎 1 500 cristaux','2 €'],['💎 5 000 cristaux','5 €'],
   ['🔧 Pièce moteur exclusive','2 €'],['🏎️ Moteur exclusif','5 €'],
-  ['👑 Voiture exclusive, achetable seulement','10 €'],['🎁 Grille de cadeaux','1 €']]}
+  ['👑 Voiture exclusive, achetable seulement','10 €'],['🎁 Grille de cadeaux','1 €'],['🎁🎁🎁 3 grilles de cadeaux','2 €'],['⭐ Pack rare','2 €'],['👑 Pack légendaire','5 €'],['👑👑 3 packs légendaires','10 €']]}
  :{t:'🛒 Boutique des Flammes',items:[
   ['🔋 Chargeur XL, plus de balles','1 €'],['💥 Puissance +','2 €'],
   ['🎯 Viseur personnalisé','1 €'],['🎨 Personnalisation d’arme','2 €'],
