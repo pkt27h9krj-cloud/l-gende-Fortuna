@@ -3846,4 +3846,123 @@ build();setTimeout(build,600);setTimeout(applyOff,900);
 new MutationObserver(function(){applyOff()}).observe(document.querySelector('#gG')||document.body,{childList:true});
 })();
 </script>
+
+<script>
+/* lf-casino-types-v79 : cartes qui s'ouvrent, réglages d'origine, un onglet bas par type */
+(function(){
+var FAM=[
+ ['pokers','♠️','Pokers',['he','dr','tc','pg','cs','ch','lr','vtour']],
+ ['blackjacks','🂡','Blackjacks',['bj','sw']],
+ ['cartes','🎴','Cartes',['bc','wr','rd']],
+ ['roulettes','🎡','Roulettes',['ro','ru','rr']],
+ ['roues','🎡','Roues',['wf','bs']],
+ ['des','🎲','Dés',['cr','sb','ck','uo','pd','vment','v421','vyams']],
+ ['machines','🎰','Machines',['sl','s5','sg']],
+ ['numeros','🔢','Numéros',['kn','bg','sc']],
+ ['paris','🏇','Paris',['pf','hc','vppc']],
+ ['tension','💀','Tension',['vcoffre','vtmort','vmorp']]];
+var CAT={},ORDER=[];
+FAM.forEach(function(f){f[3].forEach(function(v){CAT[v]=f[0];ORDER.push(v)})});
+function cards(){return Array.prototype.slice.call(document.querySelectorAll('#gG .gcard'))}
+function classify(){
+ cards().forEach(function(c){if(CAT[c.dataset.v])c.dataset.cat=CAT[c.dataset.v]});
+ var grid=document.querySelector('#gG');if(!grid)return;
+ var by={};cards().forEach(function(c){by[c.dataset.v]=c});
+ FAM.forEach(function(f){
+  var head=null;
+  Array.prototype.slice.call(grid.querySelectorAll('.famhead')).forEach(function(h){
+   if(h.textContent.toLowerCase().indexOf(f[2].toLowerCase())>=0&&!head)head=h});
+  if(!head){head=document.createElement('div');head.className='famhead';head.setAttribute('role','heading');head.setAttribute('aria-level','2')}
+  head.dataset.cat=f[0];
+  head.textContent=f[1]+' '+(f[0]==='cartes'?'Les autres jeux de cartes':f[0]==='machines'?'Les machines à sous':f[0]==='numeros'?'Numéros et grattage':'Les '+f[2].toLowerCase());
+  grid.appendChild(head);
+  f[3].forEach(function(v){if(by[v])grid.appendChild(by[v])});
+ });
+ Array.prototype.slice.call(grid.querySelectorAll('.famhead')).forEach(function(h){if(!h.dataset.cat)h.remove()});
+}
+function offMap(){try{return JSON.parse(localStorage.getItem('lf_casino_jeux_off')||'{}')}catch(e){return{}}}
+function goHome(){
+ var st=document.querySelector('#st');if(st)st.hidden=false;
+ document.querySelectorAll('section[id]').forEach(function(x){x.hidden=true});
+ var app=document.querySelector('#app');if(app)app.hidden=true;
+ var md=document.querySelector('#md');if(md)md.hidden=true;
+}
+function filter(cat,label){
+ var off=offMap(),n=0;
+ cards().forEach(function(c){
+  var show=!off[c.dataset.v]&&(cat==='all'||(cat==='new'?c.dataset.new==='1':c.dataset.cat===cat));
+  c.style.display=show?'':'none';if(show)n++});
+ document.querySelectorAll('#gG .famhead').forEach(function(h){
+  h.style.display=(cat==='all'||h.dataset.cat===cat)?'':'none'});
+ var sec=document.querySelector('#favSec'),grid=document.querySelector('#gG');
+ if(sec)sec.hidden=!(cat==='fav'||(cat==='all'&&sec.querySelector('#favG').children.length));
+ if(grid)grid.style.display=cat==='fav'?'none':'';
+ var set=document.querySelector('#settings');if(set&&cat!=='settings')set.hidden=true;
+ if(typeof announce==='function')announce(label+' : '+n+' jeu'+(n>1?'x':'')+' affiché'+(n>1?'s':'')+'.',true);
+ return n;
+}
+function buildTabs(){
+ classify();
+ document.querySelectorAll('#lfTabBar').forEach(function(x){x.remove()});
+ var TABS=[['🃏','Tous','all']].concat(FAM.map(function(f){return[f[1],f[2],f[0]]}))
+  .concat([['⭐','Favoris','fav'],['✨','Nouveautés','new'],['⚙️','Réglages','settings']]);
+ var bar=document.createElement('nav');bar.id='lfTabBar';bar.setAttribute('aria-label','Onglets du casino par type de jeu');
+ bar.innerHTML=TABS.map(function(t,i){
+  return '<button type="button" data-tab="'+i+'" aria-label="'+t[1]+'"><span aria-hidden="true">'+t[0]+'</span><span aria-hidden="true">'+t[1]+'</span></button>'}).join('');
+ document.body.appendChild(bar);
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var i=+b.dataset.tab,cat=TABS[i][2];
+  bar.querySelectorAll('button').forEach(function(x,j){
+   x.classList.toggle('on',i===j);
+   if(i===j)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')});
+  goHome();
+  if(cat==='settings'){
+   var p=document.querySelector('#settings'),t=document.querySelector('#setTgl');
+   if(p)p.hidden=false;if(t)t.setAttribute('aria-expanded','true');
+   filter('all','Tous');
+   if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth'})}
+   if(typeof announce==='function')announce('Réglages du casino.',true);
+  }else filter(cat,TABS[i][1]);
+  if(cat!=='settings')window.scrollTo({top:0,behavior:'smooth'});
+ });
+ var first=bar.querySelector('button');if(first){first.classList.add('on');first.setAttribute('aria-current','true')}
+}
+/* Réglages d'origine d'abord, dans leur style ; liste iOS des 38 jeux ensuite */
+function settingsOrder(){
+ var box=document.querySelector('#settings'),ios=document.querySelector('#lfIosSettings');
+ if(box&&ios&&box.lastElementChild!==ios)box.appendChild(ios);
+}
+/* Ouverture garantie des jeux de cartes et des autres jeux statiques */
+var START={he:'newGame',bj:'startBJ',dr:'startDR',ro:'startRO',sl:'startSL',bc:'startBC',kn:'startKN',cr:'startCR',wr:'startWR',wf:'startWF',sb:'startSBO',tc:'startTC',rd:'startRD',pg:'startPG',ck:'startCK',cs:'startCS',lr:'startLR',ch:'startCH',sw:'startSW',uo:'startUO',pd:'startPD',bs:'startBS',ru:'startRU',s5:'startS5',sg:'startSG',bg:'startBG',sc:'startSC',rr:'startRR',pf:'startPF',hc:'startHC'};
+var SEC={sl:'slot',bs:'bsg'};
+function openStatic(card){
+ var v=card.dataset.v;
+ try{openCard(card)}catch(e){
+  try{gameSel=v}catch(_){}
+  var fn=window[START[v]];if(fn)fn();
+ }
+ var st=document.querySelector('#st');if(st)st.hidden=true;
+ document.querySelectorAll('section[id]').forEach(function(x){x.hidden=true});
+ if(v==='he'){var app=document.querySelector('#app');if(app)app.hidden=false}
+ else{var app2=document.querySelector('#app');if(app2)app2.hidden=true;
+  var sec=document.getElementById(SEC[v]||v);if(sec)sec.hidden=false}
+ window.scrollTo({top:0});
+}
+function onCard(e){
+ if(e.target.closest&&e.target.closest('.favstar'))return;
+ var card=e.target.closest?e.target.closest('.gcard'):null;
+ if(!card||!START[card.dataset.v])return;
+ e.preventDefault();e.stopPropagation();openStatic(card);
+}
+['gG','favG'].forEach(function(id){
+ var g=document.getElementById(id);if(!g)return;
+ g.addEventListener('click',onCard,true);
+ g.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ')return;onCard(e)},true);
+});
+buildTabs();settingsOrder();
+setTimeout(function(){buildTabs();settingsOrder()},700);
+})();
+</script>
 </body></html>
