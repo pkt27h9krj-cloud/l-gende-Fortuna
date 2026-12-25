@@ -8,7 +8,7 @@ if(/[?&]os=ancien/.test(location.search))return;
 try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
 var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v74';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v75';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -113,7 +113,9 @@ var css=document.createElement('style');css.textContent=
 '@media (prefers-reduced-motion:reduce){#lfos *,#lfos *::before,#lfos *::after{animation:none!important;transition:none!important}}'+
 '.lfos-name{display:block;margin-top:7px;font-size:13px;font-weight:700;line-height:1.25;text-shadow:0 2px 8px #000}'+
 '.lfos-dock{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:6;display:flex;justify-content:space-around;background:rgba(255,255,255,.12);border:1px solid #ffffff2e;border-radius:28px;padding:10px;backdrop-filter:blur(16px);max-width:612px;margin:0 auto;box-sizing:border-box}'+
-'.lfos-dock button{min-width:64px;min-height:56px;border:0;border-radius:18px;background:rgba(0,0,0,.35);color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:6px 10px}'+
+'.lfos-dock button{min-width:58px;min-height:56px;border:0;border-radius:18px;background:rgba(0,0,0,.35);color:#fff;font-size:14px;font-weight:800;cursor:pointer;padding:6px 7px}'+
+'.lfos-dock button.lfos-shop{min-width:86px;min-height:70px;margin-top:-16px;border:2px solid #ffd94d;border-radius:22px;background:linear-gradient(160deg,#ffd94d,#ff7a1f 55%,#ff2bd6);color:#1c0b3d;font-size:17px;font-weight:1000;box-shadow:0 14px 34px #000b,0 0 22px #ffd94d88;animation:lfosShopPulse 2.2s ease-in-out infinite}'+
+'@keyframes lfosShopPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.045)}}'+
 '.lfos-win{padding:18px 16px calc(env(safe-area-inset-bottom) + 110px);max-width:640px;margin:0 auto;box-sizing:border-box}'+
 '.lfos-win h2{font-size:28px;margin:6px 0 14px}'+
 '.lfos-row{display:block;width:100%;text-align:left;margin:0 0 10px;padding:16px;border-radius:18px;border:1px solid #ffffff33;background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-sizing:border-box}'+
@@ -180,8 +182,9 @@ var screen=el('div');root.appendChild(screen);
 var dock=el('nav','lfos-dock');dock.setAttribute('aria-label','Dock');
 [['🏠 Accueil','Accueil',function(){showDesk()}],
  ['🎛️ Contrôle','Centre de contrôle',function(){showControl()}],
+ ['🛒 Boutique','Boutique',function(){showShop()}],
  ['🔒 Verrouiller','Verrouiller',function(){showLock()}]
-].forEach(function(d){var b=el('button','',d[0]);b.setAttribute('aria-label',d[1]);
+].forEach(function(d){var b=el('button',d[1]==='Boutique'?'lfos-shop':'',d[0]);b.setAttribute('aria-label',d[1]);
  b.addEventListener('click',d[2]);dock.appendChild(b)});
 root.appendChild(dock);document.body.appendChild(root);
 
@@ -1274,6 +1277,15 @@ function showEvent(){screen.innerHTML='';var w=winTitle('🎁 Événement du jou
  var p=el('p','lfos-widget',eventText());w.appendChild(p);
  w.appendChild(row('🏠 Retour au bureau','Choisir une application',showDesk));
  screen.appendChild(w);var f=w.querySelector('button');if(f)f.focus();}
+function showShop(){screen.innerHTML='';dock.hidden=false;lastApp='boutique';
+ var w=winTitle('🛒 Boutique');
+ card(w,'<b>🛒 Boutique de l’empire</b><br>Choisis un jeu. Aucun paiement pour le moment, articles « Bientôt ».','Boutique de l’empire. Aucun paiement pour le moment.');
+ w.appendChild(row('🏎️ Street Racing','Cristaux, voitures et moteurs exclusifs, grilles, packs légendaires',function(){openApp(appById('street'))}));
+ w.appendChild(row('🎰 FORTUNA','Packs de jetons fictifs non convertibles, abonnement',function(){openApp(appById('casino'))}));
+ w.appendChild(row('🔥 La Guerre des Flammes','Améliorations d’armes : chargeurs, puissance, personnalisation',function(){openApp(appById('flammes'))}));
+ w.appendChild(row('🎁 Cadeaux','Grilles de cadeaux et packs de rareté',function(){openApp(appById('cadeaux'))}));
+ w.appendChild(row('💍 L’Anneau Noir','Vies supplémentaires, bientôt',function(){openApp(appById('anneau'))}));
+ backRow(w);finishWin(w);say('Boutique. Choisis un jeu.')}
 function showControl(){screen.innerHTML='';dock.hidden=false;
  var w=winTitle('🎛️ Centre de contrôle');
  w.appendChild(row('📻 Radio','Stations, pause, volume',showRadio));
