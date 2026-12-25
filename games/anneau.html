@@ -109,11 +109,11 @@ h1{margin:0;font-size:40px;letter-spacing:.22em;font-weight:800;background:linea
 <section class="ecran" id="ecran-aide" aria-label="Comment jouer" hidden>
   <h1 style="font-size:28px">Comment jouer</h1>
   <div class="texte-aide">
-    <p><b>Vous ne bougez pas.</b> Les ennemis viennent à vous, toujours devant : à gauche, en avant à gauche, devant, en avant à droite, à droite. Jamais derrière.</p>
+    <p><b>Vous marchez.</b> Posez le doigt et glissez vers le haut pour avancer : plus vous montez, plus vous allez vite. Relâchez pour vous arrêter. Glissez vers la gauche ou la droite pour tourner d'un quart de tour. Glissez vers le bas pour reculer. Suivez le bruit : quand vous arrivez dessus, Karim l'examine tout seul. Boutons VoiceOver équivalents en bas : Tourner à gauche, Reculer, Avancer, Tourner à droite, Écouter.</p><p><b>En combat,</b> le couteau sort tout seul. Les ennemis viennent à vous, toujours devant : à gauche, en avant à gauche, devant, en avant à droite, à droite. Jamais derrière.</p>
     <p><b>Frapper au couteau :</b> balayez l'écran vers le bruit de l'ennemi, ou utilisez les boutons Frapper à gauche, en avant à gauche, devant, en avant à droite et à droite, en bas de l'écran. Avec VoiceOver, placez le curseur sur le bouton du bon côté, écoutez l'ennemi approcher, puis touchez deux fois au bon moment. Le balayage n'est jamais le seul moyen de jouer.</p>
     <p><b>Le timing est tout.</b> Trop tôt, votre lame fend le vide et l'ennemi avance : esquivez ou contre-attaquez. Trop tard, il est déjà dans votre garde et vous touchez en étant touché. Attendez ses pas, son souffle, le vent de son arme : quand il est tout près et qu'il s'apprête à frapper, c'est le moment.</p>
     <p><b>Esquiver :</b> balayez vers le bas ou touchez le bouton Esquiver pour reculer d'un pas. L'esquive coûte du souffle : enchaîner les esquives sans frapper vous épuise et elle devient indisponible un moment. S'il frappe dans le vide, il est à découvert : frappez-le pendant qu'il se relève.</p>
-    <p><b>Hors combat :</b> balayez vers un bruit pour l'examiner, ou touchez les boutons Examiner à gauche, devant ou à droite. Le bouton Continuer passe la réplique en cours. Le bouton « Où est-il ? » redit la direction de l'ennemi et vos cœurs, sans parler par-dessus les voix.</p>
+    <p><b>Hors combat :</b> marchez vers les bruits au doigt ou avec les boutons de déplacement. Le bouton Écouter redit où est le bruit le plus proche. Le bouton Continuer passe la réplique en cours. Le bouton « Où est-il ? » redit la direction de l'ennemi et vos cœurs, sans parler par-dessus les voix.</p>
     <p><b>Retours VoiceOver :</b> trop tôt, trop tard, à côté, touché, coup parfait, direction et cœurs sont annoncés brièvement, jamais par-dessus une voix du jeu. Les répliques elles-mêmes ne sont pas relues par VoiceOver : ce sont les voix générées que vous entendez.</p>
     <p><b>Votre vie s'entend :</b> plus votre cœur cogne vite, plus vous êtes blessé. Lina se cache pendant les combats et ressort après pour vous soigner.</p>
     <p><b>Pause :</b> bouton en haut à droite, ou touchez l'écran avec deux doigts.</p>
@@ -845,6 +845,88 @@ function souffleLinaTick(now){
 }
 
 /* ---------- Combat : boucle et sonorisation des événements ---------- */
+
+/* ---------- Déplacement au doigt (principe d'aventure audio, original) ----------
+   Glisser haut = avancer (vitesse selon hauteur), relâcher = arrêter,
+   glisser gauche/droite = tourner 90°, glisser bas = reculer.
+   Actif pendant les examens à bruits (restants sans étiquettes de choix) :
+   chaque bruit est un point dans la pièce, arriver dessus l'examine. */
+var dep=null; /* {x,y,cap(deg),vitesse(-1..1),cibles:{sec:{x,y}},pasAcc,cueT} */
+function depActif(){return mode==='examen'&&examen&&examen.restants&&!examen.etiquettes;}
+function depInit(){
+  dep={x:0,y:0,cap:0,vitesse:0,cibles:{},pasAcc:0,cueT:0};
+  Object.keys(examen.restants).forEach(function(k){
+    var a=SECTEURS[k]*Math.PI/180,d=4.2;
+    dep.cibles[k]={x:Math.sin(a)*d,y:Math.cos(a)*d};
+  });
+  indice('Marchez vers un bruit : doigt glissé vers le haut pour avancer, relâchez pour arrêter, glissez à gauche ou à droite pour tourner.');
+  annoncer('À vous de marcher. Glissez le doigt vers le haut pour avancer vers un bruit, relâchez pour vous arrêter. Boutons Avancer, Reculer, Tourner et Écouter en bas.',true);
+}
+function depCibleProche(){
+  if(!dep||!examen||!examen.restants)return null;
+  var best=null;
+  Object.keys(examen.restants).forEach(function(k){
+    var c=dep.cibles[k];if(!c)return;
+    var dx=c.x-dep.x,dy=c.y-dep.y,d=Math.hypot(dx,dy);
+    var ang=Math.atan2(dx,dy)*180/Math.PI-dep.cap;
+    while(ang>180)ang-=360;while(ang<-180)ang+=360;
+    if(!best||d<best.d)best={sec:+k,d:d,ang:ang};
+  });
+  return best;
+}
+function depGuidage(parler){
+  var c=depCibleProche();if(!c)return;
+  var dir=Math.abs(c.ang)<25?'devant vous':c.ang>0?(c.ang>115?'derrière vous, à droite':'à votre droite'):(c.ang<-115?'derrière vous, à gauche':'à votre gauche');
+  if(parler)annoncer('Bruit '+dir+', à environ '+Math.max(1,Math.round(c.d))+' pas.',true);
+  indice('Bruit '+dir+' — '+Math.max(1,Math.round(c.d))+' pas.');
+}
+function depTourner(sens){ /* sens -1 gauche, +1 droite : quart de tour */
+  if(!dep)return;
+  dep.cap=(dep.cap+sens*90+360)%360;dep.vitesse=0;
+  if(AC){sonPas(sens*40,0.8,true);souffle({angle:sens*30,dist:0.8,f0:600,f1:300,q:1,gain:0.12,duree:0.25});}
+  if(navigator.vibrate)navigator.vibrate(25);
+  annoncer(sens<0?'Tourné à gauche.':'Tourné à droite.',true);
+  depGuidage(true);
+}
+function depPasBouton(sens){ /* boutons VoiceOver : un pas franc */
+  if(!dep)return;
+  dep.vitesse=0;
+  var a=dep.cap*Math.PI/180;
+  dep.x+=Math.sin(a)*0.85*sens;dep.y+=Math.cos(a)*0.85*sens;
+  if(AC){sonPas(0,0.7,true);setTimeout(function(){sonPas(0,0.7,true);},260);}
+  if(navigator.vibrate)navigator.vibrate(20);
+  depArriveeOuGuidage();
+}
+function depArriveeOuGuidage(){
+  var c=depCibleProche();if(!c)return;
+  if(c.d<=1.0){
+    dep.vitesse=0;
+    if(AC)sonPas(0,0.6,true);
+    annoncer('Vous y êtes.',true);
+    if(examen&&examen.resoudre){var r=examen.resoudre;examen.resoudre=null;dep=null;r(c.sec);}
+    return;
+  }
+  depGuidage(true);
+}
+function depTick(dt,now){
+  if(!depActif()){if(dep&&mode!=='examen')dep=null;return;}
+  if(!dep)depInit();
+  if(enPause||!AC)return;
+  if(dep.vitesse!==0){
+    var v=dep.vitesse*2.3,a=dep.cap*Math.PI/180;
+    dep.x+=Math.sin(a)*v*dt/1000;dep.y+=Math.cos(a)*v*dt/1000;
+    dep.pasAcc+=Math.abs(v)*dt/1000;
+    if(dep.pasAcc>0.75){dep.pasAcc=0;sonPas(0,0.65,true);
+      if(navigator.vibrate)navigator.vibrate(12);}
+    var c=depCibleProche();
+    if(c&&c.d<=1.0){depArriveeOuGuidage();return;}
+  }
+  if(now-dep.cueT>1600){dep.cueT=now;
+    var c2=depCibleProche();
+    if(c2)ton({angle:Math.max(-80,Math.min(80,c2.ang)),dist:Math.max(1.2,c2.d),f0:980,gain:0.035,duree:0.12,forme:'triangle'});
+  }
+}
+
 var dernierTick=0,rafId=null;
 function boucle(now){
   rafId=requestAnimationFrame(boucle);
@@ -852,7 +934,7 @@ function boucle(now){
   dessiner(now);
   majCommandes();
   if(enPause||!AC)return;
-  coeurTick(now);souffleKarimTick(now);souffleLinaTick(now);
+  coeurTick(now);souffleKarimTick(now);souffleLinaTick(now);depTick(dt,now);
   if(mode!=='combat'||!combat)return;
   var evs=avancerCombat(combat,dt);
   evs.forEach(sonoriser);
@@ -961,8 +1043,9 @@ async function jouerCombat(nom,gen){
   combat=creerCombat(COMBATS[nom],vie);combatCfg=nom;
   if(etatLina==='pres')etatLina='cache'; /* Lina se planque, sauf capturée/derrière la vitre */
   var consigne=$('indice').textContent;
-  mode='combat';baisserAmbiance(0.10);indice('');
-  annoncer('Combat. Ennemi '+NOMS_SECTEURS[combat.ennemi.secteur]+
+  mode='combat';baisserAmbiance(0.10);indice('Couteau sorti. Écoutez ses pas, frappez au bon moment.');
+  sonVentLame(0,0.7,0.16,0.4);if(navigator.vibrate)navigator.vibrate(30);
+  annoncer('Combat. Couteau sorti. Ennemi '+NOMS_SECTEURS[combat.ennemi.secteur]+
     '. Cœurs : '+vie+' sur 6. Écoutez ses pas et son souffle.');
   if(consigne)annoncer(consigne);
   var issue=await new Promise(function(resoudre){
@@ -3746,13 +3829,17 @@ function majCommandes(){
   var visible=(mode==='combat'||mode==='examen'||mode==='dialogue')&&!enPause&&!chargementEnCours;
   nav.hidden=!visible;
   if(!visible){dernierModeCommandes='';return;}
-  var signature=mode+'|'+(examen&&examen.etiquettes?JSON.stringify(examen.etiquettes):'')+
+  var signature=mode+'|'+(depActif()?'dep':'')+'|'+(examen&&examen.etiquettes?JSON.stringify(examen.etiquettes):'')+
     '|'+(examen&&examen.restants?Object.keys(examen.restants).join(','):'');
   if(signature===dernierModeCommandes)return;
   dernierModeCommandes=signature;
   var verbes={combat:'Frapper ',examen:'Examiner ',dialogue:'Frapper '};
+  var depMode=depActif();
+  var depLabels=['Tourner à gauche','Reculer','Avancer','Tourner à droite','Écouter le bruit le plus proche'];
+  var depVisuels=['◀ Tourner','⬇ Reculer','▲ Avancer','Tourner ▶','👂 Écouter'];
   document.querySelectorAll('.btn-secteur').forEach(function(b){
     var sec=parseInt(b.getAttribute('data-secteur'),10);
+    if(depMode){b.textContent=depVisuels[sec];b.setAttribute('aria-label',depLabels[sec]);b.disabled=false;return;}
     var etiquette=(examen&&examen.etiquettes&&examen.etiquettes[sec])||
       (verbes[mode]+NOMS_SECTEURS[sec]);
     b.setAttribute('aria-label',etiquette);
@@ -3770,6 +3857,15 @@ function actionSecteur(secteur){
   if(enPause||chargementEnCours)return;
   initAudio();
   if(mode==='combat'){gesteCombat(secteur);return;}
+  if(depActif()){
+    if(!dep)depInit();
+    if(secteur===0)depTourner(-1);
+    else if(secteur===3)depTourner(1);
+    else if(secteur===2)depPasBouton(1);
+    else if(secteur===1)depPasBouton(-1);
+    else depGuidage(true);
+    return;
+  }
   if(mode==='examen'&&examen&&examen.resoudre){
     var r=examen.resoudre;examen.resoudre=null;r(secteur);}
 }
@@ -3921,33 +4017,60 @@ document.addEventListener('visibilitychange',function(){
 var toucheDebut=null;
 var zone=$('zone');
 zone.addEventListener('touchstart',function(e){
-  if(e.touches.length>=2){ouvrirPause();toucheDebut=null;return;}
+  if(e.touches.length>=2){ouvrirPause();toucheDebut=null;if(dep)dep.vitesse=0;return;}
   var t=e.changedTouches[0];
-  toucheDebut={x:t.clientX,y:t.clientY,temps:performance.now()};
+  toucheDebut={x:t.clientX,y:t.clientY,temps:performance.now(),tourne:false};
+  if(depActif())initAudio();
 },{passive:true});
 zone.addEventListener('touchend',function(e){
   if(!toucheDebut)return;
   var t=e.changedTouches[0];
-  if(!toucheDebut.fait)geste(t.clientX-toucheDebut.x,t.clientY-toucheDebut.y);
+  if(depActif()&&dep){
+    var etaitEnMarche=dep.vitesse!==0;dep.vitesse=0;
+    if(etaitEnMarche){annoncer('Arrêté.',true);depGuidage(true);}
+  }
+  else if(!toucheDebut.fait)geste(t.clientX-toucheDebut.x,t.clientY-toucheDebut.y);
   toucheDebut=null;
   e.preventDefault();
 },{passive:false});
 zone.addEventListener('touchmove',function(e){
   e.preventDefault();
-  if(!toucheDebut||toucheDebut.fait)return;
+  if(!toucheDebut)return;
   var t=e.changedTouches[0],dx=t.clientX-toucheDebut.x,dy=t.clientY-toucheDebut.y;
+  if(depActif()){
+    if(!dep)depInit();
+    if(Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.4){
+      depTourner(dx<0?-1:1);
+      toucheDebut.x=t.clientX;toucheDebut.y=t.clientY; /* repartir du doigt après le quart de tour */
+      return;
+    }
+    if(dy<-18)dep.vitesse=Math.min(1,(-dy-18)/130);       /* haut : avancer, plus haut = plus vite */
+    else if(dy>18)dep.vitesse=-Math.min(0.7,(dy-18)/150); /* bas : reculer doucement */
+    else dep.vitesse=0;
+    return;
+  }
+  if(toucheDebut.fait)return;
   if(Math.hypot(dx,dy)>=26){toucheDebut.fait=true;geste(dx,dy);} /* latence minimale : pas d'attente du relâcher */
 },{passive:false});
 var sourisDebut=null;
 zone.addEventListener('mousedown',function(e){sourisDebut={x:e.clientX,y:e.clientY,fait:false};});
 zone.addEventListener('mousemove',function(e){
-  if(!sourisDebut||sourisDebut.fait)return;
+  if(!sourisDebut)return;
   var dx=e.clientX-sourisDebut.x,dy=e.clientY-sourisDebut.y;
+  if(depActif()){
+    if(!dep)depInit();
+    if(Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.4){depTourner(dx<0?-1:1);sourisDebut.x=e.clientX;sourisDebut.y=e.clientY;return;}
+    dep.vitesse=dy<-18?Math.min(1,(-dy-18)/130):dy>18?-Math.min(0.7,(dy-18)/150):0;
+    return;
+  }
+  if(sourisDebut.fait)return;
   if(Math.hypot(dx,dy)>=26){sourisDebut.fait=true;geste(dx,dy);}
 });
 zone.addEventListener('mouseup',function(e){
   if(!sourisDebut)return;
-  if(!sourisDebut.fait)geste(e.clientX-sourisDebut.x,e.clientY-sourisDebut.y);sourisDebut=null;
+  if(depActif()&&dep){var m=dep.vitesse!==0;dep.vitesse=0;if(m){annoncer('Arrêté.',true);depGuidage(true);}}
+  else if(!sourisDebut.fait)geste(e.clientX-sourisDebut.x,e.clientY-sourisDebut.y);
+  sourisDebut=null;
 });
 function geste(dx,dy){
   if(enPause||mode==='menu'||mode==='fin')return;
