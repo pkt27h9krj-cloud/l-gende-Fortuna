@@ -5,7 +5,7 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v77-20261225-casino-une-barre-reglages-ios';
+const CACHE='lf-v78-20261225-casino-38-jeux-reglages';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 /* Mode hors connexion : TOUS les jeux + modules précachés dès la
    première ouverture avec connexion (~11 Mo), puis mode avion OK.

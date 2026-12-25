@@ -3833,12 +3833,11 @@ function build(){var box=document.querySelector('#settings');if(!box||document.g
    try{mute=!v;localStorage.setItem('he_mute',mute?'1':'0')}catch(e){}
    if(typeof announce==='function')announce('Sons du casino '+(v?'activés':'désactivés')+'.',true)}));
  wrap.appendChild(list);
- var h2=document.createElement('h3');h2.textContent='Jeux affichés';wrap.appendChild(h2);
+ var h2=document.createElement('h3');h2.textContent='Jeux affichés (38)';wrap.appendChild(h2);
  var gl=document.createElement('div');gl.className='lfIosList';gl.id='lfGamesList';
- var seen={};
- document.querySelectorAll('#gG .gcard').forEach(function(c){var v=c.dataset.v;if(!v||seen[v])return;seen[v]=1;
-  var ico=c.querySelector('.gico');var name=c.childNodes[1]?c.childNodes[1].textContent.trim():v;
-  gl.appendChild(row(ico?ico.textContent:'🎰',name,!off[v],function(on){
+ var G38=[["he", "♠️", "Poker Hold'em"], ["dr", "🎴", "Poker fermé"], ["tc", "🂡", "Poker 3 cartes"], ["cs", "🌴", "Poker des Caraïbes"], ["pg", "🀄", "Pai Gow Poker"], ["ch", "♠️", "Hold'em Casino"], ["vtour", "🏆", "Tournoi de poker"], ["bj", "🂡", "Blackjack"], ["sw", "🔀", "Blackjack Switch"], ["bc", "🃏", "Baccara"], ["rd", "🐕", "Chien rouge"], ["wr", "⚔️", "Bataille"], ["lr", "🎢", "Laisse rouler"], ["uo", "🎲", "Plus ou moins"], ["pd", "🂡", "Dés poker"], ["ro", "🎡", "Roulette"], ["ru", "🇺🇸", "Roulette américaine"], ["rr", "🔫", "Roulette russe"], ["bs", "🎡", "Roue d'argent"], ["wf", "🎡", "Roue de la fortune"], ["pf", "🪙", "Pile ou face"], ["hc", "🐎", "Course de chevaux"], ["cr", "🎲", "Craps"], ["sb", "🎲", "Sic Bo"], ["vment", "🤥", "Dés menteur"], ["ck", "🎲", "Chuck-a-luck"], ["v421", "🎲", "421"], ["sl", "🎰", "Machine à sous"], ["sg", "🍒", "Machine Fruits"], ["s5", "🎰", "Machine 5 rouleaux"], ["vyams", "🎲", "Yam’s express"], ["kn", "🔢", "Keno"], ["bg", "🔢", "Bingo casino"], ["sc", "🎟️", "Carte à gratter"], ["vppc", "✊", "Pierre-papier-ciseaux"], ["vcoffre", "🧰", "Le Coffre piégé"], ["vtmort", "💀", "La Tour de la Mort"], ["vmorp", "☠️", "Le Morpion de la Mort"]];
+ G38.forEach(function(g){var v=g[0],name=g[2];
+  gl.appendChild(row(g[1],name,!off[v],function(on){
     if(on)delete off[v];else off[v]=1;saveOff();applyOff();
     if(typeof announce==='function')announce(name+' '+(on?'affiché':'masqué')+'.',true)}))});
  wrap.appendChild(gl);
