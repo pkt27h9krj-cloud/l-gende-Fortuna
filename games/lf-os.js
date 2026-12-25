@@ -5,6 +5,8 @@
 (function(){
 'use strict';
 if(/[?&]os=ancien/.test(location.search))return;
+try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
+var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
 try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261223v47';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
@@ -1196,12 +1198,12 @@ function showControl(){screen.innerHTML='';dock.hidden=false;
  w.appendChild(row('🔒 Verrouiller','Retour à l’écran de verrouillage',showLock));
  screen.appendChild(w);var f=w.querySelector('button');if(f)f.focus();}
 var backOs=null;
-function showOldHome(){sessionStorage.setItem('lfos_off','1');root.hidden=true;
+function showOldHome(){oldHomeOpen=true;root.hidden=true;
  var h=document.getElementById('home');if(h)h.hidden=false;
  if(!backOs){backOs=el('button','','👑 Retour au système');
   backOs.setAttribute('aria-label','Retour au système Légendes Fortuna OS');
   backOs.style.cssText='position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:210;min-height:56px;padding:14px 20px;border-radius:999px;border:2px solid #ffd94d;background:#1c0b3d;color:#fff;font-size:16px;font-weight:900;cursor:pointer';
-  backOs.addEventListener('click',function(){sessionStorage.removeItem('lfos_off');
+  backOs.addEventListener('click',function(){oldHomeOpen=false;
    backOs.hidden=true;var hh=document.getElementById('home');if(hh&&!hh.hidden)hh.hidden=true;
    root.hidden=false;showDesk();say('Retour au bureau du système')});
   document.body.appendChild(backOs)}
@@ -1239,7 +1241,7 @@ function openApp(a){if(a[0]!=='perso')stopPersoEngine(false);
   say(a[2]+' n’a pas pu s’ouvrir, retour au bureau')}}
 /* Synchronisation sans fantôme : jeu ou profil ouvert = OS caché ;
    retour accueil existant = bureau OS, ancien accueil gardé caché. */
-function sync(){if(sessionStorage.getItem('lfos_off')==='1'){root.hidden=true;return}
+function sync(){if(oldHomeOpen){root.hidden=true;return}
  var player=document.getElementById('player'),profil=document.getElementById('profil'),
      home=document.getElementById('home');
  var appOpen=(player&&!player.hidden)||(profil&&!profil.hidden);
@@ -1260,6 +1262,8 @@ window.__lfos={ready:true,apps:APPS.length,showDesk:showDesk,showLock:showLock,
  anim:!RM,shake:shake,fly:fly,perso:function(){return{base:persoBase,draft:persoDraft,
  cost:persoBase?persoCost():0,changes:persoBase?persoChanges():[],tab:persoTab,
  compare:persoCompare,three:!!(perso3d&&perso3d.key),angle:persoAngle}}};
-if(sessionStorage.getItem('lfos_off')==='1'){showOldHome()}
-else{var h=document.getElementById('home');if(h&&!h.hidden)h.hidden=true;showLock()}
+{var h=document.getElementById('home');if(h&&!h.hidden)h.hidden=true;showLock();
+ /* OS monté : on lève l'écran noir anti-flash seulement maintenant. */
+ if(window.__lfBootTimer)clearTimeout(window.__lfBootTimer);
+ document.documentElement.classList.remove('lf-boot')}
 })();
