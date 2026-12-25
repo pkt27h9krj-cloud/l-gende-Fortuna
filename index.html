@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="apple-touch-icon" href="logo.svg"><link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Légendes Fortuna"><meta name="theme-color" content="#12081f"><title>Légendes Fortuna</title>
+<link rel="apple-touch-icon" sizes="180x180" href="image.png"><link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Légendes Fortuna"><meta name="theme-color" content="#12081f"><title>Légendes Fortuna</title>
 <script>/* Anti-flash : écran noir neutre dès le premier pixel, jamais l'ancien accueil avant l'OS. Levée par lf-os.js une fois monté ; secours 8 s si l'OS échoue. */
 if(!/[?&]os=ancien/.test(location.search)){document.documentElement.classList.add('lf-boot');
 window.__lfBootTimer=setTimeout(function(){document.documentElement.classList.remove('lf-boot')},8000)}</script>
@@ -1131,7 +1131,7 @@ function fire(slot){
   slot=slot||SLOTS[1];
   if(localStorage.getItem(slotKey(slot))===todayKey())return;
   localStorage.setItem(slotKey(slot),todayKey());localStorage.setItem(LAST,todayKey());
-  var opts={body:'Viens jouer, chef ! Ta roue bonus du jour et tes défis quotidiens t’attendent — une légende ne casse pas sa série.',icon:'icon-512.png',badge:'icon-512.png',tag:'lf-serie'};
+  var opts={body:'Viens jouer, chef ! Ta roue bonus du jour et tes défis quotidiens t’attendent — une légende ne casse pas sa série.',icon:'image.png',badge:'image.png',tag:'lf-serie'};
   if(reg&&reg.showNotification)reg.showNotification('🔥 Légendes Fortuna',opts).catch(function(){});
   else if('Notification'in window&&Notification.permission==='granted'){try{new Notification('🔥 Légendes Fortuna',opts)}catch(e){}}
 }

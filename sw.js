@@ -5,9 +5,9 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v60-20261225-logo-cristal-dragon';
+const CACHE='lf-v61-20261225-icone-png-ecran-accueil';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
-const SHELL=['./','index.html','manifest.json','logo.svg','icon-512.png','games/three.min.js','games/lf-casino3d.js',
+const SHELL=['./','index.html','manifest.json','logo.svg','image.png','games/three.min.js','games/lf-casino3d.js',
   'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',
   'games/lf-reglages.js','games/lf-spectateur.js','games/lf-secrets.js','games/lf-recompenses.js','games/lf-os.js','games/lf-moteur-calcule.js','games/lf-moteur-v8.js','games/mort.html'];
 const RETIRED=/\/(ville|galaxie|desamorcage)\.html$/; /* jeux retirés : accès bloqué, sauvegardes intactes */
@@ -88,7 +88,7 @@ self.addEventListener('fetch',e=>{
 function showSerie(){
   return self.registration.showNotification('🔥 Légendes Fortuna',{
     body:'Viens jouer, chef ! Ta roue bonus du jour et tes défis quotidiens t\'attendent — une légende ne casse pas sa série.',
-    icon:'icon-512.png',badge:'icon-512.png',tag:'lf-serie',renotify:true,
+    icon:'image.png',badge:'image.png',tag:'lf-serie',renotify:true,
     data:{url:'./'}
   });
 }
@@ -97,7 +97,7 @@ self.addEventListener('periodicsync',e=>{if(e.tag==='lf-serie')e.waitUntil(showS
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){}
   e.waitUntil(self.registration.showNotification(d.title||'🔥 Légendes Fortuna',{
-    body:d.body||'Viens compléter ta série, chef !',icon:'icon-512.png',badge:'icon-512.png',
+    body:d.body||'Viens compléter ta série, chef !',icon:'image.png',badge:'image.png',
     tag:d.tag||'lf-serie',data:{url:d.url||'./'}}));
 });
 /* Abonnement renouvelé par le navigateur : ré-abonner et prévenir la page,
