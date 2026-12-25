@@ -801,6 +801,10 @@ sections:[textZone('Tirage',draw.join(', ')),textZone('Vos numéros',picks.join(
 text:'Vos numéros : '+picks.join(', ')+'. Numéros tirés : '+draw.join(', ')+'. '+
 (hits.length?hits.length+' touché(s) : '+hits.join(', ')+'.':'Aucun numéro touché.')} ;}],
 ['coffre','Coffre piégé','Tension','🧰',null],['tour','Tour de la Mort','Tension','☠️',null],
+['roulette-russe','Roulette russe','Tension','🔫',w=>{const balle=ri(6,w);let tour=ri(2,w)===0?'vous':'Marcel';const parts=['Barillet de six chambres, une balle. Marcel met la même mise que vous. '+(tour==='vous'?'Vous commencez.':'Marcel commence.')];
+for(let coup=1;coup<=6;coup++){if(coup-1===balle){parts.push('Coup '+coup+' : '+(tour==='vous'?'vous tirez… la balle ! Vous perdez le duel.':'Marcel tire… la balle ! Marcel perd le duel.'));
+return{mult:tour==='vous'?0:2,sections:[textZone('Barillet','Coup '+coup+' sur 6 — balle',coup)],text:parts.join(' ')};}
+parts.push('Coup '+coup+' : '+(tour==='vous'?'vous tirez, clic, chambre vide.':'Marcel tire, clic, chambre vide.'));tour=tour==='vous'?'Marcel':'vous';}}],
 ['morpion-mort','Morpion de la Mort','Tension','❌',null]
 ].map(([id,name,family,icon,play])=>({id,name,family,icon,play,isNew:id==='morpion-mort'}));
 class MorpionMort{constructor(wallet,w){this.wallet=wallet;this.w=w;this.active=false;}
@@ -892,6 +896,7 @@ if(g.family==='Machines à sous')return 'Lancer les rouleaux';
 if(g.family==='Numéros et grattage')return g.id==='grattage'?'Acheter une carte':'Lancer le tirage';
 if(g.id==='coffre')return '🧰 Commencer le coffre piégé';
 if(g.id==='tour')return '☠️ Commencer l’ascension';
+if(g.id==='roulette-russe')return '🔫 Commencer le duel';
 return '❌ Commencer le Morpion de la Mort';}
 function primaryLabel(){return current&&current.id==='blackjack-switch'?primaryBase(current)+' (2 × '+bet+' jetons)':primaryBase(current)+' ('+bet+' jetons)';}
 function isCardGame(g){return g&&['Pokers','Blackjacks','Autres cartes'].includes(g.family);}
@@ -906,6 +911,7 @@ roulette:'Choisissez rouge, noir, pair ou impair, puis lancez la bille. Pari gag
 slot:'Lancez les rouleaux. Trois symboles identiques paient gros, une paire rend la mise.',
 coffre:'Huit coffres, une bombe. Chaque coffre sûr augmente l’encaissement possible, la bombe fait tout perdre.',
 tour:'Douze marches, un piège sur six à chaque pas. Encaissez quand vous voulez, le piège fait tout perdre.',
+'roulette-russe':'Duel contre Marcel : un barillet de six chambres, une seule balle placée au hasard. Vous tirez à tour de rôle, Marcel met la même mise que vous. Celui qui tombe sur la balle perd le duel, l’autre rafle les deux mises.',
 'morpion-mort':'Neuf cases, une maudite. Chaque case sûre augmente l’encaissement possible, la case maudite fait tout perdre.',
 baccarat:'Pariez joueur ou banque. Le total le plus proche de 9 gagne, banque payée 0,95 pour 1.',
 'chemin-de-fer':'Pariez banque ou joueur. Le total le plus proche de 9 gagne.',
