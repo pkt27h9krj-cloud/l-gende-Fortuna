@@ -1250,7 +1250,7 @@ function menu(c){$('#cn').hidden=!c;$('#st').hidden=false}
 $('#gN').onclick=e=>{if(!e.target.dataset.v)return;N=+e.target.dataset.v;[...$('#gN').children].forEach(b=>{b.classList.toggle('on',b==e.target);if(b==e.target)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})};
 $('#gD').onclick=e=>{if(!e.target.dataset.v)return;D=+e.target.dataset.v;[...$('#gD').children].forEach(b=>{b.classList.toggle('on',b==e.target);if(b==e.target)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})};
 function launchGame(){au();if(gameSel=='bj')startBJ();else if(gameSel=='dr')startDR();else if(gameSel=='ro')startRO();else if(gameSel=='sl')startSL();else if(gameSel=='bc')startBC();else if(gameSel=='kn')startKN();else if(gameSel=='cr')startCR();else if(gameSel=='wr')startWR();else if(gameSel=='wf')startWF();else if(gameSel=='sb')startSBO();else if(gameSel=='tc')startTC();else if(gameSel=='rd')startRD();else if(gameSel=='pg')startPG();else if(gameSel=='ck')startCK();else if(gameSel=='cs')startCS();else if(gameSel=='lr')startLR();else if(gameSel=='ch')startCH();else if(gameSel=='sw')startSW();else if(gameSel=='uo')startUO();else if(gameSel=='pd')startPD();else if(gameSel=='bs')startBS();else if(gameSel=='ru')startRU();else if(gameSel=='s5')startS5();else if(gameSel=='sg')startSG();else if(gameSel=='bg')startBG();else if(gameSel=='sc')startSC();else if(gameSel=='rr')startRR();else if(gameSel=='pf')startPF();else newGame()};
-$('#wRe').onclick=()=>{wSet(2000);SFX.chips(2000);announce('Caisse rechargée : 2000 jetons, valables dans les huit jeux.',true)};
+var _wRe=$('#wRe');if(_wRe)_wRe.onclick=()=>{wSet(2000);SFX.chips(2000);announce('Caisse rechargée : 2000 jetons, valables dans les huit jeux.',true)};
 new MutationObserver(()=>wShow()).observe($('#st'),{attributes:true,attributeFilter:['hidden']});wShow();
 document.querySelectorAll('.cattabs button').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.cattabs button').forEach(x=>{x.classList.toggle('on',x==b);if(x==b)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')});
 const cat=b.dataset.cat;let n=0;document.querySelectorAll('#gG .gcard').forEach(c=>{const show=cat=='all'||(cat=='new'?c.dataset.new=='1':c.dataset.cat==cat);c.style.display=show?'':'none';if(show)n++});document.querySelectorAll('#gG .famhead').forEach(f=>f.style.display=cat=='all'?'':'none');
@@ -3805,7 +3805,7 @@ if(amb){amb.style.display='none';amb.setAttribute('aria-hidden','true');amb.tabI
 var off={};try{off=JSON.parse(localStorage.getItem('lf_casino_jeux_off')||'{}')}catch(e){}
 function saveOff(){try{localStorage.setItem('lf_casino_jeux_off',JSON.stringify(off))}catch(e){}}
 function applyOff(){document.querySelectorAll('#gG .gcard,#favG .gcard').forEach(function(c){
- if(off[c.dataset.v]){c.style.display='none';c.setAttribute('aria-hidden','true')}else{c.removeAttribute('aria-hidden')}})}
+ if(off[c.dataset.v]){c.style.display='none';c.setAttribute('aria-hidden','true')}else{c.style.display='';c.removeAttribute('aria-hidden')}})}
 var st=document.createElement('style');st.textContent=
 '.lfIosList{background:#1c1c1e;border-radius:14px;overflow:hidden;margin:10px auto;max-width:520px;text-align:left}'+
 '.lfIosRow{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#1c1c1e;border:0;border-bottom:1px solid rgba(255,255,255,.12);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;padding:10px 14px;cursor:pointer;text-align:left}'+
@@ -3952,7 +3952,17 @@ function openStatic(card){
 function onCard(e){
  if(e.target.closest&&e.target.closest('.favstar'))return;
  var card=e.target.closest?e.target.closest('.gcard'):null;
- if(!card||!START[card.dataset.v])return;
+ if(!card)return;
+ if(!START[card.dataset.v]){
+  /* jeux dynamiques (modale) : dans les favoris, le clone a perdu son
+     gestionnaire d'origine, on relance la carte source de la grille */
+  if(card.closest('#favG')){
+   e.preventDefault();e.stopPropagation();
+   var src=document.querySelector('#gG .gcard[data-v="'+card.dataset.v+'"]');
+   if(src)src.click();
+  }
+  return;
+ }
  e.preventDefault();e.stopPropagation();openStatic(card);
 }
 ['gG','favG'].forEach(function(id){
@@ -3962,7 +3972,9 @@ function onCard(e){
   if(e.key!=='Enter'&&e.key!==' ')return;onCard(e)},true);
 });
 buildTabs();settingsOrder();
-setTimeout(function(){buildTabs();settingsOrder()},700);
+try{if(typeof favRender==='function')favRender()}catch(e){}
+setTimeout(function(){buildTabs();settingsOrder();
+ try{if(typeof favRender==='function')favRender()}catch(e){}},700);
 })();
 </script>
 </body></html>
