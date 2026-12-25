@@ -3725,11 +3725,11 @@ window.addEventListener('pagehide',silence);window.addEventListener('blur',silen
    L'ancienne barre du dessus (.cattabs) est supprimée de l'écran
    et du VoiceOver ; le filtrage se fait ici, directement. */
 var topTabs=document.querySelector('.cattabs');
-if(topTabs){topTabs.style.display='none';topTabs.setAttribute('aria-hidden','true');
- topTabs.querySelectorAll('button').forEach(function(x){x.tabIndex=-1})}
+if(topTabs)topTabs.remove();
 var TABS=[['🃏','Tous','all'],['🎴','Cartes','cartes'],['🎲','Roues et dés','roues'],
  ['🏇','Paris','paris'],['🎰','Machines','machines'],['⭐','Favoris','fav'],
  ['✨','Nouveautés','new'],['⚙️','Réglages','settings']];
+document.querySelectorAll('#lfTabBar').forEach(function(x){x.remove()});
 var bar=document.createElement('nav');bar.id='lfTabBar';bar.setAttribute('aria-label','Onglets du casino');
 bar.innerHTML=TABS.map(function(t,i){
 return '<button type="button" data-tab="'+i+'" aria-label="'+t[1]+'"><span aria-hidden="true">'+t[0]+'</span><span aria-hidden="true">'+t[1]+'</span></button>'}).join('');
@@ -3794,6 +3794,57 @@ function open(){
 function add(){if(document.getElementById('lfPacksBtn'))return;var shop=document.getElementById('v30shop');if(!shop)return;
  var b=document.createElement('button');b.id='lfPacksBtn';b.className='sec';b.textContent='🪙 Packs de jetons';b.onclick=open;shop.parentNode.appendChild(b)}
 add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* Réglages iOS : ambiance + chaque jeu activer/désactiver, lignes pleine largeur */
+(function(){
+var amb=document.querySelector('#ambBtn');
+if(amb){amb.style.display='none';amb.setAttribute('aria-hidden','true');amb.tabIndex=-1}
+var off={};try{off=JSON.parse(localStorage.getItem('lf_casino_jeux_off')||'{}')}catch(e){}
+function saveOff(){try{localStorage.setItem('lf_casino_jeux_off',JSON.stringify(off))}catch(e){}}
+function applyOff(){document.querySelectorAll('#gG .gcard,#favG .gcard').forEach(function(c){
+ if(off[c.dataset.v]){c.style.display='none';c.setAttribute('aria-hidden','true')}else{c.removeAttribute('aria-hidden')}})}
+var st=document.createElement('style');st.textContent=
+'.lfIosList{background:#1c1c1e;border-radius:14px;overflow:hidden;margin:10px auto;max-width:520px;text-align:left}'+
+'.lfIosRow{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#1c1c1e;border:0;border-bottom:1px solid rgba(255,255,255,.12);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;padding:10px 14px;cursor:pointer;text-align:left}'+
+'.lfIosRow:last-child{border-bottom:0}'+
+'.lfIosIco{flex:0 0 32px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;background:linear-gradient(160deg,#7b1fa2,#311b92)}'+
+'.lfIosLbl{flex:1}'+
+'.lfSw{flex:0 0 52px;width:52px;height:32px;border-radius:999px;background:#39393d;position:relative;transition:background .2s}'+
+'.lfSw::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}'+
+'.lfIosRow[aria-checked="true"] .lfSw{background:#34c759}'+
+'.lfIosRow[aria-checked="true"] .lfSw::after{left:22px}';
+document.head.appendChild(st);
+function row(icon,label,on,fn){var b=document.createElement('button');b.type='button';b.className='lfIosRow';
+ b.setAttribute('role','switch');b.setAttribute('aria-checked',on?'true':'false');b.setAttribute('aria-label',label);
+ b.innerHTML='<span class="lfIosIco" aria-hidden="true">'+icon+'</span><span class="lfIosLbl">'+label+'</span><span class="lfSw" aria-hidden="true"></span>';
+ b.onclick=function(){var v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v?'true':'false');fn(v)};
+ return b}
+function build(){var box=document.querySelector('#settings');if(!box||document.getElementById('lfIosSettings'))return;
+ var wrap=document.createElement('div');wrap.id='lfIosSettings';
+ var h=document.createElement('h3');h.textContent='Réglages';wrap.appendChild(h);
+ var list=document.createElement('div');list.className='lfIosList';
+ list.appendChild(row('🎰','Ambiance casino',typeof ambOn!=='undefined'?!!ambOn:true,function(v){
+   if(typeof ambToggle==='function'&&!!ambOn!==v)ambToggle();
+   if(typeof announce==='function')announce('Ambiance casino '+(v?'activée':'désactivée')+'.',true)}));
+ list.appendChild(row('🔊','Sons du casino',typeof mute!=='undefined'?!mute:true,function(v){
+   try{mute=!v;localStorage.setItem('he_mute',mute?'1':'0')}catch(e){}
+   if(typeof announce==='function')announce('Sons du casino '+(v?'activés':'désactivés')+'.',true)}));
+ wrap.appendChild(list);
+ var h2=document.createElement('h3');h2.textContent='Jeux affichés';wrap.appendChild(h2);
+ var gl=document.createElement('div');gl.className='lfIosList';gl.id='lfGamesList';
+ var seen={};
+ document.querySelectorAll('#gG .gcard').forEach(function(c){var v=c.dataset.v;if(!v||seen[v])return;seen[v]=1;
+  var ico=c.querySelector('.gico');var name=c.childNodes[1]?c.childNodes[1].textContent.trim():v;
+  gl.appendChild(row(ico?ico.textContent:'🎰',name,!off[v],function(on){
+    if(on)delete off[v];else off[v]=1;saveOff();applyOff();
+    if(typeof announce==='function')announce(name+' '+(on?'affiché':'masqué')+'.',true)}))});
+ wrap.appendChild(gl);
+ box.insertBefore(wrap,box.firstChild);applyOff()}
+build();setTimeout(build,600);setTimeout(applyOff,900);
+new MutationObserver(function(){applyOff()}).observe(document.querySelector('#gG')||document.body,{childList:true});
 })();
 </script>
 </body></html>
