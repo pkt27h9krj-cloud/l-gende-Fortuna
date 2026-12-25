@@ -11,18 +11,19 @@ button[aria-pressed="true"]{background:#f5c542;color:#111;font-weight:700}.grid{
 /* Jetons ronds premium façon vrai jeton de casino : cercle parfait,
    bordure pointillée blanche, valeur au centre, ombre portée. */
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-.chip,#bets button.chipbtn{box-sizing:border-box;display:inline-flex;width:64px;height:64px;min-height:64px;aspect-ratio:1;flex:0 0 auto;padding:0;margin:0 4px;border-radius:50%;align-items:center;justify-content:center;vertical-align:middle;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5c542 55%,#8a6a2c);border:6px dashed #fff;color:#111;font-weight:800;font-size:17px;box-shadow:0 8px 18px #000c,inset 0 0 0 3px #0003,inset 0 -6px 10px #0004}
+.chip{box-sizing:border-box;display:inline-flex;width:66px;height:66px;min-height:66px;aspect-ratio:1;flex:0 0 auto;padding:0!important;margin:0 4px;border-radius:50%!important;border:4px dashed #ffffff99!important;align-items:center;justify-content:center;vertical-align:middle;background:linear-gradient(145deg,#ffd700,#b8860b);color:#111;font-weight:800;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.35)}
+#bets button.chipbtn{box-sizing:border-box;display:inline-flex;width:84px;height:84px;min-width:84px;min-height:84px;aspect-ratio:1;flex:0 0 auto;padding:4px!important;margin:0;border-radius:50%!important;border:5px dashed rgba(255,255,255,.85)!important;align-items:center;justify-content:center;vertical-align:middle;background:#b8860b;color:#fff!important;font-weight:900;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 0 0 3px rgba(0,0,0,.25)}
 .chip{animation:pop .35s}
-.chip.c50,#bets button.chipbtn.c50{background:radial-gradient(circle at 35% 30%,#9fd0ff,#1565c0 58%,#0a2f5c);color:#fff}
-.chip.c100,#bets button.chipbtn.c100{background:radial-gradient(circle at 35% 30%,#ffb3ab,#c62828 58%,#5f0f0f);color:#fff}
-.chip.c250,#bets button.chipbtn.c250{background:radial-gradient(circle at 35% 30%,#a7e8b0,#2e7d32 58%,#123d18);color:#fff}
-.chip.c500,#bets button.chipbtn.c500{background:radial-gradient(circle at 35% 30%,#6b6b7d,#21212b 58%,#050508);color:#fff}
-#bets{align-items:center;justify-content:space-between}
+.chip.c50,#bets button.chipbtn.c50{background:#1565c0;color:#fff}
+.chip.c100,#bets button.chipbtn.c100{background:#c62828;color:#fff}
+.chip.c250,#bets button.chipbtn.c250{background:#2e7d32;color:#fff}
+.chip.c500,#bets button.chipbtn.c500{background:#212121;color:#ffd94d}
+#bets{align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 #bets button.chipbtn{margin:0;transition:transform .18s,box-shadow .18s}
 #bets button.chipbtn.ctout{font-size:14px;letter-spacing:.5px}
-#bets button.chipbtn[aria-pressed="true"]{transform:translateY(-5px) scale(1.1);box-shadow:0 0 0 3px #f5c542,0 14px 24px #000d,inset 0 0 0 3px #0003,inset 0 -6px 10px #0004}
+#bets button.chipbtn[aria-pressed="true"]{transform:translateY(-8px) scale(1.12);box-shadow:0 0 0 3px #ffd94d,0 8px 16px rgba(0,0,0,.45)}
 #balance{display:inline-flex;align-items:center}
-.chip.mini{width:24px;height:24px;min-height:24px;border-width:3px;margin:0 7px 0 0;box-shadow:0 3px 7px #000a,inset 0 0 0 2px #0003;animation:none}
+.chip.mini{width:16px;height:16px;min-height:16px;border:3px dashed #fffb;margin:0 7px 0 0;box-shadow:0 2px 3px #000a,inset 0 0 0 2px var(--c,#b8860b);animation:none}
 .card{display:inline-flex;width:54px;height:76px;border-radius:9px;background:linear-gradient(145deg,#fff8e7,#e8dcc0);color:#111;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:3px;box-shadow:0 6px 16px #000a;animation:flip .45s}
 .card.red{color:#c0392b}@keyframes flip{from{transform:rotateY(90deg) translateY(12px);opacity:0}}@keyframes pop{from{transform:scale(.4)}}
 .card{animation:deal .55s cubic-bezier(.2,1.4,.4,1) both;transform-origin:50% 120%}
