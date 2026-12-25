@@ -4001,4 +4001,85 @@ cls.addEventListener('click',close);
 inp.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 })();
 </script>
+
+<script>
+/* v82 : haut = Royal Fortuna seul ; trophées, défis, jackpot, niveau,
+   stats et réglages dans l'onglet Profil dédié. */
+(function(){
+function build(){
+ var bx=document.querySelector('#st .bx');if(!bx||document.getElementById('lfProfile'))return;
+ var prof=document.createElement('div');prof.id='lfProfile';prof.hidden=true;
+ prof.innerHTML='<h2 style="font-family:Didot,Georgia,serif;color:#ffd94d;margin:10px 0 4px">👤 Profil</h2>';
+ var search=document.querySelector('.searchRow');
+ bx.insertBefore(prof,search);
+ function move(el){if(el)prof.appendChild(el)}
+ /* tout ce qui encombrait le haut part dans Profil */
+ var title=bx.querySelector('.royalTitle');
+ Array.prototype.slice.call(bx.children).forEach(function(el){
+   if(el===title||el===prof||el===search)return;
+   if(el.id==='gG'||el.id==='favSec')return;
+   if(el.classList&&el.classList.contains('cattabs'))return;
+   /* grille, aide et boutons sous la grille restent côté jeux,
+      sauf entraînement/bilan/réglages */
+   if(el.classList&&el.classList.contains('hint'))return;
+   move(el);
+ });
+ /* boutique + packs (insérés après le titre par un ancien script) */
+ var shop=document.getElementById('v30shop');
+ if(shop)move(shop.parentNode);
+ var packs=document.getElementById('lfPacksBtn');
+ if(packs)move(packs);
+ /* stats flottantes -> Profil, plus de bouton fixe sur l'accueil */
+ document.querySelectorAll('button').forEach(function(b){
+   if(/Stats 38 jeux/.test(b.textContent||'')){
+     b.style.cssText='display:block;margin:12px auto;padding:12px 22px;border-radius:999px;border:2px solid #ff2bd6;background:#2b0530;color:#ffd6f6;font-weight:900';
+     move(b);
+   }
+ });
+ /* réglages toujours ouverts dans Profil, bouton bascule masqué */
+ var set=document.getElementById('settings');if(set){set.hidden=false;move(set)}
+ var tgl=document.getElementById('setTgl');if(tgl)tgl.style.display='none';
+ var amb=document.getElementById('ambBtn');if(amb)amb.style.display='none';
+ /* onglet Réglages -> Profil */
+ function rename(){
+   document.querySelectorAll('#lfTabBar button').forEach(function(b){
+     if(b.getAttribute('aria-label')==='Réglages'){
+       b.setAttribute('aria-label','Profil');b.dataset.profile='1';
+       var sp=b.querySelectorAll('span');
+       if(sp[0])sp[0].textContent='👤';
+       if(sp[1])sp[1].textContent='Profil';
+     }
+   });
+ }
+ rename();setTimeout(rename,800);
+ var grid=document.getElementById('gG'),fav=document.getElementById('favSec');
+ function showProfile(on){
+   prof.hidden=!on;
+   if(search)search.style.display=on?'none':'';
+   if(grid)grid.style.display=on?'none':'';
+   if(fav&&on)fav.hidden=true;
+   bx.querySelectorAll('.hint').forEach(function(h){h.style.display=on?'none':''});
+   if(on){var s2=document.getElementById('settings');if(s2)s2.hidden=false;
+     if(typeof progShow==='function')progShow();
+     if(typeof announce==='function')announce('Profil : niveau, trophées, défis du jour, jackpot, statistiques et réglages.',true);}
+ }
+ document.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('#lfTabBar button'):null;
+   if(!b)return;
+   if(b.dataset.profile){e.preventDefault();e.stopPropagation();
+     document.querySelectorAll('#lfTabBar button').forEach(function(x){
+       x.classList.toggle('on',x===b);
+       if(x===b)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')});
+     var st=document.getElementById('st');if(st)st.hidden=false;
+     document.querySelectorAll('section[id]').forEach(function(x){x.hidden=true});
+     var app=document.getElementById('app');if(app)app.hidden=true;
+     showProfile(true);window.scrollTo({top:0,behavior:'smooth'});
+   }else{
+     showProfile(false);
+   }
+ },true);
+}
+build();setTimeout(build,900);
+})();
+</script>
 </body></html>
