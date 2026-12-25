@@ -32,10 +32,10 @@ var css=document.createElement('style');css.textContent=
 '#lfos[hidden]{display:none}'+
 '.lfos-bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;background:rgba(10,4,24,.72);backdrop-filter:blur(14px);font-size:15px;font-weight:700}'+
 '.lfos-bal{color:#ffe9a8;font-weight:800;white-space:nowrap}'+
-'.lfos-lock{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}'+
-'.lfos-logo{position:relative;width:min(88vw,380px);padding:34px 18px 28px;box-sizing:border-box;isolation:isolate}'+
+'.lfos-lock{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 20px calc(env(safe-area-inset-bottom) + 22px);box-sizing:border-box}'+
+'.lfos-logo{position:relative;flex:1;width:min(94vw,430px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 8px 8px;box-sizing:border-box;isolation:isolate}'+
 '.lfos-logo:before{content:"";position:absolute;inset:8px 24px;border-radius:50%;background:radial-gradient(circle,#ffd94d42 0%,#ff2bd62b 38%,transparent 70%);filter:blur(12px);z-index:-2;animation:lfosLogoHalo 3.6s ease-in-out infinite}'+
-'.lfos-logo:after{content:"";position:absolute;inset:0;border-radius:38px;border:1px solid #ffd94d55;background:linear-gradient(145deg,#ffffff18,#ffffff05 42%,#7c3aed22);box-shadow:0 28px 70px #000b,inset 0 1px 0 #ffffff55;z-index:-1}'+
+'.lfos-logo:after{content:none}'+
 '.lfos-logo-ring{position:relative;width:112px;height:112px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff7c2,#ffd94d 34%,#b45309 72%,#451a03);box-shadow:0 0 0 5px #ffd94d33,0 18px 45px #000b,inset 0 5px 14px #fff9,inset 0 -12px 24px #451a0388;animation:lfosLogoFloat 3.6s ease-in-out infinite}'+
 '.lfos-logo-ring:before{content:"";position:absolute;inset:-13px;border-radius:50%;border:2px dashed #ffd94d99;animation:lfosLogoSpin 14s linear infinite}'+
 '.lfos-logo-ring:after{content:"✦";position:absolute;right:-18px;top:2px;color:#fff;font-size:26px;text-shadow:0 0 14px #ffd94d;animation:lfosLogoSpark 1.8s ease-in-out infinite}'+
@@ -48,7 +48,7 @@ var css=document.createElement('style');css.textContent=
 '@keyframes lfosLogoSpin{to{transform:rotate(360deg)}}'+
 '@keyframes lfosLogoSpark{0%,100%{opacity:.35;transform:scale(.75) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}'+
 '@keyframes lfosLogoShine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}'+
-'.lfos-logo-img{display:block;width:172px;height:172px;margin:0 auto 14px;border-radius:38px;object-fit:cover;box-shadow:0 0 0 2px #a855f766,0 18px 50px #000c,0 0 44px #a855f788;animation:lfosLogoFloat 3.6s ease-in-out infinite}'+
+'.lfos-logo-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}.lfos-logo-halo{position:absolute;top:50%;left:50%;width:min(92vw,410px);height:min(92vw,410px);border-radius:50%;background:radial-gradient(circle,#c084fc66 0%,#ff2bd633 42%,transparent 70%);filter:blur(10px);transform:translate(-50%,-54%);animation:lfosLockHalo 3.6s ease-in-out infinite}.lfos-logo-flames{position:absolute;top:50%;left:50%;width:min(86vw,380px);height:min(86vw,380px);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,#f9731655 12%,transparent 18% 30%,#a855f755 36%,transparent 44% 58%,#facc1555 64%,transparent 72% 84%,#ff2bd655 90%,transparent 96%);filter:blur(14px);transform:translate(-50%,-54%);animation:lfosLockFlames 9s linear infinite}.lfos-logo-wrap{position:relative;overflow:hidden;border-radius:64px;animation:lfosLockZoom 1.5s cubic-bezier(.22,1,.36,1) both,lfosLogoFloat 3.6s ease-in-out 1.5s infinite}.lfos-logo-wrap:after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,#ffffff88 50%,transparent 58%);transform:translateX(-70%);animation:lfosLockShine 3.8s ease-in-out infinite}.lfos-logo-img{display:block;width:min(76vw,330px);height:min(76vw,330px);border-radius:64px;object-fit:cover;box-shadow:0 0 0 2px #a855f766,0 24px 64px #000c,0 0 58px #a855f788}.lfos-logo-reflect{width:min(76vw,330px);height:58px;margin-top:8px;border-radius:64px;background:url(logo.svg) center/cover;transform:scaleY(-1);opacity:.26;-webkit-mask-image:linear-gradient(to top,#000,transparent 85%);mask-image:linear-gradient(to top,#000,transparent 85%)}@keyframes lfosLockZoom{0%{transform:scale(.55);opacity:0}45%{opacity:1}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes lfosLockHalo{0%,100%{opacity:.62;transform:translate(-50%,-54%) scale(.94)}50%{opacity:1;transform:translate(-50%,-54%) scale(1.08)}}@keyframes lfosLockFlames{from{transform:translate(-50%,-54%) rotate(0) scale(1)}50%{transform:translate(-50%,-54%) rotate(180deg) scale(1.1)}to{transform:translate(-50%,-54%) rotate(360deg) scale(1)}}@keyframes lfosLockShine{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}'+
 '.lfos-splash{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 42%,#2a1150 0%,#12081f 55%,#07030f 100%);pointer-events:none;animation:lfosSplashOut .35s ease 1.15s both}'+
 '.lfos-splash-halo{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#c084fc66 0%,#ff2bd633 42%,transparent 70%);filter:blur(10px);animation:lfosSplashHalo 1.5s ease-in-out both}'+
 '.lfos-splash-flames{position:absolute;width:300px;height:300px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,#f9731655 12%,transparent 18% 30%,#a855f755 36%,transparent 44% 58%,#facc1555 64%,transparent 72% 84%,#ff2bd655 90%,transparent 96%);filter:blur(14px);animation:lfosSplashFlames 1.5s ease-in-out both}'+
@@ -61,9 +61,9 @@ var css=document.createElement('style');css.textContent=
 '@keyframes lfosSplashFlames{0%{transform:scale(.7) rotate(-14deg);opacity:0}45%{opacity:1}100%{transform:scale(1.12) rotate(18deg);opacity:.55}}'+
 '@keyframes lfosSplashShine{to{transform:translateX(70%)}}'+
 '@keyframes lfosSplashOut{to{opacity:0;visibility:hidden}}'+
-'.lfos-date{font-size:16px;color:#d8ccff;margin:16px 0 0;text-transform:capitalize}'+
-'.lfos-notif{margin:22px auto 0;max-width:420px;width:100%;background:rgba(255,255,255,.1);border:1px solid #ffffff33;border-radius:20px;padding:14px 16px;text-align:left;font-size:16px;line-height:1.45;box-sizing:border-box}'+
-'.lfos-unlock{margin-top:34px;min-height:64px;padding:16px 34px;border-radius:999px;border:2px solid #ffd94d;background:linear-gradient(180deg,#3b1d6e,#1c0b3d);color:#fff;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 10px 34px #000a}'+
+'.lfos-date{font-size:15px;color:#d8ccff;margin:2px 0 0;text-transform:capitalize}'+
+'.lfos-notif{margin:12px auto 0;max-width:420px;width:100%;background:rgba(255,255,255,.1);border:1px solid #ffffff33;border-radius:20px;padding:11px 14px;text-align:left;font-size:15px;line-height:1.35;box-sizing:border-box}'+
+'.lfos-unlock{margin-top:auto;min-height:64px;padding:16px 34px;border-radius:999px;border:2px solid #ffd94d;background:linear-gradient(180deg,#3b1d6e,#1c0b3d);color:#fff;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 10px 34px #000a}'+
 '.lfos-desk{padding:14px 16px calc(env(safe-area-inset-bottom) + 110px);max-width:640px;margin:0 auto;box-sizing:border-box}'+
 '.lfos-widget{background:rgba(255,255,255,.08);border:1px solid #ffffff2a;border-radius:22px;padding:16px;margin:0 0 12px;font-size:16px;line-height:1.5}'+
 '.lfos-widget b{color:#ffe9a8}'+
@@ -95,7 +95,7 @@ var css=document.createElement('style');css.textContent=
 '.lfos-win h2{font-size:28px;margin:6px 0 14px}'+
 '.lfos-row{display:block;width:100%;text-align:left;margin:0 0 10px;padding:16px;border-radius:18px;border:1px solid #ffffff33;background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-sizing:border-box}'+
 '.lfos-row small{display:block;color:#cfc6ea;font-weight:500;margin-top:3px;line-height:1.4}'+
-'#lfos button:focus-visible{outline:4px solid #fff;outline-offset:3px}'+
+'#lfos button:focus-visible{outline:4px solid #fff;outline-offset:3px}.lfos-logo:focus{outline:none}'+
 '.lfos-card{background:rgba(255,255,255,.08);border:1px solid #ffffff2a;border-radius:20px;padding:15px 16px;margin:0 0 10px;font-size:16px;line-height:1.55}'+
 '.lfos-card b{color:#ffe9a8}.lfos-locked{opacity:.55;filter:grayscale(.7)}'+
 
@@ -212,15 +212,11 @@ function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i][0]===id)return APP
   screen.style.transform='';setTimeout(function(){screen.style.transition=''},600)}
  root.addEventListener('touchend',end,{passive:true});
  root.addEventListener('touchcancel',end,{passive:true})})();
-var splashDone=false;
-function showSplash(){if(splashDone||RM)return;splashDone=true;
- var sp=el('div','lfos-splash');sp.setAttribute('aria-hidden','true');
- sp.innerHTML='<div class="lfos-splash-halo"></div><div class="lfos-splash-flames"></div><div class="lfos-splash-wrap"><img src="logo.svg" alt=""></div><div class="lfos-splash-reflect"></div>';
- document.body.appendChild(sp);setTimeout(function(){sp.remove()},1550)}
+function showSplash(){} /* logo intégré au verrouillage : il reste animé jusqu’au déverrouillage */
 function showLock(){stopPersoEngine(false);showSplash();screen.innerHTML='';dock.hidden=true;
  var w=el('section','lfos-lock');w.setAttribute('aria-label','Écran de verrouillage');
  var logo=el('div','lfos-logo');logo.tabIndex=-1;logo.setAttribute('role','img');logo.setAttribute('aria-label','Légendes Fortuna');
- logo.innerHTML='<img class="lfos-logo-img" src="logo.svg" alt="" aria-hidden="true"><div class="lfos-logo-name" aria-hidden="true"><span>Légendes</span><span>Fortuna</span></div><div class="lfos-logo-sub" aria-hidden="true">Empire</div>';
+ logo.innerHTML='<div class="lfos-logo-stage" aria-hidden="true"><div class="lfos-logo-halo"></div><div class="lfos-logo-flames"></div><div class="lfos-logo-wrap"><img class="lfos-logo-img" src="logo.svg" alt=""></div><div class="lfos-logo-reflect"></div></div>';
  w.appendChild(logo);
  var dh=el('p','lfos-date','');dh.setAttribute('aria-hidden','true');w.appendChild(dh);
  var n=el('div','lfos-notif');n.innerHTML='<b>🎁 Événement du jour</b><br>';
