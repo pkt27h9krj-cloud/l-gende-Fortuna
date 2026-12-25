@@ -96,6 +96,23 @@ window.LFReglages={prefs:function(){return{music:prefs.music,
   set:set,switchRow:switchRow,sliderRow:sliderRow,group:group,
   title:title,audioSliders:audioSliders,injectCSS:injectCSS};
 
+/* ---------- Indicateur hors ligne (pastille discrète, VoiceOver) ---------- */
+function offlinePill(){
+  if(document.getElementById('lfOffline'))return;
+  var p=el('div');p.id='lfOffline';p.textContent='✈️ Hors ligne';
+  p.setAttribute('role','status');p.setAttribute('aria-label','Hors ligne, mode avion actif');
+  p.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;'
+    +'transform:translateX(-50%);z-index:9999;background:#1c1c1ee6;color:#ffd94d;'
+    +'border:1px solid #ffd94d66;border-radius:999px;padding:5px 14px;'
+    +'font:600 13px -apple-system,system-ui,sans-serif;pointer-events:none;display:none';
+  document.body.appendChild(p);
+  function maj(){p.style.display=navigator.onLine===false?'block':'none'}
+  window.addEventListener('offline',maj);window.addEventListener('online',maj);maj();
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',offlinePill);
+else offlinePill();
+
 /* ---------- Cohérence des autres jeux, sans toucher leurs soldes ---------- */
 function enhanceCasino(){
   var box=document.getElementById('settings');if(!box||box.dataset.lfIos)return;

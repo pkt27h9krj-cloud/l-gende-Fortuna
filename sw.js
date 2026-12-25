@@ -5,11 +5,31 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v65-20261225-blackjack-switch';
+const CACHE='lf-v66-20261225-hors-ligne';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
+/* Mode hors connexion : TOUS les jeux + modules précachés dès la
+   première ouverture avec connexion (~11 Mo), puis mode avion OK.
+   Voix Flammes/Anneau (~30 Mo) précachées en arrière-plan ensuite,
+   une par une, sans bloquer le jeu. Musiques Street/radio : gardées
+   en cache quand écoutées une fois (trop lourdes pour tout précacher). */
 const SHELL=['./','index.html','manifest.json','logo.svg','image.png','games/three.min.js','games/lf-casino3d.js',
   'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',
-  'games/lf-reglages.js','games/lf-spectateur.js','games/lf-secrets.js','games/lf-recompenses.js','games/lf-os.js','games/lf-moteur-calcule.js','games/lf-moteur-v8.js','games/mort.html'];
+  'games/lf-reglages.js','games/lf-spectateur.js','games/lf-secrets.js','games/lf-recompenses.js','games/lf-os.js','games/lf-moteur-calcule.js','games/lf-moteur-v8.js','games/lf-univers.js','games/lf-tilt.js',
+  'games/street.html','games/casino.html','games/flammes.html','games/anneau.html','games/mort.html'];
+const VOIX=[0,1,2,3].map(k=>'games/flammes-voix-'+k+'.txt')
+  .concat(['games/anneau-amb-bar.txt'])
+  .concat(Array.from({length:62},(_,k)=>'games/anneau-voix-'+k+'.txt'));
+async function precacheVoix(){
+  const c=await caches.open(CACHE);
+  for(const u of VOIX){
+    try{
+      if(await c.match(u))continue;
+      const r=await fetch(u);if(r.ok)await c.put(u,r);
+    }catch(_){return} /* connexion coupée : on reprendra au prochain passage */
+  }
+  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  cs.forEach(cl=>cl.postMessage({type:'lf-hors-ligne-pret'}));
+}
 const RETIRED=/\/(ville|galaxie|desamorcage)\.html$/; /* jeux retirés : accès bloqué, sauvegardes intactes */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
@@ -71,9 +91,9 @@ self.addEventListener('fetch',e=>{
       return new Response('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'+
         '<title>Hors-ligne — Légendes Fortuna</title></head><body style="background:#12081f;'+
         'color:#fff;font-family:-apple-system,system-ui,sans-serif;padding:24px;line-height:1.5">'+
-        '<h1>Hors-ligne</h1><p>Ce jeu n’a jamais été ouvert avec connexion sur cet appareil, '+
-        'il n’est donc pas en cache. Reconnecte-toi une première fois pour l’ouvrir ; '+
-        'ensuite il restera disponible hors-ligne.</p>'+
+        '<h1>Hors-ligne</h1><p>Ce jeu n’est pas encore en cache sur cet appareil. '+
+        'Ouvre Légendes Fortuna une fois avec connexion : tous les jeux se '+
+        'téléchargent en arrière-plan, ensuite le mode avion fonctionne.</p>'+
         '<p><a href="./" style="color:#ffd94d;font-weight:900">Retour à l’accueil</a></p>'+
         '</body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
     })());
@@ -92,7 +112,11 @@ function showSerie(){
     data:{url:'./'}
   });
 }
-self.addEventListener('message',e=>{if(e.data&&e.data.type==='lf-serie')e.waitUntil(showSerie())});
+self.addEventListener('message',e=>{
+  if(!e.data)return;
+  if(e.data.type==='lf-serie')e.waitUntil(showSerie());
+  if(e.data.type==='lf-precache-voix')e.waitUntil(precacheVoix());
+});
 self.addEventListener('periodicsync',e=>{if(e.tag==='lf-serie')e.waitUntil(showSerie())});
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){}
