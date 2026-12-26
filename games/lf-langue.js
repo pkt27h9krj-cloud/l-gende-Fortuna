@@ -1,4 +1,4 @@
-/* Légendes Fortuna — langue FR / EN (v97, 26 décembre 2026).
+/* Légendes Fortuna — langue FR / EN (v99, 26 décembre 2026).
    Réglage dans le profil principal, gardé sur l'appareil.
    Traduit l'accueil OS, le Guide, la Boutique, les profils et le
    casino (écrans + annonces VoiceOver). Les voix générées des jeux
@@ -30,6 +30,8 @@ var DYN=[
  [/(\d+)\s*jeux\b/gi,'$1 games'],
  [/(\d+)\s*points\b/gi,'$1 points'],
  [/position (\d+) sur (\d+)/gi,'position $1 of $2'],
+ [/(\d+) jeux affichés/gi,'$1 games shown'],
+ [/(\d+) jeu affiché/gi,'$1 game shown'],
  [/main (\d+)/gi,'hand $1'],
  [/Main (\d+)/g,'Hand $1'],
  [/niveau (\d+)/gi,'level $1'],
@@ -222,7 +224,19 @@ var D={
 "paire":"pair","rien":"nothing","le flop":"the flop","le tournant":"the turn","la rivière":"the river","le pot":"the pot",
 "jetons":"chips","Jeton":"Chip","cristaux":"crystals","et":"and",
 "Ambiance de casino activée":"Casino ambiance on","Ambiance de casino désactivée":"Casino ambiance off",
-"Le croupier ne lit plus les cartes":"The dealer no longer reads the cards"
+"Le croupier ne lit plus les cartes":"The dealer no longer reads the cards",
+"Onglets du casino":"Casino tabs","Onglets du casino par type de jeu":"Casino tabs by game type",
+"Catégories de jeux":"Game categories","Réglages du casino":"Casino settings",
+"Profil Royal Fortuna":"Royal Fortuna Profile","Nouveau":"New","Contre Marcel, une case tue":"Against Marcel, one square kills",
+"Le Morpion de la Mort":"Death Tic-Tac-Toe","La Tour de la Mort":"Tower of Death","Le Coffre piégé":"The Trapped Chest",
+"jeux affichés":"games shown","jeu affiché":"game shown","les derniers ajoutés":"the latest additions",
+"Tous les jeux, rangés par familles":"All games, sorted by family","Catégorie":"Category",
+"niveau, trophées, défis du jour, jackpot, statistiques et réglages":"level, trophies, daily challenges, jackpot, statistics and settings",
+"Son":"Sound","Croupier":"Dealer","Boutique, packs de jetons":"Shop, chip packs",
+"Rechercher un jeu par son nom":"Search for a game by name","Mes jeux préférés":"My favorite games",
+"Touche le cœur sur un jeu pour l’ajouter ici":"Tap the heart on a game to add it here",
+"aucun pour le moment":"none yet","Roues et dés":"Wheels and dice","Machines et numéros":"Slots and numbers",
+"Jeux de cartes":"Card games","Familles FORTUNA":"FORTUNA families",
 };
 var KEYS=Object.keys(D).sort(function(a,b){return b.length-a.length});
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
@@ -300,7 +314,17 @@ function set(l){
  try{window.dispatchEvent(new CustomEvent('lf-langue',{detail:{lang:l}}))}catch(e){}
 }
 window.LFLangue={get:function(){return lang},set:set,t:translate,apply:function(){applySafe(document.body)}};
-function boot(){applySafe(document.body);watch()}
+function reread(){try{var sv=localStorage.getItem(KEY);
+ if((sv==='fr'||sv==='en')&&sv!==lang){lang=sv}}catch(e){}
+ applySafe(document.body)}
+try{window.addEventListener('storage',function(e){if(e.key===KEY)reread()});
+ window.addEventListener('pageshow',reread);
+ window.addEventListener('focus',reread);}catch(e){}
+function boot(){applySafe(document.body);watch();
+ /* les écrans dynamiques du casino se reconstruisent après coup
+    (onglets ~700 ms, profil ~900 ms) : on réapplique par-dessus */
+ [150,400,800,1300,2200].forEach(function(ms){
+   setTimeout(function(){reread()},ms)});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
 else boot();
 })();

@@ -4043,11 +4043,13 @@ function build(){
  /* onglet Réglages -> Profil */
  function rename(){
    document.querySelectorAll('#lfTabBar button').forEach(function(b){
-     if(b.getAttribute('aria-label')==='Réglages'){
-       b.setAttribute('aria-label','Profil');b.dataset.profile='1';
+     var lab=b.getAttribute('aria-label');
+     if(lab==='Réglages'||lab==='Settings'||b.dataset.profile){
+       var en=window.LFLangue&&LFLangue.get()==='en';
+       b.setAttribute('aria-label',en?'Profile':'Profil');b.dataset.profile='1';
        var sp=b.querySelectorAll('span');
        if(sp[0])sp[0].textContent='👤';
-       if(sp[1])sp[1].textContent='Profil';
+       if(sp[1])sp[1].textContent=en?'Profile':'Profil';
      }
    });
  }
@@ -4444,7 +4446,8 @@ function place(){
   var prof=document.getElementById('lfProfile');
   if(!prof)return false;
   var h=prof.querySelector('h2');
-  if(h&&h.textContent!=='👤 Profil Royal Fortuna')h.textContent='👤 Profil Royal Fortuna';
+  var wantH=(window.LFLangue&&LFLangue.get()==='en')?'👤 Royal Fortuna Profile':'👤 Profil Royal Fortuna';
+  if(h&&h.textContent!==wantH)h.textContent=wantH;
   purge(prof);
   var sw=document.getElementById('lfCroupierLit');
   if(!sw)return false;
@@ -4538,5 +4541,5 @@ document.addEventListener('click',function(e){
 new MutationObserver(function(){ensure()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<script src="lf-langue.js?v=20261226v97"></script>
+<script src="lf-langue.js?v=20261226v99"></script>
 </body></html>

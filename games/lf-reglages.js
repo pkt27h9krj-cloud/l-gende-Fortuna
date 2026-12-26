@@ -135,8 +135,9 @@ function realButtons(){
       btn.style.color=on?'#221a00':'#d8c690';
       btn.style.boxShadow=on?'0 3px 10px rgba(0,0,0,.35)':'none';
       var base=(btn.getAttribute('aria-label')||btn.textContent.trim())
-        .replace(/, choisi$/,'');
-      btn.setAttribute('aria-label',base+(on?', choisi':''))})}
+        .replace(/, (choisi|selected)$/,'');
+      var en=window.LFLangue&&LFLangue.get()==='en';
+      btn.setAttribute('aria-label',base+(on?(en?', selected':', choisi'):''))})}
   document.querySelectorAll('.sg').forEach(function(g){
     g.addEventListener('click',function(){setTimeout(refresh,30)})});
   refresh();
