@@ -4082,4 +4082,88 @@ function build(){
 build();setTimeout(build,900);
 })();
 </script>
+<script>
+/* v88 : option stable « Le croupier lit les cartes » (réglages du Profil).
+   Activée, le croupier lit à voix haute TOUTES les annonces du casino :
+   cartes distribuées, totaux, décisions et résultats, dans les 38 jeux,
+   pour jouer sans VoiceOver. Réglage gardé sur l'appareil.
+   Honnêteté : les 48 phrases du croupier sont des clips générés, mais
+   lire n'importe quelle carte demande une voix de synthèse du téléphone,
+   réglée grave et lente ; ce n'est pas un clip du croupier. */
+(function(){
+var KEY='lf_casino_croupier_lit';
+var on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
+var lastText='',lastAt=0;
+function clean(t){
+  return String(t||'')
+    .replace(/♠️|♠/g,' de pique ').replace(/♥️|♥/g,' de cœur ')
+    .replace(/♦️|♦/g,' de carreau ').replace(/♣️|♣/g,' de trèfle ')
+    .replace(/×/g,' fois ').replace(/\+/g,' plus ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function voice(){
+  try{
+    var vs=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});
+    return vs.filter(function(v){return /thomas|daniel|paul|homme|male/i.test(v.name)})[0]||vs[0]||null;
+  }catch(e){return null}
+}
+function say(t){
+  if(!on||!('speechSynthesis' in window))return;
+  var txt=clean(t);if(!txt)return;
+  var now=Date.now();
+  if(txt===lastText&&now-lastAt<1500)return; /* pas de doublon */
+  lastText=txt;lastAt=now;
+  /* file bornée : si ça s'accumule, on repart de la dernière annonce */
+  try{if(speechSynthesis.pending>5)speechSynthesis.cancel()}catch(e){}
+  txt.match(/[^.!?]+[.!?]?/g).forEach(function(part){
+    part=part.trim();if(!part)return;
+    var u=new SpeechSynthesisUtterance(part);
+    u.lang='fr-FR';u.pitch=0.35;u.rate=0.95;u.volume=1;
+    var v=voice();if(v)u.voice=v;
+    try{speechSynthesis.speak(u)}catch(e){}
+  });
+}
+function stop(){try{speechSynthesis.cancel()}catch(e){}lastText=''}
+/* toutes les annonces du casino passent par announce() : cartes, totaux, résultats */
+if(typeof announce==='function'){
+  var origAnn=announce;
+  announce=function(t,a){origAnn(t,a);say(t)};
+}
+/* pas de clip croupier par-dessus la lecture */
+if(typeof window.voixPlay==='function'){
+  var origVoix=window.voixPlay;
+  window.voixPlay=function(cat){if(on)return;origVoix(cat)};
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}}
+/* interrupteur iOS dans les réglages du Profil, même style que les autres */
+function build(){
+  if(document.getElementById('lfCroupierLit'))return true;
+  var list=document.querySelector('#lfIosSettings .lfIosList');
+  if(!list)return false;
+  var b=document.createElement('button');b.type='button';b.id='lfCroupierLit';
+  b.className='lfIosRow';b.setAttribute('role','switch');
+  b.setAttribute('aria-checked',on?'true':'false');
+  b.setAttribute('aria-label','Le croupier lit les cartes');
+  b.innerHTML='<span class="lfIosIco" aria-hidden="true">🎙️</span>'+
+    '<span class="lfIosLbl">Le croupier lit les cartes</span>'+
+    '<span class="lfSw" aria-hidden="true"></span>';
+  b.onclick=function(){
+    on=!on;
+    try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
+    b.setAttribute('aria-checked',on?'true':'false');
+    if(on){say('Le croupier lit les cartes. Je lirai toutes les cartes, les totaux et les résultats. Vous pouvez jouer sans VoiceOver.')}
+    else{stop();if(typeof announce==='function')announce('Le croupier ne lit plus les cartes.',true)}
+  };
+  list.appendChild(b);
+  return true;
+}
+if(!build()){
+  var tries=0,iv=setInterval(function(){if(build()||++tries>40)clearInterval(iv)},300);
+}
+window.lfCroupierLit={get on(){return on},say:say};
+})();
+</script>
 </body></html>
