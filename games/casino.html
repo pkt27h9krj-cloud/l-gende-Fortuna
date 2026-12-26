@@ -4235,4 +4235,56 @@ if(!build()){
 window.lfCroupierLit={get on(){return on},say:say,tokenize:tokenize};
 })();
 </script>
+
+<script>
+/* v90 : Profil Royal Fortuna = infos casino SEULEMENT.
+   Aucune info des autres jeux/applications ici (le profil principal
+   avec tous les jeux reste sur l'accueil). L'option « Le croupier
+   lit les cartes » passe en PREMIER dans le Profil, bien visible. */
+(function(){
+var BAD=/Street Racing|Personnalisation|Championnat|Guerre des Flammes|Anneau Noir|cristaux|grilles gratuites|packs ouverts|Radio de l|Guide|Cadeaux|Inventaire|Circuits|Course de la Mort/i;
+function purge(prof){
+  Array.prototype.slice.call(prof.querySelectorAll('p,div,section,button,h3,h4,li')).forEach(function(el){
+    if(el.id==='lfCroupierLit'||el.id==='lfCroupierBox')return;
+    if(el.closest&&el.closest('#lfCroupierBox'))return;
+    if(el.closest&&el.closest('#settings'))return; /* réglages casino + 38 jeux */
+    var t=(el.textContent||'').trim();
+    if(t&&t.length<400&&BAD.test(t)&&el.children.length<4&&el.style.display!=='none'){
+      el.style.display='none';el.setAttribute('aria-hidden','true');el.tabIndex=-1;
+    }
+  });
+}
+function place(){
+  var prof=document.getElementById('lfProfile');
+  if(!prof)return false;
+  var h=prof.querySelector('h2');
+  if(h&&h.textContent!=='👤 Profil Royal Fortuna')h.textContent='👤 Profil Royal Fortuna';
+  purge(prof);
+  var sw=document.getElementById('lfCroupierLit');
+  if(!sw)return false;
+  var box=document.getElementById('lfCroupierBox');
+  if(!box){
+    box=document.createElement('div');box.id='lfCroupierBox';
+    box.style.cssText='max-width:520px;margin:12px auto;text-align:left';
+    box.innerHTML='<h3 style="color:#ffd94d;margin:8px 4px 6px">⚙️ Réglages</h3>';
+    var list=document.createElement('div');list.className='lfIosList';
+    list.style.border='2px solid #ffd94d';list.style.boxShadow='0 0 18px rgba(255,217,77,.45)';
+    box.appendChild(list);
+    if(h&&h.nextSibling)prof.insertBefore(box,h.nextSibling);else prof.insertBefore(box,prof.firstChild);
+  }
+  var list2=box.querySelector('.lfIosList');
+  if(sw.parentNode!==list2)list2.appendChild(sw);
+  if(!sw.dataset.v90){sw.dataset.v90='1';
+    sw.style.minHeight='68px';sw.style.fontSize='18px';sw.style.fontWeight='900';
+    var lbl=sw.querySelector('.lfIosLbl');
+    if(lbl)lbl.innerHTML='Le croupier lit les cartes<br><small style="color:#ffd94d;font-weight:700">Jouer sans VoiceOver</small>';
+    sw.setAttribute('aria-label','Le croupier lit les cartes, jouer sans VoiceOver');
+  }
+  return true;
+}
+place();
+var tries=0,iv=setInterval(function(){if(place()||++tries>60)clearInterval(iv)},300);
+new MutationObserver(function(){place()}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
