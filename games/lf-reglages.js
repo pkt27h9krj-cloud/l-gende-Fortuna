@@ -222,12 +222,20 @@ function applyAnneau(){
 function homeSettings(wrap){
  if(document.getElementById('lfHomeSettings'))return;
  var box=el('div');box.id='lfHomeSettings';
- var WALLS=[['empire','👑 Empire violet','radial-gradient(120% 90% at 50% 0%,#2a1150,#07030f)'],
+ var WALLS=[['empire','👑 Empire violet','radial-gradient(120% 90% at 50% 0%,#6d28d9,#0b0418)'],
   ['cristal','💎 Cristal-dragon','linear-gradient(rgba(7,3,15,.35),rgba(7,3,15,.65)),url(logo.svg) center/cover'],
   ['neon','🌃 Néon rose et bleu','linear-gradient(135deg,#ff2bd6,#160a33 55%,#22d3ee)'],
-  ['or','🏆 Or royal','radial-gradient(110% 85% at 50% 0%,#b8860b,#0d0700)'],
-  ['flammes','🔥 Flammes','linear-gradient(180deg,#1a0505,#7a2a00)'],
-  ['nuit','🌙 Nuit profonde','linear-gradient(180deg,#020617,#0f172a)']];
+  ['or','🏆 Or royal','radial-gradient(110% 85% at 50% 0%,#d97706,#170b00)'],
+  ['flammes','🔥 Flammes','radial-gradient(circle at 50% 110%,#ff7a1a,#450a0a 60%,#12030f)'],
+  ['nuit','🌙 Nuit profonde','linear-gradient(180deg,#172554,#020617)'],
+  ['aurore','🌌 Aurore verte','linear-gradient(145deg,#34d399,#052e2b 55%,#020617)'],
+  ['ocean','🌊 Océan','linear-gradient(180deg,#0ea5e9,#082f49)'],
+  ['galaxie','🪐 Galaxie','radial-gradient(circle at 80% 10%,#f472b6,#1e1b4b 55%,#030014)'],
+  ['rouge','♦️ Rouge royal','radial-gradient(circle at 50% 0%,#dc2626,#1a0202)'],
+  ['foret','🌲 Forêt','linear-gradient(180deg,#16a34a,#021207)'],
+  ['soleil','🌅 Soleil couchant','linear-gradient(180deg,#c2410c,#831843,#1c0b3d)'],
+  ['arc','🌈 Arc-en-ciel sombre','linear-gradient(160deg,#7f1d1d,#854d0e,#166534,#1e3a8a,#581c87)'],
+  ['carbone','⬛ Carbone','repeating-linear-gradient(45deg,#18181b 0 14px,#27272a 14px 28px)']];
  var UNITS=[['trio','🏎️ Street Racing, Personnalisation et Championnat'],
   ['flammes','🔥 La Guerre des Flammes'],['casino','🎰 FORTUNA'],
   ['anneau','💍 L’Anneau Noir'],['radio','📻 Radio de l’Empire'],
@@ -235,7 +243,7 @@ function homeSettings(wrap){
   ['evenement','🎁 Événement du jour'],['trophees','🏆 Trophées'],
   ['cadeaux','🎁 Cadeaux'],['inventaire','🎒 Inventaire'],
   ['stats','📊 Statistiques'],['circuits','🗺️ Circuits'],
-  ['calendrier','📅 Calendrier'],['journal','📖 Journal']];
+  ['calendrier','📅 Calendrier'],['journal','📖 Journal'],['guide','🧭 Guide']];
  function load(){var d={wallpaper:'empire',adaptive:true,order:null};
   try{var o=JSON.parse(localStorage.getItem('lf_home_prefs_v1')||'null');
    if(o&&typeof o==='object'){d.wallpaper=o.wallpaper||d.wallpaper;

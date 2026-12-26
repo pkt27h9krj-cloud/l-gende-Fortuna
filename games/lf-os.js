@@ -8,7 +8,7 @@ if(/[?&]os=ancien/.test(location.search))return;
 try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
 var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261225v84';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261226v87';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -26,7 +26,8 @@ var APPS=[
  ['stats','📊','Statistiques','Tes chiffres de joueur, cinq jeux','#38bdf8'],
  ['circuits','🗺️','Circuits','Les 17 circuits Street Racing','#22c55e'],
  ['calendrier','📅','Calendrier','Événements de l’empire, prochains jours','#fb7185'],
- ['journal','📖','Journal','Tes exploits récents dans l’empire','#a78bfa']];
+ ['journal','📖','Journal','Tes exploits récents dans l’empire','#a78bfa'],
+ ['guide','🧭','Guide','Cristaux, cadeaux, jetons, profils, boutique','#34d399']];
 var css=document.createElement('style');css.textContent=
 '#lfos{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 90% at 50% 0%,#2a1150 0%,#12081f 55%,#07030f 100%);color:#fff;font-family:-apple-system,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}'+
 '#lfos[hidden]{display:none}'+
@@ -160,6 +161,15 @@ var css=document.createElement('style');css.textContent=
 '.lfos-customize{display:block;width:100%;min-height:78px;margin:14px 0 10px;border:2px solid #ffd94d;border-radius:24px;background:linear-gradient(135deg,#ff2bd6,#7c3aed 55%,#1c0b3d);color:#fff;font-size:24px;font-weight:1000;cursor:pointer;box-shadow:0 18px 44px #000a}.lfos-customize:active{transform:scale(.98)}'+
 '.lfos-listen{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.lfos-listen .lfos-opt{min-height:62px;justify-content:center;text-align:center;padding:10px 6px}.lfos-listen small{display:none}.lfos-listen .lfos-check{position:absolute}'+
 '.lfos-tabs4{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.lfos-tabs4 .lfos-opt{justify-content:center;padding:10px 4px}.lfos-tabs4 .lfos-opt strong{font-size:13px;white-space:nowrap}.lfos-tabs4 .lfos-check{display:none}'+
+'.lfos-guidehero{border-radius:26px;padding:18px;margin:0 0 12px;background:linear-gradient(145deg,#7c3aed,#ff2bd6 60%,#ff7a1f);box-shadow:0 18px 44px #000a;text-align:center}'+
+'.lfos-guidehero img{width:92px;height:92px;border-radius:24px;object-fit:cover;box-shadow:0 12px 30px #0009}'+
+'.lfos-guidehero strong{display:block;font-size:24px;margin-top:10px}.lfos-guidehero span{font-weight:700;color:#fff3}'+
+'.lfos-guidegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
+'.lfos-guidecard{border:1px solid #ffffff33;border-radius:22px;padding:16px 14px;color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 14px 34px #0008;min-height:168px}'+
+'.lfos-guidecard:active{transform:scale(.97)}.lfos-guideico{font-size:44px;line-height:1;display:block;margin-bottom:10px}'+
+'.lfos-guidecard strong{display:block;font-size:19px;line-height:1.2}.lfos-guidecard small{display:block;color:#ffffffd9;font-size:15px;line-height:1.4;margin-top:6px;font-weight:600}'+
+'.lfos-guidego{display:inline-block;margin-top:10px;padding:7px 12px;border-radius:999px;background:#fff;color:#1c0b3d;font-weight:1000;font-size:14px}'+
+'@media (max-width:380px){.lfos-guidegrid{grid-template-columns:1fr}}'+
 '.lfos-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}';
 document.head.appendChild(css);
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -274,7 +284,7 @@ function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i][0]===id)return APP
  root.addEventListener('touchend',end,{passive:true});
  root.addEventListener('touchcancel',end,{passive:true})})();
 function showSplash(){} /* logo intégré au verrouillage : il reste animé jusqu’au déverrouillage */
-function showLock(){stopPersoEngine(false);showSplash();screen.innerHTML='';dock.hidden=true;
+function showLock(){stopPersoEngine(false);applyWallpaper();showSplash();screen.innerHTML='';dock.hidden=true;
  var w=el('section','lfos-lock');w.setAttribute('aria-label','Écran de verrouillage');
  var logo=el('div','lfos-logo');logo.tabIndex=-1;logo.setAttribute('role','img');logo.setAttribute('aria-label','Légendes Fortuna');
  logo.innerHTML='<div class="lfos-logo-stage" aria-hidden="true"><div class="lfos-logo-halo"></div><div class="lfos-logo-flames"></div><div class="lfos-logo-orbit"><i></i><i></i><i></i><i></i></div><span class="lfos-logo-spark s1">✦</span><span class="lfos-logo-spark s2">✦</span><span class="lfos-logo-spark s3">✦</span><div class="lfos-logo-wrap"><img class="lfos-logo-img" src="logo.svg" alt=""></div><div class="lfos-logo-shadow"></div></div>';
@@ -311,21 +321,32 @@ var HOME_UNITS=[['trio',['street','perso','championnat']],
  ['evenement',['evenement']],['trophees',['trophees']],
  ['cadeaux',['cadeaux']],['inventaire',['inventaire']],
  ['stats',['stats']],['circuits',['circuits']],
- ['calendrier',['calendrier']],['journal',['journal']]];
+ ['calendrier',['calendrier']],['journal',['journal']],['guide',['guide']]];
 var WALLPAPERS={
- empire:'radial-gradient(120% 90% at 50% 0%,#2a1150 0%,#12081f 55%,#07030f 100%)',
- cristal:'linear-gradient(rgba(7,3,15,.55),rgba(7,3,15,.78)),url(logo.svg) center/cover no-repeat,#07030f',
- neon:'radial-gradient(100% 80% at 20% 0%,#ff2bd655,transparent 55%),radial-gradient(100% 80% at 85% 15%,#22d3ee55,transparent 55%),linear-gradient(180deg,#160a33,#05020d)',
- or:'radial-gradient(110% 85% at 50% 0%,#7a5200 0%,#2a1a02 52%,#0d0700 100%)',
- flammes:'radial-gradient(110% 85% at 50% 105%,#ff7a1a66,transparent 58%),linear-gradient(180deg,#1a0505,#07030f)',
- nuit:'linear-gradient(180deg,#020617,#0f172a 55%,#020617)'};
+ empire:'radial-gradient(120% 90% at 50% 0%,#6d28d9 0%,#2a1150 52%,#0b0418 100%)',
+ cristal:'linear-gradient(rgba(7,3,15,.28),rgba(7,3,15,.62)),url(logo.svg) center/cover no-repeat,#07030f',
+ neon:'radial-gradient(100% 80% at 15% 0%,#ff2bd6aa,transparent 55%),radial-gradient(100% 80% at 88% 12%,#22d3eeaa,transparent 55%),linear-gradient(180deg,#2b0a4a,#05020d)',
+ or:'radial-gradient(110% 85% at 50% 0%,#d97706 0%,#713f12 48%,#170b00 100%)',
+ flammes:'radial-gradient(110% 85% at 50% 108%,#ff7a1acc,transparent 60%),linear-gradient(180deg,#450a0a,#12030f)',
+ nuit:'linear-gradient(180deg,#172554,#0f172a 55%,#020617)',
+ aurore:'radial-gradient(90% 70% at 20% 0%,#34d39999,transparent 55%),radial-gradient(90% 70% at 85% 10%,#38bdf899,transparent 55%),linear-gradient(180deg,#052e2b,#020617)',
+ ocean:'radial-gradient(110% 85% at 50% 0%,#0ea5e9 0%,#075985 48%,#082f49 100%)',
+ galaxie:'radial-gradient(70% 55% at 78% 12%,#f472b688,transparent 55%),radial-gradient(80% 60% at 15% 30%,#818cf888,transparent 55%),linear-gradient(180deg,#1e1b4b,#030014)',
+ rouge:'radial-gradient(110% 85% at 50% 0%,#dc2626 0%,#7f1d1d 50%,#1a0202 100%)',
+ foret:'radial-gradient(110% 85% at 50% 0%,#16a34a 0%,#14532d 52%,#021207 100%)',
+ soleil:'linear-gradient(180deg,#7c2d12,#c2410c 42%,#831843 78%,#1c0b3d)',
+ arc:'linear-gradient(160deg,#7f1d1d,#9a3412 22%,#854d0e 42%,#166534 62%,#1e3a8a 82%,#581c87)',
+ carbone:'repeating-linear-gradient(45deg,#18181b 0 14px,#27272a 14px 28px),linear-gradient(180deg,#09090b,#18181b)'};
 function homePrefs(){var d={wallpaper:'empire',adaptive:true,order:null};
  try{var o=JSON.parse(localStorage.getItem('lf_home_prefs_v1')||'null');
   if(o&&typeof o==='object'){if(WALLPAPERS[o.wallpaper])d.wallpaper=o.wallpaper;
    d.adaptive=o.adaptive!==false;
    if(Array.isArray(o.order))d.order=o.order}}catch(e){}
  return d}
-function applyWallpaper(){root.style.background=WALLPAPERS[homePrefs().wallpaper]}
+function applyWallpaper(){var bg=WALLPAPERS[homePrefs().wallpaper]||WALLPAPERS.empire;
+ root.style.setProperty('background',bg,'important');
+ root.dataset.wallpaper=homePrefs().wallpaper;
+ try{document.body.style.setProperty('background',bg,'important')}catch(e){}}
 window.addEventListener('lf-home-prefs',applyWallpaper);
 function manualApps(){
  var order=homePrefs().order||[];
@@ -1430,6 +1451,35 @@ function showOldHome(){oldHomeOpen=true;root.hidden=true;
   document.body.appendChild(backOs)}
  backOs.hidden=false;backOs.focus();
  say('Ancien accueil affiché. Bouton Retour au système en bas pour revenir au bureau.')}
+
+/* Guide : cartes courtes, grandes images, aucun roman.
+   Chaque carte dit l'essentiel et ouvre le bon endroit. */
+function showGuide(){screen.innerHTML='';dock.hidden=false;applyWallpaper();
+ var w=winTitle('🧭 Guide');
+ var hero=el('section','lfos-guidehero');
+ hero.innerHTML='<img src="logo.svg" alt=""><strong>Tout comprendre, vite.</strong><span>Touche une carte.</span>';
+ hero.setAttribute('aria-label','Guide Légendes Fortuna. Touche une carte pour comprendre et ouvrir le bon endroit.');
+ w.appendChild(hero);
+ var cards=[
+  ['💎','Cristaux','Gagnés en course. Ils achètent voitures, pièces, grilles et packs.','Ouvrir Cadeaux','linear-gradient(160deg,#7c3aed,#1c0b3d)',function(){openApp(appById('cadeaux'))}],
+  ['🎁','Cadeaux','9 cases, tu en ouvres 3. Une voiture secrète peut tomber.','Ouvrir Cadeaux','linear-gradient(160deg,#db2777,#500724)',function(){openApp(appById('cadeaux'))}],
+  ['🎁','Grilles gratuites','En jouant hors casino : 300 points d’activité = 1 grille offerte.','Voir mes cadeaux','linear-gradient(160deg,#059669,#022c22)',function(){openApp(appById('cadeaux'))}],
+  ['🪙','Jetons casino','500 gratuits à minuit. Casino isolé : jamais en argent, jamais ailleurs.','Ouvrir Royal Fortuna','linear-gradient(160deg,#d97706,#451a03)',function(){openApp(appById('casino'))}],
+  ['👑','5 profils','Principal = tout. Chaque jeu = ses infos seulement. Course = un seul profil.','Ouvrir le profil','linear-gradient(160deg,#b45309,#2a1150)',function(){openApp(appById('profil'))}],
+  ['🛒','Boutique','Prix affichés, bientôt. Aucun paiement branché pour le moment.','Voir la boutique','linear-gradient(160deg,#ff7a1f,#831843)',function(){showShop()}],
+  ['🏎️','Course en trois','Street Racing, Personnalisation, Championnat : une application, toujours ensemble.','Ouvrir Street Racing','linear-gradient(160deg,#be185d,#1e1b4b)',function(){openApp(appById('street'))}],
+  ['✨','Accueil à ton goût','Fonds d’écran, plus joué en premier, ordre manuel : profil principal.','Ouvrir les réglages','linear-gradient(160deg,#2563eb,#111827)',function(){openApp(appById('reglages'))}],
+  ['✈️','Hors connexion','Ouvre une fois en ligne. Ensuite, mode avion : les jeux restent là.','Retour au bureau','linear-gradient(160deg,#0284c7,#082f49)',function(){showDesk()}],
+  ['💍','Vies Anneau Noir','Idée bientôt : racheter des vies pour repartir sans attendre.','Ouvrir L’Anneau Noir','linear-gradient(160deg,#6d28d9,#170b2e)',function(){openApp(appById('anneau'))}]];
+ var g=el('div','lfos-guidegrid');g.setAttribute('role','group');
+ g.setAttribute('aria-label','Cartes du guide');
+ cards.forEach(function(c){var b=el('button','lfos-guidecard');
+  b.style.background=c[4];
+  b.innerHTML='<span class="lfos-guideico" aria-hidden="true">'+c[0]+'</span><strong>'+c[1]+'</strong><small>'+c[2]+'</small><span class="lfos-guidego">'+c[3]+'</span>';
+  b.setAttribute('aria-label',c[1]+'. '+c[2]+' '+c[3]+'.');
+  b.addEventListener('click',c[5]);g.appendChild(b)});
+ w.appendChild(g);backRow(w);finishWin(w);
+ say('Guide. '+cards.length+' cartes courtes : cristaux, cadeaux, jetons, profils, boutique.')}
 function openProfil(toSettings){
  var ok=false;try{if(window.lfTab){lfTab('profil');
    ok=!document.getElementById('profil').hidden}}catch(e){}
@@ -1453,6 +1503,7 @@ function openApp(a){countApp(a[0]);if(['street','flammes','casino','anneau','pro
  if(a[0]==='circuits')return showCircuits();
  if(a[0]==='calendrier')return showCalendrier();
  if(a[0]==='journal')return showJournal();
+ if(a[0]==='guide')return showGuide();
  if(a[0]==='profil')return openProfil(false);
  if(a[0]==='reglages')return openProfil(true);
  var ok=false;try{if(window.openGame){openGame(a[0],a[2]);
@@ -1484,7 +1535,7 @@ window.__lfos={ready:true,apps:APPS.length,showDesk:showDesk,showLock:showLock,
  anim:!RM,shake:shake,fly:fly,perso:function(){return{base:persoBase,draft:persoDraft,
  cost:persoBase?persoCost():0,changes:persoBase?persoChanges():[],tab:persoTab,
  compare:persoCompare,three:!!(perso3d&&perso3d.key),angle:persoAngle}}};
-{var h=document.getElementById('home');if(h&&!h.hidden)h.hidden=true;showLock();
+{var h=document.getElementById('home');if(h&&!h.hidden)h.hidden=true;applyWallpaper();showLock();
  /* OS monté : on lève l'écran noir anti-flash seulement maintenant. */
  if(window.__lfBootTimer)clearTimeout(window.__lfBootTimer);
  document.documentElement.classList.remove('lf-boot')}
