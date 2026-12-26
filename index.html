@@ -102,7 +102,7 @@ body.lf-bg-etoiles::before{opacity:1;background-image:radial-gradient(2.6px 2.6p
 /* Retour accueil permanent dans le profil : fixe, visible même en scrollant.
    Le profil réserve la place en haut pour ne rien couvrir au départ. */
 #lfProfileBack{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:65;min-height:52px;border-color:var(--lfAccent);background:rgba(28,28,30,.96);box-shadow:0 8px 26px #000c,0 0 18px var(--lfAccentSoft)}
-#profil{padding-top:calc(env(safe-area-inset-top) + 84px)}
+#profil,#reglages{padding:calc(env(safe-area-inset-top) + 84px) 16px 60px;max-width:760px;margin:auto;position:relative;z-index:1}#reglages h2{font-size:34px;margin:8px 4px 16px}#lfReglagesBack{font:inherit;font-weight:900}
 #profil>*{scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}
 /* Titre vivant : couleur + respiration/rotation en même temps */
 body.lf-title-rainbow #home h1,body.lf-title-rainbow .lfPrevTitle{animation:lfTitleFlashBig var(--lfTitleDur) linear infinite,lfTitleAlive calc(var(--lfTitleDur)*2) ease-in-out infinite alternate!important}
@@ -321,16 +321,13 @@ modules.forEach(function(pair){
 <div class="pGroup">
 
 </div>
-<h3 style="font-size:13px;text-transform:uppercase;color:#98989f;margin:22px 4px 7px">Réglages</h3>
+</section>
+<section id="reglages" hidden aria-label="Réglages"><button id="lfReglagesBack" aria-label="Retour à l’accueil">← Accueil</button><div id="lfLangueTop"></div><h2>⚙️ Réglages</h2><div id="lfReglagesMount"></div>
 <p class="pIntro">Active ou désactive le livre des règles pour chaque jeu</p>
 <h4 style="color:#fff;margin:18px 4px 8px">🔔 Notifications de série</h4><p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px">Rappels chaque jour à 12 h 30 et 19 h 50, et à chaque nouveauté. État réel : le serveur de notifications n’est pas encore déployé, donc aucun rappel n’est garanti jeu fermé pour les joueurs. Activer crée ton abonnement et le garde en file locale, prêt à partir dès que le serveur sera branché ; en attendant, les rappels partent quand le jeu est ouvert.</p><div style="text-align:center;margin:0 auto 14px"><button id="lfNotifEnable" type="button" aria-label="Activer les notifications de série" style="min-height:52px;padding:14px 26px;border-radius:999px;border:2px solid #ffd94d;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:0 4px 8px">Activer</button><button id="lfNotifDisable" type="button" aria-label="Désactiver les notifications de série" style="min-height:52px;padding:14px 26px;border-radius:999px;border:2px solid #555;background:#1c1c1e;color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin:0 4px 8px">Désactiver</button><div id="lfNotifStatus" role="status" aria-live="polite" style="margin-top:8px;font-weight:700;color:#ffe9a8"></div></div>
-<h4 style="color:#fff;margin:18px 4px 8px">🔒 Confidentialité et compteurs</h4>
-<p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px">Compteurs anonymes : à chaque session (une visite = une session, pas un joueur unique) et à chaque ouverture de jeu, un compteur est incrémenté chez un service tiers gratuit, countapi.mileshilliard.com, sans nom, sans compte et sans cookie. Une fois par jour, ta tranche de progression (niveau d’empire hors casino, difficulté des Flammes, XP, cristaux) incrémente aussi un compteur anonyme. Limite honnête : ces compteurs sont publics et gonflables par une personne technique qui lirait le code source ; le vrai tableau privé attend le serveur. Tu peux couper ces compteurs ici.</p>
 <div class="pGroup"><button class="pRow" id="lfStatsToggle" role="switch" aria-checked="true" aria-label="Compteurs anonymes de sessions et d’ouvertures"><span class="pIco" aria-hidden="true">📊</span><span aria-hidden="true" style="flex:1">Compteurs anonymes</span><span class="iosSwitchVisual" aria-hidden="true"></span></button></div>
 <p id="lfStatsStatus" role="status" aria-live="polite" style="color:#ffd94d;line-height:1.45;margin:0 4px 10px"></p>
-<h4 style="color:#fff;margin:18px 4px 8px">ℹ️ Version</h4>
-<p style="color:#d6d6dc;line-height:1.45;margin:0 4px 10px" id="lfVersion">Légendes Fortuna, système v40 du 23 décembre 2026 · niveaux utiles, trophées en images, grille de 9 cadeaux, packs de rareté, casino isolé 500 jetons par jour à minuit cumulables. Mode hors connexion : ouvre une fois avec connexion, tous les jeux se téléchargent en arrière-plan, ensuite le mode avion fonctionne. Les musiques écoutées une fois restent aussi en cache.</p>
-<div id="pRules"></div><div id="lfPatronMount"></div></section>
+<div id="pRules"></div><div id="lfPatronMount"></div><p id="lfVersion" style="color:#98989f;font-size:14px;text-align:center;margin:22px 4px 6px">Légendes Fortuna · v98 · 26 décembre 2026</p></section>
 <script>/* Personnalisation de l'accueil — profil principal (Bloc A) */
 (function(){
 var KEY='lf_home_perso_v1';
@@ -731,7 +728,7 @@ function openGame(id,name){
   var wasHidden=player.hidden,hash=window.__lfHash||'';window.__lfHash='';
   var dejaCharge=loadedGame===id&&frame.src&&frame.src.indexOf('about:blank')<0;
   currentGame=id;frame.title=name;
-  home.hidden=true;player.hidden=false;document.getElementById('profil').hidden=true;
+  home.hidden=true;player.hidden=false;document.getElementById('profil').hidden=true;document.getElementById('reglages').hidden=true;
   document.getElementById('tabBar').hidden=true;/* v90 : une seule barre, celle du casino ; le Profil principal (tous les jeux) ne s'ouvre que depuis l'accueil */
   document.body.classList.toggle('casino-open',id==='casino');
   document.body.style.overflow='hidden';
@@ -884,21 +881,23 @@ function lfMarkTab(name){
   });
 }
 function lfShowHome(){
-  document.getElementById('profil').hidden=true;document.getElementById('home').hidden=false;document.getElementById('tabBar').hidden=true;document.body.classList.remove('casino-open');document.body.style.overflow='';lfMarkTab('');
+  document.getElementById('profil').hidden=true;document.getElementById('reglages').hidden=true;document.getElementById('home').hidden=false;document.getElementById('tabBar').hidden=true;document.body.classList.remove('casino-open');document.body.style.overflow='';lfMarkTab('');
 }
 function lfOpenCasino(hash){
   window.__lfHash='#'+hash;openGame('casino','FORTUNA');
 }
 function lfTab(name){
   lfMarkTab(name);
-  var home=document.getElementById('home'),profil=document.getElementById('profil');
-  if(name==='profil'){home.hidden=true;document.getElementById('player').hidden=true;document.body.classList.remove('casino-open');document.body.style.overflow='';document.getElementById('tabBar').hidden=true;/* jeu chargé conservé derrière le profil : aucun rechargement au retour */profil.hidden=false;lfRenderProfil()}
-  else{profil.hidden=true;home.hidden=true;lfOpenCasino(name)}
+  var home=document.getElementById('home'),profil=document.getElementById('profil'),reglages=document.getElementById('reglages');
+  if(name==='profil'){home.hidden=true;reglages.hidden=true;document.getElementById('player').hidden=true;document.body.classList.remove('casino-open');document.body.style.overflow='';document.getElementById('tabBar').hidden=true;/* jeu chargé conservé derrière le profil : aucun rechargement au retour */profil.hidden=false;lfRenderProfil()}
+  else if(name==='reglages'){home.hidden=true;profil.hidden=true;document.getElementById('player').hidden=true;document.body.classList.remove('casino-open');document.body.style.overflow='';document.getElementById('tabBar').hidden=true;reglages.hidden=false;lfRenderProfil()}
+  else{profil.hidden=true;reglages.hidden=true;home.hidden=true;lfOpenCasino(name)}
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#tabBar button').forEach(function(b){b.addEventListener('click',function(){lfTab(b.dataset.tab)})});
 document.getElementById('lfProfileBtn').addEventListener('click',function(){lfTab('profil');document.getElementById('lfProfileBack').focus()});
 document.getElementById('lfProfileBack').addEventListener('click',function(){lfShowHome();window.scrollTo(0,0);document.getElementById('lfProfileBtn').focus()});
+document.getElementById('lfReglagesBack').addEventListener('click',function(){lfShowHome();window.scrollTo(0,0)});
 /* Tableau de bord du souverain : construit UNIQUEMENT si l'appareil est
    marqué patron (lf_patron_v2=1, posé par ?me=couronne21). Sinon rien n'entre dans
    le DOM : ni titre, ni bouton, rien pour VoiceOver. */
@@ -1727,7 +1726,7 @@ else setTimeout(boot,500);
 </script>
 <script src="games/lf-langue.js?v=20261226v97"></script>
 <script src="games/lf-recompenses.js"></script>
-<script src="games/lf-os.js?v=20261226v87"></script>
+<script src="games/lf-os.js?v=20261226v98"></script>
 <script>
 /* Mode hors connexion : pastille + précache des voix en arrière-plan */
 (function(){

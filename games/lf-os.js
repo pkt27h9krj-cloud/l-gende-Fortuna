@@ -8,7 +8,7 @@ if(/[?&]os=ancien/.test(location.search))return;
 try{sessionStorage.removeItem('lfos_off')}catch(e){} /* ancien accueil jamais rouvert tout seul au chargement */
 var oldHomeOpen=false;
 var LFOS_BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/lf-os\.js(?:\?.*)?$/,''):'games/';
-try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261226v87';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
+try{var _lfr=document.createElement('script');_lfr.src=LFOS_BASE+'lf-reglages.js?v=20261226v98';document.head.appendChild(_lfr);var _lfm=document.createElement('script');_lfm.src=LFOS_BASE+'lf-moteur-calcule.js?v=20261223v53';document.head.appendChild(_lfm)}catch(e){}
 var APPS=[
  ['street','🏎️','Street Racing','Course néon, 17 circuits','#ff2e88'],
  ['perso','🎨','Personnalisation','Voitures, couleurs, jantes, ailerons, néons, plaque, tuning','#ff2bd6'],
@@ -1468,7 +1468,7 @@ function showGuide(){screen.innerHTML='';dock.hidden=false;applyWallpaper();
   ['👑','5 profils','Principal = tout. Chaque jeu = ses infos seulement. Course = un seul profil.','Ouvrir le profil','linear-gradient(160deg,#b45309,#2a1150)',function(){openApp(appById('profil'))}],
   ['🛒','Boutique','Prix affichés, bientôt. Aucun paiement branché pour le moment.','Voir la boutique','linear-gradient(160deg,#ff7a1f,#831843)',function(){showShop()}],
   ['🏎️','Course en trois','Street Racing, Personnalisation, Championnat : une application, toujours ensemble.','Ouvrir Street Racing','linear-gradient(160deg,#be185d,#1e1b4b)',function(){openApp(appById('street'))}],
-  ['✨','Accueil à ton goût','Fonds d’écran, plus joué en premier, ordre manuel : profil principal.','Ouvrir les réglages','linear-gradient(160deg,#2563eb,#111827)',function(){openApp(appById('reglages'))}],
+  ['✨','Accueil à ton goût','Fonds d’écran, plus joué en premier, ordre manuel : dans Réglages.','Ouvrir les réglages','linear-gradient(160deg,#2563eb,#111827)',function(){openApp(appById('reglages'))}],
   ['✈️','Hors connexion','Ouvre une fois en ligne. Ensuite, mode avion : les jeux restent là.','Retour au bureau','linear-gradient(160deg,#0284c7,#082f49)',function(){showDesk()}],
   ['💍','Vies Anneau Noir','Idée bientôt : racheter des vies pour repartir sans attendre.','Ouvrir L’Anneau Noir','linear-gradient(160deg,#6d28d9,#170b2e)',function(){openApp(appById('anneau'))}]];
  var g=el('div','lfos-guidegrid');g.setAttribute('role','group');
@@ -1480,16 +1480,23 @@ function showGuide(){screen.innerHTML='';dock.hidden=false;applyWallpaper();
   b.addEventListener('click',c[5]);g.appendChild(b)});
  w.appendChild(g);backRow(w);finishWin(w);
  say('Guide. '+cards.length+' cartes courtes : cristaux, cadeaux, jetons, profils, boutique.')}
-function openProfil(toSettings){
+function openProfil(){
  var ok=false;try{if(window.lfTab){lfTab('profil');
    ok=!document.getElementById('profil').hidden}}catch(e){}
  if(!ok){root.hidden=false;showDesk();
   shake(root.querySelector('[data-app="'+(lastApp||'profil')+'"]'));
   say('Le Profil n’a pas pu s’ouvrir, retour au bureau');return}
  root.hidden=true;
- if(toSettings){setTimeout(function(){var v=document.getElementById('lfVersion');
-   if(v){v.tabIndex=-1;v.scrollIntoView({block:'center'});v.focus()}},350)}
- else{var back=document.getElementById('lfProfileBack');if(back)back.focus()}}
+ var back=document.getElementById('lfProfileBack');if(back)back.focus()}
+function openReglages(){
+ /* Reglages separes du Profil : vrais reglages, langue tout en haut. */
+ var ok=false;try{if(window.lfTab){lfTab('reglages');
+   ok=!document.getElementById('reglages').hidden}}catch(e){}
+ if(!ok){root.hidden=false;showDesk();
+  shake(root.querySelector('[data-app="reglages"]'));
+  say('Les Réglages n’ont pas pu s’ouvrir, retour au bureau');return}
+ root.hidden=true;window.scrollTo(0,0);
+ var back=document.getElementById('lfReglagesBack');if(back)back.focus()}
 function openApp(a){countApp(a[0]);if(['street','flammes','casino','anneau','profil','reglages','radio'].indexOf(a[0])>=0)stopMenuMusic();
  if(a[0]!=='perso')stopPersoEngine(false);
  if(a[0]==='perso'){lastApp='perso';persoScreen='accueil';persoTab='esthetique';persoListenKind=null;return showPerso()}
@@ -1504,8 +1511,8 @@ function openApp(a){countApp(a[0]);if(['street','flammes','casino','anneau','pro
  if(a[0]==='calendrier')return showCalendrier();
  if(a[0]==='journal')return showJournal();
  if(a[0]==='guide')return showGuide();
- if(a[0]==='profil')return openProfil(false);
- if(a[0]==='reglages')return openProfil(true);
+ if(a[0]==='profil')return openProfil();
+ if(a[0]==='reglages')return openReglages();
  var ok=false;try{if(window.openGame){openGame(a[0],a[2]);
    ok=!document.getElementById('player').hidden}}catch(e){}
  if(ok){root.hidden=true}
@@ -1516,13 +1523,13 @@ function openApp(a){countApp(a[0]);if(['street','flammes','casino','anneau','pro
    retour accueil existant = bureau OS, ancien accueil gardé caché. */
 function sync(){if(oldHomeOpen){root.hidden=true;return}
  var player=document.getElementById('player'),profil=document.getElementById('profil'),
-     home=document.getElementById('home');
- var appOpen=(player&&!player.hidden)||(profil&&!profil.hidden);
+     reglages=document.getElementById('reglages'),home=document.getElementById('home');
+ var appOpen=(player&&!player.hidden)||(profil&&!profil.hidden)||(reglages&&!reglages.hidden);
  if(appOpen){if(!root.hidden)root.hidden=true}
  else{if(home&&!home.hidden)home.hidden=true;
   if(root.hidden){root.hidden=false;showDesk();startMenuMusic();tick();
    var a=appById(lastApp);if(a)fly(fullRect(),iconRect(lastApp),a,true)}}}
-['player','profil','home'].forEach(function(id){var e=document.getElementById(id);
+['player','profil','reglages','home'].forEach(function(id){var e=document.getElementById(id);
  if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['hidden']})});
 /* Avant le gain, le nom/modèle exclusif n'apparaît nulle part, trophée Profil compris. */
 try{if(typeof pfTrophies==='function'){var _pfTrophies=pfTrophies;
