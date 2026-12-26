@@ -260,6 +260,30 @@ function homeSettings(wrap){
    JSON.stringify(prefs))}catch(e){}
   try{window.dispatchEvent(new CustomEvent('lf-home-prefs'))}catch(e){}
   if(msg)live.textContent=msg}
+ /* Langue FR / EN : profil principal uniquement, vrais boutons,
+    état « choisi » dans l'étiquette VoiceOver. */
+ box.appendChild(title('🌍 Langue / Language'));
+ var langRow=el('div');langRow.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+ [['fr','🇫🇷 Français'],['en','🇬🇧 English']].forEach(function(L){
+  var b=el('button',null,L[1]);b.type='button';b.dataset.lang=L[0];
+  function paint(){var cur=window.LFLangue?LFLangue.get():'fr';
+   b.style.cssText='min-height:64px;border-radius:18px;border:2px solid '+
+    (cur===L[0]?'#ffd94d':'#ffffff33')+';background:#1c1c1e;color:#fff;'+
+    'font:900 17px -apple-system,system-ui,sans-serif;cursor:pointer';
+   b.setAttribute('aria-label',L[1].replace(/^\\S+\\s/,'')+
+    (cur===L[0]?(cur==='en'?', selected':', choisi'):''))}
+  paint();
+  b.addEventListener('click',function(){
+   if(window.LFLangue)LFLangue.set(L[0]);
+   else try{localStorage.setItem('lf_langue',L[0])}catch(e){}
+   langRow.querySelectorAll('button').forEach(function(x){
+    var cur=window.LFLangue?LFLangue.get():L[0];
+    x.style.borderColor=x.dataset.lang===cur?'#ffd94d':'#ffffff33';
+    x.setAttribute('aria-label',x.textContent.replace(/^\\S+\\s/,'')+
+     (x.dataset.lang===cur?(cur==='en'?', selected':', choisi'):''))});
+   live.textContent=L[0]==='en'?'Language: English':'Langue : français'});
+  langRow.appendChild(b)});
+ box.appendChild(langRow);
  box.appendChild(title('Fond d’écran de l’accueil principal'));
  var grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
  WALLS.forEach(function(w){
