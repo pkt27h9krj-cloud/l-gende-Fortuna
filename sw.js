@@ -5,14 +5,14 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v88-20261226-croupier-lit-cartes';
+const CACHE='lf-v89-20261226-croupier-voix-originale';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 /* Mode hors connexion : TOUS les jeux + modules précachés dès la
    première ouverture avec connexion (~11 Mo), puis mode avion OK.
    Voix Flammes/Anneau (~30 Mo) précachées en arrière-plan ensuite,
    une par une, sans bloquer le jeu. Musiques Street/radio : gardées
    en cache quand écoutées une fois (trop lourdes pour tout précacher). */
-const SHELL=['./','index.html','manifest.json','logo.svg','image.png','games/three.min.js','games/lf-casino3d.js',
+const SHELL=['./','index.html','manifest.json','logo.svg','image.png','games/three.min.js','games/lf-casino3d.js','games/lf-croupier-voix.js',
   'games/lf-avatar.js','games/lf-meteo.js','games/lf-saisons.js','games/lf-radio.js',
   'games/lf-reglages.js','games/lf-spectateur.js','games/lf-secrets.js','games/lf-recompenses.js','games/lf-os.js','games/lf-moteur-calcule.js','games/lf-moteur-v8.js','games/lf-univers.js','games/lf-tilt.js',
   'games/street.html','games/casino.html','games/flammes.html','games/anneau.html','games/mort.html'];

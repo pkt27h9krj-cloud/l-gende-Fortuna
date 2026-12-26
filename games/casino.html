@@ -4083,62 +4083,131 @@ build();setTimeout(build,900);
 })();
 </script>
 <script>
-/* v88 : option stable « Le croupier lit les cartes » (réglages du Profil).
-   Activée, le croupier lit à voix haute TOUTES les annonces du casino :
-   cartes distribuées, totaux, décisions et résultats, dans les 38 jeux,
-   pour jouer sans VoiceOver. Réglage gardé sur l'appareil.
-   Honnêteté : les 48 phrases du croupier sont des clips générés, mais
-   lire n'importe quelle carte demande une voix de synthèse du téléphone,
-   réglée grave et lente ; ce n'est pas un clip du croupier. */
+/* v89 : option stable « Le croupier lit les cartes » (réglages du Profil).
+   Activée, le croupier lit cartes, totaux et résultats avec SA voix
+   grave générée d'origine (même voix que ses 48 phrases) : clips des
+   52 cartes, des nombres et des phrases, enchaînés. Aucune synthèse
+   du téléphone, aucun VoiceOver nécessaire. Réglage gardé. */
 (function(){
 var KEY='lf_casino_croupier_lit';
 var on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
-var lastText='',lastAt=0;
-function clean(t){
-  return String(t||'')
+var lastText='',lastAt=0,queue=[],playing=null,loading=false;
+function loadClips(cb){
+  if(window.LF_CROUPIER_CLIPS){cb&&cb();return}
+  if(loading)return;loading=true;
+  var sc=document.createElement('script');sc.src='lf-croupier-voix.js';
+  sc.onload=function(){loading=false;cb&&cb()};
+  sc.onerror=function(){loading=false};
+  document.head.appendChild(sc);
+}
+function slug(t){
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+}
+var PHRASES=["vous gagnez le pot de","tu gagnes le pot de","paire séparée en deux mains",
+"je lirai toutes les cartes, les totaux et les résultats","vous pouvez jouer sans voiceover",
+"le croupier lit les cartes","vous récupérez votre mise","tu récupères ta mise",
+"et vous perdez votre mise","et tu perds ta mise","vous montrez vos cartes",
+"vous gardez vos cartes","tu gardes tes cartes","choisissez votre mise",
+"la banque retourne","la banque montre","la banque avait","la banque tire",
+"la banque gagne","le croupier gagne","le joueur tire","le joueur reste à",
+"la banque reste à","son total devient","quinte flush royale","tirrer, rester ou doubler",
+"tirrer rester ou doubler","de gauche à droite","personne ne tire","main naturelle",
+"vous vous couchez","tu te couches","cartes échangées","première borne","deuxième borne",
+"troisième carte","première carte","deuxième carte","quatrième carte","cinquième carte",
+"carte commune","petite main","grande main","ta petite main","ta grande main",
+"face cachée","est plus fort","plus fort","vous gagnez","tu gagnes","vous perdez","tu perds",
+"vous avez","tu as","caisse commune","au total","mises rendues","mise rendue",
+"vous tirez","tu tires","vous doublez","vous échangez","tu échanges","nouvelle main",
+"votre total","ton total","son total","vos cartes","tes cartes","votre carte","ta carte",
+"la banque a","votre mise","ta mise","le flop","le tournant","la rivière","le pot",
+"double paire","quinte flush","carte haute","sera jetée","sera gardée","à vous de jouer",
+"échangez vos cartes","gardez vos cartes","la banque doit jouer","à vous","à toi",
+"total","souple","dépassé","blackjack","main","tableau","contre","jetons","égalité",
+"gagné","perdu","victoire","défaite","jackpot","solde","mise","résultat","paire",
+"brelan","suite","couleur","full","carré","rien","conseil","puis"];
+var NUMWORD={0:'zero',1:'un',2:'deux',3:'trois',4:'quatre',5:'cinq',6:'six',7:'sept',8:'huit',9:'neuf',10:'dix',11:'onze',12:'douze',13:'treize',14:'quatorze',15:'quinze',16:'seize'};
+function under100(n,out){
+  if(n<=16){out.push('n_'+NUMWORD[n]);return}
+  if(n<20){out.push('n_dix','n_'+NUMWORD[n-10]);return}
+  var tens={2:'vingt',3:'trente',4:'quarante',5:'cinquante',6:'soixante'};
+  var t=Math.floor(n/10),u=n%10;
+  if(t<=6){out.push('n_'+tens[t]);
+    if(u===1)out.push('n_et','n_un');else if(u)out.push('n_'+NUMWORD[u]);return}
+  if(t===7){out.push('n_soixante');
+    if(u===1)out.push('n_et','n_onze');else out.push.apply(out,[]),under100(10+u,out);return}
+  out.push('n_quatre','n_vingt');
+  if(u||t===9)under100((t===9?10:0)+u,out);
+}
+function numClips(n,out){
+  n=Math.round(Math.abs(n));
+  if(n===0){out.push('n_zero');return}
+  if(n>=1000000){numClips(Math.floor(n/1000000),out);out.push('n_million');n%=1000000;if(!n)return}
+  if(n>=1000){var m=Math.floor(n/1000);if(m>1)numClips(m,out);out.push('n_mille');n%=1000;if(!n)return}
+  if(n>=100){var c=Math.floor(n/100);if(c>1)out.push('n_'+NUMWORD[c]);out.push('n_cent');n%=100;if(!n)return}
+  under100(n,out);
+}
+function tokenize(text){
+  var t=' '+String(text||'').toLowerCase()
     .replace(/♠️|♠/g,' de pique ').replace(/♥️|♥/g,' de cœur ')
     .replace(/♦️|♦/g,' de carreau ').replace(/♣️|♣/g,' de trèfle ')
     .replace(/×/g,' fois ').replace(/\+/g,' plus ')
     .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,' ')
-    .replace(/\s+/g,' ').trim();
+    .replace(/[.!?;:,()«»"']/g,' ').replace(/\s+/g,' ')+' ';
+  var out=[],guard=0;
+  while(t.trim()&&guard++<300){
+    t=t.replace(/^\s+/,'');if(!t)break;
+    var m=t.match(/^(as|valet|dame|roi|10|9|8|7|6|5|4|3|2) de (pique|cœur|coeur|carreau|trèfle|trefle)\b/);
+    if(m){var suit=m[2]==='cœur'?'coeur':m[2]==='trèfle'?'trefle':m[2];
+      out.push('carte_'+m[1]+'_'+suit);t=t.slice(m[0].length);continue}
+    m=t.match(/^\d{1,3}(?: \d{3})+\b|^\d+\b/);
+    if(m){numClips(parseInt(m[0].replace(/ /g,''),10),out);t=t.slice(m[0].length);continue}
+    var hit=null;
+    for(var i=0;i<PHRASES.length;i++){
+      if(t.indexOf(PHRASES[i]+' ')===0||t===PHRASES[i]){hit=PHRASES[i];break}
+    }
+    if(hit){out.push('p_'+slug(hit));t=t.slice(hit.length);continue}
+    m=t.match(/^(fois|plus|moins|et)\b/);
+    if(m){out.push('n_'+m[1]);t=t.slice(m[0].length);continue}
+    /* mot inconnu : on le saute, jamais de voix du téléphone */
+    t=t.replace(/^\S+\s*/,'');
+  }
+  return out;
 }
-function voice(){
-  try{
-    var vs=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});
-    return vs.filter(function(v){return /thomas|daniel|paul|homme|male/i.test(v.name)})[0]||vs[0]||null;
-  }catch(e){return null}
+function playNext(){
+  if(playing||!queue.length)return;
+  var key=queue.shift(),clips=window.LF_CROUPIER_CLIPS||{};
+  if(!clips[key]){playNext();return}
+  var au=new Audio(clips[key]);au.volume=1;playing=au;
+  au.onended=au.onerror=function(){if(playing===au)playing=null;playNext()};
+  var p=au.play();if(p&&p.catch)p.catch(function(){if(playing===au)playing=null;playNext()});
 }
 function say(t){
-  if(!on||!('speechSynthesis' in window))return;
-  var txt=clean(t);if(!txt)return;
+  if(!on)return;
+  var txt=String(t||'').trim();if(!txt)return;
   var now=Date.now();
-  if(txt===lastText&&now-lastAt<1500)return; /* pas de doublon */
+  if(txt===lastText&&now-lastAt<1500)return;
   lastText=txt;lastAt=now;
-  /* file bornée : si ça s'accumule, on repart de la dernière annonce */
-  try{if(speechSynthesis.pending>5)speechSynthesis.cancel()}catch(e){}
-  txt.match(/[^.!?]+[.!?]?/g).forEach(function(part){
-    part=part.trim();if(!part)return;
-    var u=new SpeechSynthesisUtterance(part);
-    u.lang='fr-FR';u.pitch=0.35;u.rate=0.95;u.volume=1;
-    var v=voice();if(v)u.voice=v;
-    try{speechSynthesis.speak(u)}catch(e){}
+  loadClips(function(){
+    if(!on)return;
+    var toks=tokenize(txt);
+    if(queue.length>40)queue=queue.slice(-10); /* file bornée */
+    queue.push.apply(queue,toks);
+    playNext();
   });
 }
-function stop(){try{speechSynthesis.cancel()}catch(e){}lastText=''}
-/* toutes les annonces du casino passent par announce() : cartes, totaux, résultats */
+function stop(){queue=[];if(playing){try{playing.pause()}catch(e){}playing=null}lastText=''}
 if(typeof announce==='function'){
   var origAnn=announce;
   announce=function(t,a){origAnn(t,a);say(t)};
 }
-/* pas de clip croupier par-dessus la lecture */
 if(typeof window.voixPlay==='function'){
   var origVoix=window.voixPlay;
   window.voixPlay=function(cat){if(on)return;origVoix(cat)};
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
 window.addEventListener('pagehide',stop);
-if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}}
-/* interrupteur iOS dans les réglages du Profil, même style que les autres */
+if(on)loadClips();
 function build(){
   if(document.getElementById('lfCroupierLit'))return true;
   var list=document.querySelector('#lfIosSettings .lfIosList');
@@ -4163,7 +4232,7 @@ function build(){
 if(!build()){
   var tries=0,iv=setInterval(function(){if(build()||++tries>40)clearInterval(iv)},300);
 }
-window.lfCroupierLit={get on(){return on},say:say};
+window.lfCroupierLit={get on(){return on},say:say,tokenize:tokenize};
 })();
 </script>
 </body></html>
