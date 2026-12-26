@@ -4083,7 +4083,7 @@ build();setTimeout(build,900);
 })();
 </script>
 <script>
-/* v89 : option stable « Le croupier lit les cartes » (réglages du Profil).
+/* v93 : option stable « Le croupier lit les cartes » (réglages du Profil).
    Activée, le croupier lit cartes, totaux et résultats avec SA voix
    grave générée d'origine (même voix que ses 48 phrases) : clips des
    52 cartes, des nombres et des phrases, enchaînés. Aucune synthèse
@@ -4092,6 +4092,7 @@ build();setTimeout(build,900);
 var KEY='lf_casino_croupier_lit';
 var on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
 var lastText='',lastAt=0,queue=[],playing=null,loading=false;
+var actx=null,nextAt=0,sources=[],bufCache={},bufOrder=[],chain=Promise.resolve(),gen=0;
 function loadClips(cb){
   if(window.LF_CROUPIER_CLIPS){cb&&cb();return}
   if(loading)return;loading=true;
@@ -4153,10 +4154,13 @@ function tokenize(text){
     .replace(/♦️|♦/g,' de carreau ').replace(/♣️|♣/g,' de trèfle ')
     .replace(/×/g,' fois ').replace(/\+/g,' plus ')
     .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,' ')
-    .replace(/[.!?;:,()«»"']/g,' ').replace(/\s+/g,' ')+' ';
+    .replace(/[.!?]+/g,' \u00a7220 ').replace(/[;:,]+/g,' \u00a790 ')
+    .replace(/[()«»"']/g,' ').replace(/\s+/g,' ')+' ';
   var out=[],guard=0;
   while(t.trim()&&guard++<300){
     t=t.replace(/^\s+/,'');if(!t)break;
+    var pm=t.match(/^\u00a7(\d+)\b/);
+    if(pm){if(out.length)out.push('pause_'+pm[1]);t=t.slice(pm[0].length);continue}
     var m=t.match(/^(as|valet|dame|roi|10|9|8|7|6|5|4|3|2) de (pique|cœur|coeur|carreau|trèfle|trefle)\b/);
     if(m){var suit=m[2]==='cœur'?'coeur':m[2]==='trèfle'?'trefle':m[2];
       out.push('carte_'+m[1]+'_'+suit);t=t.slice(m[0].length);continue}
@@ -4174,13 +4178,89 @@ function tokenize(text){
   }
   return out;
 }
-function playNext(){
+function playNext(){ /* repli sans WebAudio */
   if(playing||!queue.length)return;
   var key=queue.shift(),clips=window.LF_CROUPIER_CLIPS||{};
-  if(!clips[key]){playNext();return}
+  if(!clips[key]||key.indexOf('pause_')===0){playNext();return}
   var au=new Audio(clips[key]);au.volume=1;playing=au;
   au.onended=au.onerror=function(){if(playing===au)playing=null;playNext()};
   var p=au.play();if(p&&p.catch)p.catch(function(){if(playing===au)playing=null;playNext()});
+}
+/* Lecture fluide : clips décodés d'avance, blancs de début/fin rognés,
+   enchaînement programmé à l'échantillon près avec fondu croisé,
+   pauses seulement là où la phrase respire (virgule, point). */
+function ensureCtx(){
+  if(actx){if(actx.state==='suspended')actx.resume();return actx}
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  try{actx=new AC()}catch(e){return null}
+  if(actx.state==='suspended')actx.resume();
+  return actx;
+}
+function b64buf(uri){
+  var b=uri.split(',')[1]||'',bin=atob(b),u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return u.buffer;
+}
+function trimInfo(buf){
+  var ch=buf.getChannelData(0),sr=buf.sampleRate,peak=0,i;
+  for(i=0;i<ch.length;i+=4){var a=Math.abs(ch[i]);if(a>peak)peak=a}
+  var thr=peak*0.06,win=Math.floor(sr*0.005),first=-1,last=-1;
+  for(i=0;i<ch.length;i+=win){
+    var m=0;for(var j=i;j<Math.min(i+win,ch.length);j+=2){var v=Math.abs(ch[j]);if(v>m)m=v}
+    if(m>thr){if(first<0)first=i;last=i+win}
+  }
+  if(first<0)return{buf:buf,off:0,dur:buf.duration,gain:1};
+  var off=Math.max(0,first/sr-0.03),end=Math.min(buf.duration,last/sr+0.05);
+  return{buf:buf,off:off,dur:Math.max(0.05,end-off),
+    gain:Math.min(1.7,0.92/Math.max(peak,0.01))};
+}
+function getBuf(key){
+  if(bufCache[key])return bufCache[key];
+  var clips=window.LF_CROUPIER_CLIPS||{};
+  if(!clips[key])return Promise.resolve(null);
+  var pr=new Promise(function(res){
+    try{
+      var raw=b64buf(clips[key]);
+      var done=function(buf){res(buf?trimInfo(buf):null)};
+      var p=actx.decodeAudioData(raw,done,function(){res(null)});
+      if(p&&p.then)p.then(done,function(){res(null)});
+    }catch(e){res(null)}
+  });
+  bufCache[key]=pr;bufOrder.push(key);
+  if(bufOrder.length>90){delete bufCache[bufOrder.shift()]}
+  return pr;
+}
+function schedule(toks,myGen){
+  if(!ensureCtx()){queue.push.apply(queue,toks);playNext();return Promise.resolve()}
+  return Promise.all(toks.map(function(k){
+    return k.indexOf('pause_')===0?Promise.resolve(k):getBuf(k);
+  })).then(function(infos){
+    if(myGen!==gen||!on)return;
+    var cursor=Math.max(actx.currentTime+0.04,nextAt||0),started=false;
+    for(var i=0;i<infos.length;i++){
+      var info=infos[i];
+      if(typeof info==='string'){ /* pause de respiration */
+        if(started)cursor+=parseInt(info.slice(6),10)/1000;
+        continue;
+      }
+      if(!info)continue;
+      var rate=1.04,dur=info.dur/rate;
+      var overlap=Math.min(0.055,dur*0.3);
+      var src=actx.createBufferSource();src.buffer=info.buf;src.playbackRate.value=rate;
+      var g=actx.createGain(),t0=cursor,t1=cursor+dur;
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(info.gain,t0+0.018);
+      g.gain.setValueAtTime(info.gain,Math.max(t0+0.018,t1-0.055));
+      g.gain.exponentialRampToValueAtTime(0.0001,t1);
+      src.connect(g);g.connect(actx.destination);
+      sources.push(src);
+      src.onended=function(){var x=sources.indexOf(this);if(x>=0)sources.splice(x,1)};
+      try{src.start(t0,info.off,info.dur);src.stop(t1+0.05)}catch(e){}
+      cursor=t1-overlap;started=true;
+    }
+    if(started)nextAt=cursor+0.055;
+  });
 }
 function say(t){
   if(!on)return;
@@ -4190,13 +4270,11 @@ function say(t){
   lastText=txt;lastAt=now;
   loadClips(function(){
     if(!on)return;
-    var toks=tokenize(txt);
-    if(queue.length>40)queue=queue.slice(-10); /* file bornée */
-    queue.push.apply(queue,toks);
-    playNext();
+    var toks=tokenize(txt),myGen=gen;
+    chain=chain.then(function(){return schedule(toks,myGen)});
   });
 }
-function stop(){queue=[];if(playing){try{playing.pause()}catch(e){}playing=null}lastText=''}
+function stop(){gen++;queue=[];nextAt=0;sources.slice().forEach(function(s){try{s.stop()}catch(e){}});sources=[];if(playing){try{playing.pause()}catch(e){}playing=null}lastText=''}
 if(typeof announce==='function'){
   var origAnn=announce;
   announce=function(t,a){origAnn(t,a);say(t)};
@@ -4208,6 +4286,7 @@ if(typeof window.voixPlay==='function'){
 document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
 window.addEventListener('pagehide',stop);
 if(on)loadClips();
+document.addEventListener('pointerdown',function(){if(on)ensureCtx()},true);
 function build(){
   if(document.getElementById('lfCroupierLit'))return true;
   var list=document.querySelector('#lfIosSettings .lfIosList');
