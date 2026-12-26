@@ -4379,11 +4379,16 @@ function say(t){
 function stop(){interrupt();lastText=''}
 if(typeof announce==='function'){
   var origAnn=announce;
-  announce=function(t,a){if(on){say(t)}else{origAnn(t,a)}};
+  announce=function(t,a){
+   /* Anglais : annonces traduites au lecteur d'écran, la voix
+      française du croupier ne parle pas par-dessus. */
+   if(window.LFLangue&&LFLangue.get()==='en'){origAnn(LFLangue.t(t),a)}
+   else if(on){say(t)}else{origAnn(t,a)}};
 }
 if(typeof window.voixPlay==='function'){
   var origVoix=window.voixPlay;
-  window.voixPlay=function(cat){if(on)return;origVoix(cat)};
+  window.voixPlay=function(cat){
+   if(on||(window.LFLangue&&LFLangue.get()==='en'))return;origVoix(cat)};
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
 window.addEventListener('pagehide',stop);
@@ -4533,4 +4538,5 @@ document.addEventListener('click',function(e){
 new MutationObserver(function(){ensure()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script src="lf-langue.js?v=20261226v97"></script>
 </body></html>
