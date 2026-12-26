@@ -4083,7 +4083,10 @@ build();setTimeout(build,900);
 })();
 </script>
 <script>
-/* v95 : une seule voix, annonces courtes, interruption immédiate.
+/* v96 : fin d'annonce gains/pertes/caisse en phrases entières
+   (« Tu gagnes/perds X jetons », « Caisse commune : X jetons »),
+   plus aucun fragment haché en fin de phrase.
+   v95 : une seule voix, annonces courtes, interruption immédiate.
    v94 : option stable « Le croupier lit les cartes » (réglages du Profil).
    Activée, le croupier lit cartes, totaux et résultats avec SA voix
    grave générée d'origine (même voix que ses 48 phrases) : phrases
@@ -4096,13 +4099,17 @@ var KEY='lf_casino_croupier_lit';
 var on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
 var lastText='',lastAt=0,queue=[],playing=null,loading=false;
 var actx=null,nextAt=0,sources=[],bufCache={},bufOrder=[],chain=Promise.resolve(),gen=0;
+var clipsReady=false;
 function loadClips(cb){
-  if(window.LF_CROUPIER_CLIPS){cb&&cb();return}
+  if(clipsReady){cb&&cb();return}
   if(loading)return;loading=true;
-  var sc=document.createElement('script');sc.src='lf-croupier-voix.js';
-  sc.onload=function(){loading=false;cb&&cb()};
-  sc.onerror=function(){loading=false};
-  document.head.appendChild(sc);
+  var left=2;
+  function done(){if(--left>0)return;loading=false;clipsReady=true;cb&&cb()}
+  ['lf-croupier-voix.js','lf-croupier-voix2.js'].forEach(function(src){
+    var sc=document.createElement('script');sc.src=src;
+    sc.onload=done;sc.onerror=done;
+    document.head.appendChild(sc);
+  });
 }
 function slug(t){
   return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -4153,7 +4160,8 @@ function numClips(n,out){
 }
 var CARDRE='(as|valet|dame|roi|10|9|8|7|6|5|4|3|2) de (pique|cœur|coeur|carreau|trèfle|trefle)';
 function cardKey(r,suit){return r+'_'+(suit==='cœur'?'coeur':suit==='trèfle'?'trefle':suit)}
-var AMOUNTS={10:1,25:1,50:1,75:1,100:1,125:1,150:1,200:1,250:1,300:1,400:1,500:1,600:1,750:1,1000:1,1250:1,1500:1,2000:1,2500:1,3000:1,4000:1,5000:1,6000:1,7500:1,10000:1,15000:1,20000:1,25000:1,50000:1};
+var AMOUNTS={10:1,25:1,50:1,75:1,100:1,125:1,150:1,155:1,175:1,200:1,225:1,250:1,275:1,300:1,350:1,375:1,400:1,450:1,500:1,550:1,600:1,625:1,700:1,750:1,800:1,875:1,900:1,1000:1,1125:1,1250:1,1500:1,1750:1,2000:1,2250:1,2500:1,2625:1,3000:1,3500:1,3750:1,4000:1,4500:1,5000:1,5250:1,6000:1,7000:1,7500:1,8750:1,10000:1,15000:1,17500:1,20000:1,25000:1,50000:1};
+var CAISSE={250:1,500:1,750:1,1000:1,1250:1,1500:1,1750:1,2000:1,2250:1,2500:1,2750:1,3000:1,3250:1,3500:1,3750:1,4000:1,4250:1,4500:1,4750:1,5000:1,5250:1,5500:1,5750:1,6000:1,6250:1,6500:1,6750:1,7000:1,7250:1,7500:1,7750:1,8000:1,8250:1,8500:1,8750:1,9000:1,9250:1,9500:1,9750:1,10000:1,10250:1,10500:1,10750:1,11000:1,11250:1,11500:1,11750:1,12000:1,12250:1,12500:1,12750:1,13000:1,13250:1,13500:1,13750:1,14000:1,14250:1,14500:1,14750:1,15000:1,15250:1,15500:1,15750:1,16000:1,16250:1,16500:1,16750:1,17000:1,17250:1,17500:1,17750:1,18000:1,18250:1,18500:1,18750:1,19000:1,19250:1,19500:1,19750:1,20000:1};
 var FIXED={'pas assez de jetons':'fixe_pas_assez','pas assez de jetons pour cette mise':'fixe_pas_assez_mise',
 'les rouleaux tournent':'fixe_rouleaux','rien ne va plus §220 la bille tourne':'fixe_bille',
 'les dés roulent':'fixe_des_roulent','main terminée §220 touchez main suivante pour continuer':'fixe_main_terminee',
@@ -4204,11 +4212,23 @@ function tokenize(text){
     if(m&&+m[1]>=4&&+m[1]<=21){out.push('restez_'+m[1]);t=t.slice(m[0].length);continue}
     m=t.match(/^la banque reste à (\d+)\b/);
     if(m&&+m[1]>=16&&+m[1]<=21){out.push('banque_reste_'+m[1]);t=t.slice(m[0].length);continue}
-    /* gains, pertes, mises, soldes en phrase entière (montants courants) */
-    m=t.match(/^(vous gagnez|vous perdez|mise) §90 (\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
-      t.match(/^(vous gagnez|vous perdez) (\d{1,3}(?: \d{3})+|\d+) jetons\b/);
+    /* gains, pertes, mises, caisse en phrase entière (montants courants).
+       v96 : formes « tu » des jeux, pot, encaisse, gain/perte signés,
+       caisse — jamais de fragments en fin d'annonce. */
+    m=t.match(/^(caisse commune|caisse|solde|votre solde|ton solde) §90 (\d{1,3}(?: \d{3})+|\d+) jetons\b/);
+    if(m){var amtC=parseInt(m[2].replace(/ /g,''),10);
+      if(AMOUNTS[amtC]||CAISSE[amtC]){out.push('caisse_'+amtC);t=t.slice(m[0].length);continue}}
+    m=t.match(/^(tu gagnes|tu perds|vous gagnez|vous perdez|mise) §90 (\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
+      t.match(/^(tu gagnes|tu perds|vous gagnez|vous perdez) (?:le pot de |ta mise de |votre mise de )?(\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
+      t.match(/^(gain|tu encaisses) §90 (\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
+      t.match(/^(tu encaisses) (\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
+      t.match(/^(mise perdue) §90 (\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
+      t.match(/^(plus|moins) (\d{1,3}(?: \d{3})+|\d+) jetons\b/);
     if(m){var amt=parseInt(m[2].replace(/ /g,''),10);
-      if(AMOUNTS[amt]){var pre={'vous gagnez':'gagnez','vous perdez':'perdez','mise':'mise'}[m[1]];
+      if(AMOUNTS[amt]){var pre={'tu gagnes':'tugagnes','tu perds':'tuperds',
+        'vous gagnez':'gagnez','vous perdez':'perdez','mise':'mise',
+        'gain':'tugagnes','tu encaisses':'tugagnes','mise perdue':'tuperds',
+        'plus':'tugagnes','moins':'tuperds'}[m[1]];
         out.push(pre+'_'+amt);t=t.slice(m[0].length);continue}}
     /* cartes en groupes de souffle : milieu de liste, « et … », seule */
     m=t.match(new RegExp('^et '+CARDRE+'\\b'));
@@ -4321,7 +4341,12 @@ function shorten(t){
   /* v95 : annonces courtes, temps réel. On garde cartes, totaux,
      résultats et mise ; on retire instructions, solde répété et
      phrases d'ouverture qui donnaient des fragments bizarres. */
-  txt=txt.replace(/\s*(Caisse commune|Solde|Votre solde|Ton solde)\s*:\s*[\d\s]+jetons\.?/gi,'');
+  /* v96 : solde/caisse dit en phrase entière si le montant a son
+     clip, sinon retiré — jamais lu en fragments hachés. */
+  txt=txt.replace(/\s*(?:dans ta caisse commune|dans ta caisse|caisse commune|caisse|solde|votre solde|ton solde)\s*(?:,\s*qui passe à|:|qui passe à)\s*([\d\s]+)jetons\.?/gi,
+    function(all,n){var a=parseInt(n.replace(/\s/g,''),10);
+      return (AMOUNTS[a]||CAISSE[a])?' Caisse commune : '+a+' jetons.':''});
+  txt=txt.replace(/\s*qui passe à\s*[\d\s]+jetons\.?/gi,'');
   txt=txt.replace(/\s*(Vous avez|Tu as)\s+[\d\s]+jetons\.?/gi,'');
   var parts=txt.split(/(?<=[.!?])\s+/).filter(function(x){
     return !/choisissez|choisis|le but|puis (distribuer|lancer|tirer)|touchez|appuyez|cliquez|pour continuer|trois cartes pour|la banque doit avoir/i.test(x);
