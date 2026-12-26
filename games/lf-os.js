@@ -165,6 +165,11 @@ document.head.appendChild(css);
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function num(v){return Number(v||0).toLocaleString('fr-FR')}
 function balances(){var c=0,g=0;
+ /* Synchronise d'abord les grilles gratuites (rétroactif inclus),
+    sinon la barre du haut peut afficher 🎁 0 alors que l'activité
+    déjà jouée donne droit à des grilles. */
+ try{if(window.LFRecompenses&&LFRecompenses.syncActivity)
+  LFRecompenses.syncActivity(LFRecompenses.load())}catch(e){}
  try{c=(JSON.parse(localStorage.getItem('f1save')||'{}')||{}).c||0}catch(e){}
  try{g=(JSON.parse(localStorage.getItem('lf_recompenses_v1')||'{}')||{}).freeGrids||0}catch(e){}
  return '💎 '+num(c)+' · 🎁 '+num(g)}

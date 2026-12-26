@@ -35,7 +35,7 @@ function randInt(min,max){var range=max-min+1,limit=Math.floor(4294967296/range)
  do{x=crypto.getRandomValues(new Uint32Array(1))[0]}while(x>=limit);return min+(x%range)}
 function rand01(){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=randInt(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
-function defState(){return{v:1,claimedLevels:[],freeGrids:0,activityBase:null,activityEarned:0,
+function defState(){return{v:1,claimedLevels:[],freeGrids:0,activityBase:null,activityEarned:0,activityRetroV1:false,
  packCredits:{rare:0,legendaire:0},exclusiveCar:false,neons:[],pieces:[],
  gridsPlayed:0,packsOpened:0,activeGrid:null,activePack:null}}
 function load(){var s=rd(KEY,null);if(!isObj(s))s=defState();
@@ -59,12 +59,30 @@ function activity(){var ex=rd('sr_extra',{}),st=isObj(ex.stats)?ex.stats:{},
   (Number(echo.xp)||0)+(Number(fst.kills)||0)*2+(Number(fst.boss)||0)*50+
   (Number(ast.coups)||0)*5+(Number(ast.parfaits)||0)*20+chapters*100+
   (Number(mort.runs)||0)*20+(Number(mort.near)||0)*5))}
-function syncActivity(s){var a=activity();
- if(s.activityBase==null){s.activityBase=a;save(s);return{granted:0,gauge:0}}
+function syncActivity(s){var a=activity(),granted=0;
+ /* Rétroactif une seule fois : avant, la première synchronisation
+    prenait toute l'activité déjà jouée comme point de départ, donc
+    zéro grille malgré des centaines de cristaux déjà gagnés. On
+    attribue les grilles de l'activité d'avant ce point de départ
+    (activityBase), sans recompter celles déjà gagnées après
+    (activityEarned). Le solde au-delà des 600 de départ sert de
+    preuve minimale si les statistiques anciennes ont été remises
+    à zéro. Le drapeau empêche toute double attribution. */
+ if(!s.activityRetroV1){
+  var prior=s.activityBase==null?a:s.activityBase;
+  prior=Math.max(prior,Math.max(0,crystals()-600));
+  var retro=Math.floor(prior/ACTIVITY_PER_GRID);
+  if(retro>0){s.freeGrids+=retro;granted+=retro}
+  s.activityRetroV1=true;
+  if(s.activityBase==null)s.activityBase=a;
+  /* Garde le reste d'activité d'avant dans la jauge (ex. 1 250 =
+     4 grilles + 50 points vers la suivante, pas 50 perdus). */
+  if(prior===s.activityBase)s.activityBase-=prior%ACTIVITY_PER_GRID;
+ }
  if(a<s.activityBase)s.activityBase=a;
- var earned=Math.floor((a-s.activityBase)/ACTIVITY_PER_GRID),granted=0;
- if(earned>s.activityEarned){granted=earned-s.activityEarned;
-  s.freeGrids+=granted;s.activityEarned=earned}
+ var earned=Math.floor((a-s.activityBase)/ACTIVITY_PER_GRID);
+ if(earned>s.activityEarned){granted+=earned-s.activityEarned;
+  s.freeGrids+=earned-s.activityEarned;s.activityEarned=earned}
  save(s);
  return{granted:granted,gauge:(a-s.activityBase)%ACTIVITY_PER_GRID}}
 function levelReward(l){return{crystals:50*l,freeGrids:1,
@@ -381,7 +399,7 @@ function pos(i){return 'ligne '+(Math.floor(i/3)+1)+', colonne '+(i%3+1)}
 function show(screen,ctx){ensureCss();screen.innerHTML='';
  var w=el('section','lfos-win');w.appendChild(el('h2','','🎁 Cadeaux'));
  var s=load(),sync=syncActivity(s),av=avatar();
- if(sync.granted)ctx.say(sync.granted+' grille gratuite gagnée en jouant');
+ if(sync.granted)ctx.say(sync.granted+(sync.granted>1?' grilles gratuites gagnées':' grille gratuite gagnée')+' en jouant');
  var top=el('div','lfr-top');w.appendChild(top);
  pill(top,'💎 '+num(crystals()),'Solde : '+num(crystals())+' cristaux principaux');
  pill(top,'🎁 '+s.freeGrids,s.freeGrids+' grilles gratuites en réserve');
@@ -520,7 +538,7 @@ function profileMount(host){if(!host)return;ensureCss();
   '<span class="lfr-pill">🎁 '+s.freeGrids+'</span></div>';
  box.setAttribute('aria-label','Niveau d’empire '+lvl+'. Récompense : '+levelRewardText(lvl)+
   '. Cristaux principaux '+num(crystals())+'. Grilles gratuites '+s.freeGrids+
-  '. Casino isolé, 3 000 jetons gratuits chaque jour à minuit, cumulables, aucun transfert.');
+  '. Casino isolé, 500 jetons gratuits chaque jour à minuit, cumulables, aucun transfert.');
  host.textContent='';host.appendChild(box);
  if(av&&av.trophees){var grid=el('div','lfr-trophies');host.appendChild(grid);
   av.trophees.slice(0,6).forEach(function(t){card(grid,
@@ -531,6 +549,6 @@ function profileMount(host){if(!host)return;ensureCss();
    '. Progression : '+t.progression,!t.debloque)})}}
 window.LFRecompenses={show:show,renderTrophies:renderTrophies,profileMount:profileMount,
  trophyImg:trophyImg,trophyKind:trophyKind,levelRewardText:levelRewardText,
- makeGrid:makeGrid,makePack:makePack,load:load,activity:activity,showLegendary:showLegendary,
+ makeGrid:makeGrid,makePack:makePack,load:load,activity:activity,syncActivity:syncActivity,showLegendary:showLegendary,
  packs:PACKS,carName:CAR};
 })();
