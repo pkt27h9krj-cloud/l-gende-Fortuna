@@ -4083,10 +4083,12 @@ build();setTimeout(build,900);
 })();
 </script>
 <script>
-/* v93 : option stable « Le croupier lit les cartes » (réglages du Profil).
+/* v94 : option stable « Le croupier lit les cartes » (réglages du Profil).
    Activée, le croupier lit cartes, totaux et résultats avec SA voix
-   grave générée d'origine (même voix que ses 48 phrases) : clips des
-   52 cartes, des nombres et des phrases, enchaînés. Aucune synthèse
+   grave générée d'origine (même voix que ses 48 phrases) : phrases
+   entières régénérées (banque montre/retourne/tire chaque carte,
+   totaux, gains, pertes, mises en une phrase), cartes en groupes de
+   souffle naturels. Aucune synthèse
    du téléphone, aucun VoiceOver nécessaire. Réglage gardé. */
 (function(){
 var KEY='lf_casino_croupier_lit';
@@ -4148,22 +4150,73 @@ function numClips(n,out){
   if(n>=100){var c=Math.floor(n/100);if(c>1)out.push('n_'+NUMWORD[c]);out.push('n_cent');n%=100;if(!n)return}
   under100(n,out);
 }
+var CARDRE='(as|valet|dame|roi|10|9|8|7|6|5|4|3|2) de (pique|cœur|coeur|carreau|trèfle|trefle)';
+function cardKey(r,suit){return r+'_'+(suit==='cœur'?'coeur':suit==='trèfle'?'trefle':suit)}
+var AMOUNTS={10:1,25:1,50:1,75:1,100:1,125:1,150:1,200:1,250:1,300:1,400:1,500:1,600:1,750:1,1000:1,1250:1,1500:1,2000:1,2500:1,3000:1,4000:1,5000:1,6000:1,7500:1,10000:1,15000:1,20000:1,25000:1,50000:1};
+var FIXED={'pas assez de jetons':'fixe_pas_assez','pas assez de jetons pour cette mise':'fixe_pas_assez_mise',
+'les rouleaux tournent':'fixe_rouleaux','rien ne va plus §220 la bille tourne':'fixe_bille',
+'les dés roulent':'fixe_des_roulent','main terminée §220 touchez main suivante pour continuer':'fixe_main_terminee',
+'égalité §90 mise rendue':'fixe_egalite_mise_rendue','égalité §90 mises rendues':'fixe_egalite_mises_rendues',
+'égalité §90 le pot est partagé':'fixe_egalite_pot','vous gagnez':'fixe_vous_gagnez_excl',
+'à vous':'fixe_a_vous','à vous de jouer':'fixe_a_vous_jouer','nouvelle main':'fixe_nouvelle_main',
+'cartes échangées':'fixe_cartes_echangees','vous gardez vos cartes':'fixe_vous_gardez',
+'main naturelle §220 personne ne tire':'fixe_personne_tire','la banque doit jouer':'fixe_banque_doit_jouer',
+'le croupier lit les cartes §220 je lirai toutes les cartes §90 les totaux et les résultats §90 en phrases entières §220 vous pouvez jouer sans voiceover':'fixe_confirmation',
+'dépassé':'fixe_depasse_excl','blackjack':'fixe_blackjack_excl','vous doublez':'fixe_vous_doublez',
+'vous vous couchez':'fixe_vous_vous_couchez','tu te couches':'fixe_tu_te_couches',
+'mise rendue':'fixe_mise_rendue','mises rendues':'fixe_mises_rendues','jackpot':'fixe_jackpot',
+'victoire':'fixe_victoire','défaite':'fixe_defaite','21':'blackjack21','vingt et un':'blackjack21'};
 function tokenize(text){
   var t=' '+String(text||'').toLowerCase()
     .replace(/♠️|♠/g,' de pique ').replace(/♥️|♥/g,' de cœur ')
     .replace(/♦️|♦/g,' de carreau ').replace(/♣️|♣/g,' de trèfle ')
     .replace(/×/g,' fois ').replace(/\+/g,' plus ')
     .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,' ')
-    .replace(/[.!?]+/g,' \u00a7220 ').replace(/[;:,]+/g,' \u00a790 ')
+    .replace(/[.!?…]+/g,' §220 ').replace(/[;:,]+/g,' §90 ')
     .replace(/[()«»"']/g,' ').replace(/\s+/g,' ')+' ';
+  var whole=t.trim().replace(/\s*§\d+\s*$/,'').trim();
+  if(FIXED[whole])return [FIXED[whole]];
   var out=[],guard=0;
   while(t.trim()&&guard++<300){
     t=t.replace(/^\s+/,'');if(!t)break;
-    var pm=t.match(/^\u00a7(\d+)\b/);
+    var pm=t.match(/^§(\d+)\b/);
     if(pm){if(out.length)out.push('pause_'+pm[1]);t=t.slice(pm[0].length);continue}
-    var m=t.match(/^(as|valet|dame|roi|10|9|8|7|6|5|4|3|2) de (pique|cœur|coeur|carreau|trèfle|trefle)\b/);
-    if(m){var suit=m[2]==='cœur'?'coeur':m[2]==='trèfle'?'trefle':m[2];
-      out.push('carte_'+m[1]+'_'+suit);t=t.slice(m[0].length);continue}
+    var m;
+    /* phrases entières : la banque + chaque carte */
+    m=t.match(new RegExp('^la banque (montre|retourne|tire) '+CARDRE+'\\b'));
+    if(m){out.push('banque_'+m[1]+'_'+cardKey(m[2],m[3]));t=t.slice(m[0].length);continue}
+    /* introductions de liste, intonation montante */
+    m=t.match(/^(vos|tes) cartes §90\b/);
+    if(m){out.push('fixe_'+m[1]+'_cartes_intro');t=t.slice(m[0].length);continue}
+    m=t.match(/^tableau §90\b/);
+    if(m){out.push('fixe_tableau_intro');t=t.slice(m[0].length);continue}
+    m=t.match(/^21 §220/);
+    if(m){out.push('blackjack21');t=t.slice(m[0].length);continue}
+    /* totaux en phrase entière */
+    m=t.match(/^total (\d+) §90 dépassé/);
+    if(m&&+m[1]>=22&&+m[1]<=31){out.push('depasse_'+m[1]);t=t.slice(m[0].length);continue}
+    m=t.match(/^(votre|son) total §90 (\d+)\b/);
+    if(m&&+m[2]>=2&&+m[2]<=31){out.push(m[1]+'_total_'+m[2]);t=t.slice(m[0].length);continue}
+    m=t.match(/^total (\d+)\b/);
+    if(m&&+m[1]>=2&&+m[1]<=31){out.push('total_'+m[1]);t=t.slice(m[0].length);continue}
+    m=t.match(/^vous restez à (\d+)\b/);
+    if(m&&+m[1]>=4&&+m[1]<=21){out.push('restez_'+m[1]);t=t.slice(m[0].length);continue}
+    m=t.match(/^la banque reste à (\d+)\b/);
+    if(m&&+m[1]>=16&&+m[1]<=21){out.push('banque_reste_'+m[1]);t=t.slice(m[0].length);continue}
+    /* gains, pertes, mises, soldes en phrase entière (montants courants) */
+    m=t.match(/^(vous gagnez|vous perdez|mise) §90 (\d{1,3}(?: \d{3})+|\d+) jetons\b/)||
+      t.match(/^(vous gagnez|vous perdez) (\d{1,3}(?: \d{3})+|\d+) jetons\b/);
+    if(m){var amt=parseInt(m[2].replace(/ /g,''),10);
+      if(AMOUNTS[amt]){var pre={'vous gagnez':'gagnez','vous perdez':'perdez','mise':'mise'}[m[1]];
+        out.push(pre+'_'+amt);t=t.slice(m[0].length);continue}}
+    /* cartes en groupes de souffle : milieu de liste, « et … », seule */
+    m=t.match(new RegExp('^et '+CARDRE+'\\b'));
+    if(m){out.push('carte_et_'+cardKey(m[1],m[2]));t=t.slice(m[0].length);continue}
+    m=t.match(new RegExp('^'+CARDRE+'\\b'));
+    if(m){var rest=t.slice(m[0].length);
+      var cont=/^\s*(et |§90|total )/.test(rest);
+      out.push((cont?'carte_milieu_':'carte_seule_')+cardKey(m[1],m[2]));
+      t=rest;continue}
     m=t.match(/^\d{1,3}(?: \d{3})+\b|^\d+\b/);
     if(m){numClips(parseInt(m[0].replace(/ /g,''),10),out);t=t.slice(m[0].length);continue}
     var hit=null;
@@ -4245,8 +4298,8 @@ function schedule(toks,myGen){
         continue;
       }
       if(!info)continue;
-      var rate=1.04,dur=info.dur/rate;
-      var overlap=Math.min(0.055,dur*0.3);
+      var rate=1.0,dur=info.dur/rate;
+      var overlap=Math.min(0.025,dur*0.2);
       var src=actx.createBufferSource();src.buffer=info.buf;src.playbackRate.value=rate;
       var g=actx.createGain(),t0=cursor,t1=cursor+dur;
       g.gain.setValueAtTime(0.0001,t0);
@@ -4259,7 +4312,7 @@ function schedule(toks,myGen){
       try{src.start(t0,info.off,info.dur);src.stop(t1+0.05)}catch(e){}
       cursor=t1-overlap;started=true;
     }
-    if(started)nextAt=cursor+0.055;
+    if(started)nextAt=cursor+0.025;
   });
 }
 function say(t){
@@ -4302,7 +4355,7 @@ function build(){
     on=!on;
     try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
     b.setAttribute('aria-checked',on?'true':'false');
-    if(on){say('Le croupier lit les cartes. Je lirai toutes les cartes, les totaux et les résultats. Vous pouvez jouer sans VoiceOver.')}
+    if(on){say('Le croupier lit les cartes. Je lirai toutes les cartes, les totaux et les résultats, en phrases entières. Vous pouvez jouer sans VoiceOver.')}
     else{stop();if(typeof announce==='function')announce('Le croupier ne lit plus les cartes.',true)}
   };
   list.appendChild(b);
