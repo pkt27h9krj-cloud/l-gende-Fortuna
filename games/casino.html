@@ -4083,7 +4083,8 @@ build();setTimeout(build,900);
 })();
 </script>
 <script>
-/* v94 : option stable « Le croupier lit les cartes » (réglages du Profil).
+/* v95 : une seule voix, annonces courtes, interruption immédiate.
+   v94 : option stable « Le croupier lit les cartes » (réglages du Profil).
    Activée, le croupier lit cartes, totaux et résultats avec SA voix
    grave générée d'origine (même voix que ses 48 phrases) : phrases
    entières régénérées (banque montre/retourne/tire chaque carte,
@@ -4315,22 +4316,45 @@ function schedule(toks,myGen){
     if(started)nextAt=cursor+0.025;
   });
 }
+function shorten(t){
+  var txt=String(t||'').trim();if(!txt)return'';
+  /* v95 : annonces courtes, temps réel. On garde cartes, totaux,
+     résultats et mise ; on retire instructions, solde répété et
+     phrases d'ouverture qui donnaient des fragments bizarres. */
+  txt=txt.replace(/\s*(Caisse commune|Solde|Votre solde|Ton solde)\s*:\s*[\d\s]+jetons\.?/gi,'');
+  txt=txt.replace(/\s*(Vous avez|Tu as)\s+[\d\s]+jetons\.?/gi,'');
+  var parts=txt.split(/(?<=[.!?])\s+/).filter(function(x){
+    return !/choisissez|choisis|le but|puis (distribuer|lancer|tirer)|touchez|appuyez|cliquez|pour continuer|trois cartes pour|la banque doit avoir/i.test(x);
+  });
+  txt=parts.join(' ').trim();
+  if(/^retour au menu\.?$/i.test(txt))return'';
+  return txt;
+}
+function interrupt(){
+  gen++;queue=[];nextAt=0;chain=Promise.resolve();
+  sources.slice().forEach(function(s){try{s.stop()}catch(e){}});sources=[];
+  if(playing){try{playing.pause()}catch(e){}playing=null}
+}
 function say(t){
   if(!on)return;
-  var txt=String(t||'').trim();if(!txt)return;
+  var txt=shorten(t);if(!txt)return;
   var now=Date.now();
-  if(txt===lastText&&now-lastAt<1500)return;
+  if(txt===lastText&&now-lastAt<4000)return;
+  /* nouveau geste / nouvelle annonce : l'ancienne phrase est coupée
+     tout de suite, jamais enfilée derrière. Distribution immédiate. */
+  interrupt();
   lastText=txt;lastAt=now;
+  var myGen=gen;
   loadClips(function(){
-    if(!on)return;
-    var toks=tokenize(txt),myGen=gen;
-    chain=chain.then(function(){return schedule(toks,myGen)});
+    if(!on||myGen!==gen)return;
+    var toks=tokenize(txt);
+    if(toks.length)schedule(toks,myGen);
   });
 }
-function stop(){gen++;queue=[];nextAt=0;sources.slice().forEach(function(s){try{s.stop()}catch(e){}});sources=[];if(playing){try{playing.pause()}catch(e){}playing=null}lastText=''}
+function stop(){interrupt();lastText=''}
 if(typeof announce==='function'){
   var origAnn=announce;
-  announce=function(t,a){origAnn(t,a);say(t)};
+  announce=function(t,a){if(on){say(t)}else{origAnn(t,a)}};
 }
 if(typeof window.voixPlay==='function'){
   var origVoix=window.voixPlay;
@@ -4339,7 +4363,7 @@ if(typeof window.voixPlay==='function'){
 document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
 window.addEventListener('pagehide',stop);
 if(on)loadClips();
-document.addEventListener('pointerdown',function(){if(on)ensureCtx()},true);
+document.addEventListener('pointerdown',function(){if(on){interrupt();lastText='';ensureCtx()}},true);
 function build(){
   if(document.getElementById('lfCroupierLit'))return true;
   var list=document.querySelector('#lfIosSettings .lfIosList');
@@ -4355,7 +4379,7 @@ function build(){
     on=!on;
     try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
     b.setAttribute('aria-checked',on?'true':'false');
-    if(on){say('Le croupier lit les cartes. Je lirai toutes les cartes, les totaux et les résultats, en phrases entières. Vous pouvez jouer sans VoiceOver.')}
+    if(on){say('Le croupier lit les cartes.')}
     else{stop();if(typeof announce==='function')announce('Le croupier ne lit plus les cartes.',true)}
   };
   list.appendChild(b);
