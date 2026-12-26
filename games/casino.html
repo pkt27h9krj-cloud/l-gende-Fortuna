@@ -4266,11 +4266,11 @@ function place(){
   if(!box){
     box=document.createElement('div');box.id='lfCroupierBox';
     box.style.cssText='max-width:520px;margin:12px auto;text-align:left';
-    box.innerHTML='<h3 style="color:#ffd94d;margin:8px 4px 6px">⚙️ Réglages</h3>';
+    box.innerHTML='';
     var list=document.createElement('div');list.className='lfIosList';
     list.style.border='2px solid #ffd94d';list.style.boxShadow='0 0 18px rgba(255,217,77,.45)';
     box.appendChild(list);
-    if(h&&h.nextSibling)prof.insertBefore(box,h.nextSibling);else prof.insertBefore(box,prof.firstChild);
+    prof.insertBefore(box,prof.firstChild);
   }
   var list2=box.querySelector('.lfIosList');
   if(sw.parentNode!==list2)list2.appendChild(sw);
@@ -4301,31 +4301,55 @@ section[id],#app,#st .bx{padding-bottom:calc(var(--lfTabH) + 36px)!important;box
 button{scroll-margin-bottom:calc(var(--lfTabH) + 24px)}
 </style>
 <script>
-/* v91 : garantit l'option croupier en première ligne du Profil */
+/* v92 : option croupier TOUT EN HAUT du Profil, avant le titre et
+   avant tout le reste. Si le bouton d'origine n'a pas pu se créer
+   (liste réglages absente au chargement), on crée un interrupteur de
+   secours branché sur le même réglage gardé, qui recharge le casino
+   pour activer le moteur voix. */
 (function(){
+function fallback(){
+ var b=document.createElement('button');b.type='button';b.id='lfCroupierLit';
+ b.className='lfIosRow';b.setAttribute('role','switch');
+ var on=false;try{on=localStorage.getItem('lf_casino_croupier_lit')==='1'}catch(e){}
+ b.setAttribute('aria-checked',on?'true':'false');
+ b.setAttribute('aria-label','Le croupier lit les cartes, jouer sans VoiceOver');
+ b.innerHTML='<span class="lfIosIco" aria-hidden="true">🎙️</span>'+
+  '<span class="lfIosLbl">Le croupier lit les cartes<br><small style="color:#ffd94d;font-weight:700">Jouer sans VoiceOver</small></span>'+
+  '<span class="lfSw" aria-hidden="true"></span>';
+ b.onclick=function(){
+  var v=b.getAttribute('aria-checked')!=='true';
+  try{localStorage.setItem('lf_casino_croupier_lit',v?'1':'0')}catch(e){}
+  b.setAttribute('aria-checked',v?'true':'false');
+  location.reload();
+ };
+ return b;
+}
 function ensure(){
  var prof=document.getElementById('lfProfile'); if(!prof) return false;
- var sw=document.getElementById('lfCroupierLit'); if(!sw) return false;
+ var sw=document.getElementById('lfCroupierLit');
+ if(!sw) sw=fallback();
  var box=document.getElementById('lfCroupierBox');
  if(!box){
   box=document.createElement('div');box.id='lfCroupierBox';
-  box.style.cssText='max-width:520px;margin:12px auto;text-align:left';
-  box.innerHTML='<h3 style="color:#ffd94d;margin:8px 4px 6px">⚙️ Réglages</h3><div class="lfIosList" style="border:2px solid #ffd94d;box-shadow:0 0 18px rgba(255,217,77,.45)"></div>';
+  box.style.cssText='max-width:520px;margin:4px auto 12px;text-align:left';
+  box.innerHTML='<div class="lfIosList" style="border:2px solid #ffd94d;box-shadow:0 0 18px rgba(255,217,77,.45);margin:0 auto"></div>';
  }
- var h=prof.querySelector('h2');
- if(h&&h.nextSibling!==box) prof.insertBefore(box,h.nextSibling);
- else if(!h&&prof.firstChild!==box) prof.insertBefore(box,prof.firstChild);
+ /* avant tout : premier enfant du Profil, même avant le titre */
+ if(prof.firstChild!==box) prof.insertBefore(box,prof.firstChild);
  var list=box.querySelector('.lfIosList');
  if(list&&sw.parentNode!==list) list.appendChild(sw);
+ /* aucun titre au-dessus de l'interrupteur */
+ box.querySelectorAll('h3').forEach(function(h){h.remove()});
  sw.style.display='flex';sw.removeAttribute('aria-hidden');sw.tabIndex=0;
- sw.style.minHeight='68px';sw.style.fontSize='18px';sw.style.fontWeight='900';
+ sw.style.minHeight='72px';sw.style.fontSize='18px';sw.style.fontWeight='900';
  return true;
 }
 ensure();
-var tries=0,iv=setInterval(function(){if(ensure()||++tries>80)clearInterval(iv)},250);
+var tries=0,iv=setInterval(function(){ensure();if(++tries>80)clearInterval(iv)},250);
 document.addEventListener('click',function(e){
- if(e.target.closest&&e.target.closest('#lfTabBar button')) setTimeout(ensure,50);
+ if(e.target.closest&&e.target.closest('#lfTabBar button')){ensure();setTimeout(ensure,60);setTimeout(ensure,350)}
 },true);
+new MutationObserver(function(){ensure()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>

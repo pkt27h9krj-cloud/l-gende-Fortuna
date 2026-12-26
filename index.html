@@ -752,7 +752,7 @@ function openGame(id,name){
     loadTimer=setTimeout(function(){
       if(pendingLoad===name)lfShowLoadMsg(name+' charge toujours. Vérifie ta connexion : hors-ligne, seuls les jeux déjà ouverts une fois avec connexion sont en cache. Ta progression sauvegardée n’est pas perdue ; touche Arcade pour revenir, puis réessaie.');
     },30000);
-    var go=function(){frame.src=GAMES[id]+'?v=20261223v40'+hash};
+    var go=function(){frame.src=GAMES[id]+'?v=20261226v92'+hash};
     if(navigator.onLine===false&&window.caches){
       caches.match(GAMES[id],{ignoreSearch:true}).then(function(hit){
         if(hit){go()}
@@ -1147,15 +1147,20 @@ function schedule(){
 }
 if('serviceWorker'in navigator){
   var lfHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(lfHadController&&!sessionStorage.getItem('lf_sw_reload_v22')){
-      sessionStorage.setItem('lf_sw_reload_v22','1');location.reload();
-    }
-  });
+  function lfSwReload(cacheName){
+    if(!lfHadController)return;
+    /* une recharge par nouveau cache, pas une seule par session :
+       sinon les correctifs suivants restent invisibles. */
+    var key='lf_sw_reload_'+(cacheName||'ctrl');
+    var last=+(sessionStorage.getItem('lf_sw_reload_at')||0);
+    if(sessionStorage.getItem(key)||Date.now()-last<15000)return;
+    sessionStorage.setItem(key,'1');
+    sessionStorage.setItem('lf_sw_reload_at',String(Date.now()));
+    location.reload();
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',function(){lfSwReload()});
   navigator.serviceWorker.addEventListener('message',function(e){
-    if(e.data&&e.data.type==='lf-sw-updated'&&lfHadController&&!sessionStorage.getItem('lf_sw_reload_v22')){
-      sessionStorage.setItem('lf_sw_reload_v22','1');location.reload();
-    }
+    if(e.data&&e.data.type==='lf-sw-updated')lfSwReload(e.data.cache);
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
     reg=r;if(r.update)r.update().catch(function(){});schedule();

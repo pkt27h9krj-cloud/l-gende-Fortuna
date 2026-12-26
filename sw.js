@@ -5,7 +5,7 @@
    ouvert demande une première connexion (dit honnêtement dans l'app).
    Notifications : prêt pour un vrai push serveur (Cloudflare préparé,
    non déployé) ; sans serveur, aucun push ne réveille un site fermé. */
-const CACHE='lf-v91-20261226-barre-bas-croupier-profil';
+const CACHE='lf-v92-20261226-croupier-tout-en-haut-profil';
 const MUSIC_CACHE='lf-musiques-v1'; /* séparé : un nouveau code ne jette pas les musiques */
 /* Mode hors connexion : TOUS les jeux + modules précachés dès la
    première ouverture avec connexion (~11 Mo), puis mode avion OK.
@@ -85,8 +85,11 @@ self.addEventListener('fetch',e=>{
           const out=txt.includes('</body>')?txt.replace('</body>',tag+'</body>'):txt+tag;
           return new Response(out,{status:resp.status,
             headers:{'Content-Type':'text/html; charset=utf-8'}})}catch(_){return resp}};
-      if(hit){e.waitUntil(net);return inject(hit)}
-      const r=await net;
+      if(hit&&!isGame){e.waitUntil(net);return inject(hit)}
+      /* pages de jeu : réseau d'abord (3 s max), cache en secours.
+         Sinon un correctif publié n'arrive qu'une ouverture plus tard. */
+      const r=await Promise.race([net,new Promise(res=>setTimeout(()=>res(null),3000))]);
+      if(!r&&hit){e.waitUntil(net);return inject(hit)}
       if(r)return inject(r);
       return new Response('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'+
         '<title>Hors-ligne — Légendes Fortuna</title></head><body style="background:#12081f;'+
