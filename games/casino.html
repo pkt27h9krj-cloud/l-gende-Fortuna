@@ -286,7 +286,7 @@ button:focus-visible{outline:3px solid #ffd94d;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.coinrain{display:none}.lane .lfill,.lane .lhorse{transition:none}}
 </style></head><body>
 <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div><div id="liveA" class="sr" aria-live="assertive" aria-atomic="true"></div>
-<div id="app">
+<div id="app" hidden>
 <div id="hd"><h2>♠ HOLD'EM<small id="sub">—</small></h2><button id="bt" aria-label="Comment jouer">❓</button><button id="bm" aria-label="Son activé. Double-toucher pour couper le son">🔊</button><button id="bh" aria-label="Historique des mains">🕑</button><button id="bs2" aria-label="Statistiques">📊</button><button id="br" aria-label="Menu de la partie">↺</button></div>
 <div id="tbl"><div class="felt"></div><div id="mid"><div id="pot"><i class="chip" style="--c:#c0392b"></i><span id="pv">0</span></div><div id="bd"></div></div><div id="seats"></div></div>
 <div id="inf"></div>
@@ -4570,5 +4570,48 @@ document.addEventListener('click',function(e){
 new MutationObserver(function(){ensure()}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<script src="lf-langue.js?v=20261226v99"></script>
+
+<script>
+/* v101 : un seul écran à la fois, pour l'œil, le doigt et VoiceOver.
+   Cause du tapis de poker lu sous l'accueil : #app (Hold'em) restait
+   visible sous l'overlay #st, et chaque sortie de jeu réaffichait
+   #app ET #st. Ce garde-fou tranche à chaque changement d'écran :
+   modale ouverte = arrière-plan inerte ; sinon un seul écran parmi
+   accueil / tapis Hold'em / sections de jeux reste accessible. */
+(function(){
+var busy=false;
+function screens(){return Array.prototype.slice.call(
+ document.querySelectorAll('#app,#st,section[id]'))}
+function vis(el){return el&&!el.hidden&&el.style.display!=='none'}
+function lock(el,on){
+ if(on){el.setAttribute('aria-hidden','true');try{el.inert=true}catch(e){}}
+ else{el.removeAttribute('aria-hidden');try{el.inert=false}catch(e){}}
+}
+function sync(){
+ if(busy)return;busy=true;
+ try{
+  var md=document.getElementById('md'),sheet=document.getElementById('sheet'),
+      packs=document.getElementById('lfPacks'),bar=document.getElementById('lfTabBar');
+  var modal=vis(md)||vis(sheet)||!!packs;
+  var list=screens(),st=document.getElementById('st'),app=document.getElementById('app');
+  var secs=list.filter(function(el){return el.tagName==='SECTION'&&vis(el)});
+  var active=null;
+  if(secs.length)active=secs[0];
+  else if(vis(st))active=st;
+  else if(vis(app))active=app;
+  else{active=st;if(st)st.hidden=false}
+  list.forEach(function(el){
+   if(el!==active&&vis(el))el.hidden=true;
+   lock(el,modal||el!==active);
+  });
+  if(bar)lock(bar,modal);
+ }finally{busy=false}
+}
+sync();
+new MutationObserver(sync).observe(document.body,
+ {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style']});
+document.addEventListener('click',function(){setTimeout(sync,0);setTimeout(sync,120)},true);
+})();
+</script>
+<script src="lf-langue.js?v=20261227v101"></script>
 </body></html>
