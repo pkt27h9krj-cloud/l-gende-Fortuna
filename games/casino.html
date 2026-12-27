@@ -1560,7 +1560,7 @@ if(WF.phase=='bet'){[50,100,250,500,1000,2000,5000,(typeof wGet==='function'?wGe
 [1,2,5,10,20,'J'].forEach(k=>{const amt=WF.bets[k]||0;
 btn((k=='J'?'★ Joker':'Segment '+k)+(amt?' · '+amt:''),()=>{if(WF.chips<wfTotal()+WF.chip){announce('Pas assez de jetons dans la caisse pour cette mise.',true);return}
 WF.bets[k]=amt+WF.chip;SFX.chip();wfRender();
-announce('Mise sur '+(k=='J'?'le Joker':'le segment '+k)+' : '+WF.bets[k]+' jetons. Total misé : '+wfTotal()+'.')},'',('Miser sur '+(k=='J'?'le Joker, paie 40 fois':('le segment '+k+', paie '+WF_PAY[k]+' fois'))+(amt?('. Déjà misé : '+amt+' jetons'):'')))});
+announce('Mise sur '+(k=='J'?'le Joker':'le segment '+k)+' : '+WF.bets[k]+' jetons. Total misé : '+wfTotal()+'.')},'',('Miser sur '+(k=='J'?'le Joker, paie 40 fois':('le segment '+k+', paie '+WF_PAY[k]+' fois'))+', '+({1:10,2:6,5:4,10:2,20:1,J:1}[k])+' segments sur 24'+(amt?('. Déjà misé : '+amt+' jetons'):'')))});
 const tot=wfTotal();
 if(tot>0){btn('🎡 Lancer la roue ('+tot+')',wfSpin).className='deal';
 btn('Effacer les mises',()=>{WF.bets={};wfRender();announce('Mises effacées.')},'sec')}
@@ -2236,7 +2236,7 @@ if(BS.phase=='bet'){[50,100,250,500,1000,2000,5000,(typeof wGet==='function'?wGe
 [1,2,5,10,20,'J'].forEach(v=>{const amt=BS.bets[v]||0;const name=v=='J'?'Joker':'le '+v;
 btn(name+(amt?' · '+amt:''),()=>{if(BS.chips<bsTotal()+BS.chip){announce('Pas assez de jetons dans la caisse pour cette mise.',true);return}
 BS.bets[v]=amt+BS.chip;SFX.chip();bsRender();
-announce('Mise sur '+name+' : '+BS.bets[v]+' jetons. Total misé : '+bsTotal()+'.')},'',('Miser sur '+name+', paie '+BS_PAY[v]+' fois'+(amt?('. Déjà misé : '+amt+' jetons'):'')))});
+announce('Mise sur '+name+' : '+BS.bets[v]+' jetons. Total misé : '+bsTotal()+'.')},'',('Miser sur '+name+', paie '+BS_PAY[v]+' fois, '+({1:9,2:7,5:4,10:2,20:1,J:1}[v])+' segments sur 24'+(amt?('. Déjà misé : '+amt+' jetons'):'')))});
 const tot=bsTotal();
 if(tot>0){btn('🎡 Tourner la roue ('+tot+')',bsSpin).className='deal';
 btn('Effacer les mises',()=>{BS.bets={};bsRender();announce('Mises effacées.')},'sec')}
@@ -3703,15 +3703,44 @@ window.__v32={morpionGame:morpionGame};
 /* Adaptations Légendes Fortuna : caisse isolée, onglets bas iOS, son coupé en arrière-plan */
 (function(){
 function parisDay(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());var a=p.split('-');return Date.UTC(+a[0],+a[1]-1,+a[2])/86400000}catch(e){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}}
+/* Protection caisse : les jeux gardent une copie locale du solde.
+   On applique donc la variation demandée au solde réel actuel, pour
+   qu'un bonus de minuit ou un autre écran ne soit jamais écrasé par
+   une ancienne copie. Le hasard et les paiements ne changent pas. */
+var walletLast=null,rescueTimer=0;
+try{walletLast=wGet()}catch(e){}
+var walletOrigSet=wSet;
+function rescue(){try{var o=JSON.parse(localStorage.getItem('he_wallet'))||{};var today=parisDay();
+if(typeof o.chips!=='number'||!isFinite(o.chips)||o.chips>=50||o.rescueDay===today)return;
+o.chips+=500;o.rescueDay=today;o.rescueTotal=(o.rescueTotal||0)+500;
+localStorage.setItem('he_wallet',JSON.stringify(o));walletLast=o.chips;
+if(typeof wShow==='function')wShow();
+setTimeout(function(){if(typeof announce==='function'){var en=false;try{en=localStorage.getItem('lf_langue')==='en'}catch(e){}
+announce(en?('Emergency chips: 500 free chips added. Balance: '+o.chips+' chips.'):('Secours caisse : 500 jetons gratuits ajoutés. Caisse : '+o.chips+' jetons.'),true)}},300)}catch(e){}}
+function scheduleRescue(delay){if(rescueTimer)return;
+rescueTimer=setTimeout(function(){rescueTimer=0;rescue()},delay||6500)}
+wSet=function(n){try{
+if(typeof n!=='number'||!isFinite(n))return;
+var cur=wGet();if(walletLast===null||!isFinite(walletLast))walletLast=cur;
+walletOrigSet(Math.max(0,Math.round(cur+(n-walletLast))));
+walletLast=wGet();if(walletLast<50)scheduleRescue();
+}catch(e){try{walletOrigSet(n);walletLast=wGet()}catch(_){}}};
+wAdd=function(d){try{
+if(typeof d!=='number'||!isFinite(d))return wGet();
+walletOrigSet(Math.max(0,wGet()+Math.round(d)));walletLast=wGet();
+if(walletLast<50)scheduleRescue();return walletLast;
+}catch(e){return wGet()}};
 function grant(){try{var o=JSON.parse(localStorage.getItem('he_wallet'))||{};var today=parisDay();
-if(typeof o.chips!=='number')return;
+if(typeof o.chips!=='number'||!isFinite(o.chips))return;
 if(typeof o.lastGrantDay!=='number'){o.lastGrantDay=today;localStorage.setItem('he_wallet',JSON.stringify(o));return}
 var days=today-o.lastGrantDay;if(days>0){o.chips+=days*500;o.lastGrantDay=today;o.grantedTotal=(o.grantedTotal||0)+days*500;localStorage.setItem('he_wallet',JSON.stringify(o));
 if(typeof wShow==='function')wShow();
 setTimeout(function(){if(typeof announce==='function')announce('Bonus du jour : '+(days*500)+' jetons gratuits ajoutés. Caisse : '+o.chips+' jetons.',true)},800)}}catch(e){}}
-grant();setInterval(grant,60000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)grant()});
-/* recharge libre retirée : seuls les 500/minuit alimentent la caisse */
+grant();if(wGet()<50)scheduleRescue(1200);
+setInterval(function(){grant();if(wGet()<50)scheduleRescue()},60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){grant();if(wGet()<50)scheduleRescue(1200)}});
+/* recharge libre retirée : 500/minuit, plus un secours de 500 une fois
+   par jour seulement si la caisse passe sous 50 jetons */
 function hideRecharge(){document.querySelectorAll('button').forEach(function(b){if(/Recharger( la caisse)? ?\d* ?jetons/i.test(b.textContent||''))b.style.display='none'})}
 new MutationObserver(hideRecharge).observe(document.body,{childList:true,subtree:true});hideRecharge();
 /* son coupé dès que l'app passe en arrière-plan */
