@@ -1132,7 +1132,7 @@ function buyTune(i,lvl,focusKey){
   ' niveau '+lvl+'. Solde restant '+num(sr.c)+' cristaux');
  showPerso(focusKey)}
 
-function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
+function showPerso(focusKey){screen.innerHTML='';dock.hidden=true;lastApp='perso';
  var w=winTitle('🎨 Personnalisation');
  var sr=srSave(),ex=srExtra(),cars=ownedCars(sr);persoInit(sr,ex,cars);
  var b=persoBase,d=persoDraft,shown=persoCompare==='avant'?b:d;
@@ -1315,7 +1315,7 @@ function showPerso(focusKey){screen.innerHTML='';lastApp='perso';
 
 var RIVAUX=[['🌱','Rookie Néon',10],['🔥','Kobra',25],['🌸','Sakura Drift',45],
  ['⚡','Zephyr',65],['👑','Le Roi de la Route',85],['☠️','Spectre',100]];
-function showChampionnat(){screen.innerHTML='';var w=winTitle('🏆 Championnat');
+function showChampionnat(){screen.innerHTML='';dock.hidden=true;var w=winTitle('🏆 Championnat');
  var pts=Math.max(0,Math.min(10000,Math.floor(+localStorage.getItem('sr_champ_pts')||0)));
  var sr=srSave(),ex=srExtra(),st=(ex.stats&&typeof ex.stats==='object')?ex.stats:{};
  var mois=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
