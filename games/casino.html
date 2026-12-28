@@ -3900,7 +3900,9 @@ function classify(){
  FAM.forEach(function(f){
   var head=null;
   Array.prototype.slice.call(grid.querySelectorAll('.famhead')).forEach(function(h){
-   if(h.textContent.toLowerCase().indexOf(f[2].toLowerCase())>=0&&!head)head=h});
+   if(h.dataset.cat===f[0]&&!head)head=h});
+  if(!head)Array.prototype.slice.call(grid.querySelectorAll('.famhead')).forEach(function(h){
+   if(!h.dataset.cat&&h.textContent.toLowerCase().indexOf(f[2].toLowerCase())>=0&&!head)head=h});
   if(!head){head=document.createElement('div');head.className='famhead';head.setAttribute('role','heading');head.setAttribute('aria-level','2')}
   head.dataset.cat=f[0];
   head.textContent=f[1]+' '+(f[0]==='cartes'?'Les autres jeux de cartes':f[0]==='machines'?'Les machines à sous':f[0]==='numeros'?'Numéros et grattage':'Les '+f[2].toLowerCase());
@@ -4613,5 +4615,219 @@ new MutationObserver(sync).observe(document.body,
 document.addEventListener('click',function(){setTimeout(sync,0);setTimeout(sync,120)},true);
 })();
 </script>
-<script src="lf-langue.js?v=20261227v101"></script>
+<style>
+/* ===== v102 : chaque carte de jeu = une vraie scène visuelle =====
+   Fond riche propre au jeu, grands éléments animés (transform/opacity
+   uniquement), nom + description en bas sur voile sombre. Décor
+   aria-hidden et sans texte DOM : VoiceOver, recherche et favoris
+   lisent exactement comme avant. */
+.ggrid{gap:12px}
+.gcard.gvis{position:relative;overflow:hidden;min-height:176px;padding:0;text-align:left;isolation:isolate;background:#111}
+.gcard.gvis .gico{display:none}
+.gcard .glabel>span{display:none!important} /* ancienne icône 40px insérée par un vieux script */
+.gscene{position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(120% 90% at 78% 8%,var(--ga) 0%,transparent 52%),
+  radial-gradient(90% 80% at 12% 96%,rgba(0,0,0,.55) 0%,transparent 60%),
+  linear-gradient(158deg,var(--g1),var(--g2) 78%)}
+.gscene::before{content:"";position:absolute;inset:0;opacity:.16;
+ background:repeating-linear-gradient(115deg,rgba(255,255,255,.55) 0 2px,transparent 2px 26px)}
+.gscene::after{content:"";position:absolute;inset:0;
+ background:radial-gradient(115% 100% at 50% 42%,transparent 55%,rgba(0,0,0,.5) 100%)}
+.gscene .gs{position:absolute;z-index:2;line-height:1;text-align:center;
+ filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.gscene .gs::before{content:attr(data-g)}
+.gscene .gdisc{position:absolute;z-index:1;border-radius:50%;
+ box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.35),inset 0 0 26px rgba(0,0,0,.45)}
+.gcard .glabel{position:absolute;left:0;right:0;bottom:0;z-index:4;display:block;
+ padding:30px 11px 10px;color:#fff;font-size:16.5px;font-weight:900;line-height:1.16;
+ text-shadow:0 1px 3px #000,0 2px 10px rgba(0,0,0,.8);
+ background:linear-gradient(180deg,transparent,rgba(0,0,0,.62) 42%,rgba(0,0,0,.88))}
+.gcard .glabel small{display:block;font-size:11.5px;font-weight:600;opacity:.92;margin-top:2px}
+.gcard.gvis .newbadge{position:absolute;top:9px;left:9px;z-index:6;margin:0;
+ box-shadow:0 3px 10px rgba(0,0,0,.55)}
+.gcard.gvis .favstar{z-index:6;background:rgba(0,0,0,.38);border-radius:50%;
+ width:34px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;top:7px;right:7px}
+@keyframes gFloat{0%,100%{transform:translateY(0) rotate(var(--gr,0deg))}50%{transform:translateY(-7px) rotate(var(--gr,0deg))}}
+@keyframes gBob{0%,100%{transform:translateY(0) rotate(var(--gr,0deg))}50%{transform:translateY(-11px) rotate(calc(var(--gr,0deg) + 5deg))}}
+@keyframes gSpin{to{transform:rotate(360deg)}}
+@keyframes gPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes gSway{0%,100%{transform:translateX(-5px) rotate(var(--gr,0deg))}50%{transform:translateX(6px) rotate(var(--gr,0deg))}}
+@keyframes gFlip{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(68deg)}}
+@keyframes gSpark{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.gscene .gs{animation:gFloat 4.6s ease-in-out infinite;animation-delay:var(--gd,0s)}
+.gscene .gs2{animation-name:gBob}
+.gscene .gs3{animation:gSpark 2.8s ease-in-out infinite;animation-delay:var(--gd,0s)}
+.gcard:not(.gseen) .gscene .gs,.gcard:not(.gseen) .gscene .gdisc{animation-play-state:paused}
+/* --- cartes à jouer : éventail de trois cartes --- */
+.gscene[data-k="cards"] .gs{width:66px;height:94px;border-radius:10px;
+ background:linear-gradient(165deg,#ffffff,#e8e2d4);display:flex;align-items:center;justify-content:center;
+ font-size:42px;box-shadow:0 12px 20px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.08)}
+.gscene[data-k="cards"] .gs1{left:50%;top:16px;margin-left:-33px;--gr:-4deg;z-index:3;font-size:50px}
+.gscene[data-k="cards"] .gs2{left:1px;top:40px;--gr:-17deg;align-items:flex-start;padding-top:8px}
+.gscene[data-k="cards"] .gs3{right:1px;top:40px;--gr:17deg;animation-name:gFloat;opacity:1;align-items:flex-start;padding-top:8px}
+.gscene[data-k="cards"] .gdisc{width:74px;height:74px;right:-16px;bottom:34px;
+ background:repeating-conic-gradient(var(--ga) 0 18deg,#fff 18deg 36deg);opacity:.9;animation:gSpin 26s linear infinite}
+/* --- roues : grand disque qui tourne lentement --- */
+.gscene[data-k="wheel"] .gdisc{width:158px;height:158px;left:50%;top:2px;margin-left:-79px;
+ background:repeating-conic-gradient(#c62828 0 15deg,#191919 15deg 30deg,var(--ga) 30deg 45deg,#191919 45deg 60deg);
+ border:7px solid #3a2110;animation:gSpin 30s linear infinite}
+.gscene[data-k="wheel"] .gs1{left:50%;top:52px;margin-left:-30px;width:60px;font-size:52px;z-index:3;color:#fff;font-weight:900;text-shadow:0 2px 8px #000}
+.gscene[data-k="wheel"] .gs2{right:6px;top:98px;font-size:32px}
+.gscene[data-k="wheel"] .gs3{left:10px;top:20px;font-size:26px}
+/* --- dés : gros dés blancs qui rebondissent --- */
+.gscene[data-k="dice"] .gs{width:72px;height:72px;border-radius:16px;
+ background:linear-gradient(160deg,#ffffff,#ddd6c4);display:flex;align-items:center;justify-content:center;
+ font-size:54px;box-shadow:0 12px 20px rgba(0,0,0,.5),inset 0 -6px 0 rgba(0,0,0,.12)}
+.gscene[data-k="dice"] .gs1{left:16px;top:22px;--gr:-10deg;animation-name:gBob}
+.gscene[data-k="dice"] .gs2{right:16px;top:48px;--gr:12deg;width:62px;height:62px;font-size:46px}
+.gscene[data-k="dice"] .gs3{left:0;right:0;top:6px;width:auto;height:auto;background:none;
+ box-shadow:none;font-size:30px;color:#ffd94d;font-weight:900;text-shadow:0 2px 8px #000}
+.gscene[data-k="dice"] .gdisc{width:64px;height:64px;left:-18px;bottom:30px;
+ background:repeating-conic-gradient(var(--ga) 0 18deg,#fff 18deg 36deg);opacity:.85;animation:gSpin 24s linear infinite}
+/* --- machines : trois rouleaux --- */
+.gscene[data-k="slot"] .gs{width:50px;height:100px;border-radius:12px;top:18px;
+ background:linear-gradient(180deg,#fff8e1,#ffffff 45%,#e8e2d4);display:flex;align-items:center;justify-content:center;
+ font-size:40px;box-shadow:0 12px 20px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.1)}
+.gscene[data-k="slot"] .gs1{left:50%;margin-left:-25px;z-index:3}
+.gscene[data-k="slot"] .gs2{left:14px;--gr:-3deg}
+.gscene[data-k="slot"] .gs3{right:14px;--gr:3deg;animation-name:gBob;opacity:1}
+.gscene[data-k="slot"] .gdisc{width:170px;height:170px;left:50%;top:-58px;margin-left:-85px;border-radius:50%;
+ background:radial-gradient(circle,transparent 58%,var(--ga) 59%,transparent 68%);opacity:.8;animation:gPulse 3.4s ease-in-out infinite}
+/* --- numéros / grattage : grille de cases --- */
+.gscene[data-k="grid"]::before{opacity:.3;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 2px,transparent 2px 30px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2px,transparent 2px 30px)}
+.gscene[data-k="grid"] .gs1{left:50%;top:20px;margin-left:-48px;width:96px;font-size:88px;animation-name:gPulse}
+.gscene[data-k="grid"] .gs2{left:12px;top:16px;font-size:36px}
+.gscene[data-k="grid"] .gs3{right:12px;top:64px;font-size:30px}
+.gscene[data-k="grid"] .gdisc{width:56px;height:56px;right:-12px;bottom:40px;
+ background:radial-gradient(circle at 35% 32%,#fff,var(--ga) 62%,rgba(0,0,0,.35));animation:gBob 4s ease-in-out infinite}
+/* --- course : piste et champion --- */
+.gscene[data-k="race"]::before{opacity:.5;top:auto;height:74px;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 26px,transparent 26px 52px);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}
+.gscene[data-k="race"] .gs1{left:50%;top:14px;margin-left:-55px;width:110px;font-size:102px;animation-name:gSway}
+.gscene[data-k="race"] .gs2{right:6px;top:54px;font-size:36px}
+.gscene[data-k="race"] .gs3{left:10px;top:18px;font-size:30px}
+/* --- tension : sombre, ça pulse --- */
+.gscene[data-k="tension"] .gs1{left:50%;top:16px;margin-left:-50px;width:100px;font-size:92px;animation-name:gPulse}
+.gscene[data-k="tension"] .gs2{left:12px;top:26px;font-size:42px}
+.gscene[data-k="tension"] .gs3{right:12px;top:30px;font-size:34px}
+.gscene[data-k="tension"] .gdisc{width:190px;height:190px;left:50%;top:-30px;margin-left:-95px;
+ background:radial-gradient(circle,transparent 52%,rgba(255,45,85,.5) 60%,transparent 72%);
+ animation:gPulse 2.6s ease-in-out infinite}
+/* --- pièce : gros jeton doré qui se retourne --- */
+.gscene[data-k="coin"] .gdisc{width:118px;height:118px;left:50%;top:14px;margin-left:-59px;
+ background:radial-gradient(circle at 36% 32%,#fff6c9,#ffd94d 45%,#b8860b 82%);
+ border:6px dashed rgba(255,255,255,.75);animation:gFlip 4.2s ease-in-out infinite}
+.gscene[data-k="coin"] .gs1{left:50%;top:44px;margin-left:-32px;width:64px;font-size:56px;z-index:3}
+.gscene[data-k="coin"] .gs2{left:12px;top:18px;font-size:32px}
+.gscene[data-k="coin"] .gs3{right:12px;top:22px;font-size:28px}
+/* --- duels : deux adversaires face à face --- */
+.gscene[data-k="duel"] .gs1{left:8px;top:26px;font-size:78px;animation-name:gSway}
+.gscene[data-k="duel"] .gs2{right:8px;top:26px;font-size:78px;--gr:0deg}
+.gscene[data-k="duel"] .gs3{left:50%;top:8px;margin-left:-20px;width:40px;font-size:34px}
+.gscene[data-k="duel"] .gdisc{width:120px;height:120px;left:50%;top:8px;margin-left:-60px;
+ background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);animation:gPulse 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+ .gscene .gs,.gscene .gdisc{animation:none!important}}
+</style>
+<script>
+/* v102 : scènes visuelles des 38 cartes (voir style ci-dessus).
+   Ne touche ni aux noms, ni aux descriptions, ni aux gestionnaires :
+   le décor est aria-hidden, sans texte, et les clones favoris
+   héritent de la scène de la carte source. */
+(function(){
+var SC={
+ he:['cards','#17935a','#04281a','rgba(255,217,77,.5)','♠️','🂡','🪙'],
+ dr:['cards','#7b1fa2','#2a0a3d','rgba(255,110,231,.45)','🎴','🃏','♠️'],
+ tc:['cards','#283593','#0a1030','rgba(125,211,252,.5)','🂡','3️⃣','♠️'],
+ pg:['cards','#1b5e20','#03150a','rgba(255,217,77,.45)','🀄','🐉','🂡'],
+ cs:['cards','#00838f','#02282e','rgba(255,213,79,.55)','🌴','🂡','🍍'],
+ ch:['cards','#2e7d32','#071f0c','rgba(255,82,82,.45)','♠️','♥️','🪙'],
+ lr:['duel','#ad1457','#2b0218','rgba(255,217,77,.5)','🎢','🃏','💎'],
+ vtour:['cards','#b8860b','#33230a','rgba(255,246,201,.6)','🏆','♠️','👑'],
+ bj:['cards','#455a64','#0d161c','rgba(255,217,77,.5)','🂡','21','♠️'],
+ sw:['cards','#37474f','#0a1218','rgba(125,211,252,.5)','🔀','🂡','🂡'],
+ bc:['cards','#00695c','#02241f','rgba(255,213,79,.5)','🃏','9️⃣','♥️'],
+ wr:['duel','#ad1457','#2b0218','rgba(255,138,101,.55)','⚔️','🃏','🛡️'],
+ rd:['cards','#b71c1c','#2b0505','rgba(255,213,79,.5)','🐕','🃏','♥️'],
+ ro:['wheel','#c62828','#33060a','rgba(46,125,50,.65)','⚪','🪙','✨'],
+ ru:['wheel','#1565c0','#061a33','rgba(255,82,82,.55)','00','🇺🇸','✨'],
+ rr:['tension','#263238','#000000','rgba(255,45,85,.5)','🔫','💀','🎯'],
+ wf:['wheel','#ef6c00','#38160a','rgba(255,217,77,.6)','🃏','💎','✨'],
+ bs:['wheel','#f9a825','#4a2c05','rgba(255,246,201,.65)','🎉','🪙','✨'],
+ cr:['dice','#8e24aa','#2a0a3d','rgba(255,110,231,.5)','🎲','🎲','🪙'],
+ sb:['dice','#00838f','#02282e','rgba(125,211,252,.55)','🎲','🎲','🎲'],
+ ck:['dice','#4a148c','#12002b','rgba(255,217,77,.5)','🎲','⛓️','🪙'],
+ uo:['dice','#1565c0','#061a33','rgba(125,211,252,.55)','🎲','🎲','7️⃣'],
+ pd:['dice','#6a1b9a','#1d0533','rgba(255,110,231,.5)','🎲','🂡','♠️'],
+ vment:['duel','#6d4c41','#1d100b','rgba(255,213,79,.5)','🤥','🎲','👀'],
+ v421:['dice','#2e7d32','#071f0c','rgba(255,217,77,.55)','🎲','🎲','4·2·1'],
+ vyams:['dice','#ef6c00','#38160a','rgba(255,246,201,.6)','🎲','🎲','⭐'],
+ sl:['slot','#b8860b','#33230a','rgba(255,82,82,.55)','❤️','7️⃣','💎'],
+ s5:['slot','#7b1fa2','#1d0533','rgba(125,211,252,.55)','💎','🎰','⭐'],
+ sg:['slot','#ef6c00','#38160a','rgba(255,110,231,.5)','🍒','🍋','🍇'],
+ kn:['grid','#3949ab','#0d1233','rgba(125,211,252,.55)','🔢','⭐','🎯'],
+ bg:['grid','#00838f','#02282e','rgba(255,213,79,.55)','🎱','🔢','⭐'],
+ sc:['grid','#c2185b','#2b0218','rgba(255,217,77,.6)','🎟️','✨','🪙'],
+ pf:['coin','#f9a825','#4a2c05','rgba(255,246,201,.65)','🪙','✨','👑'],
+ hc:['race','#2e7d32','#071f0c','rgba(255,213,79,.55)','🐎','🏁','🏆'],
+ vppc:['duel','#00838f','#02282e','rgba(255,213,79,.55)','✊','✋','✌️'],
+ vcoffre:['tension','#4e342e','#160b06','rgba(255,217,77,.55)','🧰','💣','💰'],
+ vtmort:['tension','#311b92','#0a0524','rgba(255,45,85,.5)','💀','🗼','🌙'],
+ vmorp:['tension','#2b1a3d','#0a0618','rgba(255,110,231,.5)','☠️','✖️','⭕']
+};
+var idx=0;
+function decorate(card){
+ if(!card||card.dataset.gvis||!SC[card.dataset.v])return;
+ var s=SC[card.dataset.v];card.dataset.gvis='1';card.classList.add('gvis');
+ var sc=document.createElement('span');sc.className='gscene';sc.dataset.k=s[0];
+ sc.setAttribute('aria-hidden','true');
+ sc.style.setProperty('--g1',s[1]);sc.style.setProperty('--g2',s[2]);
+ sc.style.setProperty('--ga',s[3]);sc.style.setProperty('--gd',(-(idx++%7)*0.55)+'s');
+ var disc=document.createElement('span');disc.className='gdisc';sc.appendChild(disc);
+ for(var i=0;i<3;i++){var e=document.createElement('span');
+  e.className='gs gs'+(i+1);e.dataset.g=s[4+i];sc.appendChild(e)}
+ card.insertBefore(sc,card.firstChild);
+ var lab=document.createElement('span');lab.className='glabel';
+ Array.prototype.slice.call(card.childNodes).forEach(function(n){
+  if(n===sc)return;
+  if(n.nodeType===1&&(n.classList.contains('gico')||n.classList.contains('favstar')||
+     n.classList.contains('newbadge')))return;
+  lab.appendChild(n)});
+ card.appendChild(lab);
+}
+function decorateAll(){
+ document.querySelectorAll('#gG .gcard,#favG .gcard').forEach(decorate);
+}
+decorateAll();
+/* clones favoris et cartes ajoutées plus tard : même scène */
+new MutationObserver(function(muts){
+ for(var i=0;i<muts.length;i++){
+  var added=muts[i].addedNodes;
+  for(var j=0;j<added.length;j++){
+   var n=added[j];
+   if(n.nodeType===1&&n.classList&&n.classList.contains('gcard'))decorate(n);
+   else if(n.nodeType===1&&n.querySelectorAll)
+    n.querySelectorAll('.gcard').forEach(decorate);
+  }
+ }
+}).observe(document.body,{childList:true,subtree:true});
+/* performance iPhone : seules les cartes visibles s'animent */
+if('IntersectionObserver' in window){
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){e.target.classList.toggle('gseen',e.isIntersecting)});
+ },{rootMargin:'120px'});
+ var watch=function(){document.querySelectorAll('.gcard.gvis').forEach(function(c){
+  if(!c.dataset.gwatch){c.dataset.gwatch='1';io.observe(c)}})};
+ watch();setInterval(watch,1500);
+}else{
+ document.querySelectorAll('.gcard.gvis').forEach(function(c){c.classList.add('gseen')});
+}
+window.__v102={scenes:Object.keys(SC).length,decorateAll:decorateAll};
+})();
+</script>
+<script src="lf-langue.js?v=20261228v102"></script>
 </body></html>
