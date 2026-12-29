@@ -55,7 +55,7 @@ var D={
 "Événement du jour":"Event of the day","Récompense du jour à réclamer":"Daily reward to claim",
 "Soldes":"Balances","Centre de contrôle":"Control Center","Verrouiller":"Lock",
 "Retour à l’écran de verrouillage":"Back to the lock screen",
-"Ancien accueil":"Old home screen","Revoir l’écran d’accueil d’avant, sans rien perdre":"See the old home screen again, without losing anything",
+
 "Retour au système":"Back to the system","Retour au bureau du système":"Back to the system home screen",
 "Musique du menu":"Menu music","activée":"on","coupée":"off","activé":"on","coupé":"off",
 "Hors ligne":"Offline","Hors ligne, mode avion actif":"Offline, airplane mode on",
