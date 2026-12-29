@@ -817,9 +817,9 @@ function showSettings(focusId){
   ]));
   host.appendChild(LFReglages.title("Volumes"));
   host.appendChild(LFReglages.group([
-   sl("🎵","Musique",volMusic*100,100,v=>{volMusic=v/100;saveAudioPrefs()}),
-   sl("🏎️","Moteur",volEngine*100,200,v=>{volEngine=v/100;saveAudioPrefs()}),
-   sl("💎","Sons",volSfx*100,150,v=>{volSfx=v/100;saveAudioPrefs()})
+   sl("🎵","Volume musique",volMusic*100,100,v=>{volMusic=v/100;saveAudioPrefs()}),
+   sl("🏎️","Volume moteur",volEngine*100,200,v=>{volEngine=v/100;saveAudioPrefs()}),
+   sl("💎","Volume sons",volSfx*100,150,v=>{volSfx=v/100;saveAudioPrefs()})
   ]));
  }
  try{if(window.LFTilt)LFTilt.mount($("streetTiltMount"),say)}catch(e){}

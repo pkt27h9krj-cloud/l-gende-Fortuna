@@ -297,7 +297,14 @@ function homeSettings(wrap){
    JSON.stringify(prefs))}catch(e){}
   try{window.dispatchEvent(new CustomEvent('lf-home-prefs'))}catch(e){}
   if(msg)live.textContent=msg}
- box.appendChild(title('Fond d’écran de l’accueil principal'));
+ /* Audit simplicité 29 déc : les longues listes (14 fonds,
+    32 boutons monter/descendre) sont repliées derrière un
+    résumé, comme Sauvegarde et aide dans Street. Un seul
+    balayage pour passer, on déplie seulement si on veut. */
+ function fold(label){var d=el('details');d.className='lfIosHelp';
+  var sm=el('summary',null,label);d.appendChild(sm);return d}
+ var foldWalls=fold('🖼️ Fond d’écran de l’accueil principal, 14 choix');
+ box.appendChild(foldWalls);
  var grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
  WALLS.forEach(function(w){
   var b=el('button',null,w[1]);b.type='button';
@@ -316,17 +323,18 @@ function homeSettings(wrap){
      WALLS[i][1].replace(/^\S+\s/,'')+
      (WALLS[i][0]===prefs.wallpaper?', choisi':''))})});
   grid.appendChild(b)});
- box.appendChild(grid);
+ foldWalls.appendChild(grid);
  box.appendChild(title('Accueil adaptatif'));
  box.appendChild(group([switchRow('✨','Accueil adaptatif, plus joué en premier',
   prefs.adaptive,function(on){prefs.adaptive=on;
    save('Accueil adaptatif '+(on?'activé, jeux du plus joué au moins joué':
     'désactivé, ton ordre manuel est utilisé'))})]));
- box.appendChild(title('Réorganiser les applications'));
+ var foldOrder=fold('↕️ Réorganiser les applications, 16 applications');
+ box.appendChild(foldOrder);
  var note=el('p',null,'Monte ou descends chaque application. '+
   'Street Racing, Personnalisation et Championnat bougent ensemble. '+
   'Ton ordre est utilisé quand l’accueil adaptatif est désactivé.');
- note.className='lfIosHelp';box.appendChild(note);
+ note.className='lfIosHelp';foldOrder.appendChild(note);
  var list=el('div');
  function renderList(focusKey){
   list.textContent='';
@@ -359,7 +367,7 @@ function homeSettings(wrap){
     else if(btns[0]&&!btns[0].disabled)btns[0].focus();
     else if(btns[1])btns[1].focus()}}}
  renderList(null);
- box.appendChild(list);box.appendChild(live);
+ foldOrder.appendChild(list);box.appendChild(live);
  wrap.appendChild(box);
 }
 function enhanceAccueil(){
@@ -417,6 +425,9 @@ function lfShop(kind,anchor){
    Le profil principal (tous les jeux) reste sur l'accueil. */
 function lfGameProfile(kind){
  if(document.getElementById('lfGameProfileBtn'))return;
+ /* Audit simplicité 29 déc : Street a déjà son bouton profil
+    riche (lfGpBtn) ; ne pas en ajouter un deuxième identique. */
+ if(document.getElementById('lfGpBtn'))return;
  var G={street:{id:'street',icon:'🏎️',name:'Street Racing',
    sub:'Course, Personnalisation et Championnat : un seul profil'},
   flammes:{id:'flammes',icon:'🔥',name:'La Guerre des Flammes',sub:''},
